@@ -137,55 +137,54 @@ pub mod ipc {
             .map(|_| otio_json.len())
             .map_err(|e| format!("Failed to export OTIO to {}: {}", file_path, e))
     }
-
-    #[tauri::command]
-    pub fn run_native_stage_mp4_render(
-        genre: String,
-        script: String,
-        duration_sec: f64,
-        output_path: String,
-    ) -> Result<String, String> {
-        let duration_str = format!("{:.1}", duration_sec);
-        let output = std::process::Command::new("python3")
-            .args([
-                "scripts/studio_agent_cli.py",
-                "render-video",
-                "--genre",
-                &genre,
-                "--script",
-                &script,
-                "--duration",
-                &duration_str,
-                "--output",
-                &output_path,
-            ])
-            .output()
-            .map_err(|e| format!("Failed to execute python3 scripts/studio_agent_cli.py: {}", e))?;
-
-        if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            return Err(format!(
-                "Render failed with exit code {:?}: {}",
-                output.status.code(),
-                stderr
-            ));
-        }
-
-        Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
-    }
 }
 
 // Re-export IPC functions for convenient direct Rust access
 pub use ipc::{
     export_otio_to_disk, get_hardware_capabilities, load_vproj_from_disk,
-    run_native_stage_mp4_render, save_vproj_to_disk,
+    save_vproj_to_disk,
 };
+
+fn spawn_sidecar_if_needed() {
+    if let Ok(addr) = "127.0.0.1:8765".parse() {
+        if std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_millis(250)).is_ok() {
+            return;
+        }
+    }
+
+    let mut search_roots: Vec<std::path::PathBuf> = Vec::new();
+    if let Ok(cwd) = std::env::current_dir() {
+        let mut cur = Some(cwd.as_path());
+        for _ in 0..5 {
+            if let Some(p) = cur {
+                search_roots.push(p.to_path_buf());
+                cur = p.parent();
+            }
+        }
+    }
+
+    for root in search_roots {
+        let sidecar_dir = root.join("services").join("ai-sidecar");
+        let uvicorn_bin = sidecar_dir.join(".venv").join("bin").join("uvicorn");
+        if uvicorn_bin.is_file() {
+            let _ = std::process::Command::new(uvicorn_bin)
+                .args(["main:app", "--host", "127.0.0.1", "--port", "8765"])
+                .current_dir(&sidecar_dir)
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn();
+            return;
+        }
+    }
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .setup(|_app| {
+            spawn_sidecar_if_needed();
             tauri::async_runtime::spawn(async {
                 let _ = media_server::start_local_media_server(49210).await;
             });
@@ -196,7 +195,6 @@ pub fn run() {
             ipc::save_vproj_to_disk,
             ipc::load_vproj_from_disk,
             ipc::export_otio_to_disk,
-            ipc::run_native_stage_mp4_render,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

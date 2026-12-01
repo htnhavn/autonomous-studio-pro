@@ -1,634 +1,377 @@
 /**
  * @file StudioWorkspace.tsx
- * @description Native-feeling Desktop Workstation Workspace Layout (CapCut Pro / DaVinci hybrid).
- * Features:
- *   - Frameless native window chrome with macOS traffic lights & custom draggable titlebar
- *   - Bi-directional draggable splitters (horizontal left/right, vertical timeline)
- *   - Independent 4px sleek scrollbars (.capcut-scroll) for library & inspector
- *   - Workspace Layout Presets (Editing, Color, Audio) with persistence in localStorage
- *   - Collapsible Bottom-Right AI Director HUD Drawer keeping timeline spacious & clean
- *   - 60fps Playback Engine, Live External Agent WebSocket Hub & NVENC Export
+ * @description 3-Pane NLE Studio Workspace with ResizableSplitter, honest panel tabs,
+ * Sidecar health & save indicators, global keyboard shortcuts, and Export Modal trigger.
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
-import { ResizableSplitter } from './ResizableSplitter';
-import { MediaPoolPanel } from '../media-pool/MediaPoolPanel';
-import { TranscriptEditorPanel } from '../timeline/TranscriptEditorPanel';
-import { StagePlaybookPanel } from '../stage-studio/StagePlaybookPanel';
-import { AutonomousProductionHubPanel } from '../production-hub/AutonomousProductionHubPanel';
-import { StockMediaPanel } from '../stock/StockMediaPanel';
-import { EffectsPanel } from '../effects/EffectsPanel';
-import { ProgramMonitor } from '../monitor/ProgramMonitor';
-import { ClipInspector } from '../inspector/ClipInspector';
-import { ColorGradingPanel } from '../color-node/ColorGradingPanel';
-import { MultiTrackTimeline } from '../timeline/MultiTrackTimeline';
-import { StackedCardsAssetDeck } from '../timeline/StackedCardsAssetDeck';
-import { AgentHudConsole } from '../agent-hud/AgentHudConsole';
-import { ExportPublishModal } from '../export/ExportPublishModal';
-import { ExternalAgentConnectModal } from '../agent-hud/ExternalAgentConnectModal';
-import { usePlaybackEngine } from '../../hooks/usePlaybackEngine';
-import { useSidecarSocket } from '../../hooks/useSidecarSocket';
-import { useStudioStore } from '../../store/useStudioStore';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  NativeHardwareStatus,
-  probeNativeHardwareCapabilities,
-} from '../../utils/nativeDesktopBridge';
-import {
-  Cpu,
-  FolderOpen,
-  Sliders,
-  Palette,
+  Captions,
+  CheckCircle2,
+  Download,
   Film,
+  FolderKanban,
+  Loader2,
+  Palette,
+  Redo2,
+  Sliders,
   Sparkles,
-  Share2,
-  Volume2,
-  Type,
-  User,
-  Wand2,
-  Smile,
-  LayoutGrid,
-  Video,
-  ChevronUp,
-  ChevronDown,
-  Bot,
-  Layers,
-  RotateCcw,
+  Undo2,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
+import { MIN_CLIP_DURATION } from '../../store/trimMath';
+import { useStudioStore } from '../../store/useStudioStore';
+import { AiAssistantPanel } from '../ai/AiAssistantPanel';
+import { ColorGradingPanel } from '../color-node/ColorGradingPanel';
+import { ExportPublishModal } from '../export/ExportPublishModal';
+import { ClipInspector } from '../inspector/ClipInspector';
+import { MediaPoolPanel } from '../media-pool/MediaPoolPanel';
+import { ProgramMonitor } from '../monitor/ProgramMonitor';
+import { ProjectsPanel } from '../projects/ProjectsPanel';
+import { CaptionsPanel } from '../timeline/CaptionsPanel';
+import { MultiTrackTimeline } from '../timeline/MultiTrackTimeline';
+import { ResizableSplitter } from './ResizableSplitter';
 
-interface LayoutPreset {
-  left: number;
-  right: number;
-  timeline: number;
+type LeftTab = 'media' | 'ai' | 'captions' | 'projects';
+type RightTab = 'inspector' | 'color';
+
+const DEFAULT_LEFT_WIDTH = 310;
+const DEFAULT_RIGHT_WIDTH = 300;
+const DEFAULT_TIMELINE_HEIGHT = 290;
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName.toLowerCase();
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable;
 }
 
-const DEFAULT_LAYOUTS: Record<'Editing' | 'Color' | 'Audio', LayoutPreset> = {
-  Editing: { left: 420, right: 360, timeline: 320 },
-  Color: { left: 300, right: 480, timeline: 240 },
-  Audio: { left: 320, right: 300, timeline: 440 },
-};
-
-const STORAGE_KEY = 'capcut_pro_layout_config_v2';
-
 export const StudioWorkspace: React.FC = () => {
-  const [leftTab, setLeftTab] = useState<
-    | 'media-pool'
-    | 'stock-media'
-    | 'audio'
-    | 'transcript'
-    | 'transitions'
-    | 'effects'
-    | 'filters'
-    | 'stickers'
-    | 'templates'
-    | 'stage'
-    | 'ai-hub'
-  >('effects');
-  const [rightTab, setRightTab] = useState<'inspector' | 'color' | 'production-hub'>('inspector');
-  const [layoutMode, setLayoutMode] = useState<'Editing' | 'Color' | 'Audio'>('Editing');
-  const [projectName, setProjectName] = useState<string>('Untitled');
-  const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
-  const [isAgentConnectModalOpen, setIsAgentConnectModalOpen] = useState<boolean>(false);
-  const [isAiHudOpen, setIsAiHudOpen] = useState<boolean>(false);
-  const [hwStatus, setHwStatus] = useState<NativeHardwareStatus | null>(null);
+  const document = useStudioStore((s) => s.document);
+  const sidecarOnline = useStudioStore((s) => s.sidecarOnline);
+  const saveStatus = useStudioStore((s) => s.saveStatus);
+  const undoStack = useStudioStore((s) => s.undoStack);
+  const redoStack = useStudioStore((s) => s.redoStack);
 
-  // Responsive Resizable Dimensions
-  const [leftWidth, setLeftWidth] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved).left || DEFAULT_LAYOUTS.Editing.left;
-    } catch {
-      // ignore
-    }
-    return DEFAULT_LAYOUTS.Editing.left;
-  });
+  const executeCommand = useStudioStore((s) => s.executeCommand);
+  const beginTransaction = useStudioStore((s) => s.beginTransaction);
+  const commitTransaction = useStudioStore((s) => s.commitTransaction);
+  const undo = useStudioStore((s) => s.undo);
+  const redo = useStudioStore((s) => s.redo);
+  const saveProjectNow = useStudioStore((s) => s.saveProjectNow);
 
-  const [rightWidth, setRightWidth] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved).right || DEFAULT_LAYOUTS.Editing.right;
-    } catch {
-      // ignore
-    }
-    return DEFAULT_LAYOUTS.Editing.right;
-  });
+  const [leftTab, setLeftTab] = useState<LeftTab>('media');
+  const [rightTab, setRightTab] = useState<RightTab>('inspector');
+  const [exportOpen, setExportOpen] = useState(false);
 
-  const [timelineHeight, setTimelineHeight] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved).timeline || DEFAULT_LAYOUTS.Editing.timeline;
-    } catch {
-      // ignore
-    }
-    return DEFAULT_LAYOUTS.Editing.timeline;
-  });
+  const [leftWidth, setLeftWidth] = useState(DEFAULT_LEFT_WIDTH);
+  const [rightWidth, setRightWidth] = useState(DEFAULT_RIGHT_WIDTH);
+  const [timelineHeight, setTimelineHeight] = useState(DEFAULT_TIMELINE_HEIGHT);
 
-  const project = useStudioStore((s) => s.project);
-  const gatewayRevision = useStudioStore((s) => s.gatewayState.revision);
-  const autonomousMode = useStudioStore((s) => s.autonomousMode);
-
-  // Save layout state to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ left: leftWidth, right: rightWidth, timeline: timelineHeight })
-      );
-    } catch {
-      // ignore
-    }
-  }, [leftWidth, rightWidth, timelineHeight]);
-
-  useEffect(() => {
-    probeNativeHardwareCapabilities().then(setHwStatus);
+  const handleResizeLeft = useCallback((delta: number) => {
+    setLeftWidth((w) => Math.max(230, Math.min(520, w + delta)));
   }, []);
 
-  // 1. Hook 60fps Playback Engine (Spacebar Play/Pause, rAF clock)
-  usePlaybackEngine();
-
-  // 2. Hook Bi-directional Live Sidecar WebSocket & Simulation
-  const { isConnected, activeExternalAgent, triggerAutonomousJob } = useSidecarSocket();
-
-  // Preset switch handler
-  const handleSelectPreset = useCallback((mode: 'Editing' | 'Color' | 'Audio') => {
-    setLayoutMode(mode);
-    const target = DEFAULT_LAYOUTS[mode];
-    setLeftWidth(target.left);
-    setRightWidth(target.right);
-    setTimelineHeight(target.timeline);
-
-    if (mode === 'Color') {
-      setRightTab('color');
-    } else if (mode === 'Audio') {
-      setLeftTab('audio');
-    } else {
-      setRightTab('inspector');
-    }
+  const handleResizeRight = useCallback((delta: number) => {
+    setRightWidth((w) => Math.max(240, Math.min(480, w - delta)));
   }, []);
 
-  const handleResetLayout = useCallback(() => {
-    handleSelectPreset(layoutMode);
-  }, [handleSelectPreset, layoutMode]);
+  const handleResizeTimeline = useCallback((delta: number) => {
+    setTimelineHeight((h) => Math.max(180, Math.min(520, h - delta)));
+  }, []);
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isEditableElement(e.target)) return;
+
+      const metaOrCtrl = e.metaKey || e.ctrlKey;
+
+      if (metaOrCtrl && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          redo();
+        } else {
+          undo();
+        }
+        return;
+      }
+
+      if (metaOrCtrl && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+        return;
+      }
+
+      if (e.code === 'Space' && !metaOrCtrl) {
+        e.preventDefault();
+        useStudioStore.getState().togglePlay();
+        return;
+      }
+
+      if (!metaOrCtrl && !e.altKey && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'c')) {
+        const state = useStudioStore.getState();
+        const primaryId = state.selectedClipIds[0];
+        if (!primaryId) return;
+        const clip = state.document.clips.find((c) => c.id === primaryId);
+        if (!clip) return;
+        if (
+          state.playheadSec > clip.startTime + MIN_CLIP_DURATION &&
+          state.playheadSec < clip.startTime + clip.duration - MIN_CLIP_DURATION
+        ) {
+          e.preventDefault();
+          state.executeCommand(
+            { type: 'SPLIT_CLIP', clipId: clip.id, splitTime: state.playheadSec },
+            { label: 'Split clip' }
+          );
+        }
+        return;
+      }
+
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        const state = useStudioStore.getState();
+        if (state.selectedClipIds.length === 0) return;
+        e.preventDefault();
+        if (state.selectedClipIds.length === 1) {
+          state.executeCommand(
+            { type: 'DELETE_CLIP', clipId: state.selectedClipIds[0] },
+            { label: 'Delete clip' }
+          );
+        } else {
+          state.executeCommand(
+            {
+              type: 'BATCH_COMMANDS',
+              commands: state.selectedClipIds.map((clipId) => ({ type: 'DELETE_CLIP', clipId })),
+            },
+            { label: 'Delete clips' }
+          );
+        }
+        state.selectClip(null);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [redo, undo]);
+
+  const saveLabel = !sidecarOnline
+    ? 'Offline'
+    : saveStatus === 'saving'
+      ? 'Saving'
+      : saveStatus === 'error'
+        ? 'Save Error'
+        : 'Saved';
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-[#090b10] text-zinc-100 overflow-hidden font-sans select-none">
-      {/* 0. CapCut Desktop Master Native Titlebar Toolbar */}
-      <header className="h-10 bg-[#12141c] border-b border-[#1e2230] flex items-center justify-between pl-20 pr-3 shrink-0 text-xs window-drag-region">
-        {/* Left Section: Project Identity & Presets */}
-        <div className="flex items-center gap-3 no-drag-region">
-          <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded bg-[#00e5cc] flex items-center justify-center shadow-md shadow-[#00e5cc]/30">
-              <Film className="w-3 h-3 text-black stroke-[2.5]" />
+    <div className="flex flex-col h-screen w-screen bg-[#0a0c11] text-zinc-100 overflow-hidden">
+      {/* Top Header Bar */}
+      <header className="h-11 shrink-0 px-3 bg-[#10131c] border-b border-[#1d2230] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="w-6 h-6 rounded bg-[#00e5cc]/15 border border-[#00e5cc]/40 flex items-center justify-center">
+              <Film className="w-3.5 h-3.5 text-[#00e5cc]" />
             </div>
-            <span className="font-black tracking-wider text-[11px] bg-gradient-to-r from-[#00e5cc] via-cyan-200 to-white bg-clip-text text-transparent">
-              CAPCUT PRO
+            <span className="text-xs font-semibold tracking-wide text-zinc-100">
+              Autonomous Studio Pro
             </span>
           </div>
 
-          <div className="h-3.5 w-[1px] bg-zinc-800" />
+          <div className="w-[1px] h-4 bg-[#222838]" />
 
-          {/* Project Title (Editable) */}
-          <div className="flex items-center gap-2 bg-[#181c28] px-2 py-0.5 rounded border border-[#272d40]">
-            <input
-              type="text"
-              value={projectName}
-              onChange={(e) => setProjectName(e.target.value)}
-              className="bg-transparent text-zinc-100 font-semibold focus:outline-none w-24 text-[11px] hover:border-b hover:border-cyan-400"
-              title="Click to rename project"
-            />
-            <span className="text-[10px] text-zinc-400 font-mono">
-              {project.settings.width}x{project.settings.height} • {project.settings.fps}fps
-            </span>
-          </div>
+          <input
+            type="text"
+            value={document.projectName}
+            onFocus={() => beginTransaction('Rename project')}
+            onChange={(e) =>
+              executeCommand(
+                { type: 'SET_CANVAS', canvas: {}, projectName: e.target.value },
+                { recordHistory: false }
+              )
+            }
+            onBlur={() => commitTransaction('Rename project')}
+            className="px-2 py-1 rounded bg-[#141824] border border-transparent hover:border-[#252b3d] focus:border-[#00e5cc] focus:outline-none text-xs font-medium text-zinc-200 w-48 truncate"
+          />
 
-          {/* Layout Workspace Preset Selector */}
-          <div className="flex items-center gap-1 bg-[#181c28] px-2 py-0.5 rounded border border-[#272d40] text-[11px] text-zinc-300">
-            <span className="text-zinc-500 font-medium">Layout:</span>
-            <select
-              value={layoutMode}
-              onChange={(e) => handleSelectPreset(e.target.value as any)}
-              className="bg-transparent text-cyan-300 font-medium focus:outline-none cursor-pointer"
-            >
-              <option value="Editing" className="bg-[#181c28] text-zinc-200">Editing (Default)</option>
-              <option value="Color" className="bg-[#181c28] text-zinc-200">Color Grading</option>
-              <option value="Audio" className="bg-[#181c28] text-zinc-200">Audio Focus</option>
-            </select>
-            <button
-              onClick={handleResetLayout}
-              className="ml-1 p-0.5 text-zinc-500 hover:text-cyan-400 transition"
-              title="Reset layout pane sizes to preset defaults"
-            >
-              <RotateCcw className="w-3 h-3" />
-            </button>
-          </div>
-        </div>
-
-        {/* Center: Live Native Engine & Hardware Acceleration Status */}
-        <div className="hidden lg:flex items-center gap-2">
-          <span className="text-[10px] text-zinc-400 font-mono bg-[#141722] px-2.5 py-0.5 rounded border border-[#222738] flex items-center gap-1.5 shadow-inner">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#00e5cc]" />
-            <span>{hwStatus?.backendApi || 'Metal / AVFoundation 60fps'}</span>
-            <span className="text-zinc-600">•</span>
-            <span className="text-zinc-400">Rev #{gatewayRevision}</span>
-          </span>
-        </div>
-
-        {/* Right Header: AI Status, External Agent Connect & Prominent Export Button */}
-        <div className="flex items-center gap-2 no-drag-region">
-          {/* Sidecar Status Badge */}
-          <div
-            className={`px-2 py-0.5 rounded-md flex items-center gap-1.5 text-[10px] font-mono border ${
-              isConnected
-                ? 'bg-emerald-950/60 text-emerald-400 border-emerald-500/40'
-                : 'bg-amber-950/40 text-amber-300 border-amber-500/40'
-            }`}
-            title={isConnected ? 'Connected to Python AI Sidecar on 127.0.0.1:8765' : 'Deterministic Loop Active'}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isConnected ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-amber-400 animate-pulse'
-              }`}
-            />
-            <span>{isConnected ? 'Sidecar 8765' : 'Offline'}</span>
-          </div>
-
-          {/* External Agent Hub Trigger */}
           <button
-            onClick={() => setIsAgentConnectModalOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#181c28] hover:bg-[#202636] text-zinc-200 hover:text-white font-medium text-[11px] border border-[#2b334a] hover:border-cyan-500/60 transition-all shadow-sm"
-            title="Kết Nối Trực Tiếp VS Code / Antigravity / Claude Code / Cursor Agent"
+            type="button"
+            disabled={!sidecarOnline}
+            onClick={() => void saveProjectNow()}
+            title={sidecarOnline ? 'Save project to Sidecar' : 'Sidecar offline (auto-saved locally)'}
+            className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#151924] border border-[#23293a] text-[11px] text-zinc-400 hover:text-zinc-200 disabled:opacity-70"
           >
-            <span className="relative flex h-2 w-2">
-              {activeExternalAgent && (
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
-              )}
-              <span
-                className={`relative inline-flex rounded-full h-2 w-2 ${
-                  activeExternalAgent ? 'bg-cyan-400' : 'bg-zinc-500'
+            {saveStatus === 'saving' ? (
+              <Loader2 className="w-3 h-3 animate-spin text-[#00e5cc]" />
+            ) : (
+              <CheckCircle2
+                className={`w-3 h-3 ${
+                  sidecarOnline
+                    ? saveStatus === 'error'
+                      ? 'text-rose-400'
+                      : 'text-emerald-400'
+                    : 'text-zinc-500'
                 }`}
               />
-            </span>
-            <span>🔌 Agent Ngoài</span>
+            )}
+            <span>{saveLabel}</span>
+          </button>
+        </div>
+
+        {/* Right Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
+              sidecarOnline
+                ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300'
+                : 'bg-rose-500/10 border-rose-500/35 text-rose-300'
+            }`}
+          >
+            {sidecarOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+            <span>Sidecar :8765 {sidecarOnline ? 'Online' : 'Offline'}</span>
+          </div>
+
+          <button
+            type="button"
+            disabled={undoStack.length === 0}
+            onClick={undo}
+            title="Undo (Cmd/Ctrl+Z)"
+            className="p-1.5 rounded bg-[#161a25] hover:bg-[#202636] disabled:opacity-40 disabled:pointer-events-none border border-[#262c3f] text-zinc-300"
+          >
+            <Undo2 className="w-3.5 h-3.5" />
           </button>
 
-          {/* CapCut User Profile */}
           <button
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#181c28] hover:bg-[#202636] text-zinc-300 hover:text-white font-medium text-[11px] border border-[#2b334a] transition-all"
-            title="Account / Workspace Profile"
+            type="button"
+            disabled={redoStack.length === 0}
+            onClick={redo}
+            title="Redo (Cmd/Ctrl+Shift+Z)"
+            className="p-1.5 rounded bg-[#161a25] hover:bg-[#202636] disabled:opacity-40 disabled:pointer-events-none border border-[#262c3f] text-zinc-300"
           >
-            <div className="w-3.5 h-3.5 rounded-full bg-zinc-700 flex items-center justify-center text-[9px]">
-              <User className="w-2.5 h-2.5 text-zinc-300" />
-            </div>
-            <span>Pro User</span>
+            <Redo2 className="w-3.5 h-3.5" />
           </button>
 
-          {/* Prominent Teal/Cyan Export Button */}
           <button
-            onClick={() => setIsExportModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1 rounded-md bg-[#00e5cc] hover:bg-[#00cbb5] active:bg-[#00b3a0] text-black font-black text-xs shadow-md shadow-[#00e5cc]/20 transition-all transform active:scale-95"
-            title="Export Video / Publish (NVENC 4K / AVFoundation)"
+            type="button"
+            onClick={() => setExportOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#00e5cc] hover:bg-[#1ff2da] text-[#080b10] text-xs font-semibold shadow-[0_0_12px_rgba(0,229,204,0.25)] transition-colors"
           >
-            <Share2 className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Export</span>
+            <Download className="w-3.5 h-3.5" />
+            <span>Export MP4</span>
           </button>
         </div>
       </header>
 
-      {/* Top Main Workspace: [Left Library] [Splitter] [Center Monitor] [Splitter] [Right Inspector] */}
-      <div className="flex flex-1 overflow-hidden min-h-0 bg-[#090b10]">
-        {/* Panel 1: CapCut Left Feature Hub */}
-        <div
-          style={{ width: `${leftWidth}px` }}
-          className="flex flex-col bg-[#12141c] shrink-0 min-w-[260px] max-w-[700px] overflow-hidden"
+      {/* Main Middle Row: Left Panel | Monitor | Right Panel */}
+      <div className="flex-1 min-h-0 flex overflow-hidden">
+        {/* Left Panel */}
+        <aside
+          className="shrink-0 flex flex-col bg-[#10131c] border-r border-[#1d2230] overflow-hidden"
+          style={{ width: leftWidth }}
         >
-          {/* CapCut Left Tab Switcher (Full 11 Tabs) */}
-          <div className="flex items-center overflow-x-auto border-b border-[#1e2230] bg-[#141722] text-[11px] px-1 scrollbar-none shrink-0">
-            <button
-              onClick={() => setLeftTab('media-pool')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'media-pool'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <FolderOpen className="w-3.5 h-3.5" />
-              <span>Media</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('stock-media')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'stock-media'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Video className="w-3.5 h-3.5" />
-              <span>Stock</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('audio')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'audio'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Volume2 className="w-3.5 h-3.5" />
-              <span>Audio</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('transcript')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'transcript'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Type className="w-3.5 h-3.5" />
-              <span>Text</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('transitions')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'transitions'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Wand2 className="w-3.5 h-3.5" />
-              <span>Transitions</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('effects')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'effects'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Effects</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('filters')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'filters'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Palette className="w-3.5 h-3.5" />
-              <span>Filters</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('stickers')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'stickers'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Smile className="w-3.5 h-3.5" />
-              <span>Stickers</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('templates')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'templates'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Templates</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('stage')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'stage'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Film className="w-3.5 h-3.5" />
-              <span>Stage 2.5D</span>
-            </button>
-            <button
-              onClick={() => setLeftTab('ai-hub')}
-              className={`px-2.5 py-2 flex items-center gap-1 font-medium whitespace-nowrap transition-all ${
-                leftTab === 'ai-hub'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] font-bold bg-[#12141c]'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Cpu className="w-3.5 h-3.5" />
-              <span>AI Hub</span>
-            </button>
+          <div className="h-9 shrink-0 grid grid-cols-4 border-b border-[#1d2230] bg-[#0e1119]">
+            {(
+              [
+                { id: 'media', label: 'Media', icon: Film },
+                { id: 'ai', label: 'AI Studio', icon: Sparkles },
+                { id: 'captions', label: 'Captions', icon: Captions },
+                { id: 'projects', label: 'Projects', icon: FolderKanban },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const active = leftTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setLeftTab(tab.id)}
+                  className={`flex items-center justify-center gap-1 text-[11px] font-medium border-b-2 transition-colors ${
+                    active
+                      ? 'border-[#00e5cc] text-[#00e5cc] bg-[#141825]'
+                      : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Left Panel Body with independent sleek scrollbar */}
-          <div className="flex-1 overflow-y-auto capcut-scroll min-h-0 bg-[#12141c]">
-            {leftTab === 'effects' ||
-            leftTab === 'transitions' ||
-            leftTab === 'filters' ||
-            leftTab === 'stickers' ||
-            leftTab === 'templates' ? (
-              <EffectsPanel />
-            ) : leftTab === 'stock-media' ? (
-              <StockMediaPanel />
-            ) : leftTab === 'ai-hub' ? (
-              <AutonomousProductionHubPanel />
-            ) : leftTab === 'stage' ? (
-              <StagePlaybookPanel />
-            ) : leftTab === 'transcript' ? (
-              <TranscriptEditorPanel />
-            ) : (
-              <MediaPoolPanel />
-            )}
+          <div className="flex-1 min-h-0 overflow-hidden">
+            {leftTab === 'media' && <MediaPoolPanel />}
+            {leftTab === 'ai' && <AiAssistantPanel />}
+            {leftTab === 'captions' && <CaptionsPanel />}
+            {leftTab === 'projects' && <ProjectsPanel />}
           </div>
-        </div>
+        </aside>
 
-        {/* Resizable Splitter 1: Between Left Library and Center Monitor */}
         <ResizableSplitter
           direction="horizontal"
-          onResize={(delta) => {
-            setLeftWidth((w) => Math.min(700, Math.max(260, w + delta)));
-          }}
-          onReset={() => setLeftWidth(DEFAULT_LAYOUTS[layoutMode].left)}
+          onResize={handleResizeLeft}
+          onReset={() => setLeftWidth(DEFAULT_LEFT_WIDTH)}
         />
 
-        {/* Panel 2: Center Program Monitor (Player) */}
-        <div className="flex-1 flex flex-col overflow-hidden min-w-[320px] bg-[#090b10]">
+        {/* Center Program Monitor */}
+        <main className="flex-1 min-w-0 min-h-0 overflow-hidden">
           <ProgramMonitor />
-        </div>
+        </main>
 
-        {/* Resizable Splitter 2: Between Center Monitor and Right Inspector */}
         <ResizableSplitter
           direction="horizontal"
-          onResize={(delta) => {
-            setRightWidth((w) => Math.min(650, Math.max(260, w - delta)));
-          }}
-          onReset={() => setRightWidth(DEFAULT_LAYOUTS[layoutMode].right)}
+          onResize={handleResizeRight}
+          onReset={() => setRightWidth(DEFAULT_RIGHT_WIDTH)}
         />
 
-        {/* Panel 4: Right Inspector / Color Wheels / Project Hub */}
-        <div
-          style={{ width: `${rightWidth}px` }}
-          className="flex flex-col bg-[#12141c] shrink-0 min-w-[260px] max-w-[650px] overflow-hidden"
+        {/* Right Panel: Inspector & Color */}
+        <aside
+          className="shrink-0 flex flex-col bg-[#10131c] border-l border-[#1d2230] overflow-hidden"
+          style={{ width: rightWidth }}
         >
-          {/* Tab Switcher */}
-          <div className="flex border-b border-[#1e2230] bg-[#141722] text-xs shrink-0">
+          <div className="h-9 shrink-0 grid grid-cols-2 border-b border-[#1d2230] bg-[#0e1119]">
             <button
+              type="button"
               onClick={() => setRightTab('inspector')}
-              className={`flex-1 py-2 flex items-center justify-center gap-1.5 font-medium transition-colors ${
+              className={`flex items-center justify-center gap-1.5 text-[11px] font-medium border-b-2 transition-colors ${
                 rightTab === 'inspector'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] bg-[#12141c] font-bold'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[#00e5cc] text-[#00e5cc] bg-[#141825]'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <Sliders className="w-3.5 h-3.5" />
               <span>Inspector</span>
             </button>
+
             <button
+              type="button"
               onClick={() => setRightTab('color')}
-              className={`flex-1 py-2 flex items-center justify-center gap-1.5 font-medium transition-colors ${
+              className={`flex items-center justify-center gap-1.5 text-[11px] font-medium border-b-2 transition-colors ${
                 rightTab === 'color'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] bg-[#12141c] font-bold'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[#00e5cc] text-[#00e5cc] bg-[#141825]'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <Palette className="w-3.5 h-3.5" />
-              <span>Color Wheels</span>
-            </button>
-            <button
-              onClick={() => setRightTab('production-hub')}
-              className={`flex-1 py-2 flex items-center justify-center gap-1.5 font-medium transition-colors ${
-                rightTab === 'production-hub'
-                  ? 'border-b-2 border-[#00e5cc] text-[#00e5cc] bg-[#12141c] font-bold'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>OTIO / Project</span>
+              <span>Color</span>
             </button>
           </div>
 
-          {/* Right Panel Body with independent sleek scrollbar */}
-          <div className="flex-1 overflow-y-auto capcut-scroll min-h-0 bg-[#12141c]">
-            {rightTab === 'inspector' ? (
-              <ClipInspector />
-            ) : rightTab === 'color' ? (
-              <ColorGradingPanel />
-            ) : (
-              <AutonomousProductionHubPanel />
-            )}
+          <div className="flex-1 min-h-0 overflow-hidden">
+            {rightTab === 'inspector' ? <ClipInspector /> : <ColorGradingPanel />}
           </div>
-        </div>
+        </aside>
       </div>
 
-      {/* Resizable Splitter 3: Between Top Workspace and Bottom Timeline Area */}
       <ResizableSplitter
         direction="vertical"
-        onResize={(delta) => {
-          setTimelineHeight((h) => Math.min(650, Math.max(180, h - delta)));
-        }}
-        onReset={() => setTimelineHeight(DEFAULT_LAYOUTS[layoutMode].timeline)}
+        onResize={handleResizeTimeline}
+        onReset={() => setTimelineHeight(DEFAULT_TIMELINE_HEIGHT)}
       />
 
-      {/* Bottom Master Panel: Multi-Track Timeline (Panel 3) */}
-      <div
-        style={{ height: `${timelineHeight}px` }}
-        className="shrink-0 flex flex-col bg-[#0f1118] border-t border-[#1e2230] min-h-[180px] overflow-hidden relative"
-      >
-        {/* Full-size Multi-Track Timeline */}
-        <div className="flex-1 min-h-0 overflow-hidden">
-          <MultiTrackTimeline />
-        </div>
+      {/* Bottom Multi-Track Timeline */}
+      <section className="shrink-0 border-t border-[#1d2230] overflow-hidden" style={{ height: timelineHeight }}>
+        <MultiTrackTimeline />
+      </section>
 
-        {/* 50 Stacked Cards Filmstrip Carousel Asset Deck */}
-        <StackedCardsAssetDeck />
-
-        {/* Sleek Bottom Workstation Status Bar & AI Director Drawer Toggle */}
-        <footer className="h-6 bg-[#0c0e14] border-t border-[#181b26] flex items-center justify-between px-3 shrink-0 text-[11px] text-zinc-400 select-none">
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1 font-mono text-[10px] text-zinc-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span>Project Ready</span>
-            </span>
-            <span className="text-zinc-700">•</span>
-            <span className="text-[10px] text-zinc-400">
-              Tracks: {project.tracks.length} • Clips: {project.tracks.reduce((acc: number, t) => acc + t.clips.length, 0)}
-            </span>
-            <span className="text-zinc-700">•</span>
-            <span className="text-[10px] text-zinc-500 hidden md:inline">
-              Drag edges to resize panes • Double-click splitter to reset
-            </span>
-          </div>
-
-          {/* AI Director HUD Drawer Toggle Pill */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsAiHudOpen((prev) => !prev)}
-              className={`flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono border transition-all ${
-                isAiHudOpen
-                  ? 'bg-cyan-950/80 text-cyan-300 border-cyan-500/50 shadow-[0_0_8px_rgba(0,229,204,0.25)]'
-                  : 'bg-[#161a26] hover:bg-[#1e2334] text-zinc-400 hover:text-cyan-300 border-[#272d40]'
-              }`}
-              title="Toggle AI Director Autonomous Prompt & Critic HUD"
-            >
-              <Bot className="w-3 h-3 text-[#00e5cc]" />
-              <span className="font-semibold">AI Director HUD</span>
-              {autonomousMode === 'running-autonomous' && (
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              )}
-              {isAiHudOpen ? (
-                <ChevronDown className="w-3 h-3 text-cyan-400" />
-              ) : (
-                <ChevronUp className="w-3 h-3 text-zinc-400" />
-              )}
-            </button>
-          </div>
-        </footer>
-
-        {/* Collapsible AI Director HUD Drawer (Opens without squashing timeline full-time) */}
-        {isAiHudOpen && (
-          <div className="absolute bottom-6 left-0 right-0 h-44 bg-[#0d0f17]/98 backdrop-blur-md border-t border-[#00e5cc]/30 shadow-2xl z-30 flex flex-col animate-in slide-in-from-bottom duration-150">
-            <div className="h-6 bg-[#141724] border-b border-[#22273b] px-3 flex items-center justify-between text-[10px] text-zinc-300">
-              <span className="font-bold flex items-center gap-1.5 text-cyan-300 font-mono">
-                <Bot className="w-3 h-3" />
-                <span>AI DIRECTOR LIVE CONSOLE & VLM CRITIC TELEMETRY</span>
-              </span>
-              <button
-                onClick={() => setIsAiHudOpen(false)}
-                className="text-zinc-400 hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-800 transition"
-                title="Collapse HUD"
-              >
-                ✕ Close
-              </button>
-            </div>
-            <div className="flex-1 overflow-hidden">
-              <AgentHudConsole
-                onTriggerAutonomousJob={triggerAutonomousJob}
-                isSocketConnected={isConnected}
-                onOpenExternalAgentModal={() => setIsAgentConnectModalOpen(true)}
-                activeExternalAgent={activeExternalAgent}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 4K NVENC Hardware Export & YouTube Publish Modal */}
-      <ExportPublishModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-      />
-
-      {/* External Agent Hub & MCP Connection Modal */}
-      <ExternalAgentConnectModal
-        isOpen={isAgentConnectModalOpen}
-        onClose={() => setIsAgentConnectModalOpen(false)}
-        activeExternalAgent={activeExternalAgent}
-      />
+      <ExportPublishModal isOpen={exportOpen} onClose={() => setExportOpen(false)} />
     </div>
   );
 };

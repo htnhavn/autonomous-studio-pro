@@ -1,356 +1,418 @@
-/**
- * @file ExportPublishModal.tsx
- * @description 4K NVENC Hardware Render & YouTube Auto-Publisher Modal.
- * Allows user to:
- *   1. Select NVENC / Hardware Acceleration Codecs (H.264, HEVC, AV1, ProRes).
- *   2. Select Export Presets (4K 60fps, 1080p 60fps, 9:16 Shorts).
- *   3. Preview 3 AI-generated high-CTR thumbnails and SEO Chapters.
- *   4. Render locally via Rust NVENC pipeline or publish automatically to YouTube Studio.
- */
-
-import React, { useState } from 'react';
-import { useStudioStore } from '../../store/useStudioStore';
-import { renderNativeStageMp4Universal } from '../../utils/nativeDesktopBridge';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  X,
-  Cpu,
-  Video,
-  Youtube,
-  Sparkles,
-  Download,
-  Share2,
+  AlertCircle,
   CheckCircle2,
-  Loader2,
+  Download,
   Film,
-  FileText,
+  Loader2,
+  X,
+  XCircle,
 } from 'lucide-react';
+import { resolveSidecarUrl, sidecarClient } from '../../api/sidecarClient';
+import { computeDocumentDuration } from '../../store/trimMath';
+import { useStudioStore } from '../../store/useStudioStore';
+import type { RenderJob, RenderPreset } from '../../types/studio';
 
 export interface ExportPublishModalProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
 }
 
-export const ExportPublishModal: React.FC<ExportPublishModalProps> = ({ isOpen, onClose }) => {
-  const project = useStudioStore((s) => s.project);
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
 
-  const isMac =
-    typeof navigator !== 'undefined' &&
-    (navigator.platform?.toLowerCase().includes('mac') ||
-      navigator.userAgent?.toLowerCase().includes('mac'));
+export const ExportPublishModal: React.FC<ExportPublishModalProps> = ({
+  isOpen,
+  onClose,
+}) => {
+  const document = useStudioStore((s) => s.document);
+  const sidecarOnline = useStudioStore((s) => s.sidecarOnline);
+  const executeCommand = useStudioStore((s) => s.executeCommand);
 
-  const [codec, setCodec] = useState<string>(isMac ? 'h264_videotoolbox' : 'h264_nvenc');
-  const [resolution, setResolution] = useState<string>('4k');
-  const [fps, setFps] = useState<number>(60);
-  const [bitrateMbps, setBitrateMbps] = useState<number>(45);
-  const [selectedThumbnail, setSelectedThumbnail] = useState<number>(0);
-  const [autoPublishYouTube, setAutoPublishYouTube] = useState<boolean>(true);
-  const [isExporting, setIsExporting] = useState<boolean>(false);
-  const [exportProgress, setExportProgress] = useState<number>(0);
-  const [exportFinished, setExportFinished] = useState<boolean>(false);
-  const [exportedFilePath, setExportedFilePath] = useState<string>('');
+  const [outputName, setOutputName] = useState(document.projectName || 'export');
+  const [preset, setPreset] = useState<RenderPreset>('1080p_mp4_h264');
+  const [fps, setFps] = useState<24 | 30 | 60>(30);
+  const [crf, setCrf] = useState<15 | 18 | 23>(18);
+  const [burnCaptions, setBurnCaptions] = useState(true);
 
-  if (!isOpen) return null;
+  const [job, setJob] = useState<RenderJob | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const thumbnails = [
-    {
-      id: 0,
-      title: 'High CTR: Dramatic Stickman + Chart Crash',
-      badge: '9.8 VLM Score',
-      bgGradient: 'from-amber-600 via-rose-700 to-black',
-      tagline: 'CÚ SỤP ĐỔ LỚN NHẤT 2026?!',
-    },
-    {
-      id: 1,
-      title: 'Cosmic Mystery: Black Hole + 3D Text',
-      badge: '9.5 VLM Score',
-      bgGradient: 'from-indigo-600 via-purple-800 to-black',
-      tagline: 'SỰ THẬT VỀ HỐ ĐEN CHƯA TỪNG BIẾT',
-    },
-    {
-      id: 2,
-      title: 'Minimalist Clean: Casually Explained Style',
-      badge: '9.2 VLM Score',
-      bgGradient: 'from-emerald-700 via-teal-900 to-black',
-      tagline: 'TẠI SAO BẠN NGHÈO?',
-    },
-  ];
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const chapters = [
-    { time: '00:00', title: 'Hook mở đầu & Cú sốc thị trường' },
-    { time: '00:04', title: 'Tại sao mô hình cũ lại sụp đổ?' },
-    { time: '00:15', title: 'Bằng chứng số liệu & Đồ thị cung cầu' },
-    { time: '00:32', title: 'Kỷ nguyên mới & Bài học tương lai' },
-  ];
+  useEffect(() => {
+    if (isOpen) {
+      setOutputName(document.projectName || 'export');
+    }
+  }, [isOpen, document.projectName]);
 
-  const handleStartExport = async () => {
-    setIsExporting(true);
-    setExportProgress(15);
-    setExportFinished(false);
-
-    try {
-      const stageTrack = project.tracks.find((t) => t.kind === 'stage-puppet');
-      const stageClips = stageTrack?.clips || [];
-      const script = stageClips
-        .map((c) => c.stageScene?.actors[0]?.speechBubbleText || c.name)
-        .join('. ') || 'Autonomous Studio Master Video Production.';
-      const genre = stageClips[0]?.stageScene?.genreKit || 'economics-stickman';
-      const durationSec = stageClips.reduce(
-        (acc, c) => acc + (c.timelineRange.duration.value / c.timelineRange.duration.rate),
-        0
-      ) || 6.0;
-
-      setExportProgress(45);
-      const targetOutput = `/tmp/autonomous_studio_export_${Date.now()}.mp4`;
-
-      const result = await renderNativeStageMp4Universal(
-        genre,
-        script,
-        durationSec,
-        targetOutput,
-        { codec, resolution, fps, bitrateMbps }
-      );
-
-      if (!result.success) {
-        throw new Error(result.outputLogs || 'Export render failed');
-      }
-
-      setExportProgress(100);
-      setIsExporting(false);
-      setExportFinished(true);
-      setExportedFilePath(result.outputPath);
-    } catch (err: any) {
-      setExportProgress(0);
-      setIsExporting(false);
-      setExportFinished(false);
-      alert(`Xuất bản thất bại: ${err?.message || err}`);
+  const stopPolling = () => {
+    if (pollTimerRef.current) {
+      clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
     }
   };
 
+  useEffect(() => {
+    return () => {
+      stopPolling();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!job || (job.status !== 'queued' && job.status !== 'running')) {
+      stopPolling();
+      return;
+    }
+
+    stopPolling();
+    pollTimerRef.current = setInterval(() => {
+      void sidecarClient
+        .getRenderJob(job.jobId)
+        .then((updated) => {
+          setJob(updated);
+          if (
+            updated.status === 'completed' ||
+            updated.status === 'failed' ||
+            updated.status === 'cancelled'
+          ) {
+            stopPolling();
+          }
+        })
+        .catch((err) => {
+          setErrorMsg(err instanceof Error ? err.message : 'Failed to poll render job');
+          stopPolling();
+        });
+    }, 500);
+
+    return () => stopPolling();
+  }, [job?.jobId, job?.status]);
+
+  const timelineDuration = useMemo(() => computeDocumentDuration(document), [document]);
+  const isTimelineEmpty =
+    document.clips.length === 0 && document.captions.length === 0;
+  const isJobActive = job?.status === 'queued' || job?.status === 'running';
+
+  if (!isOpen) return null;
+
+  const handleStartExport = async () => {
+    if (isTimelineEmpty || !sidecarOnline || isJobActive) return;
+    setIsStarting(true);
+    setErrorMsg(null);
+    setJob(null);
+
+    try {
+      const created = await sidecarClient.createRenderJob({
+        snapshot: document,
+        preset,
+        fps,
+        crf,
+        burnCaptions,
+        outputName: outputName.trim() || undefined,
+      });
+      setJob(created);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to start FFmpeg render job');
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
+  const handleCancelJob = async () => {
+    if (!job) return;
+    setIsCancelling(true);
+    try {
+      const updated = await sidecarClient.cancelRenderJob(job.jobId);
+      setJob(updated);
+      stopPolling();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to cancel render job');
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  const progressPct = job ? Math.max(0, Math.min(100, Math.round(job.progress * 100))) : 0;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 text-xs text-zinc-300 font-sans select-none">
-      <div className="w-full max-w-3xl bg-[#12151e] border border-zinc-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+      <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#272c3d] bg-[#141721] text-zinc-200 shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-800 bg-[#161a26]">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-red-600/20 text-red-400 border border-red-500/30">
-              <Youtube className="w-4 h-4" />
-            </div>
+        <div className="flex items-center justify-between border-b border-[#272c3d] bg-[#1a1e2b] px-5 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <Film className="h-5 w-5 text-[#00e5cc]" />
             <div>
-              <h2 className="font-bold text-sm text-zinc-100">Xuất Bản Video 4K & YouTube Studio</h2>
-              <p className="text-[10px] text-zinc-500 font-mono">
-                {isMac ? 'APPLE VIDEOTOOLBOX / METAL ACCELERATED • 0-LOSS RENDER' : 'GPU NVENC ACCELERATED • 0-LOSS RENDER'}
+              <h2 className="text-sm font-semibold text-zinc-100">Export Video (FFmpeg)</h2>
+              <p className="text-[11px] text-zinc-400">
+                {document.clips.length} clip(s) • {document.captions.length} caption(s) •{' '}
+                {timelineDuration.toFixed(2)}s total
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-[#252a3b] hover:text-white"
+            aria-label="Close export modal"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          {/* Section 1: Hardware Codec & Quality */}
-          <div className="space-y-2">
-            <span className="font-semibold text-zinc-100 flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5 text-blue-400" /> {isMac ? 'Cấu Hình Render Apple VideoToolbox / Metal' : 'Cấu Hình Render GPU NVENC'}
-            </span>
-            <div className="grid grid-cols-4 gap-2">
-              {(isMac
-                ? [
-                    { id: 'h264_videotoolbox', label: 'Apple VideoToolbox H.264', sub: 'Tăng tốc phần cứng Mac (Metal)' },
-                    { id: 'hevc_videotoolbox', label: 'Apple VideoToolbox HEVC', sub: 'H.265 tối ưu dung lượng' },
-                    { id: 'prores', label: 'Apple ProRes 422 HQ', sub: 'Master điện ảnh nguyên bản' },
-                    { id: 'libx264', label: 'H.264 Universal CPU', sub: 'Tương thích 100% mọi nền tảng' },
-                  ]
-                : [
-                    { id: 'h264_nvenc', label: 'NVIDIA NVENC H.264', sub: 'Tương thích tối đa' },
-                    { id: 'hevc_nvenc', label: 'NVIDIA HEVC (H.265)', sub: 'File nhẹ hơn 40%' },
-                    { id: 'av1_nvenc', label: 'NVIDIA NVENC AV1', sub: 'Chuẩn YouTube mới' },
-                    { id: 'prores', label: 'Apple ProRes 422 HQ', sub: 'Chất lượng Master' },
-                  ]
-              ).map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => setCodec(c.id)}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
-                    codec === c.id
-                      ? 'bg-blue-600/20 border-blue-500 text-blue-200 shadow-md'
-                      : 'bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="font-semibold text-[11px] truncate">{c.label}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{c.sub}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Section 2: Resolution & Frame Rate */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="font-semibold text-zinc-100 flex items-center gap-1.5">
-                <Video className="w-3.5 h-3.5 text-emerald-400" /> Độ Phân Giải & Định Dạng
-              </label>
-              <select
-                value={resolution}
-                onChange={(e) => setResolution(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-xs text-zinc-200 focus:outline-none focus:border-blue-500"
-              >
-                <option value="4k">4K Ultra HD (3840 x 2160) - 16:9 YouTube Standard</option>
-                <option value="1080p">Full HD (1920 x 1080) - 16:9 Standard</option>
-                <option value="shorts">9:16 Shorts / TikTok / Reels (1080 x 1920)</option>
-                <option value="square">1:1 Square Instagram (1080 x 1080)</option>
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="font-semibold text-zinc-100 flex items-center gap-1.5">
-                <Film className="w-3.5 h-3.5 text-purple-400" /> Tốc Độ Khung Hình (FPS)
-              </label>
-              <select
-                value={fps}
-                onChange={(e) => setFps(Number(e.target.value))}
-                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-xs text-zinc-200 focus:outline-none focus:border-blue-500"
-              >
-                <option value={60}>60 FPS (Mượt mà chuẩn điện ảnh)</option>
-                <option value={30}>30 FPS (Chuẩn video thông thường)</option>
-                <option value={24}>24 FPS (Cinematic Film 24p)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Section 3: AI Thumbnail Studio */}
-          <div className="space-y-2 border-t border-zinc-800 pt-3">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-zinc-100 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Chọn 1 Trong 3 Thumbnail AI Dự Đoán CTR Cao
+        {/* Body */}
+        <div className="capcut-scroll flex-1 space-y-4 p-5">
+          {!sidecarOnline && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-300">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                FFmpeg Sidecar is offline (:8765). Start the sidecar service to render MP4 output.
               </span>
-              <span className="text-[10px] text-amber-400 font-mono">VLM OPTIMIZED</span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              {thumbnails.map((t) => (
-                <div
-                  key={t.id}
-                  onClick={() => setSelectedThumbnail(t.id)}
-                  className={`cursor-pointer rounded-xl border p-2 flex flex-col justify-between transition-all ${
-                    selectedThumbnail === t.id
-                      ? 'border-amber-400 shadow-lg shadow-amber-500/20 bg-zinc-950 ring-2 ring-amber-400/30'
-                      : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700'
-                  }`}
-                >
-                  <div
-                    className={`aspect-video rounded-lg bg-gradient-to-tr ${t.bgGradient} p-2 flex flex-col items-center justify-center text-center relative overflow-hidden`}
-                  >
-                    <div className="text-[10px] font-black text-white tracking-wider uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                      {t.tagline}
-                    </div>
-                    <span className="absolute top-1 right-1 bg-black/60 text-amber-300 text-[8px] font-mono px-1 rounded">
-                      {t.badge}
-                    </span>
-                  </div>
-                  <div className="mt-2 text-[10px] font-medium text-zinc-300 truncate">
-                    {t.title}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Section 4: SEO Chapters & YouTube Metadata */}
-          <div className="space-y-2 border-t border-zinc-800 pt-3">
-            <span className="font-semibold text-zinc-100 flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-cyan-400" /> Tự Động Tạo SEO Chapters
-            </span>
-            <div className="bg-zinc-950 rounded-xl p-3 border border-zinc-800 space-y-1.5 font-mono text-[11px]">
-              {chapters.map((ch, idx) => (
-                <div key={idx} className="flex items-center gap-3 text-zinc-300">
-                  <span className="text-blue-400 font-bold">{ch.time}</span>
-                  <span>{ch.title}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Export Progress Bar */}
-          {isExporting && (
-            <div className="space-y-1 bg-zinc-950 p-3 rounded-xl border border-blue-500/40">
-              <div className="flex items-center justify-between text-zinc-200">
-                <span className="flex items-center gap-2 font-semibold">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400" />
-                  Đang Render NVENC 4K 60fps...
-                </span>
-                <span className="font-mono text-blue-400 font-bold">{exportProgress}%</span>
-              </div>
-              <div className="w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-blue-500 to-indigo-500 h-full transition-all duration-300"
-                  style={{ width: `${exportProgress}%` }}
-                />
-              </div>
             </div>
           )}
 
-          {exportFinished && (
-            <div className="bg-emerald-950/40 border border-emerald-500/60 rounded-xl p-3 flex items-center justify-between gap-3 text-emerald-300">
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                <div>
-                  <div className="font-bold">Render & Xuất Bản Thành Công!</div>
-                  <div className="text-[10px] text-emerald-400/80">
-                    File đã được tạo tại: <span className="font-mono text-zinc-200">{exportedFilePath || 'exports/project_4k_master.mp4'}</span>
-                  </div>
-                </div>
+          {isTimelineEmpty && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-300">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>Timeline is empty. Add at least one clip or caption before exporting.</span>
+            </div>
+          )}
+
+          {errorMsg && (
+            <div className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-300">
+              <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span className="break-words">{errorMsg}</span>
+            </div>
+          )}
+
+          {/* Render Settings */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="block sm:col-span-2">
+              <span className="mb-1 block text-[11px] font-medium text-zinc-400">
+                Output Filename
+              </span>
+              <input
+                type="text"
+                value={outputName}
+                onChange={(e) => setOutputName(e.target.value)}
+                disabled={isJobActive}
+                placeholder="my-video"
+                className="w-full rounded-lg border border-[#272c3d] bg-[#0d0f14] px-3 py-2 text-xs text-zinc-100 focus:border-[#3b82f6] focus:outline-none disabled:opacity-50"
+              />
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-zinc-400">
+                Resolution Preset
+              </span>
+              <select
+                value={preset}
+                onChange={(e) => setPreset(e.target.value as RenderPreset)}
+                disabled={isJobActive}
+                className="w-full rounded-lg border border-[#272c3d] bg-[#0d0f14] px-3 py-2 text-xs text-zinc-100 focus:border-[#3b82f6] focus:outline-none disabled:opacity-50"
+              >
+                <option value="1080p_mp4_h264">1080p MP4 (H.264)</option>
+                <option value="720p_mp4_h264">720p MP4 (H.264)</option>
+                <option value="vertical_1080x1920">Vertical 1080×1920 (9:16)</option>
+                <option value="custom">Custom (Project Canvas)</option>
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-zinc-400">
+                Frame Rate (FPS)
+              </span>
+              <select
+                value={fps}
+                onChange={(e) => setFps(Number(e.target.value) as 24 | 30 | 60)}
+                disabled={isJobActive}
+                className="w-full rounded-lg border border-[#272c3d] bg-[#0d0f14] px-3 py-2 text-xs text-zinc-100 focus:border-[#3b82f6] focus:outline-none disabled:opacity-50"
+              >
+                <option value={24}>24 fps (Cinema)</option>
+                <option value={30}>30 fps (Standard)</option>
+                <option value={60}>60 fps (Smooth)</option>
+              </select>
+            </label>
+
+            <label className="block sm:col-span-2">
+              <span className="mb-1 block text-[11px] font-medium text-zinc-400">
+                Quality (CRF)
+              </span>
+              <select
+                value={crf}
+                onChange={(e) => setCrf(Number(e.target.value) as 15 | 18 | 23)}
+                disabled={isJobActive}
+                className="w-full rounded-lg border border-[#272c3d] bg-[#0d0f14] px-3 py-2 text-xs text-zinc-100 focus:border-[#3b82f6] focus:outline-none disabled:opacity-50"
+              >
+                <option value={15}>CRF 15 • High Quality</option>
+                <option value={18}>CRF 18 • Standard</option>
+                <option value={23}>CRF 23 • Compact File</option>
+              </select>
+            </label>
+          </div>
+
+          {/* Toggles */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#272c3d] bg-[#0d0f14] px-3 py-2.5 text-xs">
+              <span className="text-zinc-200">Burn Captions</span>
+              <input
+                type="checkbox"
+                checked={burnCaptions}
+                disabled={isJobActive}
+                onChange={(e) => setBurnCaptions(e.target.checked)}
+                className="h-4 w-4 accent-[#00e5cc]"
+              />
+            </label>
+
+            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#272c3d] bg-[#0d0f14] px-3 py-2.5 text-xs">
+              <span className="text-zinc-200">Audio Auto-Ducking</span>
+              <input
+                type="checkbox"
+                checked={document.audioMix.autoDucking}
+                disabled={isJobActive}
+                onChange={(e) =>
+                  executeCommand(
+                    {
+                      type: 'SET_AUDIO_MIX',
+                      audioMix: { autoDucking: e.target.checked },
+                    },
+                    { label: 'Toggle Auto-Ducking' }
+                  )
+                }
+                className="h-4 w-4 accent-[#00e5cc]"
+              />
+            </label>
+          </div>
+
+          {/* Render Job Progress / Result */}
+          {job && (
+            <div className="rounded-lg border border-[#272c3d] bg-[#0d0f14] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-zinc-200">
+                  Render Status:{' '}
+                  <span className="uppercase text-[#00e5cc]">{job.status}</span>
+                </span>
+                <span className="font-mono text-[11px] text-zinc-400">
+                  {job.currentTimeSec.toFixed(1)}s / {job.totalDurationSec.toFixed(1)}s ({progressPct}
+                  %)
+                </span>
               </div>
-              {exportedFilePath && (
+
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#1a1e2b]">
+                <div
+                  className={`h-full transition-all duration-200 ${
+                    job.status === 'failed'
+                      ? 'bg-rose-500'
+                      : job.status === 'cancelled'
+                        ? 'bg-amber-500'
+                        : 'bg-[#00e5cc]'
+                  }`}
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+
+              {job.error && (
+                <div className="rounded border border-rose-500/40 bg-rose-500/10 p-2 text-[11px] text-rose-300">
+                  {job.error}
+                </div>
+              )}
+
+              {job.status === 'completed' && job.qcReport && (
+                <div className="space-y-2 rounded border border-emerald-500/30 bg-emerald-500/5 p-3 text-[11px]">
+                  <div className="flex items-center gap-1.5 font-semibold text-emerald-300">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Technical QC Report</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-zinc-300">
+                    <div>Video: {job.qcReport.videoCodec ?? 'none'}</div>
+                    <div>Audio: {job.qcReport.audioCodec ?? 'none'}</div>
+                    <div>
+                      Resolution: {job.qcReport.width}×{job.qcReport.height}
+                    </div>
+                    <div>Duration: {job.qcReport.durationSec.toFixed(2)}s</div>
+                    <div>Size: {formatBytes(job.qcReport.fileSizeBytes)}</div>
+                    <div>
+                      Mean Vol:{' '}
+                      {job.qcReport.meanVolumeDb !== null
+                        ? `${job.qcReport.meanVolumeDb.toFixed(1)} dB`
+                        : 'N/A'}
+                    </div>
+                  </div>
+
+                  {job.qcReport.warnings.length > 0 && (
+                    <div className="mt-1 space-y-1 text-amber-300">
+                      {job.qcReport.warnings.map((w, idx) => (
+                        <div key={idx}>• {w}</div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {job.status === 'completed' && job.outputUrl && (
                 <a
-                  href={`file://${exportedFilePath}`}
-                  download="project_master.mp4"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] shadow transition-colors"
+                  href={resolveSidecarUrl(job.outputUrl)}
+                  download
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
                 >
-                  <Download className="w-3.5 h-3.5" /> Tải Video Về Máy
+                  <Download className="h-4 w-4" />
+                  <span>Download MP4</span>
                 </a>
               )}
             </div>
           )}
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-800 bg-[#161a26]">
-          <label className="flex items-center gap-2 text-zinc-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={autoPublishYouTube}
-              onChange={(e) => setAutoPublishYouTube(e.target.checked)}
-              className="rounded bg-zinc-900 border-zinc-700 text-red-500 focus:ring-0"
-            />
-            <span className="flex items-center gap-1 font-medium">
-              <Youtube className="w-3.5 h-3.5 text-red-400" /> Tự động publish YouTube Studio
-            </span>
-          </label>
-
-          <div className="flex items-center gap-2">
+        {/* Footer */}
+        <div className="flex items-center justify-end gap-2.5 border-t border-[#272c3d] bg-[#1a1e2b] px-5 py-3">
+          {isJobActive && job ? (
             <button
+              type="button"
+              onClick={() => void handleCancelJob()}
+              disabled={isCancelling}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-xs font-medium text-rose-200 transition hover:bg-rose-500/25 disabled:opacity-50"
+            >
+              {isCancelling ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <XCircle className="h-3.5 w-3.5" />
+              )}
+              <span>Cancel Export</span>
+            </button>
+          ) : (
+            <button
+              type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium transition-colors"
+              className="rounded-lg border border-[#272c3d] bg-[#141721] px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-zinc-500 hover:text-white"
             >
-              Đóng
+              Close
             </button>
-            <button
-              onClick={handleStartExport}
-              disabled={isExporting}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 via-rose-600 to-pink-600 hover:from-red-500 hover:to-pink-500 text-white font-bold shadow-lg shadow-red-500/25 flex items-center gap-2 transition-all disabled:opacity-50"
-            >
-              <Download className="w-4 h-4" />
-              <span>Bắt Đầu Xuất 4K NVENC</span>
-            </button>
-          </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => void handleStartExport()}
+            disabled={!sidecarOnline || isTimelineEmpty || isStarting || isJobActive}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#3b82f6] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2563eb] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isStarting || isJobActive ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Rendering...</span>
+              </>
+            ) : (
+              <>
+                <Film className="h-3.5 w-3.5" />
+                <span>Start FFmpeg Export</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>
   );
 };
-

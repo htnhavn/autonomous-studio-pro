@@ -22,6 +22,14 @@ scripts/native_mp4_encoder_bin
 .env
 .env.local
 .kilo/
+.codewhale/
+.venv/
+**/.venv/
+.pytest_cache/
+**/.pytest_cache/
+graphify-out/
+services/ai-sidecar/data/
 cache/
+exports/*.mp4
 exports/test_clean_stage.mp4
 

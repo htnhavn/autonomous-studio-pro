@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "rm -rf /tmp/ai_video_test && npx tsc --outDir /tmp/ai_video_test --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck --noEmit false src/tests/storeAndTrim.test.ts && printf '{\"type\":\"commonjs\"}' > /tmp/ai_video_test/package.json && NODE_PATH=\"$(pwd)/node_modules\" node --test /tmp/ai_video_test/tests/storeAndTrim.test.js"
   },
   "dependencies": {
     "@lucide/lab": "^0.1.2",

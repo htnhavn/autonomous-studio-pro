@@ -99,3 +99,11 @@ Khi người dùng nói: *"Ê Agent, làm cho t một video về [Chủ đề]..
 4. **Bước 4 (Báo cáo):** Đặt Ghost Cursor về trạng thái `idle` với `--bubble "✅ VS Code Agent đã dựng xong bản Master!"`.
 
 
+<!-- GPI-POINTER-START -->
+## Global Project Intelligence (AI Video Editor)
+- **Project Vault:** `/Users/will/Global-Project-Intelligence/Projects/ai-video-editor` (`PROJECT-OVERVIEW.md`, `CURRENT-STATE.md`, `SYSTEM-ARCHITECTURE.md`)
+- **Graphify AST Graph:** `/Users/will/Documents/Codes/AI Video Editor/graphify-out/graph.json`
+- **Global Mandatory Protocol:** `/Users/will/Global-Project-Intelligence/AGENT-PROTOCOL.md`
+- **Before code changes:** Query Graphify (`gpi query ai-video-editor "<topic>"` / `graphify affected "<Symbol>"`) and read only relevant Obsidian docs.
+- **After code changes:** Run `gpi update "/Users/will/Documents/Codes/AI Video Editor"` (local AST only, no LLM cost) and update `CURRENT-STATE.md`.
+<!-- GPI-POINTER-END -->

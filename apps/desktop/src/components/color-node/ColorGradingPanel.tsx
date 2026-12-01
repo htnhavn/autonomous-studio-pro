@@ -1,233 +1,237 @@
 /**
  * @file ColorGradingPanel.tsx
- * @description DaVinci Resolve-style 3-Way Color Wheels (Lift, Gamma, Gain), RGB Curves,
- * 3D LUT (.cube) Loader, and AI Auto Color-Match engine.
+ * @description Transaction-wrapped Color Grading controls + real numeric presets
+ * synchronized identically between Canvas preview and FFmpeg eq + colorbalance.
  */
 
-import React from 'react';
+import React, { useCallback } from 'react';
+import { Palette, RotateCcw } from 'lucide-react';
 import { useStudioStore } from '../../store/useStudioStore';
-import { toSeconds } from '../../../../../packages/core-schema/src/rational-time';
-import { Palette, Sparkles, Sun, Eye, Sliders } from 'lucide-react';
+import { DEFAULT_COLOR_GRADE, type ColorGrade } from '../../types/studio';
+
+interface ColorPreset {
+  readonly name: string;
+  readonly grade: ColorGrade;
+}
+
+const COLOR_PRESETS: readonly ColorPreset[] = [
+  {
+    name: 'Natural',
+    grade: {
+      enabled: true,
+      brightness: 0.02,
+      contrast: 1.05,
+      saturation: 1.08,
+      gamma: 1.0,
+      temperature: 0.0,
+      tint: 0.0,
+    },
+  },
+  {
+    name: 'Cinematic Warm',
+    grade: {
+      enabled: true,
+      brightness: -0.02,
+      contrast: 1.18,
+      saturation: 1.12,
+      gamma: 0.95,
+      temperature: 0.28,
+      tint: 0.03,
+    },
+  },
+  {
+    name: 'Cool Tech',
+    grade: {
+      enabled: true,
+      brightness: 0.0,
+      contrast: 1.15,
+      saturation: 0.92,
+      gamma: 1.02,
+      temperature: -0.28,
+      tint: -0.05,
+    },
+  },
+  {
+    name: 'High Contrast B&W',
+    grade: {
+      enabled: true,
+      brightness: 0.02,
+      contrast: 1.45,
+      saturation: 0.0,
+      gamma: 0.92,
+      temperature: 0.0,
+      tint: 0.0,
+    },
+  },
+];
+
+interface SliderField {
+  readonly key: keyof Omit<ColorGrade, 'enabled'>;
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+}
+
+const SLIDER_FIELDS: readonly SliderField[] = [
+  { key: 'brightness', label: 'Brightness', min: -0.5, max: 0.5, step: 0.01 },
+  { key: 'contrast', label: 'Contrast', min: 0.2, max: 2.0, step: 0.01 },
+  { key: 'saturation', label: 'Saturation', min: 0.0, max: 2.5, step: 0.01 },
+  { key: 'gamma', label: 'Gamma', min: 0.3, max: 2.5, step: 0.01 },
+  { key: 'temperature', label: 'Temperature', min: -0.5, max: 0.5, step: 0.01 },
+  { key: 'tint', label: 'Tint', min: -0.5, max: 0.5, step: 0.01 },
+];
 
 export const ColorGradingPanel: React.FC = () => {
+  const document = useStudioStore((s) => s.document);
   const selectedClipIds = useStudioStore((s) => s.selectedClipIds);
-  const project = useStudioStore((s) => s.project);
-  const dispatchCommand = useStudioStore((s) => s.dispatchCommand);
 
-  const playheadTime = useStudioStore((s) => s.playheadTime);
-  const currentSec = toSeconds(playheadTime);
+  const executeCommand = useStudioStore((s) => s.executeCommand);
+  const beginTransaction = useStudioStore((s) => s.beginTransaction);
+  const commitTransaction = useStudioStore((s) => s.commitTransaction);
 
-  // Preference for target clip:
-  // 1. Specifically selected video/stage/image clip
-  // 2. Video or stage clip actively under playhead
-  // 3. First video or stage clip on timeline
-  // 4. Any selected clip
-  const videoAndStageClips = project.tracks
-    .filter((t) => t.kind === 'video' || t.kind === 'stage-puppet')
-    .flatMap((t) => t.clips);
+  const clip = document.clips.find((c) => c.id === selectedClipIds[0]) ?? null;
 
-  const selectedClip = project.tracks
-    .flatMap((t) => t.clips)
-    .find((c) => selectedClipIds.includes(c.id));
+  const startTx = useCallback(
+    (label: string) => () => {
+      beginTransaction(label);
+    },
+    [beginTransaction]
+  );
 
-  const clipUnderPlayhead = videoAndStageClips.find((c) => {
-    const start = toSeconds(c.timelineRange.startTime);
-    const end = start + toSeconds(c.timelineRange.duration);
-    return currentSec >= start && currentSec <= end;
-  });
+  const endTx = useCallback(
+    (label: string) => () => {
+      commitTransaction(label);
+    },
+    [commitTransaction]
+  );
 
-  const targetClip =
-    (selectedClip && selectedClip.kind !== 'caption')
-      ? selectedClip
-      : clipUnderPlayhead || videoAndStageClips[0] || selectedClip;
-
-  const colorGrade = targetClip?.colorGrade;
-
-  const handleUpdateParam = (param: string, value: number) => {
-    if (!targetClip) return;
-    dispatchCommand({
-      commandId: `cmd_grade_${Date.now()}`,
-      actor: { kind: 'user', id: 'user_local', displayName: 'User' },
-      timestampMs: Date.now(),
-      command: {
-        type: 'CLIP_SET_COLOR_GRADE',
-        clipId: targetClip.id,
-        colorGrade: {
-          [param]: { staticValue: value, keyframes: [] },
-        },
-      },
-    });
-  };
-
-  const handleApplyAiColorMatch = () => {
-    if (!targetClip) return;
-    // Dispatch AI Color Match command
-    dispatchCommand({
-      commandId: `cmd_aimatch_${Date.now()}`,
-      actor: { kind: 'agent', id: 'agent_vfx_01', role: 'vfx-motion', displayName: '✨ AI Colorist' },
-      timestampMs: Date.now(),
-      command: {
-        type: 'CLIP_SET_COLOR_GRADE',
-        clipId: targetClip.id,
-        colorGrade: {
-          temperature: { staticValue: 12, keyframes: [] },
-          contrast: { staticValue: 1.15, keyframes: [] },
-          saturation: { staticValue: 1.1, keyframes: [] },
-          lutIntensity: { staticValue: 0.85, keyframes: [] },
-        },
-      },
-    });
-  };
-
-  if (!targetClip) {
+  if (!clip || clip.kind === 'audio') {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-zinc-500 p-6 text-center text-xs">
-        <Palette className="w-8 h-8 mb-2 opacity-40" />
-        <p>Select a video or image clip on the timeline to open the Color Grading Studio.</p>
+      <div className="flex flex-col items-center justify-center h-full px-6 text-center text-zinc-400">
+        <Palette className="w-7 h-7 text-zinc-600 mb-2.5" />
+        <p className="text-xs font-medium text-zinc-300">
+          {clip ? 'Audio Clip Selected' : 'No Visual Clip Selected'}
+        </p>
+        <p className="text-[11px] text-zinc-500 mt-1">
+          Select a video or image clip on the timeline to adjust color grading.
+        </p>
       </div>
     );
   }
 
+  const grade = clip.colorGrade;
+
   return (
-    <div className="flex flex-col h-full bg-[#12151e] border-l border-[#272c3d] p-4 text-xs text-zinc-300 overflow-y-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-zinc-800 mb-4">
-        <div className="flex items-center gap-2">
-          <Palette className="w-4 h-4 text-amber-400" />
-          <span className="font-semibold text-zinc-100">Color Grading & 3D LUTs</span>
-        </div>
+    <div className="capcut-scroll h-full p-3 space-y-4 text-xs">
+      {/* Enable + Reset Header */}
+      <div className="flex items-center justify-between">
+        <label className="flex items-center gap-2 cursor-pointer text-zinc-200 font-medium">
+          <input
+            type="checkbox"
+            checked={grade.enabled}
+            onChange={(e) =>
+              executeCommand(
+                {
+                  type: 'UPDATE_CLIP',
+                  clipId: clip.id,
+                  patch: { colorGrade: { enabled: e.target.checked } },
+                },
+                { label: 'Toggle color grade' }
+              )
+            }
+            className="accent-[#00e5cc] rounded"
+          />
+          <span>Enable Color Grade</span>
+        </label>
+
         <button
-          onClick={handleApplyAiColorMatch}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-medium transition-colors"
-          title="Match color profile to hero A-Roll shot automatically"
+          type="button"
+          onClick={() =>
+            executeCommand(
+              {
+                type: 'UPDATE_CLIP',
+                clipId: clip.id,
+                patch: { colorGrade: DEFAULT_COLOR_GRADE },
+              },
+              { label: 'Reset color grade' }
+            )
+          }
+          className="flex items-center gap-1 px-2 py-1 rounded bg-[#181c28] hover:bg-[#23293a] border border-[#293044] text-[11px] text-zinc-300"
         >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>AI Auto-Match</span>
+          <RotateCcw className="w-3 h-3" />
+          <span>Reset Color</span>
         </button>
       </div>
 
-      {/* 1. DaVinci 3-Way Wheels (Lift, Gamma, Gain) */}
-      <div className="mb-6">
-        <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-          <Eye className="w-3.5 h-3.5 text-blue-400" />
-          3-Way Color Wheels
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          {/* Lift (Shadows) */}
-          <div className="flex flex-col items-center p-2 rounded bg-zinc-950/80 border border-zinc-800">
-            <div className="w-16 h-16 rounded-full border border-zinc-700 bg-gradient-to-tr from-blue-950 via-zinc-900 to-amber-950 relative flex items-center justify-center shadow-inner cursor-crosshair">
-              <div className="w-2.5 h-2.5 rounded-full bg-white shadow-md -translate-x-1 translate-y-1" />
+      {/* Numeric Sliders */}
+      <div className="space-y-3 pt-2 border-t border-[#1e2332]">
+        {SLIDER_FIELDS.map((field) => {
+          const val = grade[field.key];
+          return (
+            <div key={field.key} className="space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-zinc-400">{field.label}</span>
+                <span className="font-mono text-zinc-200">{val.toFixed(2)}</span>
+              </div>
+              <input
+                type="range"
+                min={field.min}
+                max={field.max}
+                step={field.step}
+                value={val}
+                onPointerDown={startTx(`Adjust ${field.label}`)}
+                onChange={(e) =>
+                  executeCommand(
+                    {
+                      type: 'UPDATE_CLIP',
+                      clipId: clip.id,
+                      patch: {
+                        colorGrade: {
+                          enabled: true,
+                          [field.key]: Number(e.target.value),
+                        },
+                      },
+                    },
+                    { recordHistory: false }
+                  )
+                }
+                onPointerUp={endTx(`Adjust ${field.label}`)}
+                onPointerCancel={endTx(`Adjust ${field.label}`)}
+                className="w-full"
+              />
             </div>
-            <span className="text-[10px] font-semibold mt-2 text-zinc-300">Lift (Shadows)</span>
-          </div>
-
-          {/* Gamma (Midtones) */}
-          <div className="flex flex-col items-center p-2 rounded bg-zinc-950/80 border border-zinc-800">
-            <div className="w-16 h-16 rounded-full border border-zinc-700 bg-gradient-to-tr from-purple-950 via-zinc-900 to-emerald-950 relative flex items-center justify-center shadow-inner cursor-crosshair">
-              <div className="w-2.5 h-2.5 rounded-full bg-white shadow-md" />
-            </div>
-            <span className="text-[10px] font-semibold mt-2 text-zinc-300">Gamma (Midtones)</span>
-          </div>
-
-          {/* Gain (Highlights) */}
-          <div className="flex flex-col items-center p-2 rounded bg-zinc-950/80 border border-zinc-800">
-            <div className="w-16 h-16 rounded-full border border-zinc-700 bg-gradient-to-tr from-amber-950 via-zinc-900 to-cyan-950 relative flex items-center justify-center shadow-inner cursor-crosshair">
-              <div className="w-2.5 h-2.5 rounded-full bg-white shadow-md translate-x-1 -translate-y-1" />
-            </div>
-            <span className="text-[10px] font-semibold mt-2 text-zinc-300">Gain (Highlights)</span>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
-      {/* 2. Primary Sliders */}
-      <div className="space-y-3 mb-6 bg-zinc-950/60 p-3 rounded border border-zinc-800/80">
-        <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1 flex items-center gap-1">
-          <Sliders className="w-3.5 h-3.5 text-blue-400" />
-          Primary Adjustments
+      {/* Real One-Click Presets */}
+      <div className="pt-3 border-t border-[#1e2332] space-y-2">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          Presets
+        </h3>
+        <div className="grid grid-cols-2 gap-2">
+          {COLOR_PRESETS.map((preset) => (
+            <button
+              key={preset.name}
+              type="button"
+              onClick={() =>
+                executeCommand(
+                  {
+                    type: 'UPDATE_CLIP',
+                    clipId: clip.id,
+                    patch: { colorGrade: preset.grade },
+                  },
+                  { label: `Preset: ${preset.name}` }
+                )
+              }
+              className="px-2.5 py-2 rounded bg-[#151924] hover:bg-[#1e2434] border border-[#262c3f] hover:border-[#00e5cc]/50 text-left text-[11px] font-medium text-zinc-200 transition-colors"
+            >
+              {preset.name}
+            </button>
+          ))}
         </div>
-
-        {/* Temperature */}
-        <div>
-          <div className="flex justify-between text-[11px] text-zinc-400 mb-1">
-            <span>Color Temperature</span>
-            <span className="font-mono text-zinc-200">
-              {colorGrade?.temperature.staticValue || 0}K
-            </span>
-          </div>
-          <input
-            type="range"
-            min={-50}
-            max={50}
-            value={colorGrade?.temperature.staticValue || 0}
-            onChange={(e) => handleUpdateParam('temperature', Number(e.target.value))}
-            className="w-full accent-amber-500 h-1 bg-gradient-to-r from-blue-500 via-zinc-700 to-amber-500 rounded cursor-pointer"
-          />
-        </div>
-
-        {/* Contrast */}
-        <div>
-          <div className="flex justify-between text-[11px] text-zinc-400 mb-1">
-            <span>Contrast</span>
-            <span className="font-mono text-zinc-200">
-              {colorGrade?.contrast.staticValue?.toFixed(2) || '1.00'}
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0.5}
-            max={2.0}
-            step={0.05}
-            value={colorGrade?.contrast.staticValue || 1.0}
-            onChange={(e) => handleUpdateParam('contrast', Number(e.target.value))}
-            className="w-full accent-blue-500 h-1 bg-zinc-700 rounded cursor-pointer"
-          />
-        </div>
-
-        {/* Saturation */}
-        <div>
-          <div className="flex justify-between text-[11px] text-zinc-400 mb-1">
-            <span>Saturation</span>
-            <span className="font-mono text-zinc-200">
-              {colorGrade?.saturation.staticValue?.toFixed(2) || '1.00'}
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0.0}
-            max={2.0}
-            step={0.05}
-            value={colorGrade?.saturation.staticValue || 1.0}
-            onChange={(e) => handleUpdateParam('saturation', Number(e.target.value))}
-            className="w-full accent-emerald-500 h-1 bg-zinc-700 rounded cursor-pointer"
-          />
-        </div>
-      </div>
-
-      {/* 3. 3D LUT Preset Picker */}
-      <div className="bg-zinc-950/60 p-3 rounded border border-zinc-800/80">
-        <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-          <Sun className="w-3.5 h-3.5 text-amber-400" />
-          Cinematic 3D LUT Preset (.cube)
-        </div>
-        <select className="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-xs text-zinc-200 mb-2 focus:outline-none focus:border-blue-500">
-          <option value="kodak-2383">Kodak 2383 • Cinematic Film Print (Teal/Orange)</option>
-          <option value="clean-documentary">Clean Documentary Rec.709 Neutral</option>
-          <option value="fuji-eterna">Fuji Eterna 500T Soft Pastel</option>
-          <option value="cyberpunk-neon">Cyberpunk Moody High-Contrast</option>
-        </select>
-        <div className="flex justify-between text-[11px] text-zinc-400 mb-1">
-          <span>LUT Blend Intensity</span>
-          <span className="font-mono text-zinc-200">100%</span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          defaultValue={100}
-          className="w-full accent-blue-500 h-1 bg-zinc-700 rounded cursor-pointer"
-        />
       </div>
     </div>
   );
 };
-

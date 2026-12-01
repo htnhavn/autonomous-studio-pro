@@ -1,436 +1,451 @@
-/**
- * @file MediaPoolPanel.tsx
- * @description Media Pool & Web Asset Hunter Bin.
- * Features:
- *   1. Local File Import (<input type="file" multiple accept="video/*,image/*,audio/*" />) via Object URLs.
- *   2. 1-Click "+ Insert onto Timeline" button on every asset card (dispatches CLIP_INSERT at playhead).
- *   3. Autonomous Web Hunter search bar that registers harvested assets, flies them across screen,
- *      and automatically inserts them onto the B-Roll timeline track.
- */
-
-import React, { useRef, useState } from 'react';
-import { useStudioStore } from '../../store/useStudioStore';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  FolderOpen,
-  Search,
-  Globe,
-  Sparkles,
+  AlertCircle,
   Film,
   Image as ImageIcon,
+  Loader2,
   Music,
   Plus,
+  RefreshCw,
+  Trash2,
   Upload,
+  Volume2,
 } from 'lucide-react';
-import { MediaAsset, TimelineClip } from '../../../../../packages/core-schema/src/timeline';
-import { fromSeconds, toSeconds } from '../../../../../packages/core-schema/src/rational-time';
+import { resolveMediaThumbnailUrl, sidecarClient } from '../../api/sidecarClient';
+import { useStudioStore } from '../../store/useStudioStore';
+import type { MediaAsset } from '../../types/studio';
 
-async function probeMediaFileMetadata(file: File): Promise<{
-  durationSec: number;
-  width?: number;
-  height?: number;
-  sha256Hex: string;
-}> {
-  let sha256Hex = '';
-  try {
-    const arrayBuffer = await file.arrayBuffer();
-    const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    sha256Hex = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-  } catch {
-    sha256Hex = `hash_${Date.now()}_${file.size}`;
-  }
-
-  if (file.type.startsWith('video/')) {
-    return new Promise((resolve) => {
-      const v = document.createElement('video');
-      v.preload = 'metadata';
-      v.onloadedmetadata = () => {
-        resolve({
-          durationSec: v.duration && !isNaN(v.duration) && isFinite(v.duration) ? v.duration : 4.0,
-          width: v.videoWidth || 1920,
-          height: v.videoHeight || 1080,
-          sha256Hex,
-        });
-      };
-      v.onerror = () => resolve({ durationSec: 4.0, width: 1920, height: 1080, sha256Hex });
-      v.src = URL.createObjectURL(file);
-    });
-  } else if (file.type.startsWith('audio/')) {
-    return new Promise((resolve) => {
-      const a = document.createElement('audio');
-      a.preload = 'metadata';
-      a.onloadedmetadata = () => {
-        resolve({
-          durationSec: a.duration && !isNaN(a.duration) && isFinite(a.duration) ? a.duration : 4.0,
-          sha256Hex,
-        });
-      };
-      a.onerror = () => resolve({ durationSec: 4.0, sha256Hex });
-      a.src = URL.createObjectURL(file);
-    });
-  } else if (file.type.startsWith('image/')) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        resolve({
-          durationSec: 4.0,
-          width: img.naturalWidth || 1920,
-          height: img.naturalHeight || 1080,
-          sha256Hex,
-        });
-      };
-      img.onerror = () => resolve({ durationSec: 4.0, width: 1920, height: 1080, sha256Hex });
-      img.src = URL.createObjectURL(file);
-    });
-  }
-
-  return { durationSec: 4.0, sha256Hex };
+function formatDuration(sec: number): string {
+  if (!Number.isFinite(sec) || sec <= 0) return '0:00';
+  const total = Math.floor(sec);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
-function buildDefaultTimelineClip(
-  asset: MediaAsset,
-  trackId: string,
-  startTime: { value: number; rate: number },
-  durationSec: number,
-  fps: number
-): TimelineClip {
-  const dur = fromSeconds(durationSec, fps);
-  return {
-    id: `clip_${asset.id}_${Date.now()}`,
-    name: asset.name,
-    trackId,
-    assetId: asset.id,
-    kind: asset.kind === 'audio' ? 'audio-music' : 'video',
-    timelineRange: {
-      startTime,
-      duration: dur,
-    },
-    sourceRange: {
-      startTime: fromSeconds(0, fps),
-      duration: dur,
-    },
-    speedMultiplier: 1.0,
-    blendMode: 'normal',
-    enabled: true,
-    lockedByUser: false,
-    transform: {
-      positionX: { staticValue: 0, keyframes: [] },
-      positionY: { staticValue: 0, keyframes: [] },
-      positionZ: { staticValue: 0, keyframes: [] },
-      scaleX: { staticValue: 1, keyframes: [] },
-      scaleY: { staticValue: 1, keyframes: [] },
-      rotationX: { staticValue: 0, keyframes: [] },
-      rotationY: { staticValue: 0, keyframes: [] },
-      rotationZ: { staticValue: 0, keyframes: [] },
-      anchorX: { staticValue: 0, keyframes: [] },
-      anchorY: { staticValue: 0, keyframes: [] },
-      opacity: { staticValue: 1, keyframes: [] },
-    },
-    shaders: [],
-    colorGrade: {
-      enabled: false,
-      exposure: { staticValue: 0, keyframes: [] },
-      contrast: { staticValue: 1, keyframes: [] },
-      saturation: { staticValue: 1, keyframes: [] },
-      temperature: { staticValue: 0, keyframes: [] },
-      tint: { staticValue: 0, keyframes: [] },
-      lift: [0, 0, 0, 0],
-      gamma: [0, 0, 0, 0],
-      gain: [0, 0, 0, 0],
-      lutIntensity: { staticValue: 1, keyframes: [] },
-      filmGrainIntensity: { staticValue: 0, keyframes: [] },
-      halationIntensity: { staticValue: 0, keyframes: [] },
-    },
-    aiVfx: {},
-    audio: {
-      volumeDb: { staticValue: 0, keyframes: [] },
-      pan: { staticValue: 0, keyframes: [] },
-      mute: false,
-      fadeInDuration: fromSeconds(0, fps),
-      fadeOutDuration: fromSeconds(0, fps),
-      aiDenoiseEnabled: false,
-      aiVocalIsolationEnabled: false,
-      duckingRole: 'none',
-      duckingAmountDb: 0,
-    },
-  };
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function makeClipId(prefix = 'clip'): string {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
 export const MediaPoolPanel: React.FC = () => {
-  const project = useStudioStore((s) => s.project);
-  const playheadTime = useStudioStore((s) => s.playheadTime);
-  const dispatchCommand = useStudioStore((s) => s.dispatchCommand);
-  const addAssetFlight = useStudioStore((s) => s.addAssetFlight);
-  const removeAssetFlight = useStudioStore((s) => s.removeAssetFlight);
+  const mediaLibrary = useStudioStore((s) => s.mediaLibrary);
+  const sidecarOnline = useStudioStore((s) => s.sidecarOnline);
+  const document = useStudioStore((s) => s.document);
+  const playheadSec = useStudioStore((s) => s.playheadSec);
+  const selectedTrackId = useStudioStore((s) => s.selectedTrackId);
 
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [isSearchingWeb, setIsSearchingWeb] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const setMediaLibrary = useStudioStore((s) => s.setMediaLibrary);
+  const upsertMediaAsset = useStudioStore((s) => s.upsertMediaAsset);
+  const setWaveform = useStudioStore((s) => s.setWaveform);
+  const executeCommand = useStudioStore((s) => s.executeCommand);
 
-  const assets = Object.values(project.mediaPool);
-  const fps = project.settings.fps;
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isLoadingLibrary, setIsLoadingLibrary] = useState(false);
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const [uploadProgressLabel, setUploadProgressLabel] = useState<string | null>(null);
+  const [deletingIds, setDeletingIds] = useState<Record<string, boolean>>({});
+  const [brokenThumbIds, setBrokenThumbIds] = useState<Record<string, boolean>>({});
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // 1. Insert any MediaAsset onto Timeline at current Playhead
-  const handleInsertAssetOntoTimeline = (asset: MediaAsset, e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-
-    const targetTrackId =
-      asset.kind === 'audio' ? 'track-audio-music' : 'track-video-broll';
-    const clipDurationSec = asset.duration ? toSeconds(asset.duration) : 4.0;
-    const newClip = buildDefaultTimelineClip(asset, targetTrackId, playheadTime, clipDurationSec, fps);
-
-    dispatchCommand({
-      commandId: `cmd_insert_asset_${Date.now()}`,
-      actor: { kind: 'user', id: 'user_local', displayName: 'User' },
-      timestampMs: Date.now(),
-      command: {
-        type: 'CLIP_INSERT',
-        trackId: targetTrackId,
-        clip: newClip,
-        rippleShiftSubsequentClips: false,
-      },
-    });
-  };
-
-  // 2. Import Local Video / Image / Audio files from user's PC with real duration/dimensions/SHA-256
-  const handleLocalFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    for (let idx = 0; idx < files.length; idx++) {
-      const file = files[idx];
-      const objectUrl = URL.createObjectURL(file);
-      const meta = await probeMediaFileMetadata(file);
-      const kind: MediaAsset['kind'] = file.type.startsWith('audio/')
-        ? 'audio'
-        : file.type.startsWith('image/')
-        ? 'image'
-        : 'video';
-
-      const newAsset: MediaAsset = {
-        id: `asset_local_${Date.now()}_${idx}`,
-        name: file.name,
-        kind,
-        localFilePath: objectUrl,
-        duration: fromSeconds(meta.durationSec, fps),
-        width: meta.width,
-        height: meta.height,
-        semanticTags: ['local-import', kind, meta.sha256Hex.substring(0, 8)],
-        aestheticScore: 9.5,
-        origin: {
-          provider: 'local-disk',
-          sourceUrl: objectUrl,
-        },
-      };
-
-      dispatchCommand({
-        commandId: `cmd_import_${Date.now()}_${idx}`,
-        actor: { kind: 'user', id: 'user_local', displayName: 'User' },
-        timestampMs: Date.now(),
-        command: {
-          type: 'MEDIA_POOL_REGISTER_ASSET',
-          asset: newAsset,
-        },
-      });
+  const refreshLibrary = useCallback(async () => {
+    if (!sidecarOnline) return;
+    setIsLoadingLibrary(true);
+    try {
+      const assets = await sidecarClient.listMedia();
+      setMediaLibrary(assets);
+      setErrorMsg(null);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to load media library');
+    } finally {
+      setIsLoadingLibrary(false);
     }
+  }, [sidecarOnline, setMediaLibrary]);
 
-    e.target.value = '';
-  };
+  useEffect(() => {
+    if (sidecarOnline) {
+      void refreshLibrary();
+    }
+  }, [sidecarOnline, refreshLibrary]);
 
-  // 3. Web Hunter Harvest + Live Asset Flight + Automatic B-Roll Insertion
-  const handleSimulateWebHarvest = () => {
-    if (!searchQuery.trim()) return;
-    setIsSearchingWeb(true);
-    const queryCopy = searchQuery.trim();
+  const handleUploadFiles = useCallback(
+    async (files: FileList | File[]) => {
+      const list = Array.from(files);
+      if (list.length === 0) return;
 
-    setTimeout(() => {
-      const newAssetId = `asset_harvest_${Date.now()}`;
-      const newAsset: MediaAsset = {
-        id: newAssetId,
-        name: `${queryCopy} (4K B-Roll)`,
-        kind: 'image',
-        localFilePath: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80',
-        semanticTags: [queryCopy, 'cinematic', '4k'],
-        aestheticScore: 9.4,
-        origin: {
-          provider: 'pexels',
-          searchQuery: queryCopy,
-          sourceUrl: 'https://pexels.com/video/sample',
-        },
-      };
+      if (!sidecarOnline) {
+        setErrorMsg('FFmpeg Sidecar is offline. Start the sidecar (:8765) before uploading media.');
+        return;
+      }
 
-      // Register into Media Pool
-      dispatchCommand({
-        commandId: `cmd_reg_${Date.now()}`,
-        actor: { kind: 'agent', id: 'agent_hunter_01', role: 'asset-hunter', displayName: '🔍 Web Hunter' },
-        timestampMs: Date.now(),
-        command: {
-          type: 'MEDIA_POOL_REGISTER_ASSET',
-          asset: newAsset,
-        },
-      });
+      setErrorMsg(null);
+      setUploadingCount(list.length);
 
-      // Automatically insert clip onto B-Roll track at current playhead
-      const autoClip = buildDefaultTimelineClip(
-        newAsset,
-        'track-video-broll',
-        playheadTime,
-        4.0,
-        fps
+      const failures: string[] = [];
+      for (let i = 0; i < list.length; i++) {
+        const file = list[i];
+        setUploadProgressLabel(`Uploading ${i + 1}/${list.length}: ${file.name}`);
+        try {
+          const uploaded = await sidecarClient.uploadMedia(file, 'upload');
+          upsertMediaAsset(uploaded);
+          if (uploaded.hasAudio) {
+            sidecarClient
+              .getWaveform(uploaded.id)
+              .then((peaks) => {
+                if (peaks.length > 0) setWaveform(uploaded.id, peaks);
+              })
+              .catch(() => {
+                // Waveform extraction is non-blocking
+              });
+          }
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : 'Upload failed';
+          failures.push(`${file.name}: ${reason}`);
+        }
+      }
+
+      setUploadingCount(0);
+      setUploadProgressLabel(null);
+      if (failures.length > 0) {
+        setErrorMsg(failures.join(' | '));
+      }
+    },
+    [sidecarOnline, upsertMediaAsset, setWaveform]
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        void handleUploadFiles(e.dataTransfer.files);
+      }
+    },
+    [handleUploadFiles]
+  );
+
+  const handleAddToTimeline = useCallback(
+    (asset: MediaAsset, audioTarget?: 'track-audio-voice' | 'track-audio-music') => {
+      let targetTrackId = 'track-video-main';
+      if (asset.kind === 'audio') {
+        if (audioTarget) {
+          targetTrackId = audioTarget;
+        } else if (
+          selectedTrackId === 'track-audio-voice' ||
+          selectedTrackId === 'track-audio-music'
+        ) {
+          targetTrackId = selectedTrackId;
+        } else {
+          targetTrackId = 'track-audio-voice';
+        }
+      } else if (selectedTrackId === 'track-video-overlay') {
+        targetTrackId = 'track-video-overlay';
+      }
+
+      const trackClips = document.clips.filter((c) => c.trackId === targetTrackId);
+      const lastClipEnd = trackClips.reduce(
+        (maxEnd, clip) => Math.max(maxEnd, clip.startTime + clip.duration),
+        0
       );
-      dispatchCommand({
-        commandId: `cmd_hunt_insert_${Date.now()}`,
-        actor: { kind: 'agent', id: 'agent_hunter_01', role: 'asset-hunter', displayName: '🔍 Web Hunter' },
-        timestampMs: Date.now(),
-        reasoning: `Auto-inserted harvested B-Roll for '${queryCopy}'`,
-        command: {
-          type: 'CLIP_INSERT',
-          trackId: 'track-video-broll',
-          clip: autoClip,
-          rippleShiftSubsequentClips: false,
+      const startTime = trackClips.length > 0 ? lastClipEnd : Math.max(0, playheadSec);
+      const clipDuration =
+        asset.kind === 'image'
+          ? 5
+          : Math.max(0.5, Number.isFinite(asset.duration) && asset.duration > 0 ? asset.duration : 5);
+
+      executeCommand(
+        {
+          type: 'BATCH_COMMANDS',
+          commands: [
+            { type: 'ADD_ASSET', asset },
+            {
+              type: 'ADD_CLIP',
+              trackId: targetTrackId,
+              clip: {
+                id: makeClipId('clip'),
+                assetId: asset.id,
+                trackId: targetTrackId,
+                kind: asset.kind,
+                name: asset.name,
+                startTime,
+                duration: clipDuration,
+                sourceStart: 0,
+                sourceDuration: clipDuration,
+              },
+            },
+          ],
         },
-      });
+        { label: `Add ${asset.name} to timeline` }
+      );
 
-      // Trigger Asset Flight animation onto timeline V2
-      const flightId = `flight_${Date.now()}`;
-      addAssetFlight({
-        eventId: flightId,
-        agentId: 'agent_hunter_01',
-        asset: newAsset,
-        targetTrackId: 'track-video-broll',
-        targetStartTime: playheadTime,
-        searchQueryUsed: queryCopy,
-        vlmMatchScore: 9.4,
-        timestampMs: Date.now(),
-      });
-      setTimeout(() => removeAssetFlight(flightId), 3500);
+      if (asset.hasAudio) {
+        sidecarClient
+          .getWaveform(asset.id)
+          .then((peaks) => {
+            if (peaks.length > 0) setWaveform(asset.id, peaks);
+          })
+          .catch(() => {
+            // Non-fatal waveform fetch error
+          });
+      }
+    },
+    [document.clips, executeCommand, playheadSec, selectedTrackId, setWaveform]
+  );
 
-      setIsSearchingWeb(false);
-      setSearchQuery('');
-    }, 600);
-  };
-
-  const getAssetIcon = (kind: MediaAsset['kind']) => {
-    switch (kind) {
-      case 'video':
-        return <Film className="w-4 h-4 text-blue-400" />;
-      case 'image':
-      case 'article-screenshot':
-        return <ImageIcon className="w-4 h-4 text-amber-400" />;
-      case 'audio':
-        return <Music className="w-4 h-4 text-purple-400" />;
-      default:
-        return <Film className="w-4 h-4 text-zinc-400" />;
-    }
-  };
+  const handleDeleteAsset = useCallback(
+    async (asset: MediaAsset) => {
+      if (!sidecarOnline) {
+        setErrorMsg('Cannot delete from sidecar while offline.');
+        return;
+      }
+      setDeletingIds((prev) => ({ ...prev, [asset.id]: true }));
+      setErrorMsg(null);
+      try {
+        await sidecarClient.deleteMedia(asset.id);
+        executeCommand({ type: 'REMOVE_ASSET', assetId: asset.id }, { label: `Delete ${asset.name}` });
+        const refreshed = await sidecarClient.listMedia();
+        setMediaLibrary(refreshed);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : `Failed to delete ${asset.name}`);
+      } finally {
+        setDeletingIds((prev) => {
+          const next = { ...prev };
+          delete next[asset.id];
+          return next;
+        });
+      }
+    },
+    [executeCommand, setMediaLibrary, sidecarOnline]
+  );
 
   return (
-    <div className="flex flex-col h-full bg-[#12151e] border-r border-[#272c3d] p-3 text-xs text-zinc-300 overflow-hidden">
+    <div className="flex h-full flex-col bg-[#141721] text-zinc-200">
       {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-zinc-800 mb-2.5 shrink-0">
+      <div className="flex items-center justify-between border-b border-[#272c3d] bg-[#1a1e2b] px-3 py-2">
         <div className="flex items-center gap-2">
-          <FolderOpen className="w-4 h-4 text-blue-400" />
-          <span className="font-semibold text-zinc-100">Media Pool & Web Hunter</span>
+          <Film className="h-4 w-4 text-[#00e5cc]" />
+          <span className="text-xs font-semibold tracking-wide text-zinc-100">MEDIA POOL</span>
+          <span className="rounded bg-[#252a3b] px-1.5 py-0.5 text-[10px] text-zinc-400">
+            {mediaLibrary.length}
+          </span>
         </div>
-        <span className="text-[10px] text-zinc-500 font-mono">{assets.length} Assets</span>
-      </div>
-
-      {/* Local File Import Button */}
-      <div className="mb-2.5 shrink-0">
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept="video/*,image/*,audio/*"
-          onChange={handleLocalFileImport}
-          className="hidden"
-        />
         <button
-          onClick={() => fileInputRef.current?.click()}
-          className="w-full py-1.5 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors shadow"
+          type="button"
+          onClick={() => void refreshLibrary()}
+          disabled={!sidecarOnline || isLoadingLibrary}
+          title="Refresh media library"
+          className="flex items-center gap-1 rounded border border-[#272c3d] bg-[#141721] px-2 py-1 text-[11px] text-zinc-300 transition hover:border-[#3b82f6] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Upload className="w-3.5 h-3.5 text-emerald-400" />
-          <span>📂 Import File Từ Máy (Video / Ảnh / Audio)</span>
+          <RefreshCw className={`h-3 w-3 ${isLoadingLibrary ? 'animate-spin' : ''}`} />
+          <span>Refresh</span>
         </button>
       </div>
 
-      {/* Web Hunter Instant Search Bar */}
-      <div className="mb-3 shrink-0">
-        <div className="relative flex items-center">
-          <input
-            type="text"
-            placeholder="Săn B-Roll, Ảnh, Báo chí (VD: Cyberpunk city)..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSimulateWebHarvest()}
-            className="w-full bg-zinc-950 border border-zinc-700 rounded-md pl-8 pr-16 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-blue-500 placeholder-zinc-600"
-          />
-          <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 pointer-events-none" />
+      {/* Offline / Error Banner */}
+      {!sidecarOnline && (
+        <div className="mx-3 mt-2 flex items-start gap-2 rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-300">
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>Sidecar offline (:8765). Start the Python FFmpeg sidecar to upload or manage media.</span>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="mx-3 mt-2 flex items-start justify-between gap-2 rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-2 text-[11px] text-rose-300">
+          <div className="flex items-start gap-1.5">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span className="break-words">{errorMsg}</span>
+          </div>
           <button
-            onClick={handleSimulateWebHarvest}
-            disabled={isSearchingWeb || !searchQuery.trim()}
-            className="absolute right-1 px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium disabled:opacity-40 flex items-center gap-1"
+            type="button"
+            onClick={() => setErrorMsg(null)}
+            className="text-[10px] text-rose-200 underline hover:text-white"
           >
-            {isSearchingWeb ? (
-              <span className="animate-spin text-xs">🌀</span>
-            ) : (
-              <>
-                <Globe className="w-3 h-3" />
-                <span>Hunt</span>
-              </>
-            )}
+            Dismiss
           </button>
+        </div>
+      )}
+
+      {/* Upload Dropzone */}
+      <div className="p-3">
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-3 py-4 text-center transition ${
+            isDragging
+              ? 'border-[#00e5cc] bg-[#00e5cc]/10 text-[#00e5cc]'
+              : 'border-[#2f364d] bg-[#0d0f14]/60 text-zinc-400 hover:border-[#3b82f6] hover:bg-[#1a1e2b]/70 hover:text-zinc-200'
+          }`}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="video/*,audio/*,image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files) {
+                void handleUploadFiles(e.target.files);
+                e.target.value = '';
+              }
+            }}
+          />
+          {uploadingCount > 0 ? (
+            <div className="flex flex-col items-center gap-1.5 text-[#00e5cc]">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span className="text-xs font-medium">{uploadProgressLabel || 'Uploading...'}</span>
+            </div>
+          ) : (
+            <>
+              <Upload className="mb-1.5 h-5 w-5 text-[#3b82f6]" />
+              <span className="text-xs font-medium text-zinc-200">
+                Drop video, audio, or image files
+              </span>
+              <span className="mt-0.5 text-[10px] text-zinc-500">
+                or click to browse local media
+              </span>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Assets Grid */}
-      <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-        {assets.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-48 text-zinc-500 text-center p-4">
-            <Globe className="w-8 h-8 mb-2 opacity-30 text-blue-400" />
-            <p className="text-xs">Media Pool đang trống.</p>
-            <p className="text-[11px] text-zinc-600 mt-1">
-              Bấm nút Import File Từ Máy hoặc gõ từ khóa vào ô Hunt để AI săn học liệu và chèn thẳng lên Timeline!
-            </p>
+      {/* Media Grid / List */}
+      <div className="capcut-scroll flex-1 space-y-2 px-3 pb-3">
+        {mediaLibrary.length === 0 ? (
+          <div className="rounded-lg border border-[#272c3d] bg-[#0d0f14]/50 p-4 text-center text-xs text-zinc-500">
+            {sidecarOnline
+              ? 'No media assets uploaded yet. Drop files above to start editing.'
+              : 'Connect sidecar to view uploaded project media.'}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
-            {assets.map((asset) => (
+          mediaLibrary.map((asset) => {
+            const isDeleting = Boolean(deletingIds[asset.id]);
+            const showImageThumb =
+              (asset.kind === 'video' || asset.kind === 'image') && !brokenThumbIds[asset.id];
+
+            return (
               <div
                 key={asset.id}
-                onClick={() => handleInsertAssetOntoTimeline(asset)}
-                className="group relative bg-zinc-950/80 border border-zinc-800 hover:border-blue-500/60 rounded-lg p-2.5 flex flex-col justify-between transition-all cursor-pointer shadow hover:shadow-blue-500/10"
+                className="group rounded-lg border border-[#272c3d] bg-[#0d0f14]/80 p-2 transition hover:border-[#3b82f6]/60"
               >
-                <div className="flex items-start justify-between mb-2">
-                  <div className="flex items-center gap-1.5 truncate">
-                    {getAssetIcon(asset.kind)}
-                    <span className="font-medium text-zinc-200 truncate text-[11px]" title={asset.name}>
-                      {asset.name}
+                <div className="flex gap-2.5">
+                  {/* Thumbnail */}
+                  <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded border border-[#272c3d] bg-[#1a1e2b] flex items-center justify-center">
+                    {showImageThumb ? (
+                      <img
+                        src={resolveMediaThumbnailUrl(asset.id)}
+                        alt={asset.name}
+                        className="h-full w-full object-cover"
+                        onError={() =>
+                          setBrokenThumbIds((prev) => ({ ...prev, [asset.id]: true }))
+                        }
+                      />
+                    ) : asset.kind === 'audio' ? (
+                      <Music className="h-6 w-6 text-emerald-400" />
+                    ) : asset.kind === 'image' ? (
+                      <ImageIcon className="h-6 w-6 text-sky-400" />
+                    ) : (
+                      <Film className="h-6 w-6 text-indigo-400" />
+                    )}
+                    <span className="absolute bottom-1 right-1 rounded bg-black/75 px-1 py-0.5 text-[9px] font-mono text-zinc-200">
+                      {asset.kind === 'image' ? 'IMG' : formatDuration(asset.duration)}
                     </span>
                   </div>
-                </div>
 
-                <div className="flex items-center justify-between text-[10px] text-zinc-500">
-                  <span className="uppercase font-mono">{asset.origin?.provider || 'local'}</span>
-                  {asset.aestheticScore && (
-                    <span className="text-blue-400 font-bold flex items-center gap-0.5">
-                      <Sparkles className="w-2.5 h-2.5" />
-                      {asset.aestheticScore}/10
-                    </span>
-                  )}
-                </div>
+                  {/* Metadata */}
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-medium text-zinc-100" title={asset.name}>
+                      {asset.name}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-400">
+                      <span className="rounded bg-[#1a1e2b] px-1.5 py-0.5 uppercase text-zinc-300">
+                        {asset.kind}
+                      </span>
+                      {asset.width > 0 && asset.height > 0 && (
+                        <span>
+                          {asset.width}×{asset.height}
+                        </span>
+                      )}
+                      {asset.hasAudio && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-300">
+                          <Volume2 className="h-2.5 w-2.5" />
+                          Audio
+                        </span>
+                      )}
+                      <span>{formatBytes(asset.sizeBytes)}</span>
+                    </div>
 
-                {/* Insert onto Timeline CTA */}
-                <button
-                  onClick={(e) => handleInsertAssetOntoTimeline(asset, e)}
-                  className="mt-2 w-full py-1 rounded bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Chèn Vào Timeline</span>
-                </button>
+                    {/* Actions */}
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      {asset.kind === 'audio' ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleAddToTimeline(asset, 'track-audio-voice')}
+                            className="inline-flex items-center gap-1 rounded bg-[#3b82f6] px-2 py-1 text-[10px] font-medium text-white transition hover:bg-[#2563eb]"
+                          >
+                            <Plus className="h-3 w-3" />
+                            <span>Add to Voice</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAddToTimeline(asset, 'track-audio-music')}
+                            className="inline-flex items-center gap-1 rounded border border-[#272c3d] bg-[#1a1e2b] px-2 py-1 text-[10px] font-medium text-zinc-200 transition hover:border-[#3b82f6] hover:text-white"
+                          >
+                            <Plus className="h-3 w-3" />
+                            <span>Music</span>
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleAddToTimeline(asset)}
+                          className="inline-flex items-center gap-1 rounded bg-[#3b82f6] px-2 py-1 text-[10px] font-medium text-white transition hover:bg-[#2563eb]"
+                        >
+                          <Plus className="h-3 w-3" />
+                          <span>Add to Timeline</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteAsset(asset)}
+                        disabled={isDeleting || !sidecarOnline}
+                        title="Delete media asset"
+                        className="ml-auto inline-flex items-center gap-1 rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-1 text-[10px] text-rose-300 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {isDeleting ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3 w-3" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            ))}
-          </div>
+            );
+          })
         )}
       </div>
     </div>

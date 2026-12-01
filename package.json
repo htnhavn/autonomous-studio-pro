@@ -1,0 +1,12 @@
+{
+  "name": "autonomous-studio-pro",
+  "private": true,
+  "version": "2.0.0",
+  "scripts": {
+    "dev": "./scripts/dev.sh",
+    "build": "npm --prefix apps/desktop run build",
+    "test:frontend": "npm --prefix apps/desktop test",
+    "test:backend": "services/ai-sidecar/.venv/bin/pytest -q services/ai-sidecar/tests/",
+    "test": "npm run test:frontend && npm run test:backend"
+  }
+}
