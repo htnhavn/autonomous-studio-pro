@@ -30,6 +30,8 @@ scripts/native_mp4_encoder_bin
 graphify-out/
 services/ai-sidecar/data/
 cache/
+Resource/
 exports/*.mp4
 exports/test_clean_stage.mp4
+exports/probe_*/probe_*.jpg
 

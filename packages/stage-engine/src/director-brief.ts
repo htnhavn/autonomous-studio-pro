@@ -29,7 +29,10 @@ export type CaptionStylePresetId =
   | 'capcut-neon-glow'
   | 'cinematic-serif-sub'
   | 'karaoke-word-fill'
-  | 'glassmorphism-pill';
+  | 'glassmorphism-pill'
+  | 'sketch-editorial-minimal'
+  | 'editorial-doc-clean'
+  | 'none';
 
 export interface DirectorBriefMeta {
   readonly title: string;

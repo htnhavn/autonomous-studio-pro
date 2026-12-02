@@ -40,9 +40,10 @@ def find_binary(name: str) -> str:
         return found
 
     for directory in EXTRA_BIN_DIRS:
-        candidate = directory / name
-        if candidate.is_file() and os.access(candidate, os.X_OK):
-            return str(candidate)
+        for suffix in ("", ".exe"):
+            candidate = directory / f"{name}{suffix}"
+            if candidate.is_file() and (suffix == ".exe" or os.access(candidate, os.X_OK)):
+                return str(candidate)
 
     raise FileNotFoundError(
         f"Required binary '{name}' not found in PATH or {EXTRA_BIN_DIRS}"

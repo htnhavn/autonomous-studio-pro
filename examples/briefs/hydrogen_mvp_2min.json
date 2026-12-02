@@ -1,0 +1,490 @@
+{
+  "schemaVersion": "2.0.0",
+  "meta": {
+    "title": "Bàn Cờ Địa Tô: Sập Bẫy Mặt Bằng & Phí Sàn",
+    "topic": "Tại sao bạn càng bán giỏi, tiền thuê mặt bằng và phí sàn càng nuốt hết lợi nhuận?",
+    "genreKit": "sketch-economics-essay",
+    "language": "vi",
+    "toneKeywords": ["kinh tế", "địa tô", "mặt bằng", "thương mại điện tử", "minh họa"],
+    "widthPx": 1280,
+    "heightPx": 720,
+    "fps": 30,
+    "targetDurationSec": 125
+  },
+  "audio": {
+    "voice": {
+      "provider": "gtts",
+      "language": "vi",
+      "speed": 1.12
+    },
+    "music": {
+      "gainDb": -16,
+      "duckAmountDb": -14
+    },
+    "syncDurationToVoice": true,
+    "scenePauseSec": 0.42,
+    "loudnessTargetLufs": -14.0,
+    "truePeakDb": -1.5
+  },
+  "colorGrade": {
+    "enabled": false
+  },
+  "scenes": [
+    {
+      "id": "scene_01",
+      "narration": "Chào bạn, khi chơi cờ tỷ phú với bạn bè, bạn có nhận ra ai sở hữu đất người đó luôn thắng không?",
+      "captionStyleId": "none",
+      "transitionIn": { "type": "cut", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "title-card",
+        "mood": "cream",
+        "chapter": "PHẦN 1",
+        "title": "Bàn Cờ Địa Tô",
+        "subtitle": "Vì sao bạn càng bán giỏi, phí sàn càng nuốt sạch lợi nhuận?",
+        "chibi": { "role": "narrator", "expression": "happy", "side": "right", "speechBubble": "Bắt đầu nào!" }
+      }
+    },
+    {
+      "id": "scene_02",
+      "narration": "Bạn làm việc chăm chỉ, bán hàng xuất sắc, nhưng cuối tháng tiền thuê nhà cứ thế cuốn trôi mọi cố gắng.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "whoosh", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "monopoly-board",
+        "mood": "cream",
+        "title": "Nghịch Lý Bàn Cờ Tỷ Phú",
+        "centerText": "TIỀN THUÊ VS LƯƠNG",
+        "centerSubtext": "Luật chơi năm 1904",
+        "cashBadge": "LƯƠNG +200",
+        "showCrowd": true,
+        "stamp": "CẤM CỐ",
+        "leftChibi": { "role": "narrator", "expression": "smug", "speechBubble": "Ai nắm đất người đó thắng!" },
+        "rightChibi": { "role": "friend", "expression": "nervous" }
+      }
+    },
+    {
+      "id": "scene_03",
+      "narration": "Nhiều người tin rằng tiền thuê mặt bằng cao chính là nguyên nhân đẩy giá hàng hóa lên đắt đỏ.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "pop", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "causal-diagram",
+        "mood": "cream",
+        "header": "Ai cũng tin quan niệm phổ biến:",
+        "nodes": [
+          { "label": "Tiền thuê cao", "color": "red" },
+          { "label": "Giá hàng đắt", "color": "orange" }
+        ],
+        "crossedOut": true,
+        "verdict": "Sự thật kinh tế hoàn toàn ngược lại!",
+        "chibi": { "role": "narrator", "expression": "think" }
+      }
+    },
+    {
+      "id": "scene_04",
+      "narration": "Thực tế, giá bán do thị trường quyết định. Chủ đất chỉ đơn giản thu gom toàn bộ thặng dư kinh tế.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "split-compare",
+        "mood": "slate",
+        "title": "Bản Chất Thật Của Địa Tô",
+        "left": {
+          "title": "Giá Thị Trường",
+          "icon": "chart-up",
+          "color": "green",
+          "stat": "Cung cầu quyết định",
+          "bullets": ["Khách hàng trả giá", "Cạnh tranh khốc liệt"],
+          "stamp": "CỐ ĐỊNH"
+        },
+        "right": {
+          "title": "Địa Tô Chủ Đất",
+          "icon": "money",
+          "color": "blue",
+          "stat": "Thu gom thặng dư",
+          "bullets": ["Vị trí độc quyền", "Hút sạch lợi nhuận"]
+        }
+      }
+    },
+    {
+      "id": "scene_05",
+      "narration": "Hãy quay ngược thời gian về năm một nghìn tám trăm mười bảy để hiểu David Ricardo và Định luật Địa tô.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "scribble", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "archival-card",
+        "mood": "vintage",
+        "title": "Cội Nguồn Học Thuyết",
+        "icon": "scroll",
+        "year": "1817",
+        "name": "David Ricardo",
+        "citation": "Principles of Political Economy",
+        "bullets": ["Định luật Địa tô kinh điển", "Đất màu mỡ sinh ra tô độc quyền"]
+      }
+    },
+    {
+      "id": "scene_06",
+      "narration": "Năm một nghìn chín trăm lẻ bốn, Lizzie Magie tạo ra trò chơi The Landlord Game để cảnh báo độc quyền đất đai.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "stamp", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "archival-card",
+        "mood": "vintage",
+        "title": "Bằng Sáng Chế 1904",
+        "icon": "patent",
+        "year": "1904",
+        "name": "Lizzie Magie",
+        "citation": "U.S. Patent No. 748,626",
+        "bullets": ["Phát minh The Landlord's Game", "Vạch trần bất công độc quyền tư liệu"]
+      }
+    },
+    {
+      "id": "scene_07",
+      "narration": "Ba bộ óc lớn đã chỉ ra rằng luật chơi của bàn cờ mới là thứ quyết định ai là kẻ chiến thắng cuối cùng.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "archival-card",
+        "mood": "mint",
+        "title": "Bộ Ba Kinh Tế Học",
+        "cards": [
+          { "name": "David Ricardo", "year": "1817", "role": "economist" },
+          { "name": "Henry George", "year": "1879", "role": "economist" },
+          { "name": "Lizzie Magie", "year": "1904", "role": "vendor" }
+        ],
+        "thesis": "Luật chơi quyết định kết quả, không phải sự chăm chỉ của người chơi"
+      }
+    },
+    {
+      "id": "scene_08",
+      "narration": "Hãy nhìn vào bức tranh thực tế tại các tuyến phố lớn ở Hà Nội hay Thành phố Hồ Chí Minh ngày nay.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "whoosh", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "timeline-flow",
+        "mood": "slate",
+        "title": "Hành Trình 120 Năm Một Quy Luật",
+        "milestones": [
+          { "year": "1817", "label": "Định luật địa tô", "icon": "scroll" },
+          { "year": "1904", "label": "Cờ địa chủ", "icon": "patent" },
+          { "year": "1935", "label": "Monopoly", "icon": "money" },
+          { "year": "2026", "label": "Sàn TMĐT", "icon": "smartphone" }
+        ],
+        "takeaway": "Công cụ thay đổi liên tục, nhưng bản chất địa tô vẫn giữ nguyên"
+      }
+    },
+    {
+      "id": "scene_09",
+      "narration": "Cán cân giá trị luôn giằng xé giữa sức lao động bỏ ra và quyền sở hữu nền tảng độc quyền.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "pop", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "trap-dilemma",
+        "mood": "slate",
+        "title": "Cán Cân Giá Trị Hiện Đại",
+        "variant": "balance-scale",
+        "leftLabel": "Sức lao động",
+        "rightLabel": "Quyền sở hữu nền tảng",
+        "tiltDeg": 18
+      }
+    },
+    {
+      "id": "scene_10",
+      "narration": "Hãy đặt hai quán cà phê lên bàn cân so sánh giữa mặt phố đông đúc và trong ngõ nhỏ yên tĩnh.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "split-compare",
+        "mood": "cream",
+        "title": "Hai Kịch Bản Kinh Doanh F&B",
+        "left": {
+          "title": "Quán Mặt Phố",
+          "icon": "shophouse",
+          "color": "green",
+          "stat": "300 cốc mỗi ngày",
+          "bullets": ["Đông khách qua lại", "Tiền thuê 60 triệu"],
+          "stamp": "MẶT TIỀN"
+        },
+        "right": {
+          "title": "Quán Trong Ngõ",
+          "icon": "alley-shop",
+          "color": "blue",
+          "stat": "100 cốc mỗi ngày",
+          "bullets": ["Khách trung thành", "Tiền thuê 10 triệu"]
+        }
+      }
+    },
+    {
+      "id": "scene_11",
+      "narration": "Quán mặt phố thu về doanh thu khổng lồ, nhưng tiền thuê nhà và chi phí mặt bằng nuốt sạch lợi nhuận.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "whoosh", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "bar-compare",
+        "mood": "mint",
+        "title": "So Sánh Lợi Nhuận Thực Tế",
+        "bars": [
+          { "label": "Quán Phố", "value": 90, "valueLabel": "90 triệu", "color": "green", "eatRatio": 0.72, "eatLabel": "Tiền nhà" },
+          { "label": "Quán Ngõ", "value": 32, "valueLabel": "32 triệu", "color": "green" }
+        ],
+        "thresholdValue": 32,
+        "thresholdLabel": "ngang ngửa"
+      }
+    },
+    {
+      "id": "scene_12",
+      "narration": "Khi hợp đồng thuê nhà hết hạn, chủ nhà tăng giá, và biên lợi nhuận của bạn lập tức rơi xuống vực sâu.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "stamp", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "title-card",
+        "mood": "blush",
+        "chapter": "CẢNH BÁO",
+        "title": "Hợp Đồng Hết Hạn",
+        "subtitle": "Chủ nhà tăng giá - Lợi nhuận bốc hơi",
+        "chibi": { "role": "landlord", "expression": "smug", "side": "right", "speechBubble": "Tăng giá thuê lên 50% nhé!" }
+      }
+    },
+    {
+      "id": "scene_13",
+      "narration": "Bước sang kỷ nguyên số, chiếc bẫy địa tô không biến mất mà chuyển mình thành các sàn thương mại điện tử.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "pop", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "timeline-flow",
+        "mood": "slate",
+        "title": "Sự Tiến Hóa Của Địa Tô Số",
+        "milestones": [
+          { "year": "1904", "label": "Đất mặt phố", "icon": "patent" },
+          { "year": "2015", "label": "Trung tâm thương mại", "icon": "bank" },
+          { "year": "2026", "label": "Sàn TMĐT", "icon": "smartphone" }
+        ],
+        "takeaway": "Nền tảng kỹ thuật số là mặt bằng độc quyền mới của thế kỷ 21"
+      }
+    },
+    {
+      "id": "scene_14",
+      "narration": "Ban đầu các sàn miễn phí để thu hút người bán, nhưng rồi các loại phí cứ thế chồng chất theo năm tháng.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "scribble", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "stacked-bar",
+        "mood": "cream",
+        "title": "Hành Trình Tăng Phí Sàn 5 Năm",
+        "series": [
+          { "name": "Miễn phí", "color": "grey" },
+          { "name": "Phí cố định", "color": "orange" },
+          { "name": "Phí thanh toán", "color": "yellow" },
+          { "name": "Phí dịch vụ", "color": "red" }
+        ],
+        "columns": [
+          { "label": "Năm 1", "values": [5, 0, 0, 0] },
+          { "label": "Năm 2", "values": [5, 20, 0, 0] },
+          { "label": "Năm 3", "values": [5, 26, 18, 0] },
+          { "label": "Năm 4", "values": [5, 32, 24, 14] },
+          { "label": "Năm 5", "values": [5, 38, 28, 24] }
+        ]
+      }
+    },
+    {
+      "id": "scene_15",
+      "narration": "Cuộc đua hiển thị sản phẩm diễn ra khốc liệt khi nhà bán hàng liên tục đấu giá tiền quảng cáo.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "whoosh", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "trap-dilemma",
+        "mood": "cream",
+        "title": "Cuộc Đấu Giá Hiển Thị",
+        "variant": "auction-phone",
+        "leftBid": "Tôi trả 15%!",
+        "rightBid": "Tôi trả 25%!",
+        "stamp": "ĐẤU GIÁ"
+      }
+    },
+    {
+      "id": "scene_16",
+      "narration": "Nhìn vào hóa đơn mỗi đơn hàng, người bán ngỡ ngàng nhận ra các khoản phí đang bóp nghẹt từng đồng lời.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "pop", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "trap-dilemma",
+        "mood": "blush",
+        "title": "Chiếc Bẫy Ngọt Ngào",
+        "variant": "receipt-squeeze",
+        "receiptTitle": "HÓA ĐƠN SÀN MỖI ĐƠN",
+        "items": [
+          { "label": "Phí cố định", "cost": "-8%" },
+          { "label": "Phí thanh toán", "cost": "-5%" },
+          { "label": "Đấu thầu Ads", "cost": "-15%" }
+        ],
+        "profitLabel": "Lãi ròng còn lại mỏng manh"
+      }
+    },
+    {
+      "id": "scene_17",
+      "narration": "Người kinh doanh hiện đại luôn phải đối mặt đồng thời với hai chiếc bẫy kẹp đáng sợ này.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "trap-dilemma",
+        "mood": "slate",
+        "title": "Hai Chiếc Bẫy Kẹp Doanh Nghiệp",
+        "variant": "bear-traps",
+        "centerLabel": "LỢI NHUẬN",
+        "leftLabel": "Bẫy Mặt Bằng",
+        "rightLabel": "Bẫy Thuật Toán"
+      }
+    },
+    {
+      "id": "scene_18",
+      "narration": "Liệu có lối thoát nào cho những nhà sáng lập và tiểu thương giữa guồng quay thương mại khắc nghiệt này?",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "whoosh", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "title-card",
+        "mood": "mint",
+        "chapter": "GIẢI PHÁP",
+        "title": "Tìm Lối Thoát Nào?",
+        "subtitle": "Xây dựng thương hiệu riêng và kênh phân phối độc lập",
+        "chibi": { "role": "narrator", "expression": "think", "side": "right", "speechBubble": "Lối đi nào cho chúng ta?" }
+      }
+    },
+    {
+      "id": "scene_19",
+      "narration": "Bí quyết đầu tiên là không phụ thuộc hoàn toàn vào bất kỳ một ông lớn nền tảng đơn lẻ nào.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "causal-diagram",
+        "mood": "cream",
+        "header": "Chiến lược đa dạng hóa kênh bán:",
+        "nodes": [
+          { "label": "Sàn TMĐT", "color": "orange" },
+          { "label": "Website Riêng", "color": "green" },
+          { "label": "Kênh Trực Tiếp", "color": "blue" }
+        ],
+        "crossedOut": false,
+        "verdict": "Tự chủ kênh bán là chìa khóa sống còn!",
+        "chibi": { "role": "vendor", "expression": "happy" }
+      }
+    },
+    {
+      "id": "scene_20",
+      "narration": "Thứ hai, tập trung sâu vào tệp khách hàng trung thành thay vì chạy đua đốt tiền vào quảng cáo diện rộng.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "pop", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "split-compare",
+        "mood": "slate",
+        "title": "Chiến Lược Khách Hàng Trung Thành",
+        "left": {
+          "title": "Đốt Tiền Quảng Cáo",
+          "icon": "chart-down",
+          "color": "red",
+          "stat": "Chi phí CAC tăng",
+          "bullets": ["Cạnh tranh khốc liệt", "Khách hàng dễ rời bỏ"],
+          "stamp": "RỦI RO"
+        },
+        "right": {
+          "title": "Chăm Sóc Khách Quen",
+          "icon": "coffee",
+          "color": "green",
+          "stat": "Tỷ lệ giữ chân cao",
+          "bullets": ["Giá trị trọn đời lớn", "Chi phí marketing thấp"]
+        }
+      }
+    },
+    {
+      "id": "scene_21",
+      "narration": "Hiểu rõ luật chơi của địa tô giúp doanh nghiệp chủ động tối ưu hóa biên lợi nhuận trong mọi hoàn cảnh.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "timeline-flow",
+        "mood": "mint",
+        "title": "Chủ Động Tối Ưu Lợi Nhuận",
+        "milestones": [
+          { "year": "Bước 1", "label": "Nhận diện địa tô", "icon": "scroll" },
+          { "year": "Bước 2", "label": "Tối ưu kênh riêng", "icon": "patent" },
+          { "year": "Bước 3", "label": "Giữ chân khách hàng", "icon": "money" },
+          { "year": "Bước 4", "label": "Bền vững dài lâu", "icon": "chart-up" }
+        ],
+        "takeaway": "Làm chủ mô hình kinh doanh thay vì phụ thuộc vào nền tảng"
+      }
+    },
+    {
+      "id": "scene_22",
+      "narration": "Hãy nhớ rằng người chiến thắng thực sự không phải kẻ giỏi đấu giá nhất, mà là kẻ thấu hiểu luật chơi.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "whoosh", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "quote-highlight",
+        "mood": "mint",
+        "eyebrow": "BÀI HỌC CỐT LÕI",
+        "quote": "Đừng chỉ nhìn vào người chơi, hãy nhìn vào luật của bàn cờ.",
+        "highlightWord": "luật của bàn cờ",
+        "attribution": "Kinh tế học thực chiến",
+        "chibi": { "role": "economist", "expression": "celebrate" }
+      }
+    },
+    {
+      "id": "scene_23",
+      "narration": "Cảm ơn bạn đã theo dõi. Hãy chia sẻ video này nếu bạn thấy góc nhìn kinh tế học này thực sự hữu ích.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "title-card",
+        "mood": "cream",
+        "chapter": "KẾT THÚC",
+        "title": "Hẹn Gặp Lại",
+        "subtitle": "Đăng ký kênh để khám phá thêm nhiều bí mật kinh tế học thú vị",
+        "chibi": { "role": "narrator", "expression": "happy", "side": "right", "speechBubble": "Hẹn gặp lại ở video sau!" }
+      }
+    },
+    {
+      "id": "scene_24",
+      "narration": "Tư duy sắc bén, chiến lược vững vàng, chúc bạn luôn kinh doanh thành công và thịnh vượng trên mọi mặt trận.",
+      "captionStyleId": "sketch-editorial-minimal",
+      "transitionIn": { "type": "crossfade", "durationSec": 0.25 },
+      "sfx": [{ "kind": "ding", "atProgress": 0.1 }],
+      "sketchScene": {
+        "template": "quote-highlight",
+        "mood": "cream",
+        "eyebrow": "THỊNH VƯỢNG BỀN VỮNG",
+        "quote": "Tư duy sắc bén, chiến lược vững vàng, kinh doanh thịnh vượng.",
+        "highlightWord": "kinh doanh thịnh vượng",
+        "attribution": "Hydrogen Studio",
+        "chibi": { "role": "narrator", "expression": "celebrate" }
+      }
+    }
+  ],
+  "qa": {
+    "probeFramesPerScene": 1,
+    "checks": ["framing", "pacing"],
+    "minScore": 0.8,
+    "autoFix": true
+  }
+}

@@ -1209,6 +1209,109 @@ def cmd_workflow_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_hunt_assets(args: argparse.Namespace) -> int:
+    from studio_render_engine import resolve_brief_assets
+
+    emit_bridge_events([
+        make_ghost_cursor_event(
+            timeline_sec=0.0,
+            status="searching-web",
+            bubble=f"🌐 [{args.agent_name}] Đang săn ảnh thật (Wikipedia/Openverse/Wikimedia), ảnh AI & mô hình 3D...",
+            target_track_id="track-video-broll",
+            agent_name=args.agent_name,
+        )
+    ], agent_name=args.agent_name)
+    res = resolve_brief_assets(Path(args.brief), force=args.force)
+    emit_bridge_events([
+        make_ghost_cursor_event(
+            timeline_sec=0.0,
+            status="idle",
+            bubble=f"✅ [{args.agent_name}] Đã tải & xác thực {res.get('resolvedCount')} tư liệu thật/AI/3D!",
+            target_track_id="track-video-broll",
+            agent_name=args.agent_name,
+        )
+    ], agent_name=args.agent_name)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_validate_brief(args: argparse.Namespace) -> int:
+    from studio_render_engine import compile_brief, validate_brief
+
+    brief_path = Path(args.brief)
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    errors = validate_brief(brief)
+    if errors:
+        print(json.dumps({"ok": False, "valid": False, "errors": errors}, ensure_ascii=False, indent=2))
+        return 1
+    compiled = compile_brief(brief)
+    templates_used = [
+        (s.raw.get("docScene") or {}).get("layout")
+        or (s.raw.get("sketchScene") or {}).get("template")
+        or s.raw.get("backdrop")
+        for s in compiled.scenes
+    ]
+    total_chars = sum(len(s.narration) for s in compiled.scenes)
+    print(json.dumps({
+        "ok": True,
+        "valid": True,
+        "genre": compiled.genre,
+        "scenes": len(compiled.scenes),
+        "estimatedDurationSec": compiled.total_duration_sec,
+        "totalNarrationChars": total_chars,
+        "uniqueTemplates": len(set(templates_used)),
+        "templatesUsed": templates_used,
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_probe_brief(args: argparse.Namespace) -> int:
+    from studio_render_engine import render_probe_frames
+
+    emit_bridge_events([
+        make_ghost_cursor_event(
+            timeline_sec=0.0,
+            status="reviewing",
+            bubble=f"🔍 [{args.agent_name}] Đang render bảng Contact Sheet QA cho kịch bản...",
+            target_track_id="track-stage-1",
+            agent_name=args.agent_name,
+        )
+    ], agent_name=args.agent_name)
+    res = render_probe_frames(Path(args.brief), Path(args.out_dir), frames_per_scene=args.frames_per_scene)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_render_brief(args: argparse.Namespace) -> int:
+    from studio_render_engine import render_brief
+
+    emit_bridge_events([
+        make_ghost_cursor_event(
+            timeline_sec=0.0,
+            status="rendering-vfx",
+            bubble=f"🎬 [{args.agent_name}] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+            target_track_id="track-stage-1",
+            agent_name=args.agent_name,
+        )
+    ], agent_name=args.agent_name)
+    res = render_brief(
+        Path(args.brief),
+        Path(args.output),
+        with_audio=not args.no_audio,
+    )
+    emit_bridge_events([
+        make_ghost_cursor_event(
+            timeline_sec=float(res.get("durationSec", 0.0)),
+            status="idle",
+            bubble=f"✅ [{args.agent_name}] Hoàn tất Master MP4 ({res.get('durationSec')}s, {res.get('scenes')} cảnh)!",
+            target_track_id="track-stage-1",
+            agent_name=args.agent_name,
+        )
+    ], agent_name=args.agent_name)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--agent-name", default="🤖 VS Code / Antigravity Agent", help="Display name on Ghost Cursor")
@@ -1295,6 +1398,31 @@ def build_parser() -> argparse.ArgumentParser:
     p_wf.add_argument("--script", default=None, help="Narration script")
     p_wf.add_argument("--duration", type=float, default=9.0, help="Target duration in seconds")
     p_wf.set_defaults(func=cmd_workflow_run)
+
+    # 9. hunt-assets (Real Web Photos + Free AI Images + Free 3D Models)
+    p_ha = sub.add_parser("hunt-assets", parents=[common], help="Resolve & download real web photos, free AI art, and 3D .glb models declared in a brief")
+    p_ha.add_argument("--brief", required=True, help="Path to DirectorBrief JSON")
+    p_ha.add_argument("--force", action="store_true", help="Re-fetch assets even if already resolved")
+    p_ha.set_defaults(func=cmd_hunt_assets)
+
+    # 10. validate-brief
+    p_vb = sub.add_parser("validate-brief", parents=[common], help="Validate a DirectorBrief JSON file")
+    p_vb.add_argument("--brief", required=True, help="Path to DirectorBrief JSON")
+    p_vb.set_defaults(func=cmd_validate_brief)
+
+    # 10. probe-brief
+    p_pb = sub.add_parser("probe-brief", parents=[common], help="Render probe frames + single-image Contact Sheet for AI QA")
+    p_pb.add_argument("--brief", required=True, help="Path to DirectorBrief JSON")
+    p_pb.add_argument("--out-dir", required=True, help="Directory for probe frames & contact_sheet.jpg")
+    p_pb.add_argument("--frames-per-scene", type=int, default=1)
+    p_pb.set_defaults(func=cmd_probe_brief)
+
+    # 11. render-brief
+    p_rb = sub.add_parser("render-brief", parents=[common], help="Render a full DirectorBrief JSON to H.264/AAC MP4 via Studio Engine")
+    p_rb.add_argument("--brief", required=True, help="Path to DirectorBrief JSON")
+    p_rb.add_argument("--output", required=True, help="Output MP4 path")
+    p_rb.add_argument("--no-audio", action="store_true")
+    p_rb.set_defaults(func=cmd_render_brief)
 
     return p
 

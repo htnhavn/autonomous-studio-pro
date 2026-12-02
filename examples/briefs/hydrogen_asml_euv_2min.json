@@ -1,0 +1,670 @@
+{
+  "schemaVersion": "2.0.0",
+  "meta": {
+    "title": "Cỗ Máy 380 Triệu Đô: Bí Mật Đằng Sau Mọi Con Chip AI Trên Trái Đất",
+    "topic": "ASML Extreme Ultraviolet Lithography and the semiconductor supply chain",
+    "genreKit": "editorial-documentary",
+    "language": "vi",
+    "toneKeywords": [
+      "tài liệu",
+      "địa chính trị",
+      "công nghệ cao",
+      "phân tích"
+    ],
+    "widthPx": 1280,
+    "heightPx": 720,
+    "fps": 30,
+    "targetDurationSec": 135
+  },
+  "audio": {
+    "voice": {
+      "provider": "elevenlabs",
+      "apiKeyEnvVar": "ELEVENLABS_API_KEY",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "modelId": "eleven_flash_v2_5",
+      "language": "vi",
+      "stability": 0.48,
+      "similarityBoost": 0.78,
+      "style": 0.22,
+      "speed": 1.0
+    },
+    "music": {
+      "gainDb": -17,
+      "duckAmountDb": -14
+    },
+    "syncDurationToVoice": true,
+    "scenePauseSec": 0.45,
+    "loudnessTargetLufs": -14.0,
+    "truePeakDb": -1.5
+  },
+  "colorGrade": {
+    "enabled": false
+  },
+  "scenes": [
+    {
+      "id": "scene-1",
+      "docScene": {
+        "layout": "hero-hook",
+        "theme": "obsidian",
+        "chapter": "CHƯƠNG 01",
+        "title": "CỖ MÁY ĐẮT NHẤT LỊCH SỬ NHÂN LOẠI",
+        "subtitle": "Biểu tượng đỉnh cao của văn minh silicon và trí tuệ nhân tạo toàn cầu",
+        "statBadge": "380 TRIỆU USD",
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "web",
+          "entity": "ASML_Holding",
+          "query": "ASML EUV lithography cleanroom machine",
+          "pickIndex": 0,
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_asml_holding_95b59ab70f6621d3.jpg",
+          "citation": "Ảnh: Wikipedia · EUV lithography",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Đây là cỗ máy đắt đỏ và phức tạp nhất từng được con người chế tạo trên Trái Đất."
+    },
+    {
+      "id": "scene-2",
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "navy",
+        "chartType": "kpi-cards",
+        "title": "QUY MÔ KỸ THUẬT CHOÁNG NGỢP",
+        "cards": [
+          {
+            "value": "180 Tấn",
+            "label": "Trọng lượng",
+            "sublabel": "Bằng 3 máy bay 747",
+            "color": "gold"
+          },
+          {
+            "value": "100.000",
+            "label": "Linh kiện",
+            "sublabel": "Độ chính xác nguyên tử",
+            "color": "cyan"
+          },
+          {
+            "value": "5.000+",
+            "label": "Nhà cung ứng",
+            "sublabel": "Toàn cầu liên kết",
+            "color": "amber"
+          }
+        ]
+      },
+      "narration": "Nặng tới một trăm tám mươi tấn, cỗ máy này đòi hỏi ba chiếc Boeing vận chuyển."
+    },
+    {
+      "id": "scene-3",
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "paper",
+        "photoSide": "left",
+        "eyebrow": "VI MẠCH HIỆN ĐẠI",
+        "title": "TRÁI TIM CỦA MỌI SIÊU MÁY TÍNH",
+        "badge": "2026",
+        "stat": "2 Nanomet",
+        "bullets": [
+          "Mỗi con chip AI chứa hàng chục tỷ transistor",
+          "Kích thước rãnh dẫn nhỏ hơn virus sinh học",
+          "Nền tảng vận hành mọi mô hình ngôn ngữ lớn"
+        ],
+        "stamp": "ĐỘC QUYỀN",
+        "tone": "normal",
+        "asset": {
+          "source": "web",
+          "entity": "Silicon_wafer",
+          "query": "silicon wafer microchip",
+          "pickIndex": 0,
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_silicon_wafer_a5d8590e723248e7.jpg",
+          "citation": "Ảnh: Wikimedia Commons (NASA/JPL-Caltech/Lockheed Martin)",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "Bên trong những tấm wafer silicon mỏng manh ẩn chứa tương lai của toàn nhân loại."
+    },
+    {
+      "id": "scene-4",
+      "docScene": {
+        "layout": "split-evidence",
+        "theme": "obsidian",
+        "eyebrow": "VẬT LÝ CỰC ĐOAN",
+        "title": "CUỘC ĐUA QUANG HỌC LƯỢNG TỬ",
+        "left": {
+          "title": "Tóc Con Người",
+          "color": "cyan",
+          "stat": "80.000 nm",
+          "bullets": [
+            "Đường kính sợi tóc sinh học thông thường"
+          ],
+          "asset": {
+            "source": "web",
+            "query": "microscope laboratory scientific",
+            "pickIndex": 0,
+            "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_microscope_laboratory_scientific_e1aa72a977b6b106.jpg",
+            "citation": "Ảnh: Wikimedia Commons (CDC/Betty Partin)",
+            "resolvedProvider": "wikimedia-commons"
+          }
+        },
+        "right": {
+          "title": "Nút Transistor",
+          "color": "amber",
+          "stat": "2 Nanomet",
+          "bullets": [
+            "Kích thước rãnh dẫn siêu vi tinh vi"
+          ],
+          "stamp": "CỰC HẠN",
+          "asset": {
+            "source": "web",
+            "query": "semiconductor nanometer silicon wafer",
+            "pickIndex": 0,
+            "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_semiconductor_nanometer_silicon_wafe_c3516d35288fe2ad.jpg",
+            "citation": "Ảnh: Engineering at Cambridge / flickr",
+            "resolvedProvider": "openverse:flickr"
+          }
+        }
+      },
+      "narration": "Để khắc lên silicon những đường nét nhỏ gấp hàng chục nghìn lần sợi tóc, vật lý thông thường hoàn toàn bất lực."
+    },
+    {
+      "id": "scene-5",
+      "docScene": {
+        "layout": "full-broll-overlay",
+        "theme": "obsidian",
+        "title": "TIA LASER BẮN PHÁ KIM LOẠI NÓNG CHẢY",
+        "subtitle": "Công nghệ tạo ra ánh sáng cực tím khắc sâu vào không gian hạ vi",
+        "statBadge": "50.000 Hz",
+        "kenBurns": "pan-right",
+        "asset": {
+          "source": "ai-image",
+          "prompt": "dramatic scientific editorial illustration of high power laser vaporizing molten tin droplet into extreme ultraviolet plasma inside dark vacuum chamber",
+          "provider": "auto",
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\ai_images\\ai_dramatic_scientific_editorial_il_7389cd7f3fac8c73.jpg",
+          "citation": "Minh họa AI (pollinations)",
+          "resolvedProvider": "pollinations"
+        }
+      },
+      "narration": "Họ phải dùng tia laser cường độ khủng khiếp bắn phá giọt thiếc nóng chảy năm mươi nghìn lần mỗi giây."
+    },
+    {
+      "id": "scene-6",
+      "docScene": {
+        "layout": "model3d-showcase",
+        "theme": "navy",
+        "eyebrow": "QUANG HỌC ĐỈNH CAO",
+        "title": "GƯƠNG PHẢN XẠ HOÀN HẢO NHẤT",
+        "turntableDeg": 45,
+        "tiltDeg": 15,
+        "callouts": [
+          {
+            "label": "ĐỘ NHẴN",
+            "value": "Phần nghìn nanomet"
+          },
+          {
+            "label": "CHẾ TẠO",
+            "value": "Độc quyền Carl Zeiss"
+          }
+        ],
+        "asset": {
+          "source": "3d-model",
+          "query": "optics lens camera",
+          "preset": "optics",
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\models3d\\khronos_AntiqueCamera.glb",
+          "citation": "3D Model: Khronos glTF · AntiqueCamera",
+          "resolvedProvider": "khronos-gltf"
+        }
+      },
+      "narration": "Ánh sáng cực tím không thể đi qua thấu kính thủy tinh thông thường, buộc các kỹ sư phải chế tạo gương phản xạ siêu phẳng."
+    },
+    {
+      "id": "scene-7",
+      "docScene": {
+        "layout": "model3d-showcase",
+        "theme": "navy",
+        "eyebrow": "CÔNG NGHỆ CHIP",
+        "title": "ĐỒ HỌA WAFER SILICON CHUẨN XÁC",
+        "turntableDeg": 90,
+        "tiltDeg": 20,
+        "callouts": [
+          {
+            "label": "ĐƯỜNG KÍNH",
+            "value": "300 milimet"
+          },
+          {
+            "label": "ĐỘ SẠCH",
+            "value": "Phòng sạch cấp độ 1"
+          }
+        ],
+        "asset": {
+          "source": "3d-model",
+          "query": "silicon wafer",
+          "preset": "wafer",
+          "path": "procedural:wafer",
+          "citation": "3D Render: Autonomous Studio Engine",
+          "resolvedProvider": "procedural-trimesh"
+        }
+      },
+      "narration": "Mỗi bước đi trong buồng chân không đòi hỏi sự tinh khiết tuyệt đối không một hạt bụi lọt qua."
+    },
+    {
+      "id": "scene-8",
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "obsidian",
+        "photoSide": "right",
+        "eyebrow": "BUỒNG CHÂN KHÔNG",
+        "title": "MÔI TRƯỜNG ĐẶC BIỆT NHẤT TRÁI ĐẤT",
+        "badge": "VẬT LÝ",
+        "stat": "Áp suất 0",
+        "bullets": [
+          "Ánh sáng EUV bị hấp thụ bởi cả không khí",
+          "Toàn bộ quang học phải vận hành trong chân không sâu",
+          "Hệ thống kiểm soát nhiệt độ chính xác đến từng phần nghìn độ"
+        ],
+        "stamp": "TUYỆT MẬT",
+        "tone": "normal",
+        "asset": {
+          "source": "web",
+          "query": "vacuum chamber laboratory physics",
+          "pickIndex": 0,
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_vacuum_chamber_laboratory_physics_2b8b3d62cb76440b.jpg",
+          "citation": "Ảnh: Wikimedia Commons (Alicia J Kollár, Alexander T Papag)",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "Không khí cũng là kẻ thù của tia EUV, khiến toàn bộ hệ thống phải ngâm mình trong buồng chân không hoàn toàn."
+    },
+    {
+      "id": "scene-9",
+      "docScene": {
+        "layout": "story-flow",
+        "theme": "paper",
+        "eyebrow": "LỊCH SỬ TIẾN HÓA",
+        "title": "HÀNH TRÌNH BỐN THẬP KỶ ĐÁNH CƯỢC",
+        "steps": [
+          {
+            "year": "1984",
+            "label": "Khởi nguồn",
+            "detail": "Philips và ASM thành lập liên doanh",
+            "color": "blue"
+          },
+          {
+            "year": "1997",
+            "label": "Đặt cược EUV",
+            "detail": "Kiên định theo đuổi bước sóng cực khó",
+            "color": "cyan"
+          },
+          {
+            "year": "2010",
+            "label": "Nguyên mẫu",
+            "detail": "Chiếc máy EUV thương mại đầu tiên ra đời",
+            "color": "amber"
+          },
+          {
+            "year": "2024",
+            "label": "Thống trị",
+            "detail": "Độc quyền tuyệt đối High-NA EUV toàn cầu",
+            "color": "gold"
+          }
+        ],
+        "takeaway": "Thắng lợi thuộc về tầm nhìn kiên định qua nhiều thế hệ kỹ sư."
+      },
+      "narration": "Đằng sau thành công ấy là bốn thập kỷ kiên trì mạo hiểm gần như phá sản."
+    },
+    {
+      "id": "scene-10",
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "sepia",
+        "photoSide": "left",
+        "eyebrow": "DI SẢN HÀ LAN",
+        "title": "NHÀ XƯỞNG KHIÊM TỐN TẠI EINDHOVEN",
+        "badge": "1984",
+        "stat": "Khởi đầu",
+        "bullets": [
+          "Bắt đầu từ một nhà kho cũ kỹ gần bãi đậu xe",
+          "Quy tụ những bộ óc xuất chúng nhất châu Âu",
+          "Tinh thần hợp tác cởi mở tạo nên kỳ tích"
+        ],
+        "stamp": "LƯU TRỮ",
+        "tone": "sepia",
+        "asset": {
+          "source": "web",
+          "entity": "Eindhoven",
+          "query": "Eindhoven old factory historic",
+          "pickIndex": 0,
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_eindhoven_bf1873db2e0af102.jpg",
+          "citation": "Ảnh: Wikipedia · Eindhoven",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Từ một góc nhà xưởng khiêm tốn ở Eindhoven, họ đã thách thức cả những gã khổng lồ công nghệ."
+    },
+    {
+      "id": "scene-11",
+      "docScene": {
+        "layout": "split-evidence",
+        "theme": "paper",
+        "eyebrow": "NGÃ RẼ CHIẾN LƯỢC",
+        "title": "BƯỚC ĐI TÁO BẠO HAY TỰ SAT?",
+        "left": {
+          "title": "Đối Thủ Thận Trọng",
+          "color": "amber",
+          "stat": "An Toàn",
+          "bullets": [
+            "Chọn công nghệ quang học truyền thống",
+            "Sợ rủi ro tài chính khổng lồ"
+          ],
+          "asset": {
+            "source": "web",
+            "query": "old mainframe computer laboratory 1990s",
+            "pickIndex": 0,
+            "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_old_mainframe_computer_laboratory_19_37bcfeb0126d6047.jpg",
+            "citation": "Ảnh: Wikipedia · Elliott Brothers (computer company)",
+            "resolvedProvider": "wikipedia"
+          }
+        },
+        "right": {
+          "title": "Chiến Lược ASML",
+          "color": "cyan",
+          "stat": "Tất Tay",
+          "bullets": [
+            "Đầu tư toàn lực vào cực tím EUV",
+            "Xây dựng chuỗi cung ứng toàn cầu"
+          ],
+          "stamp": "TẦM NHÌN",
+          "asset": {
+            "source": "web",
+            "query": "modern high tech cleanroom laboratory",
+            "pickIndex": 1,
+            "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_modern_high_tech_cleanroom_laborator_43285f2933c1b06b.jpg",
+            "citation": "Ảnh: Wikipedia · Sir Michael Uren Hub",
+            "resolvedProvider": "wikipedia"
+          }
+        }
+      },
+      "narration": "Trong khi các đối thủ chọn con đường an toàn, ASML đã đốt cháy mọi nguồn lực để theo đuổi giấc mơ cực tím."
+    },
+    {
+      "id": "scene-12",
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "obsidian",
+        "chartType": "bar",
+        "eyebrow": "ĐỘC QUYỀN THỊ TRƯỜNG",
+        "title": "THỊ PHẦN MÁY QUANG KHẮC EUV TOÀN CẦU",
+        "bars": [
+          {
+            "label": "ASML Hà Lan",
+            "value": 100,
+            "valueLabel": "100%",
+            "color": "cyan"
+          },
+          {
+            "label": "Nhật Bản / Khác",
+            "value": 0,
+            "valueLabel": "0%",
+            "color": "amber"
+          }
+        ],
+        "asset": {
+          "source": "web",
+          "query": "microchip manufacturing cleanroom worker",
+          "pickIndex": 0,
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_microchip_manufacturing_cleanroom_wo_faa7fd472bbd1e97.jpg",
+          "citation": "Ảnh: Wikipedia · List of semiconductor occupations",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Đến nay, họ nắm giữ một trăm phần trăm thị phần máy EUV trên hành tinh không đối thủ cạnh tranh."
+    },
+    {
+      "id": "scene-13",
+      "docScene": {
+        "layout": "full-broll-overlay",
+        "theme": "obsidian",
+        "title": "PHÒNG SẠCH SIÊU VIỆT NƠI RA ĐỜI SIÊU CHIP",
+        "subtitle": "Mỗi cỗ máy xuất xưởng là kết tinh tri thức của hàng nghìn kỹ sư ưu tú",
+        "statBadge": "100% SẠCH",
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "web",
+          "query": "semiconductor cleanroom technician suit",
+          "pickIndex": 0,
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_semiconductor_cleanroom_technician_s_c55e0ecb7592aa6a.jpg",
+          "citation": "Ảnh: Wikipedia · Cleanroom suit",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Mỗi cỗ máy xuất xưởng mất nhiều tháng lắp ráp thủ công với tiêu chuẩn khắt khe nhất lịch sử công nghiệp."
+    },
+    {
+      "id": "scene-14",
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "navy",
+        "chartType": "stacked",
+        "title": "LÀN SÓNG BÙ NỔ ĐẦU TƯ AI VÀ CHIP TIÊN TIẾN",
+        "series": [
+          {
+            "name": "Chip AI & GPU",
+            "color": "cyan"
+          },
+          {
+            "name": "Di động & Đám mây",
+            "color": "blue"
+          }
+        ],
+        "columns": [
+          {
+            "label": "2020",
+            "values": [
+              30,
+              50
+            ]
+          },
+          {
+            "label": "2022",
+            "values": [
+              60,
+              55
+            ]
+          },
+          {
+            "label": "2024",
+            "values": [
+              120,
+              60
+            ]
+          },
+          {
+            "label": "2026",
+            "values": [
+              200,
+              70
+            ]
+          }
+        ]
+      },
+      "narration": "Sự bùng nổ của trí tuệ nhân tạo đẩy nhu cầu về chip hạ vi lên mức chưa từng có trong lịch sử."
+    },
+    {
+      "id": "scene-15",
+      "docScene": {
+        "layout": "split-evidence",
+        "theme": "obsidian",
+        "eyebrow": "MẠNG LƯỚI TOÀN CẦU",
+        "title": "TRUNG TÂM ĐÚC CHIP VÀ SIÊU MÁY TÍNH",
+        "left": {
+          "title": "Đài Loan & Hàn Quốc",
+          "color": "cyan",
+          "stat": "Đúc Chip",
+          "bullets": [
+            "Nơi đặt các xưởng đúc TSMC và Samsung lớn nhất"
+          ],
+          "asset": {
+            "source": "web",
+            "query": "computer factory manufacturing semiconductor",
+            "pickIndex": 0,
+            "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_computer_factory_manufacturing_semic_1b35d70e06de383b.jpg",
+            "citation": "Ảnh: jjes84 / flickr",
+            "resolvedProvider": "openverse:flickr"
+          }
+        },
+        "right": {
+          "title": "Thung Lũng Silicon",
+          "color": "amber",
+          "stat": "Siêu Máy Tính",
+          "bullets": [
+            "Nơi huấn luyện các mô hình AI tỷ đô"
+          ],
+          "stamp": "TRUNG TÂM",
+          "asset": {
+            "source": "web",
+            "query": "modern artificial intelligence data center server racks",
+            "pickIndex": 0,
+            "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_modern_artificial_intelligence_data__3edaf1b8e4be7d4f.jpg",
+            "citation": "Ảnh: Wikipedia · Data center",
+            "resolvedProvider": "wikipedia"
+          }
+        }
+      },
+      "narration": "Từ các xưởng đúc khổng lồ ở châu Á đến các trung tâm dữ liệu tại Mỹ, tất cả phụ thuộc vào một mắt xích duy nhất."
+    },
+    {
+      "id": "scene-16",
+      "docScene": {
+        "layout": "model3d-showcase",
+        "theme": "navy",
+        "eyebrow": "CƠ KHÍ CHÍNH XÁC",
+        "title": "ĐỒNG HỒ VÀ CƠ CẤU VI MÔ HOÀN HẢO",
+        "turntableDeg": 120,
+        "tiltDeg": 25,
+        "callouts": [
+          {
+            "label": "DUNG SAI",
+            "value": "Dưới nanomet"
+          },
+          {
+            "label": "ĐỘ TIN CẬY",
+            "value": "Vận hành 99.9%"
+          }
+        ],
+        "asset": {
+          "source": "3d-model",
+          "query": "watch precision mechanics",
+          "preset": "optics",
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\models3d\\khronos_ChronographWatch.glb",
+          "citation": "3D Model: Khronos glTF · ChronographWatch",
+          "resolvedProvider": "khronos-gltf"
+        }
+      },
+      "narration": "Không một quốc gia đơn lẻ nào có thể tự mình sao chép chuỗi cung ứng tinh vi này nếu thiếu sự liên kết."
+    },
+    {
+      "id": "scene-17",
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "paper",
+        "photoSide": "left",
+        "eyebrow": "LIÊN KẾT ĐỊA CHÍNH TRỊ",
+        "title": "CHUỖI CUNG ỨNG NĂM NGHÌN DOANH NGHIỆP",
+        "badge": "MẠNG LƯỚI",
+        "stat": "Toàn Cầu",
+        "bullets": [
+          "Quang học tối tân từ Đức và Carl Zeiss",
+          "Hệ thống laser công suất cao từ Hoa Kỳ",
+          "Lắp ráp đỉnh cao tại Veldhoven Hà LAN"
+        ],
+        "stamp": "ĐẶC BIỆT",
+        "tone": "normal",
+        "asset": {
+          "source": "web",
+          "query": "global logistics cargo ship container port aerial",
+          "pickIndex": 0,
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_global_logistics_cargo_ship_containe_136e5a71e1984ade.jpg",
+          "citation": "Ảnh: Wikipedia · Chennai Port",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Đó là sự hội tụ của quang học Đức, laser Mỹ, công nghệ Nhật Bản và kỹ nghệ Hà Lan."
+    },
+    {
+      "id": "scene-18",
+      "docScene": {
+        "layout": "story-flow",
+        "theme": "navy",
+        "eyebrow": "KIẾN TRÚC TƯƠNG LAI",
+        "title": "BỐN MẮT XÍCH QUYẾT ĐỊNH VẬN MỆNH CÔNG NGHỆ",
+        "steps": [
+          {
+            "year": "ĐỨC",
+            "label": "Quang học",
+            "detail": "Carl Zeiss chế tạo thấu kính gương phản xạ",
+            "color": "blue"
+          },
+          {
+            "year": "MỸ",
+            "label": "Laser",
+            "detail": "Nguồn sáng cực tím năng lượng cao",
+            "color": "cyan"
+          },
+          {
+            "year": "HÀ LAN",
+            "label": "Hệ thống",
+            "detail": "Tích hợp và lắp ráp cỗ máy 180 tấn",
+            "color": "amber"
+          },
+          {
+            "year": "ĐÀI LOAN",
+            "label": "Sản xuất",
+            "detail": "TSMC khắc wafer thành chip AI tỷ đô",
+            "color": "gold"
+          }
+        ],
+        "takeaway": "Sự đứt gãy bất kỳ mắt xích nào cũng có thể làm tê liệt nền kinh tế số."
+      },
+      "narration": "Mỗi quốc gia đóng vai trò không thể thay thế trong dây chuyền sản xuất tinh vi nhất lịch sử."
+    },
+    {
+      "id": "scene-19",
+      "docScene": {
+        "layout": "full-broll-overlay",
+        "theme": "obsidian",
+        "title": "KỶ NGUYÊN MỚI CỦA TRÍ TUỆ NHÂN TẠO",
+        "subtitle": "Tương lai nhân loại định hình bên trong những phòng thí nghiệm lượng tử",
+        "statBadge": "TƯƠNG LAI",
+        "kenBurns": "pan-right",
+        "asset": {
+          "source": "web",
+          "query": "modern data center servers",
+          "pickIndex": 0,
+          "path": "E:\\Codes\\autonomous-studio-pro\\cache\\assets\\web_modern_data_center_servers_5af96d98e5c693f6.jpg",
+          "citation": "Ảnh: rawpixel (CC)",
+          "resolvedProvider": "openverse:rawpixel"
+        }
+      },
+      "narration": "Khi nhân loại bước vào kỷ nguyên trí tuệ nhân tạo, cỗ máy này chính là chìa khóa mở ra cánh cửa tương lai."
+    },
+    {
+      "id": "scene-20",
+      "docScene": {
+        "layout": "quote-thesis",
+        "theme": "obsidian",
+        "eyebrow": "GÓC NHÌN ĐỊA CHÍNH TRỊ",
+        "quote": "Không có cỗ máy ba trăm tám mươi triệu đô này, kỷ nguyên trí tuệ nhân tạo toàn cầu sẽ mãi chỉ là một giấc mơ xa vời.",
+        "highlightWord": "trí tuệ nhân tạo",
+        "attribution": "Tài liệu chuyên đề Autonomous Studio Pro"
+      },
+      "narration": "Không có cỗ máy ba trăm tám mươi triệu đô này, kỷ nguyên trí tuệ nhân tạo toàn cầu sẽ mãi chỉ là giấc mơ."
+    }
+  ],
+  "qa": {
+    "probeFramesPerScene": 1,
+    "checks": [
+      "framing",
+      "asset-match"
+    ],
+    "minScore": 0.8,
+    "autoFix": true
+  }
+}

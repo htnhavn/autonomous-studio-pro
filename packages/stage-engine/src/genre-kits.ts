@@ -18,7 +18,9 @@ export type VideoGenreKitId =
   | 'universe-cosmic'    // 🌌 Vũ trụ / Thiên văn / Khoa học (Kurzgesagt / Lemmino / Sci-Fi)
   | 'lore-chronicle'     // 📜 Lore / Lịch sử / Địa chính trị / Game Mythos (VaatiVidya / Kings & Generals)
   | 'vox-documentary'    // 🗺️ Phóng sự dữ liệu Vox / Johnny Harris: bản đồ GIS, mặt cắt kỹ thuật, HUD telemetry
-  | 'pixel-retro-arcade'; // 🕹️ Pixel-art 8-bit gamified: HP bar, hộp thoại Win95, sprite arcade
+  | 'pixel-retro-arcade' // 🕹️ Pixel-art 8-bit gamified: HP bar, hộp thoại Win95, sprite arcade
+  | 'sketch-economics-essay' // ✏️ Tiểu luận kinh tế vẽ tay trên giấy kem: chibi hoodie vàng, bàn cờ tỷ phú, biểu đồ wobbly ink
+  | 'editorial-documentary'; // 🎬 Phim tài liệu đa phương tiện tổng quát: ảnh thật web (Wikipedia/Openverse/Wikimedia) + ảnh AI miễn phí + mô hình 3D .glb + đồ họa dữ liệu & ElevenLabs
 
 export type StageBackdropId =
   | 'econ.chalkboard-grid-dark'
@@ -155,7 +157,10 @@ export interface GenreKitDefinition {
     | 'capcut-neon-glow'
     | 'cinematic-serif-sub'
     | 'karaoke-word-fill'
-    | 'glassmorphism-pill';
+    | 'glassmorphism-pill'
+    | 'sketch-editorial-minimal'
+    | 'editorial-doc-clean'
+    | 'none';
   /** Effect ids from the Claude VFX catalog that fit this genre. */
   readonly recommendedEffects: readonly string[];
 }
@@ -378,6 +383,59 @@ export const GENRE_KIT_CATALOG: Record<VideoGenreKitId, GenreKitDefinition> = {
       'claude.sound-waveform-bar',
       'claude.flash-transition',
     ],
+  },
+
+  'sketch-economics-essay': {
+    id: 'sketch-economics-essay',
+    nameVi: '✏️ Tiểu Luận Kinh Tế Vẽ Tay (Sketchpad Economics Essay)',
+    descriptionVi:
+      'Phong cách tiểu luận kinh tế minh họa 2D trên giấy kem (#F4EFE0): nhân vật chibi áo hoodie vàng, nét mực vẽ tay wobbly 6fps, bàn cờ Tỷ Phú, biểu đồ cột chồng, split-screen so sánh, dấu mộc đỏ và giọng đọc đồng bộ từng phân cảnh.',
+    defaultBackdrop: 'econ.whiteboard-paper-clean',
+    defaultAtmosphere: 'none',
+    defaultHeroArchetype: 'stickman-economist',
+    recommendedCameras: [
+      'static-stage-wide',
+      'whiteboard-pan-left-to-right',
+      'split-screen-versus-duel',
+    ],
+    availableBackdrops: ['econ.whiteboard-paper-clean'],
+    availableWidgets: [
+      'econ.supply-demand-curve',
+      'econ.inflation-money-stack',
+      'econ.balance-scale-tilt',
+      'econ.stock-candlestick-crash',
+    ],
+    pacing: {
+      targetShotSec: 5.0,
+      minShotSec: 3.0,
+      maxShotSec: 9.0,
+      wordsPerSecond: 2.9,
+      pacingClass: 'moderate',
+    },
+    defaultCaptionStyleId: 'sketch-editorial-minimal',
+    recommendedEffects: [],
+  },
+
+  'editorial-documentary': {
+    id: 'editorial-documentary',
+    nameVi: '🎬 Phim Tài Liệu Đa Phương Tiện (Editorial Documentary)',
+    descriptionVi:
+      'Động cơ kể chuyện tổng quát cho mọi chủ đề: tự săn ảnh thật từ Wikipedia/Openverse/Wikimedia có nguồn trích dẫn, tạo minh họa AI miễn phí (Pollinations/Perchance), dựng mô hình 3D .glb xoay thật (Khronos/Poly Haven), đồ thị dữ liệu & giọng đọc ElevenLabs đồng bộ từng từ.',
+    defaultBackdrop: 'vox.satellite-aerial-gray',
+    defaultAtmosphere: 'none',
+    defaultHeroArchetype: 'investigative-reporter',
+    recommendedCameras: ['vox-schematic-push', 'handheld-documentary-float', 'dolly-pull-reveal'],
+    availableBackdrops: ['vox.satellite-aerial-gray', 'vox.telemetry-server-rack'],
+    availableWidgets: ['vox.hud-timestamp-counter', 'vox.map-route-trace'],
+    pacing: {
+      targetShotSec: 5.5,
+      minShotSec: 3.0,
+      maxShotSec: 9.0,
+      wordsPerSecond: 3.0,
+      pacingClass: 'moderate',
+    },
+    defaultCaptionStyleId: 'editorial-doc-clean',
+    recommendedEffects: [],
   },
 };
 
