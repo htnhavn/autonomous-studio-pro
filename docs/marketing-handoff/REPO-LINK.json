@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "relationship": "two-way-youtube-media-company-pipeline",
+  "updated_at": "2026-12-10",
+  "production_studio": {
+    "name": "AI Video Editor (Autonomous Studio Pro)",
+    "gpi_slug": "ai-video-editor",
+    "repo_path": "/Users/will/Documents/Codes/AI Video Editor",
+    "vault_path": "/Users/will/Global-Project-Intelligence/Projects/ai-video-editor",
+    "cli_entrypoint": "/Users/will/Documents/Codes/AI Video Editor/scripts/studio_agent_cli.py",
+    "python_bin": "/Users/will/Documents/Codes/AI Video Editor/services/ai-sidecar/.venv/bin/python",
+    "incoming_research_dir": "/Users/will/Documents/Codes/AI Video Editor/docs/marketing-handoff",
+    "outgoing_exports_dir": "/Users/will/Documents/Codes/AI Video Editor/exports",
+    "role": "Produce 16-22m chaptered non-photorealistic documentary episodes (30/70 Brand System + Programmatic Graphics, 1.0s chapter mid-roll pauses, MLA-ready audio, auto-citations) and export master MP4 + episode manifest."
+  },
+  "marketing_hq": {
+    "name": "Willway AutoMark",
+    "gpi_slug": "willway-automark",
+    "repo_path": "/Users/will/Documents/Codes/willway-automark",
+    "vault_path": "/Users/will/Global-Project-Intelligence/Projects/willway-automark",
+    "youtube_portfolio_dir": "/Users/will/Documents/Codes/willway-automark/portfolio/youtube-media",
+    "bridge_module": "/Users/will/Documents/Codes/willway-automark/src/automark/production/video_editor_bridge.py",
+    "deep_research_html": "/Users/will/Documents/Codes/willway-automark/portfolio/youtube-media/reports/YOUTUBE-MEDIA-COMPANY-DEEP-RESEARCH-2026.html",
+    "tech_memory_md": "/Users/will/Documents/Codes/willway-automark/portfolio/youtube-media/MEDIA-COMPANY-TECH-MEMORY.md",
+    "role": "Market & RPM intelligence, topic/title/thumbnail A/B packaging, YouTube OAuth upload + metadata/bibliography publishing, multi-platform distribution (Shorts/Reddit/X/Newsletter), sponsorship outreach, and post-mortem retention/RPM feedback loop back into AI Video Editor."
+  },
+  "episode_handoff_contract": {
+    "manifest_filename": "marketing_handoff.json",
+    "expected_fields": [
+      "episode_id",
+      "niche_track",
+      "target_language",
+      "mla_audio_tracks",
+      "duration_sec",
+      "master_mp4_path",
+      "thumbnail_candidates",
+      "chapters",
+      "midroll_pause_timestamps_sec",
+      "citations_bibliography",
+      "anti_slop_non_photorealistic_verified"
+    ]
+  }
+}

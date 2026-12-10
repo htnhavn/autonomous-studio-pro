@@ -1,0 +1,90 @@
+[
+  {
+    "channel": "Wendover Productions",
+    "url": "https://www.youtube.com/@Wendoverproductions/videos",
+    "subscribers": 4920000,
+    "videos_sampled": 12,
+    "median_views": 1000000,
+    "max_views": 2300000,
+    "outlier_peak_x": 2.3,
+    "median_duration_min": 19.0,
+    "top_title": "How the Channel Tunnel Works"
+  },
+  {
+    "channel": "ColdFusion",
+    "url": "https://www.youtube.com/@ColdFusion/videos",
+    "subscribers": 5270000,
+    "videos_sampled": 12,
+    "median_views": 1350000,
+    "max_views": 2900000,
+    "outlier_peak_x": 2.15,
+    "median_duration_min": 22.1,
+    "top_title": "The NVIDIA Scandal Goes Deeper than You Think"
+  },
+  {
+    "channel": "Economics Explained",
+    "url": "https://www.youtube.com/@EconomicsExplained/videos",
+    "subscribers": 2900000,
+    "videos_sampled": 12,
+    "median_views": 614500,
+    "max_views": 2300000,
+    "outlier_peak_x": 3.74,
+    "median_duration_min": 16.5,
+    "top_title": "AI Is Speedrunning India's Economic Demise"
+  },
+  {
+    "channel": "Modern MBA",
+    "url": "https://www.youtube.com/@ModernMBA/videos",
+    "subscribers": 860000,
+    "videos_sampled": 12,
+    "median_views": 327500,
+    "max_views": 855000,
+    "outlier_peak_x": 2.61,
+    "median_duration_min": 41.3,
+    "top_title": "Why Buffets Suddenly Disappeared"
+  },
+  {
+    "channel": "MagnatesMedia",
+    "url": "https://www.youtube.com/@MagnatesMedia/videos",
+    "subscribers": 1860000,
+    "videos_sampled": 12,
+    "median_views": 522000,
+    "max_views": 2000000,
+    "outlier_peak_x": 3.83,
+    "median_duration_min": 35.4,
+    "top_title": "The $47 Billion Cult"
+  },
+  {
+    "channel": "Fern",
+    "url": "https://www.youtube.com/@fern-tv/videos",
+    "subscribers": 5760000,
+    "videos_sampled": 12,
+    "median_views": 4750000,
+    "max_views": 12000000,
+    "outlier_peak_x": 2.53,
+    "median_duration_min": 37.2,
+    "top_title": "The Most Disgusting Influencer Campaign of 2026"
+  },
+  {
+    "channel": "PolyMatter",
+    "url": "https://www.youtube.com/@PolyMatter/videos",
+    "subscribers": 1930000,
+    "videos_sampled": 12,
+    "median_views": 162000,
+    "max_views": 381000,
+    "outlier_peak_x": 2.35,
+    "median_duration_min": 16.9,
+    "top_title": "China is Not a Socialist Utopia."
+  },
+  {
+    "channel": "How Money Works",
+    "url": "https://www.youtube.com/@HowMoneyWorks/videos",
+    "subscribers": 1770000,
+    "videos_sampled": 12,
+    "median_views": 1200000,
+    "max_views": 3100000,
+    "outlier_peak_x": 2.58,
+    "median_duration_min": 18.9,
+    "top_title": "Why A National Debt Default Now Looks Genuinely Possible... (sort of)"
+  }
+]

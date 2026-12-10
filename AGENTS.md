@@ -100,6 +100,15 @@ Khi người dùng nói: *"Ê Agent, làm cho t một video về [Chủ đề]..
 
 
 <!-- GPI-POINTER-START -->
+## Linked Marketing HQ (`willway-automark`)
+- **Marketing Repo:** `/Users/will/Documents/Codes/willway-automark` (GPI slug: `willway-automark`)
+- **Two-Way Link Manifest:** `docs/marketing-handoff/REPO-LINK.json`
+- **Incoming 2026 Research & Product Brief:**
+  - Read first (low-token): `docs/marketing-handoff/MEDIA-COMPANY-TECH-MEMORY.md`
+  - Engineering upgrade spec: `docs/marketing-handoff/PRODUCT-BRIEF-YOUTUBE-MEDIA-2026.md`
+  - Full visual boardroom report: `docs/marketing-handoff/YOUTUBE-MEDIA-COMPANY-DEEP-RESEARCH-2026.html`
+- **Handoff Rule:** Every flagship episode rendered to `exports/<episode_id>/` should emit `marketing_handoff.json` (per `REPO-LINK.json`) so `willway-automark` handles packaging, YouTube upload, distribution, sponsors, and retention post-mortems.
+
 ## Global Project Intelligence (AI Video Editor)
 - **Project Vault:** `/Users/will/Global-Project-Intelligence/Projects/ai-video-editor` (`PROJECT-OVERVIEW.md`, `CURRENT-STATE.md`, `SYSTEM-ARCHITECTURE.md`)
 - **Graphify AST Graph:** `/Users/will/Documents/Codes/AI Video Editor/graphify-out/graph.json`
