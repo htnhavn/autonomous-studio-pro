@@ -1,0 +1,506 @@
+{
+  "schemaVersion": "7.0.0",
+  "episodeId": "ep01_2036_no_work",
+  "title": "The 2036 Paradox: What Happens When Nobody Is Hiring?",
+  "projectMode": "hook",
+  "maxDurationSec": 42.0,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F4F5F7",
+    "inkMuted": "#98A2B3",
+    "accentPrimary": "#F5A623",
+    "accentAlert": "#F04438",
+    "paperSurface": "#E8E3D9",
+    "darkSurface": "#0C0F16"
+  },
+  "mediaAssets": {
+    "sunrise_mp4": "cache/footage_library/sunrise_bright_5583e32e.mp4",
+    "shibuya_mp4": "cache/footage_library/shibuya_crowd_ed821c36.mp4",
+    "manhattan_mp4": "cache/footage_library/manhattan_clean_a_2815710d.mp4",
+    "city_night_mp4": "cache/footage_library/city_night_lights_d30dc3ed.mp4",
+    "wake_drowsy": "assets/avatar/scene_01a_waking_drowsy.jpg",
+    "wake_alert": "assets/avatar/scene_01_waking_2036.jpg",
+    "phone_hand_pov": "assets/avatar/phone_pov_hand_rest.jpg",
+    "thumb_swipe": "assets/avatar/thumb_swipe_alpha.png",
+    "empty_office": "assets/avatar/scene_02_empty_office_2036.jpg",
+    "rain_street": "assets/avatar/scene_03_hiring_frozen_rain.jpg",
+    "machine_core": "assets/avatar/scene_04_the_machine_core.jpg"
+  },
+  "pdfAutoHydrate": [
+    {
+      "mediaKey": "openai_pdf_p0",
+      "url": "https://arxiv.org/pdf/2303.10130.pdf",
+      "slug": "openai_gpts_are_gpts",
+      "pageIndex": 0,
+      "cropTopFrac": 0.04,
+      "cropBottomFrac": 0.68,
+      "phrases": [
+        {
+          "targetKey": "openai_80pct",
+          "phrase": "80% of the U.S. workforce"
+        },
+        {
+          "targetKey": "openai_19pct",
+          "phrase": "19% of workers"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "schemaVersion": "7.0.0",
+    "leadInSec": 0.3,
+    "tailSec": 1.1,
+    "musicDuckDb": -11.5,
+    "masterTargetLufs": -14.5,
+    "voice": {
+      "provider": "elevenlabs",
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "modelId": "eleven_multilingual_v2",
+      "edgeVoice": "en-US-AndrewNeural"
+    },
+    "lines": [
+      {
+        "id": "L1",
+        "text": "Imagine tomorrow you wake up, and it is 2036.",
+        "pauseAfterSec": 0.25
+      },
+      {
+        "id": "L2",
+        "text": "No alarm rings, so you check your phone.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L3",
+        "text": "Zero emails. Slack is quiet. Yet on every job board, hiring is frozen.",
+        "pauseAfterSec": 0.42
+      },
+      {
+        "id": "L4",
+        "text": "Because nobody is hiring.",
+        "pauseAfterSec": 0.48
+      },
+      {
+        "id": "L5",
+        "text": "Millions still walk the streets, yet the economy decoupled from labor.",
+        "pauseAfterSec": 0.22
+      },
+      {
+        "id": "L6",
+        "text": "Not sci-fi. OpenAI and UPenn found eighty percent of American workers face exposure, and nineteen percent could see half their job automated.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L7",
+        "text": "So if machines produce all the wealth, who buys anything?",
+        "pauseAfterSec": 0.35
+      },
+      {
+        "id": "L8",
+        "text": "That is the 2036 Paradox. And it starts today.",
+        "pauseAfterSec": 0.0
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "piano-intimate",
+        "start": 0.0,
+        "end": "line_start:L4",
+        "endOffsetSec": -0.15,
+        "trackSeekSec": 12.0,
+        "gainDb": -15.5,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.12
+      },
+      {
+        "slot": "dark-synth-pulse",
+        "start": "line_start:L5",
+        "startOffsetSec": -0.08,
+        "end": "end",
+        "trackSeekSec": 14.2,
+        "gainDb": -13.5,
+        "fadeInSec": 0.12,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "line_start:L5",
+        "gainDb": -27.0,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.2
+      },
+      {
+        "slot": "shibuya-street",
+        "start": "line_start:L5",
+        "end": "line_start:L6",
+        "gainDb": -21.0,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.3
+      },
+      {
+        "slot": "rain-window",
+        "start": "line_start:L7",
+        "end": "end",
+        "gainDb": -20.5,
+        "fadeInSec": 0.45,
+        "fadeOutSec": 0.65
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_end:L3",
+        "startOffsetSec": 0.04,
+        "durationSec": 0.44
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "stamp-slam",
+        "at": "word:2036",
+        "offsetSec": -0.04,
+        "gainDb": -6.5
+      },
+      {
+        "slot": "soft-chime",
+        "at": "line_start:L2",
+        "offsetSec": 0.15,
+        "gainDb": -11.0
+      },
+      {
+        "slot": "ui-click",
+        "at": "word:slack",
+        "offsetSec": -0.05,
+        "gainDb": -9.0
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "word:job",
+        "offsetSec": -0.08,
+        "gainDb": -9.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_start:L4",
+        "offsetSec": 0.02,
+        "gainDb": -5.5
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L5",
+        "offsetSec": -0.04,
+        "gainDb": -6.5
+      },
+      {
+        "slot": "page-turn",
+        "at": "line_start:L6",
+        "offsetSec": 0.0,
+        "gainDb": -10.0
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "word:eighty",
+        "offsetSec": -0.1,
+        "gainDb": -9.0
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "word:eighty",
+        "offsetSec": 0.06,
+        "gainDb": -7.5
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "word:nineteen",
+        "offsetSec": -0.1,
+        "gainDb": -9.0
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "word:paradox",
+        "offsetSec": -0.03,
+        "gainDb": -6.0
+      }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "s01_sunrise_2036",
+      "shotKind": "graded_footage",
+      "startAnchor": 0.0,
+      "endAnchor": "segment_end:L1",
+      "cameraMove": "dolly-in",
+      "gradeMood": "warm-cinema",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "2036.",
+        "subline": "A THOUGHT EXPERIMENT",
+        "appearAtAnchor": "word:2036",
+        "appearOffsetSec": -0.08,
+        "blurBackground": true,
+        "fontSizePx": 182
+      },
+      "payload": {
+        "mediaKey": "sunrise_mp4",
+        "startFromSec": 1.0
+      }
+    },
+    {
+      "shotId": "s02_wake_multiframe",
+      "shotKind": "multiframe_character",
+      "startAnchor": "segment_end:L1",
+      "endAnchor": "segment_end:L2",
+      "cameraMove": "snap-in",
+      "gradeMood": "warm-cinema",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "atmosphere": "screen_glow",
+        "frames": [
+          {
+            "mediaKey": "wake_drowsy",
+            "atSec": 0.0
+          },
+          {
+            "mediaKey": "wake_alert",
+            "atAnchor": "word:phone",
+            "atOffsetSec": -0.22,
+            "fadeDurSec": 0.18
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "s03_phone_hand_swipe",
+      "shotKind": "device_hand_stage",
+      "startAnchor": "segment_end:L2",
+      "endAnchor": "line_end:L3",
+      "cameraMove": "dolly-in",
+      "gradeMood": "warm-cinema",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.14,
+      "payload": {
+        "deviceBackdropKey": "phone_hand_pov",
+        "thumbHandKey": "thumb_swipe",
+        "sideHeader": "MORNING CHECK · 2036",
+        "screenRect": {
+          "xPct": 26.6,
+          "yPct": 15.6,
+          "wPct": 17.6,
+          "hPct": 62.0,
+          "rotateDeg": -15.37,
+          "borderRadiusPx": 26
+        },
+        "screens": [
+          {
+            "atSec": 0.0,
+            "appHeader": "INBOX",
+            "subHeader": "SYNCED 08:00",
+            "heroTitle": "0 UNREAD",
+            "heroBody": "Your agent triaged 14 automated system notices.",
+            "heroTone": "cyan",
+            "rows": [
+              { "title": "HR Payroll Bot", "meta": "Status unchanged · 07:42", "tone": "muted" },
+              { "title": "Weekly Standup", "meta": "Archived by AI Host", "tone": "muted" }
+            ],
+            "sideLabel": "0 EMAILS"
+          },
+          {
+            "atAnchor": "word:slack",
+            "atOffsetSec": -0.05,
+            "appHeader": "SLACK",
+            "subHeader": "WORKSPACE QUIET",
+            "heroTitle": "NO PINGS",
+            "heroBody": "Zero human messages in the last 18 hours.",
+            "heroTone": "amber",
+            "rows": [
+              { "title": "#engineering", "meta": "Autopilot PRs merged (48)", "tone": "accent" },
+              { "title": "#design-review", "meta": "Muted · No active sprint", "tone": "muted" }
+            ],
+            "sideLabel": "SLACK SILENT"
+          },
+          {
+            "atAnchor": "word:job",
+            "atOffsetSec": -0.08,
+            "appHeader": "CAREERS",
+            "subHeader": "LIVE MARKET INDEX",
+            "heroTitle": "FROZEN",
+            "heroBody": "0 open human requisitions matched your profile.",
+            "heroTone": "danger",
+            "rows": [
+              { "title": "Senior Engineer", "meta": "ROLE CLOSED · AUTOMATED", "tone": "danger" },
+              { "title": "Product Analyst", "meta": "ROLE CLOSED · AUTOMATED", "tone": "danger" }
+            ],
+            "sideLabel": "HIRING FROZEN"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "s04_nobody_hiring_stamp",
+      "shotKind": "multiframe_character",
+      "startAnchor": "line_end:L3",
+      "endAnchor": "segment_end:L4",
+      "cameraMove": "dolly-out",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "NOBODY IS HIRING.",
+        "accentWords": ["nobody", "hiring"],
+        "accentColor": "#F04438",
+        "appearAtAnchor": "line_start:L4",
+        "appearOffsetSec": 0.0,
+        "blurBackground": true,
+        "fontSizePx": 124
+      },
+      "payload": {
+        "atmosphere": "dust",
+        "frames": [
+          {
+            "mediaKey": "empty_office",
+            "atSec": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "s05_shibuya_crowd",
+      "shotKind": "graded_footage",
+      "startAnchor": "segment_end:L4",
+      "endAnchor": "word:economy",
+      "cameraMove": "pan-right",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "editorial-bar",
+        "subline": "MACRO SHIFT",
+        "headline": "THE SILENT DECOUPLING",
+        "appearAtSec": 0.12
+      },
+      "payload": {
+        "mediaKey": "shibuya_mp4",
+        "startFromSec": 1.0
+      }
+    },
+    {
+      "shotId": "s06_manhattan_towers",
+      "shotKind": "graded_footage",
+      "startAnchor": "word:economy",
+      "endAnchor": "segment_end:L5",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "mediaKey": "manhattan_mp4",
+        "startFromSec": 2.0
+      }
+    },
+    {
+      "shotId": "s07_pdf_3d_spotlight",
+      "shotKind": "tilted_document_spotlight",
+      "startAnchor": "segment_end:L5",
+      "endAnchor": "segment_end:L6",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "overlay": {
+        "style": "source-tag",
+        "headline": "SOURCE: OPENAI & UPENN (ARXIV:2303.10130)",
+        "appearAtSec": 0.06
+      },
+      "payload": {
+        "surroundBlurPx": 15,
+        "focusTargets": [
+          {
+            "phraseTargetKey": "openai_80pct",
+            "atAnchor": "word:eighty",
+            "atOffsetSec": -0.22,
+            "highlightDurSec": 0.42,
+            "zoom": 2.35,
+            "stampCallout": "80% EXPOSED",
+            "accentColor": "#F5A623"
+          },
+          {
+            "phraseTargetKey": "openai_19pct",
+            "atAnchor": "word:nineteen",
+            "atOffsetSec": -0.22,
+            "highlightDurSec": 0.42,
+            "zoom": 2.45,
+            "stampCallout": "HALF AUTOMATED",
+            "accentColor": "#F04438"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "s08_machine_core_hero",
+      "shotKind": "hero_video_slot",
+      "startAnchor": "segment_end:L6",
+      "endAnchor": "segment_end:L7",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.18,
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "WHO BUYS ANYTHING?",
+        "subline": "THE DEMAND COLLAPSE",
+        "appearAtAnchor": "word:buys",
+        "appearOffsetSec": -0.18,
+        "fontSizePx": 78
+      },
+      "payload": {
+        "heroVideoKey": "windows_gpu_core_mp4",
+        "atmosphere": "dust",
+        "fallbackFrames": [
+          {
+            "mediaKey": "machine_core",
+            "atSec": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "s09_rain_paradox_close",
+      "shotKind": "multiframe_character",
+      "startAnchor": "segment_end:L7",
+      "endAnchor": "end",
+      "cameraMove": "dolly-out",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.2,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "THE 2036 PARADOX",
+        "subline": "IT STARTS TODAY",
+        "accentWords": ["2036", "paradox"],
+        "appearAtAnchor": "word:paradox",
+        "appearOffsetSec": -0.1,
+        "blurBackground": true,
+        "fontSizePx": 116
+      },
+      "payload": {
+        "atmosphere": "rain",
+        "frames": [
+          {
+            "mediaKey": "rain_street",
+            "atSec": 0.0
+          }
+        ]
+      }
+    }
+  ]
+}

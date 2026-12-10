@@ -1,0 +1,39 @@
+{
+  "name": "@autonomous-studio/video-v5",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Engine v5.0 Multi-Engine Documentary Compositor (Remotion + Three.js/GLSL + D3 + Rough.js + Shiki + Playwright Evidence)",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render:chapter": "node --experimental-strip-types scripts/render_chapter.mjs",
+    "probe:frames": "node --experimental-strip-types scripts/probe_frames.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.0.0",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/motion-blur": "4.0.549",
+    "@remotion/noise": "4.0.549",
+    "@remotion/paths": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "d3": "^7.9.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.549",
+    "roughjs": "^4.6.6",
+    "shiki": "^3.0.0",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3"
+  }
+}

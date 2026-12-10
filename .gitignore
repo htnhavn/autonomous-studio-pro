@@ -10,6 +10,10 @@ __pycache__/
 *.pyc
 .vite/
 **/.vite/
+.remotion-bundle/
+**/.remotion-bundle/
+.remotion-bundle*/
+**/.remotion-bundle*/
 
 # Cloned Open-Source Reference Repositories (use `python3 scripts/clone_references.py` to restore)
 references/
@@ -31,7 +35,12 @@ graphify-out/
 services/ai-sidecar/data/
 cache/
 Resource/
-exports/*.mp4
-exports/test_clean_stage.mp4
-exports/probe_*/probe_*.jpg
+exports/
+projects/*/shots_cache/
+projects/*/audio/
+projects/*/watchback_proxy.mp4
+projects/*/radio_cut.json
+projects/*/timeline.otio.json
+projects/*/assets/avatar/avatar_grid_qa.jpg
+projects/*/assets/avatar/*_chroma.jpg
 
