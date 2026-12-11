@@ -8,8 +8,9 @@
  */
 
 import React from 'react';
-import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { AnimatedSvgIcon } from './AnimatedSvgIcon';
+import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
 import type { ArtDirectionTokens, StampOverlaySpec } from './types';
 
@@ -23,6 +24,8 @@ interface EvidenceCutoutStageProps {
   highlightAtSec?: number;
   badgeSvgKey?: string;
   badgeLottieKey?: string;
+  backdropImageUrl?: string;
+  theme?: 'paper-desk' | 'photo-blur' | 'cinema-dark';
   svgMarkups?: Record<string, string>;
   lottieAssets?: Record<string, Record<string, unknown>>;
   overlay?: StampOverlaySpec;
@@ -39,6 +42,8 @@ export const EvidenceCutoutStage: React.FC<EvidenceCutoutStageProps> = ({
   highlightAtSec = 0.45,
   badgeSvgKey,
   badgeLottieKey,
+  backdropImageUrl,
+  theme = 'paper-desk',
   svgMarkups = {},
   lottieAssets = {},
   overlay,
@@ -94,23 +99,25 @@ export const EvidenceCutoutStage: React.FC<EvidenceCutoutStageProps> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: '#12151E',
-        backgroundImage:
-          'radial-gradient(circle at 50% 48%, rgba(245,166,35,0.12) 0%, rgba(12,15,22,0.96) 70%)',
         justifyContent: 'center',
         alignItems: 'center',
         perspective: 1650,
         overflow: 'hidden',
       }}
     >
+      <CinemaSurfaceBackdrop
+        variant={backdropImageUrl ? 'photo-blur' : theme === 'paper-desk' ? 'paper-grain' : 'cinema-grain'}
+        baseColor={theme === 'paper-desk' ? '#DCD4C4' : '#12151E'}
+        backdropImageUrl={backdropImageUrl}
+      />
       {/* Physical Paper Cutout Card in 3D Perspective */}
       <div
         style={{
-          width: 1260,
-          backgroundColor: '#F5F1E8',
+          width: 1280,
+          backgroundColor: '#FAF7F0',
           color: '#151922',
-          padding: '62px 76px',
-          boxShadow: '0 44px 110px rgba(0,0,0,0.68), 0 0 0 1px rgba(20,24,34,0.14)',
+          padding: '64px 80px',
+          boxShadow: '0 40px 96px rgba(24,20,14,0.38), 0 0 0 1px rgba(20,24,34,0.14)',
           transform: `scale(${scale.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`,
           position: 'relative',
         }}

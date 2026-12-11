@@ -1,0 +1,43 @@
+{
+  "genreId": "lemmino-cinema",
+  "displayName": "LEMMiNO / Fern Atmospheric Cinema Documentary",
+  "empiricalSources": [
+    "LEMMiNO (lADBHDg-JtA): world-pinned tracked uppercase typography (0 boxes/pills), ultra-slow <=1.2%/s unidirectional pans, continuous room-tone ambience",
+    "Tim Runia (NeTJRCycYXQ): 5-Line Fractal Spine, Focus Isolation, Goldilocks restraint"
+  ],
+  "mindset": {
+    "visualPhilosophy": "Restrained atmospheric cinema. Real footage & primary-source archival documents graded matte with 35mm film grain. Zero SaaS boxes, zero bright clipart, zero noisy progress bars.",
+    "colorDiscipline": "Matte desaturated charcoal #101217 + cool silver-white #EAEAEA + subtle muted gold #C8A253.",
+    "motionLaw": "Ultra-slow unidirectional dolly/pan (<=1.2%/s). World-pinned tracked light uppercase titles with 0px boxes and 0deg rotation.",
+    "audioLaw": "Constant low-level environmental room tone / rain / ocean bed + spacious dark neoclassical/ambient piano + sudden vacuum silence on mystery reveals."
+  },
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#8B93A3",
+    "accentPrimary": "#C8A253",
+    "accentAlert": "#C94A38",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116"
+  },
+  "allowedShotKinds": [
+    "graded_footage",
+    "tilted_document_spotlight",
+    "evidence_cutout_stage",
+    "animated_map_stage",
+    "hero_video_slot"
+  ],
+  "forbiddenShotKinds": [
+    "skeletal_rig_stage",
+    "device_hand_stage",
+    "animated_svg_stage"
+  ],
+  "requiredStageThemes": {
+    "animated_map_stage": "dark-telemetry"
+  },
+  "forbidOverlayOnShotKinds": [
+    "data_story_chart"
+  ]
+}

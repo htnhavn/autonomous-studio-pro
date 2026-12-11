@@ -169,6 +169,15 @@ def validate_script_gates(script_spec: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _load_genre_profile(genre_id: str | None) -> dict[str, Any] | None:
+    if not genre_id:
+        return None
+    p = Path(__file__).resolve().parent.parent / "presets" / "genres" / f"{genre_id}.json"
+    if not p.exists():
+        return None
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
 def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, Any] | None = None) -> dict[str, Any]:
     """Run deterministic pre-render visual & pacing gates on `timeline.otio.json`."""
     errors: list[str] = []
@@ -238,6 +247,32 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                 errors.append(
                     f"GATE_HOOK_BUDGET: Timeline duration {total_tl:.2f}s exceeds hard hook budget {float(max_budget):.1f}s"
                 )
+
+        # GATE_STYLE_COHESION: Enforce single cohesive visual language per genre profile (kills Frankenstein style whiplash!)
+        genre_prof = _load_genre_profile(timeline.get("genreProfile"))
+        if genre_prof:
+            forbidden = set(genre_prof.get("forbiddenShotKinds") or [])
+            req_themes = genre_prof.get("requiredStageThemes") or {}
+            no_overlay_kinds = set(genre_prof.get("forbidOverlayOnShotKinds") or [])
+            gid = genre_prof.get("genreId")
+            for sh in shots:
+                sid = sh.get("shotId", "?")
+                sk = str(sh.get("shotKind") or "")
+                pl = sh.get("payload") or {}
+                if sk in forbidden:
+                    errors.append(
+                        f"GATE_STYLE_COHESION: `{sid}` uses `{sk}` which is forbidden in genre `{gid}` (prevents style whiplash)"
+                    )
+                if sk in req_themes:
+                    actual_theme = pl.get("theme")
+                    if actual_theme != req_themes[sk]:
+                        errors.append(
+                            f"GATE_STYLE_COHESION: `{sid}` ({sk}) theme `{actual_theme}` must be `{req_themes[sk]}` for genre `{gid}`"
+                        )
+                if sk in no_overlay_kinds and sh.get("overlay"):
+                    errors.append(
+                        f"GATE_STYLE_COHESION: `{sid}` ({sk}) forbids stacked `overlay` to prevent colliding text on charts"
+                    )
 
     # 1. GATE_ASSET_UNIQUENESS: Ban lazy slideshow recycling!
     asset_counts: Counter[str] = Counter()

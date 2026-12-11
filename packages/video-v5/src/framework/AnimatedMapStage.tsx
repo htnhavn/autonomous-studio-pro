@@ -14,6 +14,7 @@ import { geoInterpolate, geoNaturalEarth1, geoPath } from 'd3-geo';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { feature } from 'topojson-client';
 import worldAtlas from 'world-atlas/countries-110m.json';
+import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
 import type { ArtDirectionTokens, MapPinSpec, MapRouteSpec, StampOverlaySpec } from './types';
 
@@ -73,20 +74,24 @@ export const AnimatedMapStage: React.FC<AnimatedMapStageProps> = ({
   const ty = (height * 0.5 - focusPt[1]) * (zoom - 1.0) * 0.65;
 
   const isPaper = theme === 'paper-vox';
-  const bg = isPaper ? art.paperSurface : '#090D16';
-  const landFill = isPaper ? '#D5CEC1' : '#182235';
-  const landStroke = isPaper ? '#A89F8F' : '#2C3D5C';
-  const gridStroke = isPaper ? 'rgba(20,24,32,0.06)' : 'rgba(255,255,255,0.045)';
+  const landFill = isPaper ? '#CFC5B2' : '#1E2A3F';
+  const landStroke = isPaper ? '#8A7E6B' : '#354A6D';
+  const gridStroke = isPaper ? 'rgba(35,30,22,0.08)' : 'rgba(255,255,255,0.05)';
+  const labelBg = isPaper ? 'rgba(24,27,34,0.92)' : 'rgba(9,13,22,0.90)';
 
   const toneColor = (tone?: string) =>
-    tone === 'alert' ? art.accentAlert : tone === 'cyan' ? '#38D9F5' : art.accentPrimary;
+    tone === 'alert' ? art.accentAlert : tone === 'cyan' ? '#0E7490' : art.accentPrimary;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: bg, overflow: 'hidden', perspective: 1800 }}>
+    <AbsoluteFill style={{ overflow: 'hidden', perspective: 1800 }}>
+      <CinemaSurfaceBackdrop
+        variant={isPaper ? 'paper-grain' : 'cinema-grain'}
+        baseColor={isPaper ? art.paperSurface : '#0B0F18'}
+      />
       {/* Subtle 3D tilted cartographic table */}
       <AbsoluteFill
         style={{
-          transform: `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${zoom.toFixed(4)}) rotateX(5deg)`,
+          transform: `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${zoom.toFixed(4)}) rotateX(4.5deg)`,
           transformOrigin: '50% 50%',
         }}
       >
@@ -100,14 +105,14 @@ export const AnimatedMapStage: React.FC<AnimatedMapStageProps> = ({
           ))}
 
           {/* Real world countries from world-atlas TopoJSON */}
-          <g>
+          <g style={{ filter: isPaper ? 'drop-shadow(0 3px 5px rgba(45,38,28,0.18))' : 'none' }}>
             {countries.map((feat, idx) => (
               <path
                 key={idx}
                 d={pathGen(feat) ?? ''}
                 fill={landFill}
                 stroke={landStroke}
-                strokeWidth={0.85}
+                strokeWidth={isPaper ? 1.15 : 0.9}
               />
             ))}
           </g>
@@ -130,21 +135,20 @@ export const AnimatedMapStage: React.FC<AnimatedMapStageProps> = ({
               const frac = (s / steps) * prog;
               const pt = projection(interp(frac));
               if (pt) {
-                // Slight visual arc lift so routes read cleanly like Vox/Bloomberg telemetry
-                const lift = Math.sin(frac * Math.PI) * 28;
+                const lift = Math.sin(frac * Math.PI) * 26;
                 pts.push(`${s === 0 ? 'M' : 'L'} ${pt[0].toFixed(1)} ${(pt[1] - lift).toFixed(1)}`);
               }
             }
-            const col = rt.color ?? art.accentPrimary;
+            const col = rt.color ?? art.accentAlert;
             return (
               <g key={`rt-${rIdx}`}>
-                <path d={pts.join(' ')} fill="none" stroke={col} strokeWidth={6} strokeOpacity={0.22} strokeLinecap="round" />
-                <path d={pts.join(' ')} fill="none" stroke={col} strokeWidth={2.6} strokeLinecap="round" />
+                <path d={pts.join(' ')} fill="none" stroke={col} strokeWidth={9} strokeOpacity={isPaper ? 0.24 : 0.28} strokeLinecap="round" />
+                <path d={pts.join(' ')} fill="none" stroke={col} strokeWidth={4} strokeLinecap="round" />
               </g>
             );
           })}
 
-          {/* Pulsing City Radar Pins */}
+          {/* Crisp Editorial City Pins (large legible 18px badges!) */}
           {pins.map((pin, pIdx) => {
             const pt = projection([pin.lon, pin.lat]);
             if (!pt) return null;
@@ -156,31 +160,32 @@ export const AnimatedMapStage: React.FC<AnimatedMapStageProps> = ({
               extrapolateRight: 'clamp',
               easing: Easing.out(Easing.exp),
             });
-            const pulseR = 10 + ((dt * 26) % 28);
-            const pulseOp = Math.max(0, 1 - ((dt * 26) % 28) / 28) * 0.65;
+            const pulseR = 11 + ((dt * 24) % 28);
+            const pulseOp = Math.max(0, 1 - ((dt * 24) % 28) / 28) * 0.72;
             const col = toneColor(pin.tone);
+            const boxW = pin.label.length * 12.6 + 26;
             return (
               <g key={pin.id} opacity={pop}>
-                <circle cx={pt[0]} cy={pt[1]} r={pulseR} fill="none" stroke={col} strokeWidth={2} strokeOpacity={pulseOp} />
-                <circle cx={pt[0]} cy={pt[1]} r={6.5} fill={col} stroke="#090D16" strokeWidth={2} />
+                <circle cx={pt[0]} cy={pt[1]} r={pulseR} fill="none" stroke={col} strokeWidth={2.4} strokeOpacity={pulseOp} />
+                <circle cx={pt[0]} cy={pt[1]} r={7.5} fill={col} stroke={isPaper ? '#F5F1E8' : '#090D16'} strokeWidth={2.5} />
                 <rect
-                  x={pt[0] + 12}
-                  y={pt[1] - 16}
-                  width={pin.label.length * 11.5 + 22}
-                  height={28}
+                  x={pt[0] + 14}
+                  y={pt[1] - 20}
+                  width={boxW}
+                  height={36}
                   rx={4}
-                  fill="rgba(9,13,22,0.88)"
+                  fill={labelBg}
                   stroke={col}
-                  strokeWidth={1.2}
+                  strokeWidth={1.6}
                 />
                 <text
-                  x={pt[0] + 23}
-                  y={pt[1] + 3}
-                  fill={art.inkPrimary}
+                  x={pt[0] + 27}
+                  y={pt[1] + 4}
+                  fill="#F5F2EB"
                   fontFamily={art.fontMono}
-                  fontSize={14}
-                  fontWeight={700}
-                  letterSpacing="0.08em"
+                  fontSize={17}
+                  fontWeight={800}
+                  letterSpacing="0.06em"
                 >
                   {pin.label}
                 </text>
@@ -196,22 +201,23 @@ export const AnimatedMapStage: React.FC<AnimatedMapStageProps> = ({
           style={{
             position: 'absolute',
             left: 72,
-            top: 56,
-            borderLeft: `4px solid ${art.accentPrimary}`,
-            paddingLeft: 20,
-            background: isPaper ? 'rgba(232,227,217,0.86)' : 'rgba(9,13,22,0.78)',
-            paddingTop: 10,
-            paddingBottom: 10,
-            paddingRight: 24,
+            top: 52,
+            borderLeft: `5px solid ${art.accentAlert}`,
+            paddingLeft: 22,
+            background: isPaper ? 'rgba(245,241,232,0.92)' : 'rgba(9,13,22,0.82)',
+            paddingTop: 12,
+            paddingBottom: 12,
+            paddingRight: 28,
+            boxShadow: isPaper ? '0 10px 28px rgba(20,18,14,0.12)' : '0 10px 28px rgba(0,0,0,0.45)',
           }}
         >
           {subtitle && (
-            <div style={{ fontFamily: art.fontMono, fontSize: 14, letterSpacing: '0.2em', color: art.accentPrimary, textTransform: 'uppercase' }}>
+            <div style={{ fontFamily: art.fontMono, fontSize: 15, fontWeight: 700, letterSpacing: '0.2em', color: art.accentAlert, textTransform: 'uppercase' }}>
               {subtitle}
             </div>
           )}
           {title && (
-            <div style={{ fontFamily: art.fontDisplay, fontSize: 38, fontWeight: 900, color: isPaper ? '#111622' : art.inkPrimary, marginTop: 4 }}>
+            <div style={{ fontFamily: art.fontDisplay, fontSize: 40, fontWeight: 900, color: isPaper ? '#181B22' : art.inkPrimary, marginTop: 4 }}>
               {title}
             </div>
           )}

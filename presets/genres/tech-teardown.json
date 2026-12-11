@@ -1,0 +1,40 @@
+{
+  "genreId": "tech-teardown",
+  "displayName": "Track-1 Tech & Systems Architecture Teardown",
+  "empiricalSources": [
+    "3Blue1Brown / Fireship / Vox Tech: real benchmarks & papers, clean 3D hardware/UI over studio depth-of-field, crisp data storytelling"
+  ],
+  "mindset": {
+    "visualPhilosophy": "High-authority engineering & AI teardown. Real benchmarks, real papers (arXiv/SEC), clean 3D devices over blurred real studio/server footage (NEVER flat empty CSS grids), and clean data comparisons.",
+    "colorDiscipline": "Deep obsidian #0D111A + warm editorial paper #EAE4D7 for papers + electric cyan #38D9F5 + amber #F5A623.",
+    "motionLaw": "Fast 130ms stamp-slam titles, 220ms snap-zoom PDF focus isolation, smooth spring UI scroll with 0.0px bezel lock.",
+    "audioLaw": "Tactile mechanical clicks, clean air whooshes, dark synth pulse after thesis twist, -91 dB silence drops on key revelations."
+  },
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F4F5F7",
+    "inkMuted": "#98A2B3",
+    "accentPrimary": "#F5A623",
+    "accentAlert": "#F04438",
+    "paperSurface": "#E8E3D9",
+    "darkSurface": "#0D111A"
+  },
+  "allowedShotKinds": [
+    "graded_footage",
+    "clean_device_3d",
+    "tilted_document_spotlight",
+    "data_story_chart",
+    "animated_map_stage",
+    "evidence_cutout_stage",
+    "hero_video_slot"
+  ],
+  "forbiddenShotKinds": [
+    "skeletal_rig_stage",
+    "device_hand_stage"
+  ],
+  "forbidOverlayOnShotKinds": [
+    "data_story_chart"
+  ]
+}

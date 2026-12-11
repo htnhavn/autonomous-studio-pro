@@ -1,0 +1,330 @@
+{
+  "schemaVersion": "8.0.0",
+  "episodeId": "bench01_undersea_cables",
+  "genreProfile": "vox-investigative",
+  "title": "99% of the Internet Runs Under the Ocean",
+  "projectMode": "hook",
+  "maxDurationSec": 42.0,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "mediaAssets": {
+    "ocean_waves_mp4": "cache/footage_library/ocean_waves_cc0_7ff5b7ea.mp4",
+    "manhattan_hub_mp4": "cache/footage_library/manhattan_clean_a_2815710d.mp4",
+    "ocean_still_jpg": "cache/footage_library/ocean_still.jpg"
+  },
+  "svgAutoHydrate": [
+    {
+      "svgKey": "anim_alert_red",
+      "iconId": "line-md:alert-circle-twotone-loop",
+      "color": "#D93829",
+      "height": 96
+    }
+  ],
+  "pdfAutoHydrate": [
+    {
+      "mediaKey": "nautilus_pdf_p0",
+      "url": "https://arxiv.org/pdf/2302.14201.pdf",
+      "slug": "nautilus_submarine_cables",
+      "pageIndex": 0,
+      "cropTopFrac": 0.04,
+      "cropBottomFrac": 0.58,
+      "phrases": [
+        {
+          "targetKey": "nautilus_backbone",
+          "phrase": "backbone of the Internet"
+        },
+        {
+          "targetKey": "nautilus_threats",
+          "phrase": "natural and man-made threats"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "schemaVersion": "8.0.0",
+    "leadInSec": 0.3,
+    "tailSec": 1.0,
+    "musicDuckDb": -11.5,
+    "masterTargetLufs": -14.5,
+    "voice": {
+      "provider": "elevenlabs",
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "modelId": "eleven_multilingual_v2",
+      "edgeVoice": "en-US-AndrewNeural"
+    },
+    "lines": [
+      {
+        "id": "L1",
+        "text": "Everyone thinks the internet lives in the cloud.",
+        "pauseAfterSec": 0.25
+      },
+      {
+        "id": "L2",
+        "text": "It does not. Ninety-nine percent travels beneath the ocean floor.",
+        "pauseAfterSec": 0.22
+      },
+      {
+        "id": "L3",
+        "text": "Over five hundred garden-hose-sized cables carry ten trillion dollars every single day across the Atlantic and Pacific oceans.",
+        "pauseAfterSec": 0.45
+      },
+      {
+        "id": "L4",
+        "text": "Yet they lie completely unguarded.",
+        "pauseAfterSec": 0.48
+      },
+      {
+        "id": "L5",
+        "text": "Because researchers mapping the submarine grid confirmed these cables are the backbone of the Internet, yet remain exposed to natural and man-made threats.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L6",
+        "text": "One dragged ship anchor can sever an entire region in seconds. So how fragile is our modern world?",
+        "pauseAfterSec": 0.0
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "piano-intimate",
+        "start": "line_start:L2",
+        "startOffsetSec": -0.08,
+        "end": "line_start:L4",
+        "endOffsetSec": -0.15,
+        "trackSeekSec": 14.0,
+        "gainDb": -15.5,
+        "fadeInSec": 0.45,
+        "fadeOutSec": 0.12
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "start": "line_start:L5",
+        "startOffsetSec": -0.06,
+        "end": "end",
+        "trackSeekSec": 12.0,
+        "gainDb": -14.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.85
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -24.5,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.6
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_end:L3",
+        "startOffsetSec": 0.04,
+        "durationSec": 0.44
+      }
+    ],
+    "sfxCues": [
+      { "slot": "stamp-slam", "at": "word:cloud", "offsetSec": -0.04, "gainDb": -6.5 },
+      { "slot": "clean-whoosh", "at": "line_start:L2", "offsetSec": 0.0, "gainDb": -9.5 },
+      { "slot": "page-turn", "at": "line_start:L3", "offsetSec": -0.05, "gainDb": -9.0 },
+      { "slot": "stamp-slam", "at": "line_start:L4", "offsetSec": 0.02, "gainDb": -5.5 },
+      { "slot": "page-turn", "at": "line_start:L5", "offsetSec": 0.0, "gainDb": -9.5 },
+      { "slot": "clean-whoosh", "at": "word:backbone", "offsetSec": -0.1, "gainDb": -9.0 },
+      { "slot": "stamp-slam", "at": "word:backbone", "offsetSec": 0.05, "gainDb": -7.5 },
+      { "slot": "clean-whoosh", "at": "word:threats", "offsetSec": -0.15, "gainDb": -9.0 },
+      { "slot": "stamp-slam", "at": "word:fragile", "offsetSec": -0.04, "gainDb": -6.5 }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "b01_ocean_cold_open",
+      "shotKind": "graded_footage",
+      "startAnchor": 0.0,
+      "endAnchor": "segment_end:L1",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "NOT THE CLOUD.",
+        "subline": "THE PHYSICAL INTERNET",
+        "accentWords": ["not", "cloud"],
+        "appearAtAnchor": "word:cloud",
+        "appearOffsetSec": -0.06,
+        "blurBackground": true,
+        "fontSizePx": 136
+      },
+      "payload": {
+        "mediaKey": "ocean_waves_mp4",
+        "startFromSec": 0.5
+      }
+    },
+    {
+      "shotId": "b02_vox_paper_chart",
+      "shotKind": "data_story_chart",
+      "startAnchor": "segment_end:L1",
+      "endAnchor": "segment_end:L2",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "theme": "paper-editorial",
+        "title": "HOW GLOBAL DATA ACTUALLY TRAVELS",
+        "subtitle": "INTERCONTINENTAL TRAFFIC SHARE",
+        "sourceLabel": "TELEGEOGRAPHY / SUBMARINE TELECOMS",
+        "unit": "%",
+        "maxValue": 100,
+        "focusIndex": 0,
+        "highlightAtAnchor": "word:ninety",
+        "highlightOffsetSec": 0.4,
+        "points": [
+          { "label": "Undersea Fiber-Optic Cables", "value": 99, "tone": "alert" },
+          { "label": "Satellites in Orbit", "value": 1, "tone": "muted" }
+        ]
+      }
+    },
+    {
+      "shotId": "b03_vox_paper_map",
+      "shotKind": "animated_map_stage",
+      "startAnchor": "segment_end:L2",
+      "endAnchor": "line_end:L3",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "theme": "paper-vox",
+        "title": "500+ SUBSEA ARTERIES · $10T / DAY",
+        "subtitle": "ATLANTIC & PACIFIC CORRIDORS",
+        "focusLon": -15,
+        "focusLat": 38,
+        "startZoom": 1.04,
+        "endZoom": 1.24,
+        "pins": [
+          { "id": "nyc", "label": "NEW YORK", "lon": -74.0, "lat": 40.71, "tone": "alert", "appearAtSec": 0.15 },
+          { "id": "lon", "label": "LONDON", "lon": -0.12, "lat": 51.5, "tone": "primary", "appearAtSec": 0.55 },
+          { "id": "mrs", "label": "MARSEILLE", "lon": 5.37, "lat": 43.3, "tone": "primary", "appearAtSec": 1.15 },
+          { "id": "tok", "label": "TOKYO", "lon": 139.69, "lat": 35.68, "tone": "alert", "appearAtSec": 1.85 }
+        ],
+        "routes": [
+          { "fromLon": -74.0, "fromLat": 40.71, "toLon": -0.12, "toLat": 51.5, "appearAtSec": 0.35, "drawDurSec": 0.75, "color": "#D93829" },
+          { "fromLon": -0.12, "fromLat": 51.5, "toLon": 5.37, "toLat": 43.3, "appearAtSec": 0.95, "drawDurSec": 0.55, "color": "#E59A1A" },
+          { "fromLon": 5.37, "fromLat": 43.3, "toLon": 139.69, "toLat": 35.68, "appearAtSec": 1.45, "drawDurSec": 1.05, "color": "#D93829" }
+        ]
+      }
+    },
+    {
+      "shotId": "b04_baltic_ship_silence",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_end:L3",
+      "endAnchor": "segment_end:L4",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "COMPLETELY UNGUARDED.",
+        "accentWords": ["unguarded"],
+        "accentColor": "#D93829",
+        "appearAtAnchor": "line_start:L4",
+        "appearOffsetSec": 0.02,
+        "blurBackground": true,
+        "fontSizePx": 116
+      },
+      "payload": {
+        "mediaKey": "manhattan_hub_mp4",
+        "startFromSec": 1.5
+      }
+    },
+    {
+      "shotId": "b05_nautilus_pdf_3d",
+      "shotKind": "tilted_document_spotlight",
+      "startAnchor": "segment_end:L4",
+      "endAnchor": "segment_end:L5",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "overlay": {
+        "style": "source-tag",
+        "headline": "SOURCE: NAUTILUS SUBMARINE CARTOGRAPHY (ARXIV:2302.14201)",
+        "appearAtSec": 0.08
+      },
+      "payload": {
+        "surroundBlurPx": 15,
+        "focusTargets": [
+          {
+            "phraseTargetKey": "nautilus_backbone",
+            "atAnchor": "word:backbone",
+            "atOffsetSec": -0.25,
+            "highlightDurSec": 0.42,
+            "zoom": 2.35,
+            "stampCallout": "THE BACKBONE",
+            "accentColor": "#E59A1A"
+          },
+          {
+            "phraseTargetKey": "nautilus_threats",
+            "atAnchor": "word:natural",
+            "atOffsetSec": -0.25,
+            "highlightDurSec": 0.45,
+            "zoom": 2.4,
+            "stampCallout": "EXPOSED TO THREATS",
+            "accentColor": "#D93829"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "b06_anchor_cutout_ocean",
+      "shotKind": "evidence_cutout_stage",
+      "startAnchor": "segment_end:L5",
+      "endAnchor": "word:fragile",
+      "endOffsetSec": -0.35,
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "theme": "photo-blur",
+        "backdropImageKey": "ocean_still_jpg",
+        "publication": "MARITIME INFRASTRUCTURE BRIEF",
+        "dateLabel": "SUBSEA RISK ANALYSIS",
+        "headline": "One Dragged Ship Anchor Can Sever a Region's Connectivity",
+        "bodyExcerpt": "Roughly seventy percent of submarine fiber faults stem from commercial fishing gear and dragged ship anchors scraping shallow seabeds.",
+        "highlightPhrase": "dragged ship anchors scraping shallow seabeds",
+        "highlightAtSec": 0.35,
+        "badgeSvgKey": "anim_alert_red"
+      }
+    },
+    {
+      "shotId": "b07_ocean_closer",
+      "shotKind": "graded_footage",
+      "startAnchor": "word:fragile",
+      "startOffsetSec": -0.35,
+      "endAnchor": "end",
+      "cameraMove": "dolly-out",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.18,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "THE UNDERSEA GRID",
+        "subline": "HOW FRAGILE IS OUR WORLD?",
+        "accentWords": ["undersea", "grid"],
+        "appearAtAnchor": "word:fragile",
+        "appearOffsetSec": 0.0,
+        "blurBackground": true,
+        "fontSizePx": 118
+      },
+      "payload": {
+        "mediaKey": "ocean_waves_mp4",
+        "startFromSec": 3.5
+      }
+    }
+  ]
+}

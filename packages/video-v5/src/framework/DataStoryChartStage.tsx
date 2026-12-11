@@ -12,6 +12,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { AnimatedSvgIcon } from './AnimatedSvgIcon';
+import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
 import type { ArtDirectionTokens, DataChartPoint, StampOverlaySpec } from './types';
 
@@ -27,6 +28,7 @@ interface DataStoryChartStageProps {
   highlightAtSec?: number;
   svgMarkups?: Record<string, string>;
   theme?: 'dark-editorial' | 'paper-editorial';
+  backdropImageUrl?: string;
   overlay?: StampOverlaySpec;
   durationInFrames: number;
 }
@@ -42,7 +44,8 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
   focusIndex,
   highlightAtSec = 1.2,
   svgMarkups = {},
-  theme = 'dark-editorial',
+  theme = 'paper-editorial',
+  backdropImageUrl,
   overlay,
   durationInFrames,
 }) => {
@@ -52,9 +55,8 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
   const p = frame / Math.max(1, durationInFrames - 1);
 
   const isPaper = theme === 'paper-editorial';
-  const bg = isPaper ? art.paperSurface : art.darkSurface;
-  const textCol = isPaper ? '#141822' : art.inkPrimary;
-  const mutedCol = isPaper ? '#5C6475' : art.inkMuted;
+  const textCol = isPaper ? '#181B22' : art.inkPrimary;
+  const mutedCol = isPaper ? '#5A6270' : art.inkMuted;
 
   const computedMax = maxValue ?? Math.max(1, ...points.map((pt) => pt.value)) * 1.12;
   const focusP =
@@ -70,10 +72,12 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
     tone === 'alert'
       ? art.accentAlert
       : tone === 'cyan'
-        ? '#38D9F5'
+        ? isPaper
+          ? '#0E7490'
+          : '#38D9F5'
         : tone === 'muted'
           ? isPaper
-            ? '#8E96A5'
+            ? '#8E887D'
             : '#475467'
           : art.accentPrimary;
 
@@ -81,7 +85,12 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
   const camScale = interpolate(p, [0, 1], [1.0, 1.03]);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: bg, overflow: 'hidden' }}>
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <CinemaSurfaceBackdrop
+        variant={backdropImageUrl ? 'photo-blur' : isPaper ? 'paper-grain' : 'cinema-grain'}
+        baseColor={isPaper ? art.paperSurface : art.darkSurface}
+        backdropImageUrl={backdropImageUrl}
+      />
       <AbsoluteFill
         style={{
           padding: '84px 128px',

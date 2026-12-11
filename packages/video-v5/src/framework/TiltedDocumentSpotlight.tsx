@@ -13,6 +13,7 @@
 
 import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
 import type { ArtDirectionTokens, DocumentFocusTarget, StampOverlaySpec } from './types';
 
@@ -181,11 +182,11 @@ export const TiltedDocumentSpotlight: React.FC<TiltedDocumentSpotlightProps> = (
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: art.paperSurface,
         perspective: 1650,
         overflow: 'hidden',
       }}
     >
+      <CinemaSurfaceBackdrop variant="paper-grain" baseColor={art.paperSurface} />
       {/* 3D Tilted Camera Stage */}
       <AbsoluteFill
         style={{

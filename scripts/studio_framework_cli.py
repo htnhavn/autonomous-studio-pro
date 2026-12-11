@@ -53,7 +53,17 @@ def _load_project(project_dir: Path) -> dict[str, Any]:
     pj = project_dir / "project.json"
     if not pj.exists():
         raise FileNotFoundError(f"Missing project.json in {project_dir}")
-    return json.loads(pj.read_text(encoding="utf-8"))
+    project = json.loads(pj.read_text(encoding="utf-8"))
+    gid = project.get("genreProfile")
+    if gid:
+        gp = ROOT / "presets" / "genres" / f"{gid}.json"
+        if not gp.exists():
+            raise FileNotFoundError(f"Unknown genreProfile `{gid}` (expected {gp})")
+        genre_data = json.loads(gp.read_text(encoding="utf-8"))
+        # Merge genre artDirection defaults with any project-specific overrides
+        merged_art = {**(genre_data.get("artDirection") or {}), **(project.get("artDirection") or {})}
+        project["artDirection"] = merged_art
+    return project
 
 
 def _resolve_media_path(project_dir: Path, raw_path: str) -> Path:
@@ -269,6 +279,7 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
         "schemaVersion": "8.0.0",
         "episodeId": project.get("episodeId", project_dir.name),
         "title": project.get("title", project_dir.name),
+        **({"genreProfile": project["genreProfile"]} if project.get("genreProfile") else {}),
         "projectMode": project.get("projectMode", "documentary"),
         **({"maxDurationSec": project["maxDurationSec"]} if "maxDurationSec" in project else {}),
         "fps": int(fps_override or project.get("fps", 30)),
@@ -298,8 +309,12 @@ def _shot_cache_hash(
     fps: int = 30,
     scale: float = 1.0,
 ) -> str:
+    # Hash ONLY asset keys referenced inside this shot's payload so swapping 1 asset never invalidates untouched shots!
+    shot_blob_str = json.dumps(shot, sort_keys=True)
     mtimes = {}
     for k, p in sorted(media_paths.items()):
+        if k not in shot_blob_str:
+            continue
         pp = Path(p)
         if pp.exists():
             st = pp.stat()
@@ -708,8 +723,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Autonomous Studio Framework v7.0 CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_val = sub.add_parser("validate", help="Validate project script & timeline against deterministic v7.0 gates")
+    p_val = sub.add_parser("validate", help="Validate project script & timeline against deterministic v8.0 gates")
     p_val.add_argument("--project", required=True)
+
+    sub.add_parser("list-genres", help="List available multi-genre factory profiles & art direction mindsets")
 
     p_aud = sub.add_parser("build-audio", help="Build 4-bus Radio Cut + Master Audio WAV")
     p_aud.add_argument("--project", required=True)
@@ -726,6 +743,21 @@ def main() -> None:
     p_ren.add_argument("--draft", action="store_true", help="Fast 720p24 draft preview mode (~3.5x faster)")
 
     args = parser.parse_args()
+    if args.cmd == "list-genres":
+        gdir = ROOT / "presets" / "genres"
+        genres = []
+        for gf in sorted(gdir.glob("*.json")):
+            g = json.loads(gf.read_text(encoding="utf-8"))
+            genres.append({
+                "genreId": g["genreId"],
+                "displayName": g["displayName"],
+                "allowedShotKinds": g.get("allowedShotKinds"),
+                "forbiddenShotKinds": g.get("forbiddenShotKinds"),
+                "visualPhilosophy": (g.get("mindset") or {}).get("visualPhilosophy"),
+            })
+        print(json.dumps({"genres": genres}, indent=2))
+        return
+
     project_dir = Path(args.project).resolve()
 
     if args.cmd == "validate":

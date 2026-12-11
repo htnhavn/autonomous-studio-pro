@@ -13,6 +13,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { AnimatedSvgIcon } from './AnimatedSvgIcon';
+import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import type { ArtDirectionTokens, DeviceScreenSlide } from './types';
 
 interface CleanDevice3DStageProps {
@@ -20,6 +21,8 @@ interface CleanDevice3DStageProps {
   deviceType?: 'phone' | 'laptop' | 'browser';
   screens: DeviceScreenSlide[];
   sideHeader?: string;
+  backdropImageUrl?: string;
+  theme?: 'photo-blur' | 'paper-grain' | 'cinema-grain';
   svgMarkups?: Record<string, string>;
   lottieAssets?: Record<string, Record<string, unknown>>;
   durationInFrames: number;
@@ -30,6 +33,8 @@ export const CleanDevice3DStage: React.FC<CleanDevice3DStageProps> = ({
   deviceType = 'phone',
   screens,
   sideHeader = 'LIVE TELEMETRY',
+  backdropImageUrl,
+  theme = 'cinema-grain',
   svgMarkups = {},
   lottieAssets = {},
   durationInFrames,
@@ -101,20 +106,17 @@ export const CleanDevice3DStage: React.FC<CleanDevice3DStageProps> = ({
   const touchRingScale = interpolate(gestureP, [0, 1], [0.65, 1.55]);
 
   return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: art.darkSurface,
-        overflow: 'hidden',
-        backgroundImage: `radial-gradient(circle at 32% 48%, ${ambientTint} 0%, rgba(12,15,22,0) 58%), radial-gradient(circle at 78% 20%, rgba(245,166,35,0.08) 0%, transparent 45%)`,
-      }}
-    >
-      {/* Subtle architectural drafting grid */}
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <CinemaSurfaceBackdrop
+        variant={backdropImageUrl ? 'photo-blur' : theme}
+        baseColor={theme === 'paper-grain' ? art.paperSurface : art.darkSurface}
+        backdropImageUrl={backdropImageUrl}
+      />
+      {/* Ambient accent tint */}
       <AbsoluteFill
         style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-          opacity: 0.55,
+          backgroundImage: `radial-gradient(circle at 32% 48%, ${ambientTint} 0%, transparent 56%)`,
+          pointerEvents: 'none',
         }}
       />
 

@@ -60,12 +60,15 @@ export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
 
   if (shot.shotKind === 'clean_device_3d') {
     const screens = (payload.screens ?? []) as DeviceScreenSlide[];
+    const bgKey = payload.backdropImageKey ? String(payload.backdropImageKey) : '';
     return (
       <CleanDevice3DStage
         art={artDirection}
         deviceType={(payload.deviceType as 'phone' | 'laptop' | 'browser') ?? 'phone'}
         screens={screens}
         sideHeader={String(payload.sideHeader ?? 'LIVE TELEMETRY')}
+        backdropImageUrl={bgKey ? mediaUrls[bgKey] : undefined}
+        theme={(payload.theme as 'photo-blur' | 'paper-grain' | 'cinema-grain') ?? 'cinema-grain'}
         svgMarkups={svgMarkups}
         lottieAssets={lottieAssets}
         durationInFrames={durationInFrames}
@@ -126,6 +129,7 @@ export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
   }
 
   if (shot.shotKind === 'data_story_chart') {
+    const bgKey = payload.backdropImageKey ? String(payload.backdropImageKey) : '';
     return (
       <DataStoryChartStage
         art={artDirection}
@@ -138,7 +142,8 @@ export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
         focusIndex={payload.focusIndex !== undefined ? Number(payload.focusIndex) : undefined}
         highlightAtSec={Number(payload.highlightAtSec ?? 1.2)}
         svgMarkups={svgMarkups}
-        theme={(payload.theme as 'dark-editorial' | 'paper-editorial') ?? 'dark-editorial'}
+        theme={(payload.theme as 'dark-editorial' | 'paper-editorial') ?? 'paper-editorial'}
+        backdropImageUrl={bgKey ? mediaUrls[bgKey] : undefined}
         overlay={shot.overlay}
         durationInFrames={durationInFrames}
       />
@@ -146,6 +151,7 @@ export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
   }
 
   if (shot.shotKind === 'evidence_cutout_stage') {
+    const bgKey = payload.backdropImageKey ? String(payload.backdropImageKey) : '';
     return (
       <EvidenceCutoutStage
         art={artDirection}
@@ -157,6 +163,8 @@ export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
         highlightAtSec={Number(payload.highlightAtSec ?? 0.45)}
         badgeSvgKey={payload.badgeSvgKey ? String(payload.badgeSvgKey) : undefined}
         badgeLottieKey={payload.badgeLottieKey ? String(payload.badgeLottieKey) : undefined}
+        backdropImageUrl={bgKey ? mediaUrls[bgKey] : undefined}
+        theme={(payload.theme as 'paper-desk' | 'photo-blur' | 'cinema-dark') ?? 'paper-desk'}
         svgMarkups={svgMarkups}
         lottieAssets={lottieAssets}
         overlay={shot.overlay}

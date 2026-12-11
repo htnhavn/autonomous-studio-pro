@@ -178,3 +178,39 @@ def test_v8_framework_gates_validate_clean_device_rig_map_and_chart() -> None:
     bad_res = validate_timeline_pre_render(bad_rig_tl)
     assert bad_res["ok"] is False
     assert "GATE_RIG_PARTS_REQUIRED" in "\n".join(bad_res["errors"])
+
+
+def test_style_cohesion_gate_blocks_frankenstein_genre_mixing() -> None:
+    frankenstein_vox = {
+        "schemaVersion": "8.0.0",
+        "genreProfile": "vox-investigative",
+        "shots": [
+            {
+                "shotId": "s1",
+                "shotKind": "skeletal_rig_stage",
+                "renderer": "remotion-v8",
+                "startSec": 0.0,
+                "endSec": 3.0,
+                "durationSec": 3.0,
+                "overlay": {"style": "stamp-slam", "headline": "TEST"},
+                "payload": {"expressionMediaKeys": {"calm": "x"}},
+            },
+            {
+                "shotId": "s2",
+                "shotKind": "data_story_chart",
+                "renderer": "remotion-v8",
+                "startSec": 3.0,
+                "endSec": 7.0,
+                "durationSec": 4.0,
+                "overlay": {"style": "world-pinned", "headline": "COLLISION"},
+                "payload": {"theme": "dark-editorial", "points": [{"label": "A", "value": 99}, {"label": "B", "value": 1}]},
+            },
+        ],
+    }
+    res = validate_timeline_pre_render(frankenstein_vox)
+    assert res["ok"] is False
+    joined = "\n".join(res["errors"])
+    assert "GATE_STYLE_COHESION" in joined
+    assert "forbidden in genre `vox-investigative`" in joined
+    assert "must be `paper-editorial`" in joined
+    assert "forbids stacked `overlay`" in joined

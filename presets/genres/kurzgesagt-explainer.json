@@ -1,0 +1,38 @@
+{
+  "genreId": "kurzgesagt-explainer",
+  "displayName": "Kurzgesagt / Cohesive 2D Vector Explainer",
+  "empiricalSources": [
+    "Kurzgesagt (_Jm620Z6wyo): unified full-frame stylized vector world, rich warm-vs-cool contrast, zero mixing raw handheld footage with cartoon characters"
+  ],
+  "mindset": {
+    "visualPhilosophy": "100% cohesive stylized vector universe. Characters, props, maps, and charts share the exact same vibrant flat-vector palette and lighting. NEVER mix gritty real street footage next to cartoon vector characters.",
+    "colorDiscipline": "Deep cosmic indigo #141838 or warm cream #F6F1E7 + vibrant teal #2AD1D1 + coral #FF5C5C + gold #FFB830.",
+    "motionLaw": "Snappy spring entrances (damping 16-20) that settle cleanly to 0px stillness. Pre-animated SVGs and 60fps Lottie props synchronized frame-accurately.",
+    "audioLaw": "Crisp synth/marimba pulse, playful micro-foley pops/whooshes on every visual state transition, clear upbeat documentary voice."
+  },
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F8FAFC",
+    "inkMuted": "#94A3B8",
+    "accentPrimary": "#FFB830",
+    "accentAlert": "#FF5C5C",
+    "paperSurface": "#F5EFE4",
+    "darkSurface": "#131733"
+  },
+  "allowedShotKinds": [
+    "skeletal_rig_stage",
+    "animated_svg_stage",
+    "data_story_chart",
+    "animated_map_stage",
+    "clean_device_3d"
+  ],
+  "forbiddenShotKinds": [
+    "graded_footage",
+    "device_hand_stage"
+  ],
+  "forbidOverlayOnShotKinds": [
+    "data_story_chart"
+  ]
+}

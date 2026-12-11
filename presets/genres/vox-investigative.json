@@ -1,0 +1,45 @@
+{
+  "genreId": "vox-investigative",
+  "displayName": "Vox / Johnny Harris Editorial Documentary",
+  "empiricalSources": [
+    "Vox (YsZ-lx_3eoM): warm tactile paper #EAE4D7, 12fps stepped highlights, 0-4s foley-only cold open",
+    "Kallaway (pNIYikmYsyw, t5Z-Q1bg1tU): Gary Provost sentence rhythm, But/Therefore dance, 220ms snap-zoom blur isolation",
+    "Dave Jeltema (635ZL8nTsD8): <=36s hook budget, 3-5 word distilled essence titles, zero greetings"
+  ],
+  "mindset": {
+    "visualPhilosophy": "Tactile investigative journalism. Every graphic lives on real textured drafting paper (#EAE4D7) or layered over real commercial-safe documentary footage. NEVER use flat #0C0F16 SaaS grids, glowing neon tech-bro boxes, or cartoon clipart.",
+    "colorDiscipline": "Warm paper #EAE4D7 + deep ink #181B22 + ONE surgical accent (#F5A623 amber or #D93829 editorial red) + yellow marker highlight.",
+    "motionLaw": "Physical 130ms stamp-slam then 100% static stillness. 12fps stepped optical highlighter sweeps. Unidirectional smooth camera moves only. Focus isolation blurs everything except the single focal fact.",
+    "audioLaw": "Cold open with 2-4s of real diegetic ambience/foley BEFORE music enters. Neoclassical/acoustic score -> -91 dB Hard Silence Drop on thesis twist -> rhythmic tension bed."
+  },
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F5F2EB",
+    "inkMuted": "#9CA3AF",
+    "accentPrimary": "#E59A1A",
+    "accentAlert": "#D93829",
+    "paperSurface": "#EAE4D7",
+    "darkSurface": "#14161B"
+  },
+  "allowedShotKinds": [
+    "graded_footage",
+    "tilted_document_spotlight",
+    "animated_map_stage",
+    "data_story_chart",
+    "evidence_cutout_stage",
+    "clean_device_3d"
+  ],
+  "forbiddenShotKinds": [
+    "skeletal_rig_stage",
+    "device_hand_stage"
+  ],
+  "requiredStageThemes": {
+    "animated_map_stage": "paper-vox",
+    "data_story_chart": "paper-editorial"
+  },
+  "forbidOverlayOnShotKinds": [
+    "data_story_chart"
+  ]
+}
