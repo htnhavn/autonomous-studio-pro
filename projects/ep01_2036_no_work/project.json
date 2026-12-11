@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "7.0.0",
+  "schemaVersion": "8.0.0",
   "episodeId": "ep01_2036_no_work",
   "title": "The 2036 Paradox: What Happens When Nobody Is Hiring?",
   "projectMode": "hook",
@@ -21,16 +21,56 @@
   "mediaAssets": {
     "sunrise_mp4": "cache/footage_library/sunrise_bright_5583e32e.mp4",
     "shibuya_mp4": "cache/footage_library/shibuya_crowd_ed821c36.mp4",
-    "manhattan_mp4": "cache/footage_library/manhattan_clean_a_2815710d.mp4",
-    "city_night_mp4": "cache/footage_library/city_night_lights_d30dc3ed.mp4",
-    "wake_drowsy": "assets/avatar/scene_01a_waking_drowsy.jpg",
-    "wake_alert": "assets/avatar/scene_01_waking_2036.jpg",
-    "phone_hand_pov": "assets/avatar/phone_pov_hand_rest.jpg",
-    "thumb_swipe": "assets/avatar/thumb_swipe_alpha.png",
-    "empty_office": "assets/avatar/scene_02_empty_office_2036.jpg",
-    "rain_street": "assets/avatar/scene_03_hiring_frozen_rain.jpg",
-    "machine_core": "assets/avatar/scene_04_the_machine_core.jpg"
+    "city_night_mp4": "cache/footage_library/city_night_lights_d30dc3ed.mp4"
   },
+  "svgAutoHydrate": [
+    {
+      "svgKey": "anim_bell",
+      "iconId": "line-md:bell-alert-loop",
+      "color": "#F5A623",
+      "height": 160
+    },
+    {
+      "svgKey": "anim_phone",
+      "iconId": "line-md:phone-call-twotone-loop",
+      "color": "#38D9F5",
+      "height": 160
+    },
+    {
+      "svgKey": "anim_email",
+      "iconId": "line-md:email-opened-twotone",
+      "color": "#38D9F5",
+      "height": 128
+    },
+    {
+      "svgKey": "anim_chat",
+      "iconId": "line-md:chat-twotone",
+      "color": "#F5A623",
+      "height": 128
+    },
+    {
+      "svgKey": "anim_alert",
+      "iconId": "line-md:alert-circle-twotone-loop",
+      "color": "#F04438",
+      "height": 128
+    }
+  ],
+  "lottieAutoHydrate": [
+    {
+      "lottieKey": "lottie_freeze",
+      "source": "snowflake"
+    }
+  ],
+  "characterRigAutoHydrate": [
+    {
+      "keyPrefix": "alex",
+      "seed": "alex2036",
+      "style": "open-peeps",
+      "expressions": ["calm", "concerned", "awe"],
+      "clothingColor": "2c3e50",
+      "skinColor": "ffdbb4"
+    }
+  ],
   "pdfAutoHydrate": [
     {
       "mediaKey": "openai_pdf_p0",
@@ -52,7 +92,7 @@
     }
   ],
   "script": {
-    "schemaVersion": "7.0.0",
+    "schemaVersion": "8.0.0",
     "leadInSec": 0.3,
     "tailSec": 1.1,
     "musicDuckDb": -11.5,
@@ -161,72 +201,17 @@
       }
     ],
     "sfxCues": [
-      {
-        "slot": "stamp-slam",
-        "at": "word:2036",
-        "offsetSec": -0.04,
-        "gainDb": -6.5
-      },
-      {
-        "slot": "soft-chime",
-        "at": "line_start:L2",
-        "offsetSec": 0.15,
-        "gainDb": -11.0
-      },
-      {
-        "slot": "ui-click",
-        "at": "word:slack",
-        "offsetSec": -0.05,
-        "gainDb": -9.0
-      },
-      {
-        "slot": "clean-whoosh",
-        "at": "word:job",
-        "offsetSec": -0.08,
-        "gainDb": -9.5
-      },
-      {
-        "slot": "stamp-slam",
-        "at": "line_start:L4",
-        "offsetSec": 0.02,
-        "gainDb": -5.5
-      },
-      {
-        "slot": "sub-punch",
-        "at": "line_start:L5",
-        "offsetSec": -0.04,
-        "gainDb": -6.5
-      },
-      {
-        "slot": "page-turn",
-        "at": "line_start:L6",
-        "offsetSec": 0.0,
-        "gainDb": -10.0
-      },
-      {
-        "slot": "clean-whoosh",
-        "at": "word:eighty",
-        "offsetSec": -0.1,
-        "gainDb": -9.0
-      },
-      {
-        "slot": "stamp-slam",
-        "at": "word:eighty",
-        "offsetSec": 0.06,
-        "gainDb": -7.5
-      },
-      {
-        "slot": "clean-whoosh",
-        "at": "word:nineteen",
-        "offsetSec": -0.1,
-        "gainDb": -9.0
-      },
-      {
-        "slot": "stamp-slam",
-        "at": "word:paradox",
-        "offsetSec": -0.03,
-        "gainDb": -6.0
-      }
+      { "slot": "stamp-slam", "at": "word:2036", "offsetSec": -0.04, "gainDb": -6.5 },
+      { "slot": "soft-chime", "at": "line_start:L2", "offsetSec": 0.15, "gainDb": -11.0 },
+      { "slot": "ui-click", "at": "word:slack", "offsetSec": -0.05, "gainDb": -9.0 },
+      { "slot": "clean-whoosh", "at": "word:job", "offsetSec": -0.08, "gainDb": -9.5 },
+      { "slot": "stamp-slam", "at": "line_start:L4", "offsetSec": 0.02, "gainDb": -5.5 },
+      { "slot": "sub-punch", "at": "line_start:L5", "offsetSec": -0.04, "gainDb": -6.5 },
+      { "slot": "page-turn", "at": "line_start:L6", "offsetSec": 0.0, "gainDb": -10.0 },
+      { "slot": "clean-whoosh", "at": "word:eighty", "offsetSec": -0.1, "gainDb": -9.0 },
+      { "slot": "stamp-slam", "at": "word:eighty", "offsetSec": 0.06, "gainDb": -7.5 },
+      { "slot": "clean-whoosh", "at": "word:nineteen", "offsetSec": -0.1, "gainDb": -9.0 },
+      { "slot": "stamp-slam", "at": "word:paradox", "offsetSec": -0.03, "gainDb": -6.0 }
     ]
   },
   "shotSpecs": [
@@ -254,8 +239,8 @@
       }
     },
     {
-      "shotId": "s02_wake_multiframe",
-      "shotKind": "multiframe_character",
+      "shotId": "s02_rig_wake",
+      "shotKind": "skeletal_rig_stage",
       "startAnchor": "segment_end:L1",
       "endAnchor": "segment_end:L2",
       "cameraMove": "snap-in",
@@ -263,24 +248,36 @@
       "transitionIn": "fade",
       "transitionDurSec": 0.16,
       "payload": {
-        "atmosphere": "screen_glow",
-        "frames": [
+        "backdropMood": "warm-morning",
+        "expressionMediaKeys": {
+          "calm": "alex_calm",
+          "concerned": "alex_concerned",
+          "awe": "alex_awe"
+        },
+        "poseTrack": [
           {
-            "mediaKey": "wake_drowsy",
-            "atSec": 0.0
+            "atSec": 0.0,
+            "expression": "calm",
+            "leanDeg": -2.0,
+            "headTiltDeg": -4.0,
+            "propSvgKey": "anim_bell",
+            "captionBadge": "08:00 · SILENT"
           },
           {
-            "mediaKey": "wake_alert",
             "atAnchor": "word:phone",
-            "atOffsetSec": -0.22,
-            "fadeDurSec": 0.18
+            "atOffsetSec": -0.25,
+            "expression": "concerned",
+            "leanDeg": 3.5,
+            "headTiltDeg": 5.5,
+            "propSvgKey": "anim_phone",
+            "captionBadge": "CHECKING PHONE"
           }
         ]
       }
     },
     {
-      "shotId": "s03_phone_hand_swipe",
-      "shotKind": "device_hand_stage",
+      "shotId": "s03_clean_device_3d",
+      "shotKind": "clean_device_3d",
       "startAnchor": "segment_end:L2",
       "endAnchor": "line_end:L3",
       "cameraMove": "dolly-in",
@@ -288,22 +285,14 @@
       "transitionIn": "fade",
       "transitionDurSec": 0.14,
       "payload": {
-        "deviceBackdropKey": "phone_hand_pov",
-        "thumbHandKey": "thumb_swipe",
+        "deviceType": "phone",
         "sideHeader": "MORNING CHECK · 2036",
-        "screenRect": {
-          "xPct": 26.6,
-          "yPct": 15.6,
-          "wPct": 17.6,
-          "hPct": 62.0,
-          "rotateDeg": -15.37,
-          "borderRadiusPx": 26
-        },
         "screens": [
           {
             "atSec": 0.0,
             "appHeader": "INBOX",
             "subHeader": "SYNCED 08:00",
+            "iconSvgKey": "anim_email",
             "heroTitle": "0 UNREAD",
             "heroBody": "Your agent triaged 14 automated system notices.",
             "heroTone": "cyan",
@@ -318,6 +307,7 @@
             "atOffsetSec": -0.05,
             "appHeader": "SLACK",
             "subHeader": "WORKSPACE QUIET",
+            "iconSvgKey": "anim_chat",
             "heroTitle": "NO PINGS",
             "heroBody": "Zero human messages in the last 18 hours.",
             "heroTone": "amber",
@@ -332,6 +322,7 @@
             "atOffsetSec": -0.08,
             "appHeader": "CAREERS",
             "subHeader": "LIVE MARKET INDEX",
+            "iconLottieKey": "lottie_freeze",
             "heroTitle": "FROZEN",
             "heroBody": "0 open human requisitions matched your profile.",
             "heroTone": "danger",
@@ -345,8 +336,8 @@
       }
     },
     {
-      "shotId": "s04_nobody_hiring_stamp",
-      "shotKind": "multiframe_character",
+      "shotId": "s04_nobody_hiring_cutout",
+      "shotKind": "evidence_cutout_stage",
       "startAnchor": "line_end:L3",
       "endAnchor": "segment_end:L4",
       "cameraMove": "dolly-out",
@@ -364,13 +355,13 @@
         "fontSizePx": 124
       },
       "payload": {
-        "atmosphere": "dust",
-        "frames": [
-          {
-            "mediaKey": "empty_office",
-            "atSec": 0.0
-          }
-        ]
+        "publication": "GLOBAL LABOR DISPATCH",
+        "dateLabel": "Q1 · 2036",
+        "headline": "White-Collar Requisitions Hit Zero Across Major Economies",
+        "bodyExcerpt": "Corporate output reached an all-time high this quarter while net human hiring froze across every major sector.",
+        "highlightPhrase": "net human hiring froze",
+        "highlightAtSec": 0.15,
+        "badgeSvgKey": "anim_alert"
       }
     },
     {
@@ -394,8 +385,8 @@
       }
     },
     {
-      "shotId": "s06_manhattan_towers",
-      "shotKind": "graded_footage",
+      "shotId": "s06_global_map_routes",
+      "shotKind": "animated_map_stage",
       "startAnchor": "word:economy",
       "endAnchor": "segment_end:L5",
       "cameraMove": "dolly-in",
@@ -403,8 +394,24 @@
       "transitionIn": "fade",
       "transitionDurSec": 0.16,
       "payload": {
-        "mediaKey": "manhattan_mp4",
-        "startFromSec": 2.0
+        "title": "OUTPUT VS. HUMAN PAYROLL",
+        "subtitle": "GLOBAL DECOUPLING NETWORK",
+        "focusLon": -10,
+        "focusLat": 36,
+        "startZoom": 1.06,
+        "endZoom": 1.32,
+        "theme": "dark-telemetry",
+        "pins": [
+          { "id": "sf", "label": "SF · COMPUTE", "lon": -122.4, "lat": 37.77, "tone": "cyan", "appearAtSec": 0.05 },
+          { "id": "nyc", "label": "NYC · CAPITAL", "lon": -74.0, "lat": 40.71, "tone": "primary", "appearAtSec": 0.25 },
+          { "id": "lon", "label": "LONDON", "lon": -0.12, "lat": 51.5, "tone": "primary", "appearAtSec": 0.45 },
+          { "id": "tok", "label": "TOKYO", "lon": 139.69, "lat": 35.68, "tone": "alert", "appearAtSec": 0.65 }
+        ],
+        "routes": [
+          { "fromLon": -122.4, "fromLat": 37.77, "toLon": -74.0, "toLat": 40.71, "appearAtSec": 0.12, "drawDurSec": 0.55, "color": "#38D9F5" },
+          { "fromLon": -74.0, "fromLat": 40.71, "toLon": -0.12, "toLat": 51.5, "appearAtSec": 0.35, "drawDurSec": 0.55, "color": "#F5A623" },
+          { "fromLon": -0.12, "fromLat": 51.5, "toLon": 139.69, "toLat": 35.68, "appearAtSec": 0.55, "drawDurSec": 0.65, "color": "#F04438" }
+        ]
       }
     },
     {
@@ -446,11 +453,11 @@
       }
     },
     {
-      "shotId": "s08_machine_core_hero",
-      "shotKind": "hero_video_slot",
+      "shotId": "s08_exposure_chart",
+      "shotKind": "data_story_chart",
       "startAnchor": "segment_end:L6",
       "endAnchor": "segment_end:L7",
-      "cameraMove": "dolly-in",
+      "cameraMove": "static",
       "gradeMood": "cold-dystopia",
       "transitionIn": "fade",
       "transitionDurSec": 0.18,
@@ -460,22 +467,27 @@
         "subline": "THE DEMAND COLLAPSE",
         "appearAtAnchor": "word:buys",
         "appearOffsetSec": -0.18,
-        "fontSizePx": 78
+        "fontSizePx": 76
       },
       "payload": {
-        "heroVideoKey": "windows_gpu_core_mp4",
-        "atmosphere": "dust",
-        "fallbackFrames": [
-          {
-            "mediaKey": "machine_core",
-            "atSec": 0.0
-          }
+        "title": "THE DEMAND PARADOX",
+        "subtitle": "PRODUCTION VS. PAYCHECKS",
+        "sourceLabel": "OPENAI / UPENN MODEL",
+        "unit": "%",
+        "maxValue": 100,
+        "focusIndex": 2,
+        "highlightAtAnchor": "word:buys",
+        "highlightOffsetSec": -0.25,
+        "points": [
+          { "label": "Workforce Task Exposure", "value": 80, "tone": "primary", "iconSvgKey": "anim_alert" },
+          { "label": "50%+ Tasks Automated", "value": 19, "tone": "alert" },
+          { "label": "Consumer Purchasing Power?", "value": 12, "displayValue": "???", "tone": "cyan" }
         ]
       }
     },
     {
-      "shotId": "s09_rain_paradox_close",
-      "shotKind": "multiframe_character",
+      "shotId": "s09_city_night_paradox",
+      "shotKind": "graded_footage",
       "startAnchor": "segment_end:L7",
       "endAnchor": "end",
       "cameraMove": "dolly-out",
@@ -493,13 +505,8 @@
         "fontSizePx": 116
       },
       "payload": {
-        "atmosphere": "rain",
-        "frames": [
-          {
-            "mediaKey": "rain_street",
-            "atSec": 0.0
-          }
-        ]
+        "mediaKey": "city_night_mp4",
+        "startFromSec": 1.0
       }
     }
   ]

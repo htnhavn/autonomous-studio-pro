@@ -104,3 +104,77 @@ def test_v7_framework_gates_block_pil_wobble_dizzy_cam_and_missing_ambience() ->
     assert "GATE_NO_DIZZY_TEXT_WOBBLE" in joined
     assert "GATE_REAL_DEVICE_ASSET" in joined
     assert "GATE_HOOK_BUDGET" in joined
+
+
+def test_v8_framework_gates_validate_clean_device_rig_map_and_chart() -> None:
+    good_v8_tl = {
+        "schemaVersion": "8.0.0",
+        "projectMode": "hook",
+        "shots": [
+            {
+                "shotId": "s1",
+                "shotKind": "skeletal_rig_stage",
+                "renderer": "remotion-v8",
+                "startSec": 0.0,
+                "endSec": 3.5,
+                "durationSec": 3.5,
+                "cameraMove": "dolly-in",
+                "overlay": {"style": "stamp-slam", "headline": "2036."},
+                "payload": {
+                    "expressionMediaKeys": {"calm": "char_calm", "awe": "char_awe"},
+                    "poseTrack": [{"atSec": 0.0, "expression": "calm"}, {"atSec": 1.8, "expression": "awe"}],
+                },
+            },
+            {
+                "shotId": "s2",
+                "shotKind": "clean_device_3d",
+                "renderer": "remotion-v8",
+                "startSec": 3.5,
+                "endSec": 9.5,
+                "durationSec": 6.0,
+                "cameraMove": "dolly-in",
+                "payload": {"screens": [{"atSec": 0.0}, {"atSec": 2.0}, {"atSec": 4.0}]},
+            },
+            {
+                "shotId": "s3",
+                "shotKind": "animated_map_stage",
+                "renderer": "remotion-v8",
+                "startSec": 9.5,
+                "endSec": 14.0,
+                "durationSec": 4.5,
+                "cameraMove": "dolly-in",
+                "payload": {"pins": [{"id": "nyc"}, {"id": "tok"}]},
+            },
+            {
+                "shotId": "s4",
+                "shotKind": "data_story_chart",
+                "renderer": "remotion-v8",
+                "startSec": 14.0,
+                "endSec": 19.0,
+                "durationSec": 5.0,
+                "cameraMove": "static",
+                "payload": {"points": [{"label": "A", "value": 80}, {"label": "B", "value": 19}]},
+            },
+        ],
+    }
+    res = validate_timeline_pre_render(good_v8_tl)
+    assert res["ok"] is True, f"Unexpected v8 errors: {res['errors']}"
+
+    bad_rig_tl = {
+        "schemaVersion": "8.0.0",
+        "shots": [
+            {
+                "shotId": "bad_rig",
+                "shotKind": "skeletal_rig_stage",
+                "renderer": "remotion-v8",
+                "startSec": 0.0,
+                "endSec": 3.0,
+                "durationSec": 3.0,
+                "overlay": {"style": "stamp-slam", "headline": "TEST"},
+                "payload": {"poseTrack": [{"atSec": 0.0}]},
+            }
+        ],
+    }
+    bad_res = validate_timeline_pre_render(bad_rig_tl)
+    assert bad_res["ok"] is False
+    assert "GATE_RIG_PARTS_REQUIRED" in "\n".join(bad_res["errors"])

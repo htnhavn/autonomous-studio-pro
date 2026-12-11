@@ -33,6 +33,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from audio_asset_hunter import find_ffmpeg  # noqa: E402
+from free_asset_hunter import (  # noqa: E402
+    fetch_iconify_svg,
+    fetch_lottie_animation,
+    fetch_modular_character_pack,
+)
 from pdf_evidence_hand import render_pdf_page_with_highlights  # noqa: E402
 from studio_quality_gates import (  # noqa: E402
     validate_master_mp4_post_render,
@@ -93,8 +98,17 @@ def _make_anchor_resolver(radio_cut: dict[str, Any]):
     return resolve
 
 
-def _hydrate_pdf_assets(project: dict[str, Any], project_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
-    """Resolve `mediaAssets` + auto-hydrate any declared `pdfAutoHydrate` documents via pypdfium2."""
+def _hydrate_all_assets(
+    project: dict[str, Any],
+    project_dir: Path,
+) -> tuple[dict[str, str], dict[str, str], dict[str, str], dict[str, Any]]:
+    """
+    Resolve `mediaAssets` + auto-hydrate:
+      - `pdfAutoHydrate` (real PDFs via pypdfium2)
+      - `svgAutoHydrate` (free static & pre-animated SMIL SVGs via Iconify)
+      - `lottieAutoHydrate` (free Apache-2.0 / commercial-safe Lottie JSONs)
+      - `characterRigAutoHydrate` (CC0 modular vector character packs via DiceBear Open Peeps)
+    """
     media_paths: dict[str, str] = {}
     for k, raw_p in (project.get("mediaAssets") or {}).items():
         if not raw_p:
@@ -126,10 +140,38 @@ def _hydrate_pdf_assets(project: dict[str, Any], project_dir: Path) -> tuple[dic
             matched = hl_map.get(phrase_str) or []
             pdf_boxes[tkey] = {"boxes": matched, "aspectRatio": round(aspect, 4), "mediaKey": mkey}
 
-    return media_paths, pdf_boxes
+    svg_paths: dict[str, str] = {}
+    for spec in project.get("svgAutoHydrate") or []:
+        skey = str(spec["svgKey"])
+        res = fetch_iconify_svg(
+            str(spec["iconId"]),
+            color=spec.get("color"),
+            height=int(spec.get("height", 128)),
+        )
+        svg_paths[skey] = str((ROOT / res["localPath"]).resolve())
+
+    lottie_paths: dict[str, str] = {}
+    for spec in project.get("lottieAutoHydrate") or []:
+        lkey = str(spec["lottieKey"])
+        res = fetch_lottie_animation(str(spec["source"]), slug=spec.get("slug"))
+        lottie_paths[lkey] = str((ROOT / res["localPath"]).resolve())
+
+    for spec in project.get("characterRigAutoHydrate") or []:
+        prefix = str(spec["keyPrefix"])
+        res = fetch_modular_character_pack(
+            seed=str(spec["seed"]),
+            style=str(spec.get("style", "open-peeps")),
+            expressions=[str(e) for e in (spec.get("expressions") or ["calm", "concerned", "awe"])],
+            clothing_color=str(spec.get("clothingColor", "2c3e50")),
+            skin_color=str(spec.get("skinColor", "ffdbb4")),
+        )
+        for expr, rel_p in (res.get("expressions") or {}).items():
+            media_paths[f"{prefix}_{expr}"] = str((ROOT / rel_p).resolve())
+
+    return media_paths, svg_paths, lottie_paths, pdf_boxes
 
 
-def compile_timeline(project_dir: Path) -> dict[str, Any]:
+def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> dict[str, Any]:
     """Resolve declarative `shotSpecs` against `radio_cut.json` into atomic `timeline.otio.json`."""
     project = _load_project(project_dir)
     rc_path = project_dir / "radio_cut.json"
@@ -137,7 +179,7 @@ def compile_timeline(project_dir: Path) -> dict[str, Any]:
         raise FileNotFoundError(f"Missing radio_cut.json in {project_dir}. Run `build-audio` first.")
     radio_cut = json.loads(rc_path.read_text(encoding="utf-8"))
     resolve = _make_anchor_resolver(radio_cut)
-    media_paths, pdf_boxes = _hydrate_pdf_assets(project, project_dir)
+    media_paths, svg_paths, lottie_paths, pdf_boxes = _hydrate_all_assets(project, project_dir)
 
     raw_specs = project.get("shotSpecs") or []
     compiled_shots: list[dict[str, Any]] = []
@@ -148,19 +190,39 @@ def compile_timeline(project_dir: Path) -> dict[str, Any]:
             raise ValueError(f"Shot `{sp.get('shotId')}` has invalid interval [{st:.3f}, {en:.3f}]")
 
         payload = copy.deepcopy(sp.get("payload") or {})
+        kind = str(sp.get("shotKind") or "")
 
         # Resolve relative internal timestamps (`atAnchor` -> `atSec` relative to shot start)
-        if sp.get("shotKind") == "multiframe_character":
+        if kind == "multiframe_character":
             for fr in payload.get("frames") or []:
                 if "atAnchor" in fr:
                     abs_t = resolve(fr.pop("atAnchor"), fr.pop("atOffsetSec", 0.0))
                     fr["atSec"] = round(max(0.0, abs_t - st), 3)
-        elif sp.get("shotKind") == "device_hand_stage":
+        elif kind in ("device_hand_stage", "clean_device_3d"):
             for sc in payload.get("screens") or []:
                 if "atAnchor" in sc:
                     abs_t = resolve(sc.pop("atAnchor"), sc.pop("atOffsetSec", 0.0))
                     sc["atSec"] = round(max(0.0, abs_t - st), 3)
-        elif sp.get("shotKind") == "tilted_document_spotlight":
+        elif kind == "skeletal_rig_stage":
+            for pk in payload.get("poseTrack") or []:
+                if "atAnchor" in pk:
+                    abs_t = resolve(pk.pop("atAnchor"), pk.pop("atOffsetSec", 0.0))
+                    pk["atSec"] = round(max(0.0, abs_t - st), 3)
+        elif kind == "animated_map_stage":
+            for item in (payload.get("pins") or []) + (payload.get("routes") or []):
+                if "appearAtAnchor" in item:
+                    abs_t = resolve(item.pop("appearAtAnchor"), item.pop("appearOffsetSec", 0.0))
+                    item["appearAtSec"] = round(max(0.0, abs_t - st), 3)
+        elif kind in ("data_story_chart", "evidence_cutout_stage"):
+            if "highlightAtAnchor" in payload:
+                abs_t = resolve(payload.pop("highlightAtAnchor"), payload.pop("highlightOffsetSec", 0.0))
+                payload["highlightAtSec"] = round(max(0.0, abs_t - st), 3)
+        elif kind == "animated_svg_stage":
+            for item in payload.get("items") or []:
+                if "appearAtAnchor" in item:
+                    abs_t = resolve(item.pop("appearAtAnchor"), item.pop("appearOffsetSec", 0.0))
+                    item["appearAtSec"] = round(max(0.0, abs_t - st), 3)
+        elif kind == "tilted_document_spotlight":
             for ft in payload.get("focusTargets") or []:
                 if "atAnchor" in ft:
                     abs_t = resolve(ft.pop("atAnchor"), ft.pop("atOffsetSec", 0.0))
@@ -179,8 +241,8 @@ def compile_timeline(project_dir: Path) -> dict[str, Any]:
         compiled_shots.append(
             {
                 "shotId": str(sp["shotId"]),
-                "shotKind": str(sp["shotKind"]),
-                "renderer": "remotion-v7",
+                "shotKind": kind,
+                "renderer": "remotion-v8",
                 "startSec": round(st, 3),
                 "endSec": round(en, 3),
                 "durationSec": round(en - st, 3),
@@ -204,16 +266,18 @@ def compile_timeline(project_dir: Path) -> dict[str, Any]:
         sh["renderDurationSec"] = round(sh["durationSec"] + out_overlap, 3)
 
     timeline = {
-        "schemaVersion": "7.0.0",
+        "schemaVersion": "8.0.0",
         "episodeId": project.get("episodeId", project_dir.name),
         "title": project.get("title", project_dir.name),
         "projectMode": project.get("projectMode", "documentary"),
         **({"maxDurationSec": project["maxDurationSec"]} if "maxDurationSec" in project else {}),
-        "fps": int(project.get("fps", 30)),
+        "fps": int(fps_override or project.get("fps", 30)),
         "width": int(project.get("width", 1920)),
         "height": int(project.get("height", 1080)),
         "artDirection": project["artDirection"],
         "mediaPaths": media_paths,
+        "svgPaths": svg_paths,
+        "lottiePaths": lottie_paths,
         "totalDurationSec": radio_cut["totalDurationSec"],
         "shots": compiled_shots,
     }
@@ -226,14 +290,21 @@ def compile_timeline(project_dir: Path) -> dict[str, Any]:
     return timeline
 
 
-def _shot_cache_hash(art_direction: dict[str, Any], shot: dict[str, Any], media_paths: dict[str, str]) -> str:
+def _shot_cache_hash(
+    art_direction: dict[str, Any],
+    shot: dict[str, Any],
+    media_paths: dict[str, str],
+    *,
+    fps: int = 30,
+    scale: float = 1.0,
+) -> str:
     mtimes = {}
     for k, p in sorted(media_paths.items()):
         pp = Path(p)
         if pp.exists():
             st = pp.stat()
             mtimes[k] = f"{st.st_size}:{int(st.st_mtime)}"
-    blob = json.dumps({"v": "7.0", "art": art_direction, "shot": shot, "m": mtimes}, sort_keys=True)
+    blob = json.dumps({"v": "8.0", "fps": fps, "scale": round(scale, 4), "art": art_direction, "shot": shot, "m": mtimes}, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
 
 
@@ -242,6 +313,8 @@ def _splice_shots_and_mux(
     shot_files: list[tuple[dict[str, Any], Path]],
     master_wav: Path,
     output_mp4: Path,
+    *,
+    draft: bool = False,
 ) -> Path:
     """Splice cached Remotion shot MP4s with exact CFR timebases + xfade transitions + mastered audio."""
     ffmpeg = find_ffmpeg()
@@ -304,9 +377,9 @@ def _splice_shots_and_mux(
         "-c:v",
         "libx264",
         "-preset",
-        "medium",
+        "veryfast" if draft else "medium",
         "-crf",
-        "18",
+        "22" if draft else "18",
         "-pix_fmt",
         "yuv420p",
         "-c:a",
@@ -472,6 +545,7 @@ def render_project(
     skip_audio: bool = False,
     concurrency: int = 4,
     rebundle: bool = False,
+    draft: bool = False,
 ) -> dict[str, Any]:
     project = _load_project(project_dir)
 
@@ -480,12 +554,19 @@ def render_project(
     else:
         radio_cut = json.loads((project_dir / "radio_cut.json").read_text(encoding="utf-8"))
 
-    timeline = compile_timeline(project_dir)
+    render_scale = (1280.0 / 1920.0) if draft else 1.0
+    render_fps = 24 if draft else int(project.get("fps", 30))
+    out_w = 1280 if draft else int(project.get("width", 1920))
+    out_h = 720 if draft else int(project.get("height", 1080))
+
+    timeline = compile_timeline(project_dir, fps_override=render_fps)
 
     shots_cache = project_dir / "shots_cache"
     shots_cache.mkdir(parents=True, exist_ok=True)
     art = timeline["artDirection"]
     media_paths = timeline["mediaPaths"]
+    svg_paths = timeline.get("svgPaths") or {}
+    lottie_paths = timeline.get("lottiePaths") or {}
 
     batch_jobs: list[dict[str, Any]] = []
     hybrid_footage_jobs: list[tuple[dict[str, Any], Path, Path | None, Path]] = []
@@ -494,7 +575,7 @@ def render_project(
     for sh in timeline["shots"]:
         render_shot = copy.deepcopy(sh)
         render_shot["durationSec"] = float(sh["renderDurationSec"])
-        h = _shot_cache_hash(art, render_shot, media_paths)
+        h = _shot_cache_hash(art, render_shot, {**media_paths, **svg_paths, **lottie_paths}, fps=render_fps, scale=render_scale)
         cached_mp4 = shots_cache / f"{sh['shotId']}_{h}.mp4"
         rerender_set = {x.strip() for x in (rerender_shot or "").split(",") if x.strip()}
         force_this = "ALL" in rerender_set or sh["shotId"] in rerender_set
@@ -523,12 +604,13 @@ def render_project(
                                     "artDirection": art,
                                     "shot": ov_shot,
                                     "mediaPaths": {},
-                                    "fps": timeline["fps"],
+                                    "fps": render_fps,
                                     "width": timeline["width"],
                                     "height": timeline["height"],
                                 },
                                 "output": str(alpha_mov),
                                 "transparent": True,
+                                "scale": render_scale,
                             }
                         )
                 hybrid_footage_jobs.append((render_shot, vid_path, alpha_mov, cached_mp4))
@@ -539,11 +621,15 @@ def render_project(
                             "artDirection": art,
                             "shot": render_shot,
                             "mediaPaths": media_paths,
-                            "fps": timeline["fps"],
+                            "svgPaths": svg_paths,
+                            "lottiePaths": lottie_paths,
+                            "fps": render_fps,
                             "width": timeline["width"],
                             "height": timeline["height"],
                         },
                         "output": str(cached_mp4),
+                        "scale": render_scale,
+                        "crf": 22 if draft else 19,
                     }
                 )
         shot_files.append((sh, cached_mp4))
@@ -577,20 +663,21 @@ def render_project(
             vid_path,
             alpha_mov,
             out_cached,
-            fps=timeline["fps"],
-            width=timeline["width"],
-            height=timeline["height"],
+            fps=render_fps,
+            width=out_w,
+            height=out_h,
         )
         if alpha_mov and alpha_mov.exists():
             alpha_mov.unlink(missing_ok=True)
         render_stats.append({"ok": True, "shotId": r_shot["shotId"], "mode": "hybrid-footage", "outputPath": str(out_cached)})
 
     ep_id = str(project.get("episodeId", project_dir.name))
-    out_mp4 = output_mp4 or (ROOT / "exports" / ep_id / f"{ep_id}_v7_master.mp4")
+    suffix = "v8_draft" if draft else "v8_master"
+    out_mp4 = output_mp4 or (ROOT / "exports" / ep_id / f"{ep_id}_{suffix}.mp4")
     master_wav = ROOT / radio_cut["masterWavPath"]
     voice_wav = ROOT / radio_cut["voiceWavPath"]
 
-    _splice_shots_and_mux(timeline, shot_files, master_wav, out_mp4)
+    _splice_shots_and_mux(timeline, shot_files, master_wav, out_mp4, draft=draft)
     post_gate = validate_master_mp4_post_render(
         out_mp4,
         expected_duration_sec=float(radio_cut["totalDurationSec"]),
@@ -636,6 +723,7 @@ def main() -> None:
     p_ren.add_argument("--skip-audio", action="store_true")
     p_ren.add_argument("--concurrency", type=int, default=4)
     p_ren.add_argument("--rebundle", action="store_true")
+    p_ren.add_argument("--draft", action="store_true", help="Fast 720p24 draft preview mode (~3.5x faster)")
 
     args = parser.parse_args()
     project_dir = Path(args.project).resolve()
@@ -663,6 +751,7 @@ def main() -> None:
             skip_audio=args.skip_audio,
             concurrency=args.concurrency,
             rebundle=args.rebundle,
+            draft=args.draft,
         )
         print(json.dumps(res, indent=2))
 

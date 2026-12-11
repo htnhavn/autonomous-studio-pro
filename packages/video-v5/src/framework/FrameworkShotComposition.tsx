@@ -1,23 +1,41 @@
 /**
  * @file FrameworkShotComposition.tsx
- * @description Generic Top-Level Dispatcher for Autonomous Studio Framework v7.0 Shots.
+ * @description Generic Top-Level Dispatcher for Autonomous Studio Framework v8.0 Shots.
  *
- * Renders ANY single atomic shot (`FrameworkShot`) independently for surgical per-shot caching
- * and `--rerender-shot <id>` editing without ever re-rendering the entire timeline.
+ * Dispatches ALL 11 pure-data shot primitives (`graded_footage`, `clean_device_3d`,
+ * `skeletal_rig_stage`, `tilted_document_spotlight`, `animated_map_stage`, `data_story_chart`,
+ * `evidence_cutout_stage`, `animated_svg_stage`, `multiframe_character`, `device_hand_stage`,
+ * `hero_video_slot`) independently for atomic SHA-256 caching & surgical `--rerender-shot`.
  */
 
 import React from 'react';
 import { AbsoluteFill, useVideoConfig } from 'remotion';
+import { AnimatedMapStage } from './AnimatedMapStage';
+import { AnimatedSvgStage } from './AnimatedSvgStage';
+import { CleanDevice3DStage } from './CleanDevice3DStage';
+import { DataStoryChartStage } from './DataStoryChartStage';
 import { DeviceHandStage } from './DeviceHandStage';
+import { EvidenceCutoutStage } from './EvidenceCutoutStage';
 import { GradedFootageStage } from './GradedFootageStage';
 import { MultiFrameCharacterStage } from './MultiFrameCharacterStage';
+import { SkeletalRigStage } from './SkeletalRigStage';
 import { TiltedDocumentSpotlight } from './TiltedDocumentSpotlight';
-import type { DeviceScreenSlide, DocumentFocusTarget, FrameworkShotRenderProps } from './types';
+import type {
+  DataChartPoint,
+  DeviceScreenSlide,
+  DocumentFocusTarget,
+  FrameworkShotRenderProps,
+  MapPinSpec,
+  MapRouteSpec,
+  SkeletalPoseKeyframe,
+} from './types';
 
 export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
   artDirection,
   shot,
   mediaUrls,
+  svgMarkups = {},
+  lottieAssets = {},
 }) => {
   const { durationInFrames } = useVideoConfig();
   const payload = (shot.payload ?? {}) as Record<string, unknown>;
@@ -40,6 +58,127 @@ export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
     );
   }
 
+  if (shot.shotKind === 'clean_device_3d') {
+    const screens = (payload.screens ?? []) as DeviceScreenSlide[];
+    return (
+      <CleanDevice3DStage
+        art={artDirection}
+        deviceType={(payload.deviceType as 'phone' | 'laptop' | 'browser') ?? 'phone'}
+        screens={screens}
+        sideHeader={String(payload.sideHeader ?? 'LIVE TELEMETRY')}
+        svgMarkups={svgMarkups}
+        lottieAssets={lottieAssets}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'skeletal_rig_stage') {
+    const exprMap = (payload.expressionMediaKeys ?? {}) as Record<string, string>;
+    const expressionUrls: Record<string, string> = {};
+    for (const [expr, mkey] of Object.entries(exprMap)) {
+      if (mediaUrls[mkey]) expressionUrls[expr] = mediaUrls[mkey];
+    }
+    const modKeys = (payload.modularPartKeys ?? {}) as Record<string, string>;
+    const modularParts =
+      Object.keys(modKeys).length > 0
+        ? {
+            torsoUrl: modKeys.torso ? mediaUrls[modKeys.torso] : undefined,
+            headUrl: modKeys.head ? mediaUrls[modKeys.head] : undefined,
+            armLeftUrl: modKeys.armLeft ? mediaUrls[modKeys.armLeft] : undefined,
+            armRightUrl: modKeys.armRight ? mediaUrls[modKeys.armRight] : undefined,
+          }
+        : undefined;
+
+    return (
+      <SkeletalRigStage
+        art={artDirection}
+        expressionUrls={expressionUrls}
+        modularParts={modularParts}
+        poseTrack={(payload.poseTrack ?? []) as SkeletalPoseKeyframe[]}
+        svgMarkups={svgMarkups}
+        lottieAssets={lottieAssets}
+        backdropMood={(payload.backdropMood as 'warm-morning' | 'cold-studio' | 'paper-editorial') ?? 'warm-morning'}
+        cameraMove={shot.cameraMove}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'animated_map_stage') {
+    return (
+      <AnimatedMapStage
+        art={artDirection}
+        title={payload.title ? String(payload.title) : undefined}
+        subtitle={payload.subtitle ? String(payload.subtitle) : undefined}
+        focusLon={Number(payload.focusLon ?? 10)}
+        focusLat={Number(payload.focusLat ?? 26)}
+        startZoom={Number(payload.startZoom ?? 1.05)}
+        endZoom={Number(payload.endZoom ?? 1.38)}
+        pins={(payload.pins ?? []) as MapPinSpec[]}
+        routes={(payload.routes ?? []) as MapRouteSpec[]}
+        theme={(payload.theme as 'dark-telemetry' | 'paper-vox') ?? 'dark-telemetry'}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'data_story_chart') {
+    return (
+      <DataStoryChartStage
+        art={artDirection}
+        title={String(payload.title ?? '')}
+        subtitle={payload.subtitle ? String(payload.subtitle) : undefined}
+        sourceLabel={payload.sourceLabel ? String(payload.sourceLabel) : undefined}
+        unit={payload.unit !== undefined ? String(payload.unit) : '%'}
+        maxValue={payload.maxValue !== undefined ? Number(payload.maxValue) : undefined}
+        points={(payload.points ?? []) as DataChartPoint[]}
+        focusIndex={payload.focusIndex !== undefined ? Number(payload.focusIndex) : undefined}
+        highlightAtSec={Number(payload.highlightAtSec ?? 1.2)}
+        svgMarkups={svgMarkups}
+        theme={(payload.theme as 'dark-editorial' | 'paper-editorial') ?? 'dark-editorial'}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'evidence_cutout_stage') {
+    return (
+      <EvidenceCutoutStage
+        art={artDirection}
+        publication={String(payload.publication ?? 'REPORT')}
+        dateLabel={payload.dateLabel ? String(payload.dateLabel) : undefined}
+        headline={String(payload.headline ?? '')}
+        bodyExcerpt={String(payload.bodyExcerpt ?? '')}
+        highlightPhrase={payload.highlightPhrase ? String(payload.highlightPhrase) : undefined}
+        highlightAtSec={Number(payload.highlightAtSec ?? 0.45)}
+        badgeSvgKey={payload.badgeSvgKey ? String(payload.badgeSvgKey) : undefined}
+        badgeLottieKey={payload.badgeLottieKey ? String(payload.badgeLottieKey) : undefined}
+        svgMarkups={svgMarkups}
+        lottieAssets={lottieAssets}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'animated_svg_stage') {
+    return (
+      <AnimatedSvgStage
+        art={artDirection}
+        items={(payload.items ?? []) as Array<{ svgKey?: string; lottieKey?: string; label?: string; sublabel?: string; appearAtSec?: number; size?: number }>}
+        svgMarkups={svgMarkups}
+        lottieAssets={lottieAssets}
+        headerKicker={payload.headerKicker ? String(payload.headerKicker) : undefined}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
   if (shot.shotKind === 'hero_video_slot') {
     const heroKey = String(payload.heroVideoKey ?? '');
     const heroUrl = heroKey ? mediaUrls[heroKey] : '';
@@ -56,7 +195,6 @@ export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
         />
       );
     }
-    // Graceful fallback to stylized multi-keyframe animation until Windows GPU render lands
     const fallbackFrames = (payload.fallbackFrames ?? []) as Array<{
       mediaKey: string;
       atSec: number;

@@ -154,10 +154,37 @@ function hydrateLocalMediaUrls(inputProps, fileTable, baseUrl) {
   }
   out.mediaUrls = mediaUrls;
   delete out.mediaPaths;
+
+  // Hydrate inline SVG markups (for deterministic SMIL scrubbing via SVGSVGElement.setCurrentTime)
+  const svgPaths = out.svgPaths || {};
+  const svgMarkups = { ...(out.svgMarkups || {}) };
+  for (const [key, localPath] of Object.entries(svgPaths)) {
+    if (!localPath) continue;
+    const abs = path.resolve(String(localPath));
+    if (fs.existsSync(abs)) {
+      svgMarkups[key] = fs.readFileSync(abs, 'utf-8');
+    }
+  }
+  out.svgMarkups = svgMarkups;
+  delete out.svgPaths;
+
+  // Hydrate Lottie JSON animation payloads for @remotion/lottie
+  const lottiePaths = out.lottiePaths || {};
+  const lottieAssets = { ...(out.lottieAssets || {}) };
+  for (const [key, localPath] of Object.entries(lottiePaths)) {
+    if (!localPath) continue;
+    const abs = path.resolve(String(localPath));
+    if (fs.existsSync(abs)) {
+      lottieAssets[key] = JSON.parse(fs.readFileSync(abs, 'utf-8'));
+    }
+  }
+  out.lottieAssets = lottieAssets;
+  delete out.lottiePaths;
+
   return out;
 }
 
-async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency, commonBrowserOpts, mode, probeFrame, transparent }) {
+async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency, commonBrowserOpts, mode, probeFrame, transparent, scale = 1 }) {
   const shotId = rawProps.shot?.shotId || 'shot';
   const composition = await selectComposition({
     serveUrl,
@@ -196,6 +223,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
         outputDir: framesDir,
         inputProps: rawProps,
         concurrency,
+        scale,
         imageFormat: 'png',
         ...commonBrowserOpts,
         onStart: () => {},
@@ -256,8 +284,9 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
         outputDir: framesDir,
         inputProps: rawProps,
         concurrency,
+        scale,
         imageFormat: 'jpeg',
-        jpegQuality: 92,
+        jpegQuality: scale < 1 ? 86 : 92,
         ...commonBrowserOpts,
         onStart: () => {},
         onFrameUpdate: (rendered) => {
@@ -353,6 +382,7 @@ async function main() {
   const bundleDir = path.resolve(args['bundle-dir'] || path.join(PKG_ROOT, '.remotion-bundle-v7'));
   const concurrency = Number(args.concurrency || 4);
   const crf = Number(args.crf || 19);
+  const scale = Number(args.scale || 1);
   const glMode = args.gl || 'angle';
   const entryPoint = path.join(PKG_ROOT, 'src', 'index.ts');
 
@@ -392,12 +422,13 @@ async function main() {
           serveUrl,
           rawProps: hydrated,
           outputPath: job.output,
-          crf,
+          crf: Number(job.crf ?? crf),
           concurrency,
           commonBrowserOpts,
           mode: job.mode || mode,
           probeFrame: job.frame,
           transparent: Boolean(job.transparent),
+          scale: Number(job.scale ?? scale),
         });
         results.push(res);
       }

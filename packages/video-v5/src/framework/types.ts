@@ -1,10 +1,10 @@
 /**
  * @file types.ts
- * @description Generic, Topic-Agnostic Video Production Framework v7.0 Schema.
+ * @description Generic, Topic-Agnostic Video Production Framework v8.0 Schema.
  *
- * ZERO hardcoded episode content or rigid single-brand lock:
- * every episode defines its own `ArtDirectionTokens`, `FrameworkShot[]`, assets,
- * device screens, document highlights, and 4-bus audio cues purely as data.
+ * ZERO hardcoded episode content, ZERO rigid single-brand lock, ZERO AI full-frame slop:
+ * every episode defines its own `ArtDirectionTokens`, `FrameworkShot[]`, free commercial-safe
+ * footage, pre-animated SVGs, Lottie JSONs, modular character rigs, real PDFs, maps, and charts purely as data.
  */
 
 export interface ArtDirectionTokens {
@@ -47,6 +47,9 @@ export interface DeviceScreenSlide {
   /** Top app header (e.g. "INBOX", "BLOOMBERG", "GITHUB PR", "SLACK") */
   appHeader: string;
   subHeader?: string;
+  /** Optional key into `svgMarkups` (pre-animated Iconify SVG!) or `lottieAssets` */
+  iconSvgKey?: string;
+  iconLottieKey?: string;
   /** Highlight hero status card inside device viewport */
   heroTitle: string;
   heroBody?: string;
@@ -68,11 +71,57 @@ export interface DocumentFocusTarget {
   accentColor?: string;
 }
 
+export interface SkeletalPoseKeyframe {
+  atSec: number;
+  expression?: string;
+  leanDeg?: number;
+  headTiltDeg?: number;
+  armLeftDeg?: number;
+  armRightDeg?: number;
+  bobOffsetPx?: number;
+  propSvgKey?: string;
+  propLottieKey?: string;
+  captionBadge?: string;
+}
+
+export interface MapPinSpec {
+  id: string;
+  label: string;
+  lon: number;
+  lat: number;
+  tone?: 'primary' | 'alert' | 'cyan';
+  appearAtSec?: number;
+}
+
+export interface MapRouteSpec {
+  fromLon: number;
+  fromLat: number;
+  toLon: number;
+  toLat: number;
+  appearAtSec?: number;
+  drawDurSec?: number;
+  color?: string;
+}
+
+export interface DataChartPoint {
+  label: string;
+  value: number;
+  displayValue?: string;
+  tone?: 'primary' | 'alert' | 'muted' | 'cyan';
+  iconSvgKey?: string;
+}
+
 export type FrameworkShotKind =
   | 'graded_footage'
   | 'multiframe_character'
   | 'device_hand_stage'
+  | 'clean_device_3d'
+  | 'skeletal_rig_stage'
   | 'tilted_document_spotlight'
+  | 'animated_map_stage'
+  | 'data_story_chart'
+  | 'evidence_cutout_stage'
+  | 'animated_svg_stage'
   | 'hero_video_slot';
 
 export type UnidirectionalCameraMove =
@@ -86,7 +135,7 @@ export type UnidirectionalCameraMove =
 export interface FrameworkShot {
   shotId: string;
   shotKind: FrameworkShotKind;
-  renderer: 'remotion-v7';
+  renderer: 'remotion-v7' | 'remotion-v8';
   startSec: number;
   endSec: number;
   durationSec: number;
@@ -104,4 +153,8 @@ export interface FrameworkShotRenderProps {
   shot: FrameworkShot;
   /** Resolved local HTTP URLs or data URIs for all referenced images/videos */
   mediaUrls: Record<string, string>;
+  /** Pre-fetched inline SVG markups (including pre-animated SMIL SVGs from Iconify `line-md` / `meteocons`) */
+  svgMarkups?: Record<string, string>;
+  /** Pre-fetched commercial-safe Lottie JSON animation payloads (Google Noto / LottieFiles) */
+  lottieAssets?: Record<string, Record<string, unknown>>;
 }

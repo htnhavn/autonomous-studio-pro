@@ -52,11 +52,18 @@ FLAT_ADDITIVE_STARTERS = ("and then", "next,", "after that", "also,", "meanwhile
 ALLOWED_V7_OVERLAY_STYLES = {"stamp-slam", "world-pinned", "editorial-bar", "source-tag"}
 BANNED_DIZZY_OVERLAY_STYLES = {"kinetic-drop-wobble", "wobble", "continuous-bounce", "shaky-text"}
 ALLOWED_V7_CAMERA_MOVES = {"dolly-in", "dolly-out", "pan-left", "pan-right", "snap-in", "static"}
+ALLOWED_V7_RENDERERS = {"remotion-v7", "remotion-v8"}
 V7_FRAMEWORK_SHOT_KINDS = {
     "graded_footage",
     "multiframe_character",
     "device_hand_stage",
+    "clean_device_3d",
+    "skeletal_rig_stage",
     "tilted_document_spotlight",
+    "animated_map_stage",
+    "data_story_chart",
+    "evidence_cutout_stage",
+    "animated_svg_stage",
     "hero_video_slot",
 }
 
@@ -143,8 +150,9 @@ def validate_script_gates(script_spec: dict[str, Any]) -> dict[str, Any]:
     if len(lines) >= 6 and len(music_slots) < 2:
         warnings.append("GATE_SINGLE_MUSIC_BED: Consider >=2 contrasting music cues or silence drops for dynamic arc")
 
-    # 6. Framework v7.0 Environmental Ambience Bus Gate (LEMMiNO / Vox law)
-    is_v7 = str(script_spec.get("schemaVersion") or "").startswith("7.")
+    # 6. Framework v7/v8 Environmental Ambience Bus Gate (LEMMiNO / Vox law)
+    sv = str(script_spec.get("schemaVersion") or "")
+    is_v7 = sv.startswith("7.") or sv.startswith("8.")
     if is_v7 and not script_spec.get("noAmbienceOk"):
         if len(script_spec.get("ambienceCues") or []) < 1:
             errors.append(
@@ -170,17 +178,18 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
     if not shots:
         return {"ok": False, "errors": ["GATE_TIMELINE_EMPTY: 0 shots in timeline"], "warnings": []}
 
-    is_v7 = str(timeline.get("schemaVersion") or "").startswith("7.") or any(
+    sv_tl = str(timeline.get("schemaVersion") or "")
+    is_v7 = sv_tl.startswith("7.") or sv_tl.startswith("8.") or any(
         sh.get("shotKind") in V7_FRAMEWORK_SHOT_KINDS for sh in shots
     )
 
-    # 0. Framework v7.0 Hard Architecture Gates (NO PIL UI, NO Dizzy Wobble, NO Sinusoidal Camera, Tight Hook Budget)
+    # 0. Framework v7/v8 Hard Architecture Gates (NO PIL UI, NO Dizzy Wobble, NO Sinusoidal Camera, Tight Hook Budget)
     if is_v7:
         for sh in shots:
             sid = sh.get("shotId", "?")
-            if sh.get("renderer") != "remotion-v7":
+            if sh.get("renderer") not in ALLOWED_V7_RENDERERS:
                 errors.append(
-                    f"GATE_NO_PIL_UI_RENDER: `{sid}` has renderer `{sh.get('renderer')}` (v7.0 requires `remotion-v7`, PIL UI banned)"
+                    f"GATE_NO_PIL_UI_RENDER: `{sid}` has renderer `{sh.get('renderer')}` (v7/v8 requires `remotion-v7`/`remotion-v8`, PIL UI banned)"
                 )
             cam = sh.get("cameraMove")
             if cam is not None and str(cam) not in ALLOWED_V7_CAMERA_MOVES:
@@ -204,6 +213,21 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                 payload = sh.get("payload") or {}
                 if not payload.get("deviceBackdropKey"):
                     errors.append(f"GATE_REAL_DEVICE_ASSET: `{sid}` device_hand_stage requires a real generated `deviceBackdropKey` (no drawn ovals)")
+                warnings.append(
+                    f"GATE_PREFER_CLEAN_DEVICE_3D: `{sid}` uses legacy `device_hand_stage`; prefer `clean_device_3d` for 0.0px bezel alignment"
+                )
+            if sh.get("shotKind") == "clean_device_3d":
+                payload = sh.get("payload") or {}
+                if len(payload.get("screens") or []) < 1:
+                    errors.append(f"GATE_EMPTY_DEVICE_SCREENS: `{sid}` clean_device_3d requires >=1 screen slide")
+            if sh.get("shotKind") == "skeletal_rig_stage":
+                payload = sh.get("payload") or {}
+                if not (payload.get("expressionMediaKeys") or payload.get("modularPartKeys")):
+                    errors.append(f"GATE_RIG_PARTS_REQUIRED: `{sid}` skeletal_rig_stage requires `expressionMediaKeys` or `modularPartKeys` (zero code-drawn characters)")
+            if sh.get("shotKind") == "data_story_chart":
+                payload = sh.get("payload") or {}
+                if len(payload.get("points") or []) < 2:
+                    errors.append(f"GATE_CHART_DATA_MIN: `{sid}` data_story_chart requires >=2 data points")
 
         max_budget = timeline.get("maxDurationSec")
         if max_budget is None and timeline.get("projectMode") == "hook":
@@ -253,9 +277,13 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
         payload = sh.get("payload") or {}
         has_internal_beats = bool(
             (stype in ("animated_ui_phone", "pdf_snap_zoom_blur") and len(sh.get("internalBeats") or sh.get("focusTargets") or []) >= 2)
-            or (stype == "device_hand_stage" and len(payload.get("screens") or []) >= 2)
+            or (stype in ("device_hand_stage", "clean_device_3d") and len(payload.get("screens") or []) >= 2)
             or (stype == "tilted_document_spotlight" and len(payload.get("focusTargets") or []) >= 2)
             or (stype == "multiframe_character" and len(payload.get("frames") or []) >= 2)
+            or (stype == "skeletal_rig_stage" and len(payload.get("poseTrack") or []) >= 2)
+            or (stype == "animated_map_stage" and len(payload.get("pins") or payload.get("routes") or []) >= 2)
+            or (stype == "data_story_chart" and len(payload.get("points") or []) >= 2)
+            or (stype == "animated_svg_stage" and len(payload.get("items") or []) >= 1)
         )
         if st < 15.0 and raw_dur > 4.2 and not has_internal_beats:
             errors.append(
