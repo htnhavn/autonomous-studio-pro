@@ -218,7 +218,10 @@ def _elevenlabs_synthesize(
 async def _edge_tts_async(text: str, voice: str, out_mp3: Path) -> list[WordTiming]:
     import edge_tts
 
-    comm = edge_tts.Communicate(text=text, voice=voice, rate="+2%")
+    try:
+        comm = edge_tts.Communicate(text=text, voice=voice, rate="+4%", boundary="WordBoundary")
+    except TypeError:
+        comm = edge_tts.Communicate(text=text, voice=voice, rate="+4%")
     words: list[WordTiming] = []
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
     with out_mp3.open("wb") as f:
@@ -235,8 +238,8 @@ async def _edge_tts_async(text: str, voice: str, out_mp3: Path) -> list[WordTimi
 
 def _edge_tts_synthesize(text: str, *, voice: str, cache_key: str) -> tuple[Path, list[WordTiming]]:
     TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    mp3_path = TTS_CACHE_DIR / f"edge_{cache_key}.mp3"
-    timings_path = TTS_CACHE_DIR / f"edge_{cache_key}.json"
+    mp3_path = TTS_CACHE_DIR / f"edge_v9_{cache_key}.mp3"
+    timings_path = TTS_CACHE_DIR / f"edge_v9_{cache_key}.json"
     if mp3_path.exists() and timings_path.exists():
         raw_words = json.loads(timings_path.read_text(encoding="utf-8"))
         return mp3_path, [WordTiming(**w) for w in raw_words]

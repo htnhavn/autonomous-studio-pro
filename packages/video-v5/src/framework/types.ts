@@ -122,6 +122,8 @@ export type FrameworkShotKind =
   | 'data_story_chart'
   | 'evidence_cutout_stage'
   | 'animated_svg_stage'
+  | 'photo_burst_stage'
+  | 'escalation_chain_stage'
   | 'hero_video_slot';
 
 export type UnidirectionalCameraMove =
@@ -135,7 +137,7 @@ export type UnidirectionalCameraMove =
 export interface FrameworkShot {
   shotId: string;
   shotKind: FrameworkShotKind;
-  renderer: 'remotion-v7' | 'remotion-v8';
+  renderer: 'remotion-v7' | 'remotion-v8' | 'remotion-v9';
   startSec: number;
   endSec: number;
   durationSec: number;

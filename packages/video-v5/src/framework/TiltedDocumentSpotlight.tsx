@@ -15,6 +15,7 @@ import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
+import { DualFpsCrumpleOverlay, RoughenEdgesDefs } from './TactileFX';
 import type { ArtDirectionTokens, DocumentFocusTarget, StampOverlaySpec } from './types';
 
 interface TiltedDocumentSpotlightProps {
@@ -169,8 +170,10 @@ export const TiltedDocumentSpotlight: React.FC<TiltedDocumentSpotlightProps> = (
                 top: `${b.y * 100 - 0.35}%`,
                 width: `${(b.w * 100 + 0.6) * sw}%`,
                 height: `${b.h * 100 + 0.7}%`,
-                backgroundColor: 'rgba(255, 212, 42, 0.72)',
-                mixBlendMode: 'multiply',
+                backgroundColor: 'rgba(255, 212, 42, 0.78)',
+                mixBlendMode: 'darken',
+                filter: 'url(#roughenMarker)',
+                transform: 'rotate(-0.4deg)',
                 borderBottom: '2px solid rgba(217, 119, 6, 0.85)',
               }}
             />
@@ -186,6 +189,7 @@ export const TiltedDocumentSpotlight: React.FC<TiltedDocumentSpotlightProps> = (
         overflow: 'hidden',
       }}
     >
+      <RoughenEdgesDefs />
       <CinemaSurfaceBackdrop variant="paper-grain" baseColor={art.paperSurface} />
       {/* 3D Tilted Camera Stage */}
       <AbsoluteFill
@@ -232,6 +236,7 @@ export const TiltedDocumentSpotlight: React.FC<TiltedDocumentSpotlightProps> = (
         />
       )}
 
+      <DualFpsCrumpleOverlay mode="paper" opacity={0.18} stepFps={12} />
       {overlay && <StampTitle art={art} spec={overlay} durationInFrames={durationInFrames} />}
     </AbsoluteFill>
   );

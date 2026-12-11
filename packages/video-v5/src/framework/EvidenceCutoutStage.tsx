@@ -8,10 +8,11 @@
  */
 
 import React from 'react';
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { AnimatedSvgIcon } from './AnimatedSvgIcon';
 import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
+import { DualFpsCrumpleOverlay, RoughenEdgesDefs } from './TactileFX';
 import type { ArtDirectionTokens, StampOverlaySpec } from './types';
 
 interface EvidenceCutoutStageProps {
@@ -55,9 +56,15 @@ export const EvidenceCutoutStage: React.FC<EvidenceCutoutStageProps> = ({
   const p = frame / Math.max(1, durationInFrames - 1);
 
   const pop = spring({ frame, fps, config: { damping: 18, stiffness: 130, mass: 0.85 } });
-  const scale = interpolate(pop, [0, 1], [0.9, 1.0]) * interpolate(p, [0, 1], [1.0, 1.05]);
+  const scale = interpolate(pop, [0, 1], [0.92, 1.0]) * interpolate(p, [0, 1], [1.0, 1.05]);
   const rotX = interpolate(p, [0, 1], [6.5, 3.0]);
   const rotY = interpolate(p, [0, 1], [-5.5, -2.0]);
+  // Dodford 0:04 Focus-Rack entrance: clipping enters out-of-focus and snaps sharp in 5 frames!
+  const enterBlur = interpolate(t, [0, 0.2], [8.5, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.cubic),
+  });
 
   // 12fps tactile marker sweep
   const hlDt = Math.max(0, t - highlightAtSec);
@@ -105,20 +112,22 @@ export const EvidenceCutoutStage: React.FC<EvidenceCutoutStageProps> = ({
         overflow: 'hidden',
       }}
     >
+      <RoughenEdgesDefs />
       <CinemaSurfaceBackdrop
         variant={backdropImageUrl ? 'photo-blur' : theme === 'paper-desk' ? 'paper-grain' : 'cinema-grain'}
         baseColor={theme === 'paper-desk' ? '#DCD4C4' : '#12151E'}
         backdropImageUrl={backdropImageUrl}
       />
-      {/* Physical Paper Cutout Card in 3D Perspective */}
+      {/* Physical Paper Cutout Card in 3D Perspective with Focus-Rack & Roughened Paper Edge */}
       <div
         style={{
           width: 1280,
-          backgroundColor: '#FAF7F0',
+          backgroundColor: '#F6F1E6',
           color: '#151922',
           padding: '64px 80px',
-          boxShadow: '0 40px 96px rgba(24,20,14,0.38), 0 0 0 1px rgba(20,24,34,0.14)',
-          transform: `scale(${scale.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`,
+          boxShadow: '0 40px 96px rgba(24,20,14,0.42), 0 0 0 1px rgba(20,24,34,0.14)',
+          transform: `scale(${scale.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(-0.6deg)`,
+          filter: enterBlur > 0.1 ? `blur(${enterBlur.toFixed(1)}px)` : 'url(#roughenPaper)',
           position: 'relative',
         }}
       >
@@ -182,6 +191,7 @@ export const EvidenceCutoutStage: React.FC<EvidenceCutoutStageProps> = ({
         </div>
       </div>
 
+      <DualFpsCrumpleOverlay mode="paper" opacity={0.18} stepFps={12} />
       {overlay && <StampTitle art={art} spec={overlay} durationInFrames={durationInFrames} />}
     </AbsoluteFill>
   );

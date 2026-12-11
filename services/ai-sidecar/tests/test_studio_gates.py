@@ -214,3 +214,38 @@ def test_style_cohesion_gate_blocks_frankenstein_genre_mixing() -> None:
     assert "forbidden in genre `vox-investigative`" in joined
     assert "must be `paper-editorial`" in joined
     assert "forbids stacked `overlay`" in joined
+
+
+def test_v9_retention_loops_gate_requires_30s_pivot_and_mid_rehook() -> None:
+    flat_long_tl = {
+        "schemaVersion": "9.0.0",
+        "projectMode": "retention_slice",
+        "shots": [
+            {
+                "shotId": "s1",
+                "shotKind": "photo_burst_stage",
+                "renderer": "remotion-v9",
+                "startSec": 0.0,
+                "endSec": 18.0,
+                "durationSec": 18.0,
+                "overlay": {"style": "stamp-slam", "headline": "HOOK"},
+                "payload": {"items": [{"atSec": 0.0}, {"atSec": 1.2}]},
+            },
+            {
+                "shotId": "s2",
+                "shotKind": "data_story_chart",
+                "renderer": "remotion-v9",
+                "startSec": 18.0,
+                "endSec": 115.0,
+                "durationSec": 97.0,
+                "transitionIn": "fade",
+                "payload": {"points": [{"label": "A", "value": 90}, {"label": "B", "value": 10}]},
+            },
+        ],
+    }
+    res = validate_timeline_pre_render(flat_long_tl)
+    assert res["ok"] is False
+    joined = "\n".join(res["errors"])
+    assert "GATE_RETENTION_LOOPS" in joined
+    assert "0:20-0:42" in joined
+    assert "1:15-2:15" in joined

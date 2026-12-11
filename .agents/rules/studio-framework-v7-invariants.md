@@ -1,8 +1,8 @@
 ---
-description: Non-negotiable architectural, craft, and quality invariants for Autonomous Studio Framework v8.0.
+description: Non-negotiable architectural, craft, and quality invariants for Autonomous Studio Framework v9.0.
 ---
 
-# Autonomous Studio Framework v8.0 — Mandatory Invariants
+# Autonomous Studio Framework v9.0 — Mandatory Invariants
 
 1. **Framework-First, Zero Episode Hardcoding:**
    - Never hardcode episode copy, screens, dates, or single-brand templates inside engine code (`packages/video-v5/src/framework/` or `scripts/studio_*.py`).
@@ -15,10 +15,12 @@ description: Non-negotiable architectural, craft, and quality invariants for Aut
 3. **Anti-Dizzy Craft Laws (Empirically Verified on Vox, Kurzgesagt, LEMMiNO, Kallaway, Dave Jeltema):**
    - **Zero continuous text wobble:** Use physical `stamp-slam` (130ms slam + 65ms recoil → 100% static lock), `world-pinned`, `editorial-bar`, or `source-tag`.
    - **Zero sinusoidal camera shake:** Only unidirectional smooth moves (`dolly-in`, `dolly-out`, `pan-left`, `pan-right`, `snap-in`, `static`).
-   - **Tight Hook Budget:** Hook projects must enforce `<= 42s`, Gary Provost sentence-length rhythm, `>= 2` causal/conflict pivots (`but/yet/because/so/therefore`), and zero greeting formalities.
-4. **4-Bus Real Commercial-Safe Audio Only:**
+   - **Tight Hook & Long-Form Retention Architecture:** Hook projects must enforce `<= 42s`, Gary Provost sentence-length rhythm, `>= 2` causal/conflict pivots (`but/yet/because/so/therefore`), and zero greeting formalities. Long-form / retention slices (`>= 90s`) MUST enforce 3 chained curiosity loops (`0:00–0:30` high-energy burst + 30s pivot → `0:30–1:15` participatory escalation → `1:15–2:00` scale compression + diegetic rewind / silence re-hook).
+   - **Anti-AI Tactile Polish (Vox / Dodford / MagnatesMedia / Mustard):** Always use `RoughenEdgesDefs` on paper cutouts & highlighters, 12fps dual-framerate crumple/grain (`DualFpsCrumpleOverlay`), focus-rack entrances (`blur -> sharp`), impact-only 220ms micro-shake, and the FFmpeg final 10% polish pass (Halation + temporal film grain).
+4. **4-Bus + 3-Band Real Commercial-Safe Audio Only:**
    - ZERO synthetic audio (`np.sin`), ZERO OS defaults, ZERO blacklisted stock tracks (`epic-trailer-drop`, `alarm-morning`, `sub-impact-gong`).
-   - Every script MUST include Bus 4 real environmental ambience (`ambienceCues[]`) alongside Voice, Music, and Broadcast Foley, plus `-91 dB` Hard Silence Drops for tension pivots.
+   - Every script MUST include Bus 4 real environmental ambience (`ambienceCues[]`), 3-band vertical SFX stacks (`impact-3band` / `transition-3band` + `riserLeadSec`), J-cuts (`jCutLeadSec`), VO presence carving (`1–3kHz -3.5dB`), and `-91 dB` Hard Silence Drops.
+   - Always enforce `genreProfile` (`presets/genres/*.json`) via `GATE_STYLE_COHESION` so no video mixes clashing styles.
 5. **Deterministic Gates & Mandatory Direct Watch-Back:**
    - Never rely on LLM luck — enforce `scripts/studio_quality_gates.py` before and after render.
    - Render fast previews with `--draft` (`720p24`), always watch & listen to `watchback_proxy.mp4` via `read_file`, then polish surgically with `--rerender-shot <id1,id2>` before final 1080p master.

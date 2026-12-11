@@ -52,7 +52,7 @@ FLAT_ADDITIVE_STARTERS = ("and then", "next,", "after that", "also,", "meanwhile
 ALLOWED_V7_OVERLAY_STYLES = {"stamp-slam", "world-pinned", "editorial-bar", "source-tag"}
 BANNED_DIZZY_OVERLAY_STYLES = {"kinetic-drop-wobble", "wobble", "continuous-bounce", "shaky-text"}
 ALLOWED_V7_CAMERA_MOVES = {"dolly-in", "dolly-out", "pan-left", "pan-right", "snap-in", "static"}
-ALLOWED_V7_RENDERERS = {"remotion-v7", "remotion-v8"}
+ALLOWED_V7_RENDERERS = {"remotion-v7", "remotion-v8", "remotion-v9"}
 V7_FRAMEWORK_SHOT_KINDS = {
     "graded_footage",
     "multiframe_character",
@@ -64,6 +64,8 @@ V7_FRAMEWORK_SHOT_KINDS = {
     "data_story_chart",
     "evidence_cutout_stage",
     "animated_svg_stage",
+    "photo_burst_stage",
+    "escalation_chain_stage",
     "hero_video_slot",
 }
 
@@ -150,9 +152,9 @@ def validate_script_gates(script_spec: dict[str, Any]) -> dict[str, Any]:
     if len(lines) >= 6 and len(music_slots) < 2:
         warnings.append("GATE_SINGLE_MUSIC_BED: Consider >=2 contrasting music cues or silence drops for dynamic arc")
 
-    # 6. Framework v7/v8 Environmental Ambience Bus Gate (LEMMiNO / Vox law)
+    # 6. Framework v7/v8/v9 Environmental Ambience Bus Gate (LEMMiNO / Vox law)
     sv = str(script_spec.get("schemaVersion") or "")
-    is_v7 = sv.startswith("7.") or sv.startswith("8.")
+    is_v7 = sv.startswith("7.") or sv.startswith("8.") or sv.startswith("9.")
     if is_v7 and not script_spec.get("noAmbienceOk"):
         if len(script_spec.get("ambienceCues") or []) < 1:
             errors.append(
@@ -188,7 +190,7 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
         return {"ok": False, "errors": ["GATE_TIMELINE_EMPTY: 0 shots in timeline"], "warnings": []}
 
     sv_tl = str(timeline.get("schemaVersion") or "")
-    is_v7 = sv_tl.startswith("7.") or sv_tl.startswith("8.") or any(
+    is_v7 = sv_tl.startswith("7.") or sv_tl.startswith("8.") or sv_tl.startswith("9.") or any(
         sh.get("shotKind") in V7_FRAMEWORK_SHOT_KINDS for sh in shots
     )
 
@@ -247,6 +249,19 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                 errors.append(
                     f"GATE_HOOK_BUDGET: Timeline duration {total_tl:.2f}s exceeds hard hook budget {float(max_budget):.1f}s"
                 )
+
+        # GATE_RETENTION_LOOPS: For long-form vertical slices (>=90s), enforce 0:30 pivot AND mid-video re-hook/silence!
+        total_tl = max(float(s.get("endSec", 0.0)) for s in shots)
+        if timeline.get("projectMode") == "retention_slice" or total_tl >= 90.0:
+            has_30s_pivot = any(20.0 <= float(s.get("startSec", 0.0)) <= 42.0 for s in shots)
+            has_mid_rehook = any(
+                (75.0 <= float(s.get("startSec", 0.0)) <= 135.0 and (s.get("shotKind") == "escalation_chain_stage" or s.get("transitionIn") == "cut"))
+                for s in shots
+            )
+            if not has_30s_pivot:
+                errors.append("GATE_RETENTION_LOOPS: Retention slice missing 0:20-0:42 visual/thesis pivot cut")
+            if not has_mid_rehook:
+                errors.append("GATE_RETENTION_LOOPS: Retention slice missing mid-video (1:15-2:15) tension reset / re-hook")
 
         # GATE_STYLE_COHESION: Enforce single cohesive visual language per genre profile (kills Frankenstein style whiplash!)
         genre_prof = _load_genre_profile(timeline.get("genreProfile"))
@@ -319,6 +334,8 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             or (stype == "animated_map_stage" and len(payload.get("pins") or payload.get("routes") or []) >= 2)
             or (stype == "data_story_chart" and len(payload.get("points") or []) >= 2)
             or (stype == "animated_svg_stage" and len(payload.get("items") or []) >= 1)
+            or (stype == "photo_burst_stage" and len(payload.get("items") or []) >= 2)
+            or (stype == "escalation_chain_stage" and len(payload.get("nodes") or []) >= 2)
         )
         if st < 15.0 and raw_dur > 4.2 and not has_internal_beats:
             errors.append(

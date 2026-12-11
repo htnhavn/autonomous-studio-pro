@@ -144,6 +144,47 @@ VERIFIED_STUDIO_AUDIO: dict[str, dict[str, Any]] = {
         "trim_sec": 0.65,
         "eq_filter": "lowpass=f=150,bass=g=6:f=60",
     },
+    # === v9.0 3-BAND HIGH-ENERGY TACTILE FOLEY & RISERS ===
+    "marker-swipe": {
+        "kind": "sfx",
+        "wiki_title": "File:377124 tubbsmedia marker-lines.wav",
+        "trim_sec": 0.45,
+        "eq_filter": "highpass=f=220",
+    },
+    "paper-rustle": {
+        "kind": "sfx",
+        "wiki_title": "File:Book paper pages assorted.ogg",
+        "seek_sec": 0.6,
+        "trim_sec": 0.48,
+        "eq_filter": "highpass=f=280",
+    },
+    "node-tick": {
+        "kind": "sfx",
+        "wiki_title": "File:Clock ticking.ogg",
+        "seek_sec": 0.4,
+        "trim_sec": 0.16,
+        "eq_filter": "highpass=f=600,lowpass=f=7000",
+    },
+    "shutter-snap": {
+        "kind": "sfx",
+        "wiki_title": "File:Holga shuttersound.ogg",
+        "trim_sec": 0.28,
+        "eq_filter": "highpass=f=300",
+    },
+    "whoosh-high": {
+        "kind": "sfx",
+        "wiki_title": "File:Wind outside atmosphere (Gravity Sound).wav",
+        "seek_sec": 1.6,
+        "trim_sec": 0.26,
+        "eq_filter": "highpass=f=1200,lowpass=f=12000",
+    },
+    "riser-tension": {
+        "kind": "sfx",
+        "wiki_title": "File:Wind outside atmosphere (Gravity Sound).wav",
+        "seek_sec": 0.8,
+        "trim_sec": 0.72,
+        "eq_filter": "highpass=f=220,lowpass=f=4800,areverse,afade=t=in:st=0:d=0.66:curve=exp",
+    },
 }
 
 
@@ -345,6 +386,8 @@ def build_radio_cut_and_explosive_mix(
             for w in all_words:
                 if needle in w["word"].lower():
                     return float(w["start_sec"])
+            # Fallback if TTS normalized a number word (e.g. "five" -> "550")
+            return 0.0
         if s == "end":
             return total_sec
         return float(s)
@@ -361,7 +404,8 @@ def build_radio_cut_and_explosive_mix(
             audio_credits.append(meta)
             seen_slots.add(slot)
 
-        st_s = max(0.0, resolve_time(cue.get("start", 0.0)) + float(cue.get("startOffsetSec", 0.0)))
+        j_cut = float(cue.get("jCutLeadSec", 0.0))
+        st_s = max(0.0, resolve_time(cue.get("start", 0.0)) + float(cue.get("startOffsetSec", 0.0)) - j_cut)
         en_s = min(total_sec, resolve_time(cue.get("end", "end")) + float(cue.get("endOffsetSec", 0.0)))
         if en_s <= st_s + 0.05:
             continue
@@ -410,6 +454,29 @@ def build_radio_cut_and_explosive_mix(
 
     music_shaped = music_bus * (duck_env * silence_env)[:, None]
 
+    # Herman Huang VO Presence Carving: carve 1.2–3.0kHz (-3.5dB) out of music bus so voice cuts through energetic beats!
+    if np.max(np.abs(music_shaped)) > 1e-4:
+        tmp_mus_in = _write_wav_stereo_int16(audio_dir / "_mus_precarve.wav", music_shaped)
+        tmp_mus_out = audio_dir / "_mus_carved.wav"
+        ffmpeg = find_ffmpeg()
+        cproc = subprocess.run(
+            [
+                ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                "-i", str(tmp_mus_in),
+                "-af", "equalizer=f=2200:width_type=o:width=1.4:g=-3.5",
+                "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", str(tmp_mus_out),
+            ],
+            capture_output=True, text=True, timeout=60, check=False,
+        )
+        if cproc.returncode == 0 and tmp_mus_out.exists():
+            carved = _read_wav_stereo_float32(tmp_mus_out)
+            if carved.shape[0] >= total_samples:
+                music_shaped = carved[:total_samples]
+            else:
+                music_shaped = np.pad(carved, ((0, total_samples - carved.shape[0]), (0, 0)))
+        tmp_mus_in.unlink(missing_ok=True)
+        tmp_mus_out.unlink(missing_ok=True)
+
     # 3. Bus 4: Environmental Ambience Layer (rain, crowd, room tone — ducks softly under voice & drops on silence cuts!)
     ambience_bus = np.zeros((total_samples, 2), dtype=np.float32)
     resolved_ambience: list[dict[str, Any]] = []
@@ -444,23 +511,42 @@ def build_radio_cut_and_explosive_mix(
     amb_duck = _compute_fast_ducking_gain(voice_polished, duck_db=-4.5, attack_sec=0.08, release_sec=0.40)
     ambience_shaped = ambience_bus * (amb_duck * silence_env)[:, None]
 
-    # 4. Layer Real Broadcast Foley SFX on exact word/line timestamps
+    # 4. Layer Real Broadcast Foley SFX + 3-Band Vertical Stacking & Riser-to-Impact Timing
     sfx_bus = np.zeros((total_samples, 2), dtype=np.float32)
     resolved_sfx: list[dict[str, Any]] = []
+
+    def _stamp_sfx(slot_name: str, at_sec: float, gain_db: float) -> None:
+        meta_s = fetch_verified_studio_audio(slot_name)
+        if slot_name not in seen_slots:
+            audio_credits.append(meta_s)
+            seen_slots.add(slot_name)
+        clip = _read_wav_stereo_float32(ROOT / meta_s["local_wav_path"])
+        g_lin = float(10.0 ** (gain_db / 20.0))
+        st_idx = int(round(max(0.0, at_sec) * SR))
+        en_idx = min(total_samples, st_idx + clip.shape[0])
+        if en_idx > st_idx:
+            sfx_bus[st_idx:en_idx] += clip[: en_idx - st_idx] * g_lin
+        resolved_sfx.append({"slot": slot_name, "at_sec": round(max(0.0, at_sec), 3), "gain_db": round(gain_db, 1)})
+
     for sfx in script_spec.get("sfxCues") or []:
-        slot = str(sfx["slot"])
-        meta = fetch_verified_studio_audio(slot)
-        if slot not in seen_slots:
-            audio_credits.append(meta)
-            seen_slots.add(slot)
         t_s = max(0.0, resolve_time(sfx["at"]) + float(sfx.get("offsetSec", 0.0)))
-        clip = _read_wav_stereo_float32(ROOT / meta["local_wav_path"])
-        g = float(10.0 ** (float(sfx.get("gainDb", -10.0)) / 20.0))
-        st_i = int(round(t_s * SR))
-        en_i = min(total_samples, st_i + clip.shape[0])
-        if en_i > st_i:
-            sfx_bus[st_i:en_i] += clip[: en_i - st_i] * g
-        resolved_sfx.append({"slot": slot, "at_sec": round(t_s, 3), "gain_db": float(sfx.get("gainDb", -10.0))})
+        base_db = float(sfx.get("gainDb", -10.0))
+        stack = sfx.get("stack")
+        riser_lead = float(sfx.get("riserLeadSec", 0.0))
+        if riser_lead > 0.05:
+            _stamp_sfx("riser-tension", max(0.0, t_s - riser_lead), base_db - 4.5)
+
+        if stack == "impact-3band":
+            # Vertical 3-band punch: Low (stamp-slam) + Mid (clean-whoosh) + High (whoosh-high)
+            _stamp_sfx("stamp-slam", t_s, base_db)
+            _stamp_sfx("clean-whoosh", max(0.0, t_s - 0.04), base_db - 3.5)
+            _stamp_sfx("whoosh-high", max(0.0, t_s - 0.02), base_db - 5.5)
+        elif stack == "transition-3band":
+            _stamp_sfx("sub-punch", t_s, base_db - 2.0)
+            _stamp_sfx("paper-rustle", max(0.0, t_s - 0.03), base_db - 3.0)
+            _stamp_sfx("whoosh-high", max(0.0, t_s - 0.02), base_db - 4.0)
+        else:
+            _stamp_sfx(str(sfx["slot"]), t_s, base_db)
 
     me_stem = music_shaped + ambience_shaped + sfx_bus
     raw_master = voice_polished + me_stem

@@ -29,6 +29,8 @@
     "animated_map_stage",
     "data_story_chart",
     "evidence_cutout_stage",
+    "photo_burst_stage",
+    "escalation_chain_stage",
     "clean_device_3d"
   ],
   "forbiddenShotKinds": [

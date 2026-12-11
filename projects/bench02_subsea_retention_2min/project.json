@@ -1,0 +1,670 @@
+{
+  "schemaVersion": "9.0.0",
+  "episodeId": "bench02_subsea_retention_2min",
+  "genreProfile": "vox-investigative",
+  "title": "How One Dragged Anchor Can Break the Global Internet",
+  "projectMode": "retention_slice",
+  "polishPass": true,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "mediaAssets": {
+    "ocean_waves_mp4": "cache/footage_library/ocean_waves_cc0_7ff5b7ea.mp4",
+    "manhattan_mp4": "cache/footage_library/manhattan_clean_a_2815710d.mp4",
+    "shibuya_mp4": "cache/footage_library/shibuya_crowd_ed821c36.mp4",
+    "ocean_deep_jpg": "cache/free_assets/archival_subsea/ocean_deep.jpg",
+    "ocean_crest_jpg": "cache/free_assets/archival_subsea/ocean_crest.jpg",
+    "manhattan_towers_jpg": "cache/free_assets/archival_subsea/manhattan_towers.jpg",
+    "tokyo_crossing_jpg": "cache/free_assets/archival_subsea/tokyo_crossing.jpg",
+    "horizon_dawn_jpg": "cache/free_assets/archival_subsea/horizon_dawn.jpg",
+    "cable_ship_1923_jpg": "cache/free_assets/archival_subsea/cable_ship.jpg",
+    "ship_1900_jpg": "cache/free_assets/archival_subsea/ship_anchor.jpg"
+  },
+  "svgAutoHydrate": [
+    {
+      "svgKey": "anim_alert_red",
+      "iconId": "line-md:alert-circle-twotone-loop",
+      "color": "#D93829",
+      "height": 96
+    }
+  ],
+  "pdfAutoHydrate": [
+    {
+      "mediaKey": "nautilus_pdf_p0",
+      "url": "https://arxiv.org/pdf/2302.14201.pdf",
+      "slug": "nautilus_submarine_cables",
+      "pageIndex": 0,
+      "cropTopFrac": 0.04,
+      "cropBottomFrac": 0.58,
+      "phrases": [
+        {
+          "targetKey": "nautilus_backbone",
+          "phrase": "backbone of the Internet"
+        },
+        {
+          "targetKey": "nautilus_threats",
+          "phrase": "natural and man-made threats"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "schemaVersion": "9.0.0",
+    "leadInSec": 0.25,
+    "tailSec": 1.1,
+    "musicDuckDb": -11.5,
+    "masterTargetLufs": -14.5,
+    "voice": {
+      "provider": "elevenlabs",
+      "voiceId": "pNInz6obpgDQGcFmaJgB",
+      "modelId": "eleven_multilingual_v2",
+      "edgeVoice": "en-US-AndrewNeural"
+    },
+    "lines": [
+      {
+        "id": "L1",
+        "text": "Right now, every bank wire, every message, and every AI query is racing across the planet.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L2",
+        "text": "Everyone pictures satellites floating in space. That picture is wrong.",
+        "pauseAfterSec": 0.22
+      },
+      {
+        "id": "L3",
+        "text": "Ninety-nine percent of intercontinental data never touches space—it races through glass threads lying on the pitch-black ocean floor.",
+        "pauseAfterSec": 0.24
+      },
+      {
+        "id": "L4",
+        "text": "And this is not a modern invention. Over a century ago, crews literally dragged the first ocean lines onto beaches by hand.",
+        "pauseAfterSec": 0.22
+      },
+      {
+        "id": "L5",
+        "text": "Yet today, the entire global financial system still depends on those exact underwater chokepoints.",
+        "pauseAfterSec": 0.32
+      },
+      {
+        "id": "L6",
+        "text": "Look at the scale. Five hundred fifty cables stretch one point four million kilometers. They move ten trillion dollars every single day—yet each line is barely wider than a garden hose, and breaks over two hundred times every year.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L7",
+        "text": "Worse, those cables do not spread evenly across the sea. Over ninety percent of traffic between Europe and Asia squeezes through one narrow corridor in the Red Sea.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L8",
+        "text": "Because researchers mapping the entire submarine grid confirmed these cables are the backbone of the Internet, yet remain exposed to natural and man-made threats.",
+        "pauseAfterSec": 0.3
+      },
+      {
+        "id": "L9",
+        "text": "In 2006, one earthquake off Taiwan halted Asian banking overnight. In 2008, a single ship anchor blinded Egypt and India. And in 2024, four cables snapped in the Red Sea, cutting a quarter of regional traffic.",
+        "pauseAfterSec": 0.55
+      },
+      {
+        "id": "L10",
+        "text": "Because you cannot send a technician four kilometers underwater. Roughly seventy percent of breaks come from fishing gear and dragged ship anchors.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L11",
+        "text": "So when a cable snaps in the dark, the world relies on just twenty-two specialized repair ships. And keeping them afloat is the quietest geopolitical race on Earth.",
+        "pauseAfterSec": 0.0
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "dark-synth-pulse",
+        "start": "line_start:L2",
+        "jCutLeadSec": 0.35,
+        "end": "line_start:L5",
+        "endOffsetSec": -0.1,
+        "trackSeekSec": 14.2,
+        "gainDb": -14.0,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.25
+      },
+      {
+        "slot": "piano-intimate",
+        "start": "line_start:L5",
+        "jCutLeadSec": 0.3,
+        "end": "line_end:L9",
+        "endOffsetSec": 0.02,
+        "trackSeekSec": 12.0,
+        "gainDb": -14.5,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.1
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "start": "line_start:L10",
+        "jCutLeadSec": 0.12,
+        "end": "end",
+        "trackSeekSec": 10.0,
+        "gainDb": -13.5,
+        "fadeInSec": 0.18,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -25.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.6
+      },
+      {
+        "slot": "shibuya-street",
+        "start": "line_start:L11",
+        "end": "word:race",
+        "gainDb": -22.5,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.35
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_end:L9",
+        "startOffsetSec": 0.03,
+        "durationSec": 0.5
+      }
+    ],
+    "sfxCues": [
+      { "slot": "shutter-snap", "at": "line_start:L1", "offsetSec": 0.0, "gainDb": -9.0 },
+      { "slot": "node-tick", "at": "word:message", "offsetSec": -0.05, "gainDb": -8.5 },
+      { "slot": "shutter-snap", "at": "word:query", "offsetSec": -0.05, "gainDb": -9.0 },
+      { "stack": "impact-3band", "at": "word:wrong", "offsetSec": -0.04, "riserLeadSec": 0.65, "gainDb": -6.0 },
+      { "stack": "transition-3band", "at": "line_start:L3", "offsetSec": 0.0, "gainDb": -8.5 },
+      { "slot": "shutter-snap", "at": "line_start:L4", "offsetSec": 0.02, "gainDb": -8.5 },
+      { "slot": "paper-rustle", "at": "word:century", "offsetSec": -0.05, "gainDb": -8.5 },
+      { "stack": "impact-3band", "at": "line_start:L5", "offsetSec": -0.02, "riserLeadSec": 0.65, "gainDb": -6.5 },
+      { "slot": "node-tick", "at": "word:cables", "offsetSec": -0.04, "gainDb": -8.0 },
+      { "slot": "node-tick", "at": "word:million", "offsetSec": -0.04, "gainDb": -8.0 },
+      { "slot": "node-tick", "at": "word:trillion", "offsetSec": -0.04, "gainDb": -7.5 },
+      { "slot": "paper-rustle", "at": "word:garden", "offsetSec": -0.04, "gainDb": -8.0 },
+      { "stack": "impact-3band", "at": "word:breaks", "offsetSec": -0.03, "gainDb": -7.5 },
+      { "stack": "transition-3band", "at": "line_start:L7", "offsetSec": 0.0, "gainDb": -8.5 },
+      { "slot": "paper-rustle", "at": "line_start:L8", "offsetSec": 0.0, "gainDb": -8.5 },
+      { "slot": "marker-swipe", "at": "word:backbone", "offsetSec": -0.08, "gainDb": -7.0 },
+      { "stack": "impact-3band", "at": "word:backbone", "offsetSec": 0.05, "gainDb": -8.0 },
+      { "slot": "marker-swipe", "at": "word:natural", "offsetSec": -0.08, "gainDb": -7.0 },
+      { "slot": "node-tick", "at": "word:2006", "offsetSec": -0.04, "gainDb": -7.5 },
+      { "slot": "node-tick", "at": "word:2008", "offsetSec": -0.04, "gainDb": -7.5 },
+      { "slot": "node-tick", "at": "word:2024", "offsetSec": -0.04, "gainDb": -7.5 },
+      { "stack": "impact-3band", "at": "line_end:L9", "offsetSec": 0.16, "riserLeadSec": 0.55, "gainDb": -5.5 },
+      { "slot": "marker-swipe", "at": "word:fishing", "offsetSec": -0.06, "gainDb": -7.0 },
+      { "stack": "transition-3band", "at": "line_start:L11", "offsetSec": 0.0, "gainDb": -8.0 },
+      { "stack": "impact-3band", "at": "word:race", "offsetSec": -0.04, "riserLeadSec": 0.65, "gainDb": -6.0 }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "r01_cold_open_burst",
+      "shotKind": "photo_burst_stage",
+      "startAnchor": 0.0,
+      "endAnchor": "line_word:L2:that",
+      "endOffsetSec": -0.08,
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "filmGate": true,
+        "items": [
+          {
+            "atSec": 0.0,
+            "mediaKey": "manhattan_towers_jpg",
+            "colorWash": "cyan-deep",
+            "headline": "BANK WIRES",
+            "headlineStyle": "punch-center",
+            "zoomDir": "in"
+          },
+          {
+            "atAnchor": "word:message",
+            "atOffsetSec": -0.08,
+            "mediaKey": "tokyo_crossing_jpg",
+            "colorWash": "amber-gold",
+            "headline": "EVERY MESSAGE",
+            "headlineStyle": "punch-center",
+            "zoomDir": "out"
+          },
+          {
+            "atAnchor": "word:query",
+            "atOffsetSec": -0.08,
+            "mediaKey": "horizon_dawn_jpg",
+            "colorWash": "warm-doc",
+            "headline": "EVERY AI QUERY",
+            "headlineStyle": "editorial-scrim",
+            "zoomDir": "pan-right"
+          },
+          {
+            "atAnchor": "line_start:L2",
+            "atOffsetSec": 0.0,
+            "mediaKey": "ocean_crest_jpg",
+            "colorWash": "cyan-deep",
+            "headline": "SATELLITES IN SPACE?",
+            "headlineStyle": "editorial-scrim",
+            "zoomDir": "in"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "r02_ocean_stamp",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:L2:that",
+      "startOffsetSec": -0.08,
+      "endAnchor": "segment_end:L2",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "whipleft",
+      "transitionDurSec": 0.14,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "NOT THE CLOUD.",
+        "subline": "99% BENEATH THE SEA",
+        "accentWords": ["not", "cloud"],
+        "appearAtAnchor": "word:wrong",
+        "appearOffsetSec": -0.08,
+        "blurBackground": true,
+        "fontSizePx": 134
+      },
+      "payload": {
+        "mediaKey": "ocean_waves_mp4",
+        "startFromSec": 0.5
+      }
+    },
+    {
+      "shotId": "r03_share_chart",
+      "shotKind": "data_story_chart",
+      "startAnchor": "segment_end:L2",
+      "endAnchor": "segment_end:L3",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.14,
+      "payload": {
+        "theme": "paper-editorial",
+        "title": "HOW GLOBAL DATA ACTUALLY TRAVELS",
+        "subtitle": "INTERCONTINENTAL TRAFFIC SHARE",
+        "sourceLabel": "TELEGEOGRAPHY / SUBMARINE TELECOMS",
+        "unit": "%",
+        "maxValue": 100,
+        "focusIndex": 0,
+        "highlightAtAnchor": "word:floor",
+        "highlightOffsetSec": -0.6,
+        "points": [
+          { "label": "Undersea Fiber-Optic Cables", "value": 99, "tone": "alert" },
+          { "label": "Satellites in Orbit", "value": 1, "tone": "muted" }
+        ]
+      }
+    },
+    {
+      "shotId": "r04_1923_archive_burst",
+      "shotKind": "photo_burst_stage",
+      "startAnchor": "segment_end:L3",
+      "endAnchor": "segment_end:L4",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "whipright",
+      "transitionDurSec": 0.14,
+      "payload": {
+        "filmGate": true,
+        "items": [
+          {
+            "atSec": 0.0,
+            "mediaKey": "ship_1900_jpg",
+            "colorWash": "warm-doc",
+            "headline": "A CENTURY OF SUBSEA LINES",
+            "headlineStyle": "editorial-scrim",
+            "zoomDir": "in"
+          },
+          {
+            "atAnchor": "word:century",
+            "atOffsetSec": -0.1,
+            "mediaKey": "cable_ship_1923_jpg",
+            "colorWash": "bw-archive",
+            "headline": "AUG 10, 1923 · TAKAPUNA BEACH",
+            "headlineStyle": "corner-tag",
+            "zoomDir": "pan-right"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "r05_manhattan_pivot",
+      "shotKind": "graded_footage",
+      "startAnchor": "segment_end:L4",
+      "endAnchor": "segment_end:L5",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "editorial-bar",
+        "subline": "THE 30-SECOND TRUTH",
+        "headline": "TRILLIONS ON UNDERWATER CHOKEPOINTS",
+        "appearAtSec": 0.15
+      },
+      "payload": {
+        "mediaKey": "manhattan_mp4",
+        "startFromSec": 1.0
+      }
+    },
+    {
+      "shotId": "r06_escalation_nodes",
+      "shotKind": "escalation_chain_stage",
+      "startAnchor": "segment_end:L5",
+      "endAnchor": "segment_end:L6",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "mode": "chain-nodes",
+        "theme": "paper-editorial",
+        "subtitle": "LOOP 2 · PHYSICAL SCALE OF THE GRID",
+        "title": "THE NUMBERS NOBODY SEES",
+        "nodes": [
+          {
+            "atSec": 0.0,
+            "kicker": "ACTIVE SYSTEM",
+            "metric": "550+",
+            "detail": "Subsea fiber cables spanning the planet.",
+            "tone": "cyan"
+          },
+          {
+            "atAnchor": "word:million",
+            "atOffsetSec": -0.25,
+            "kicker": "TOTAL LENGTH",
+            "metric": "1.4M KM",
+            "detail": "Enough fiber to wrap Earth thirty-five times.",
+            "tone": "primary"
+          },
+          {
+            "atAnchor": "word:trillion",
+            "atOffsetSec": -0.25,
+            "kicker": "DAILY SETTLEMENT",
+            "metric": "$10T",
+            "detail": "Global financial transfers routed every 24 hours.",
+            "tone": "primary"
+          },
+          {
+            "atAnchor": "word:garden",
+            "atOffsetSec": -0.25,
+            "kicker": "DEEP-SEA DIAMETER",
+            "metric": "21 MM",
+            "detail": "Barely thicker than a backyard garden hose.",
+            "tone": "alert"
+          },
+          {
+            "atAnchor": "word:breaks",
+            "atOffsetSec": -0.15,
+            "kicker": "ANNUAL BREAKS",
+            "metric": "200+",
+            "detail": "Severe cable faults recorded every single year.",
+            "tone": "alert"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "r07_chokepoint_map",
+      "shotKind": "animated_map_stage",
+      "startAnchor": "segment_end:L6",
+      "endAnchor": "segment_end:L7",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "whipleft",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "theme": "paper-vox",
+        "title": "90% EUROPE–ASIA TRAFFIC · ONE STRAIT",
+        "subtitle": "RED SEA SUBSEA CHOKEPOINT",
+        "focusLon": 38,
+        "focusLat": 24,
+        "startZoom": 1.08,
+        "endZoom": 1.52,
+        "pins": [
+          { "id": "lon", "label": "LONDON", "lon": -0.12, "lat": 51.5, "tone": "primary", "appearAtSec": 0.1 },
+          { "id": "mrs", "label": "MARSEILLE", "lon": 5.37, "lat": 43.3, "tone": "primary", "appearAtSec": 0.5 },
+          { "id": "red", "label": "RED SEA CHOKEPOINT", "lon": 43.3, "lat": 12.6, "tone": "alert", "appearAtSec": 1.1 },
+          { "id": "sgp", "label": "SINGAPORE", "lon": 103.8, "lat": 1.35, "tone": "primary", "appearAtSec": 1.8 },
+          { "id": "tok", "label": "TOKYO", "lon": 139.69, "lat": 35.68, "tone": "cyan", "appearAtSec": 2.3 }
+        ],
+        "routes": [
+          { "fromLon": -0.12, "fromLat": 51.5, "toLon": 5.37, "toLat": 43.3, "appearAtSec": 0.25, "drawDurSec": 0.55, "color": "#E59A1A" },
+          { "fromLon": 5.37, "fromLat": 43.3, "toLon": 43.3, "toLat": 12.6, "appearAtSec": 0.75, "drawDurSec": 0.85, "color": "#D93829" },
+          { "fromLon": 43.3, "fromLat": 12.6, "toLon": 103.8, "toLat": 1.35, "appearAtSec": 1.45, "drawDurSec": 0.85, "color": "#D93829" },
+          { "fromLon": 103.8, "fromLat": 1.35, "toLon": 139.69, "toLat": 35.68, "appearAtSec": 2.05, "drawDurSec": 0.75, "color": "#0E7490" }
+        ]
+      }
+    },
+    {
+      "shotId": "r08_nautilus_pdf",
+      "shotKind": "tilted_document_spotlight",
+      "startAnchor": "segment_end:L7",
+      "endAnchor": "segment_end:L8",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "overlay": {
+        "style": "source-tag",
+        "headline": "SOURCE: NAUTILUS SUBMARINE CARTOGRAPHY (ARXIV:2302.14201)",
+        "appearAtSec": 0.08
+      },
+      "payload": {
+        "surroundBlurPx": 15,
+        "focusTargets": [
+          {
+            "phraseTargetKey": "nautilus_backbone",
+            "atAnchor": "word:backbone",
+            "atOffsetSec": -0.25,
+            "highlightDurSec": 0.42,
+            "zoom": 2.35,
+            "stampCallout": "THE BACKBONE",
+            "accentColor": "#E59A1A"
+          },
+          {
+            "phraseTargetKey": "nautilus_threats",
+            "atAnchor": "word:natural",
+            "atOffsetSec": -0.25,
+            "highlightDurSec": 0.45,
+            "zoom": 2.4,
+            "stampCallout": "EXPOSED TO THREATS",
+            "accentColor": "#D93829"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "r09_diegetic_outages_rewind",
+      "shotKind": "escalation_chain_stage",
+      "startAnchor": "segment_end:L8",
+      "endAnchor": "segment_end:L9",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mode": "diegetic-scrub",
+        "theme": "paper-editorial",
+        "subtitle": "LOOP 3 · HISTORICAL SHOCKWAVE TIMELINE",
+        "title": "WHEN THE OCEAN FLOOR BREAKS",
+        "rewindAtAnchor": "line_end:L9",
+        "rewindOffsetSec": 0.05,
+        "rewindHeadline": "REPAIRS TAKE WEEKS.",
+        "rewindSubline": "HARD RESET · ACT II",
+        "nodes": [
+          {
+            "atSec": 0.0,
+            "kicker": "DEC 2006 · TAIWAN",
+            "metric": "9 LINES",
+            "detail": "Hengchun earthquake severed Asian banking & telecoms overnight.",
+            "tone": "primary"
+          },
+          {
+            "atAnchor": "word:2008",
+            "atOffsetSec": -0.2,
+            "kicker": "JAN 2008 · EGYPT",
+            "metric": "70% OUT",
+            "detail": "Dragged ship anchor cut Mediterranean links into India & Egypt.",
+            "tone": "alert"
+          },
+          {
+            "atAnchor": "word:2024",
+            "atOffsetSec": -0.2,
+            "kicker": "FEB 2024 · RED SEA",
+            "metric": "25% LOST",
+            "detail": "Four subsea cables severed in a single Red Sea incident.",
+            "tone": "alert"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "r10a_deep_sea_burst",
+      "shotKind": "photo_burst_stage",
+      "startAnchor": "segment_end:L9",
+      "endAnchor": "line_word:L10:roughly",
+      "endOffsetSec": -0.1,
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "filmGate": true,
+        "items": [
+          {
+            "atSec": 0.0,
+            "mediaKey": "ocean_deep_jpg",
+            "colorWash": "cyan-deep",
+            "headline": "4 KM UNDERWATER",
+            "headlineStyle": "punch-center",
+            "zoomDir": "in"
+          },
+          {
+            "atAnchor": "line_word:L10:kilometers",
+            "atOffsetSec": -0.1,
+            "mediaKey": "ocean_crest_jpg",
+            "colorWash": "red-alert",
+            "headline": "PITCH-BLACK SALTWATER",
+            "headlineStyle": "corner-tag",
+            "zoomDir": "out"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "r10b_anchor_cutout",
+      "shotKind": "evidence_cutout_stage",
+      "startAnchor": "line_word:L10:roughly",
+      "startOffsetSec": -0.1,
+      "endAnchor": "segment_end:L10",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.14,
+      "payload": {
+        "theme": "photo-blur",
+        "backdropImageKey": "ocean_deep_jpg",
+        "publication": "SUBSEA INFRASTRUCTURE REPORT",
+        "dateLabel": "FAULT ATTRIBUTION",
+        "headline": "70% of Subsea Outages Come From Fishing Gear and Dragged Anchors",
+        "bodyExcerpt": "Far from Hollywood sabotage plots, roughly seventy percent of global cable breaks are triggered by commercial fishing trawlers and dragged ship anchors scraping shallow seabeds.",
+        "highlightPhrase": "commercial fishing trawlers and dragged ship anchors",
+        "highlightAtAnchor": "line_word:L10:fishing",
+        "highlightOffsetSec": -0.15,
+        "badgeSvgKey": "anim_alert_red"
+      }
+    },
+    {
+      "shotId": "r11a_shibuya_stakes",
+      "shotKind": "graded_footage",
+      "startAnchor": "segment_end:L10",
+      "endAnchor": "line_word:L11:twenty",
+      "endOffsetSec": -0.15,
+      "cameraMove": "pan-right",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "whipleft",
+      "transitionDurSec": 0.14,
+      "overlay": {
+        "style": "editorial-bar",
+        "subline": "GLOBAL LIFELINE",
+        "headline": "WHEN A CABLE SNAPS IN THE DARK",
+        "appearAtSec": 0.1
+      },
+      "payload": {
+        "mediaKey": "shibuya_mp4",
+        "startFromSec": 1.0
+      }
+    },
+    {
+      "shotId": "r11b_fleet_burst",
+      "shotKind": "photo_burst_stage",
+      "startAnchor": "line_word:L11:twenty",
+      "startOffsetSec": -0.15,
+      "endAnchor": "line_word:L11:geopolitical",
+      "endOffsetSec": -0.35,
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "whipright",
+      "transitionDurSec": 0.14,
+      "payload": {
+        "filmGate": true,
+        "items": [
+          {
+            "atSec": 0.0,
+            "mediaKey": "cable_ship_1923_jpg",
+            "colorWash": "amber-gold",
+            "headline": "ONLY 22 SHIPS",
+            "headlineStyle": "punch-center",
+            "zoomDir": "in"
+          },
+          {
+            "atAnchor": "line_word:L11:afloat",
+            "atOffsetSec": -0.25,
+            "mediaKey": "ship_1900_jpg",
+            "colorWash": "red-alert",
+            "headline": "ON THE ENTIRE PLANET",
+            "headlineStyle": "editorial-scrim",
+            "zoomDir": "out"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "r12_ocean_act2_lock",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:L11:geopolitical",
+      "startOffsetSec": -0.35,
+      "endAnchor": "end",
+      "cameraMove": "dolly-out",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.18,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "THE SHADOW FLEET",
+        "subline": "ACT II · THE RACE BENEATH",
+        "accentWords": ["shadow", "fleet"],
+        "appearAtAnchor": "line_word:L11:geopolitical",
+        "appearOffsetSec": 0.0,
+        "blurBackground": true,
+        "fontSizePx": 118
+      },
+      "payload": {
+        "mediaKey": "ocean_waves_mp4",
+        "startFromSec": 3.0
+      }
+    }
+  ]
+}

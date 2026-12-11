@@ -16,6 +16,7 @@ import { feature } from 'topojson-client';
 import worldAtlas from 'world-atlas/countries-110m.json';
 import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
+import { DualFpsCrumpleOverlay } from './TactileFX';
 import type { ArtDirectionTokens, MapPinSpec, MapRouteSpec, StampOverlaySpec } from './types';
 
 interface AnimatedMapStageProps {
@@ -224,6 +225,7 @@ export const AnimatedMapStage: React.FC<AnimatedMapStageProps> = ({
         </div>
       )}
 
+      <DualFpsCrumpleOverlay mode={isPaper ? 'paper' : 'film'} opacity={isPaper ? 0.2 : 0.12} stepFps={12} />
       {overlay && <StampTitle art={art} spec={overlay} durationInFrames={durationInFrames} />}
     </AbsoluteFill>
   );

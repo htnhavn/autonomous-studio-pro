@@ -14,6 +14,7 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } fr
 import { AnimatedSvgIcon } from './AnimatedSvgIcon';
 import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
+import { DualFpsCrumpleOverlay } from './TactileFX';
 import type { ArtDirectionTokens, DataChartPoint, StampOverlaySpec } from './types';
 
 interface DataStoryChartStageProps {
@@ -221,6 +222,7 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
         </div>
       </AbsoluteFill>
 
+      <DualFpsCrumpleOverlay mode={isPaper ? 'paper' : 'film'} opacity={isPaper ? 0.18 : 0.12} stepFps={12} />
       {overlay && <StampTitle art={art} spec={overlay} durationInFrames={durationInFrames} />}
     </AbsoluteFill>
   );

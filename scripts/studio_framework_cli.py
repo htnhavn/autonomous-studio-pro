@@ -94,6 +94,14 @@ def _make_anchor_resolver(radio_cut: dict[str, Any]):
                 base = float(beats[s.split(":", 1)[1]]["voice_end_sec"])
             elif s.startswith("segment_end:"):
                 base = float(beats[s.split(":", 1)[1]]["segment_end_sec"])
+            elif s.startswith("line_word:"):
+                _, lid, needle = s.split(":", 2)
+                needle_low = needle.lower().strip()
+                base = float(beats[lid]["voice_start_sec"])
+                for w in beats[lid].get("words") or []:
+                    if needle_low in str(w.get("word") or "").lower():
+                        base = float(w["start_sec"])
+                        break
             elif s.startswith("word:"):
                 needle = s.split(":", 1)[1].lower().strip()
                 base = 0.0
@@ -232,6 +240,19 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
                 if "appearAtAnchor" in item:
                     abs_t = resolve(item.pop("appearAtAnchor"), item.pop("appearOffsetSec", 0.0))
                     item["appearAtSec"] = round(max(0.0, abs_t - st), 3)
+        elif kind == "photo_burst_stage":
+            for item in payload.get("items") or []:
+                if "atAnchor" in item:
+                    abs_t = resolve(item.pop("atAnchor"), item.pop("atOffsetSec", 0.0))
+                    item["atSec"] = round(max(0.0, abs_t - st), 3)
+        elif kind == "escalation_chain_stage":
+            for nd in payload.get("nodes") or []:
+                if "atAnchor" in nd:
+                    abs_t = resolve(nd.pop("atAnchor"), nd.pop("atOffsetSec", 0.0))
+                    nd["atSec"] = round(max(0.0, abs_t - st), 3)
+            if "rewindAtAnchor" in payload:
+                abs_rw = resolve(payload.pop("rewindAtAnchor"), payload.pop("rewindOffsetSec", 0.0))
+                payload["rewindAtSec"] = round(max(0.0, abs_rw - st), 3)
         elif kind == "tilted_document_spotlight":
             for ft in payload.get("focusTargets") or []:
                 if "atAnchor" in ft:
@@ -252,7 +273,7 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
             {
                 "shotId": str(sp["shotId"]),
                 "shotKind": kind,
-                "renderer": "remotion-v8",
+                "renderer": "remotion-v9",
                 "startSec": round(st, 3),
                 "endSec": round(en, 3),
                 "durationSec": round(en - st, 3),
@@ -276,11 +297,12 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
         sh["renderDurationSec"] = round(sh["durationSec"] + out_overlap, 3)
 
     timeline = {
-        "schemaVersion": "8.0.0",
+        "schemaVersion": "9.0.0",
         "episodeId": project.get("episodeId", project_dir.name),
         "title": project.get("title", project_dir.name),
         **({"genreProfile": project["genreProfile"]} if project.get("genreProfile") else {}),
         "projectMode": project.get("projectMode", "documentary"),
+        "polishPass": bool(project.get("polishPass", True)),
         **({"maxDurationSec": project["maxDurationSec"]} if "maxDurationSec" in project else {}),
         "fps": int(fps_override or project.get("fps", 30)),
         "width": int(project.get("width", 1920)),
@@ -359,7 +381,9 @@ def _splice_shots_and_mux(
 
         if tr != "cut" and td > 0.02 and cur_dur > td + 0.05:
             offset = max(0.01, cur_dur - td)
-            xf_name = tr if tr in ("fade", "fadeblack", "wipeleft", "wiperight", "dissolve", "smoothleft", "smoothright") else "fade"
+            tr_map = {"whipleft": "smoothleft", "whipright": "smoothright"}
+            xf_cand = tr_map.get(tr, tr)
+            xf_name = xf_cand if xf_cand in ("fade", "fadeblack", "wipeleft", "wiperight", "dissolve", "smoothleft", "smoothright") else "fade"
             fparts.append(
                 f"[{cur_label}][v{i}]xfade=transition={xf_name}:duration={td:.3f}:offset={offset:.4f},"
                 f"fps={fps},settb=1/{fps},setpts=PTS-STARTPTS[{out_label}]"
@@ -372,9 +396,18 @@ def _splice_shots_and_mux(
             cur_dur = cur_dur + next_dur
         cur_label = out_label
 
-    # Trim final video cleanly to exact audio length
+    # Trim final video cleanly to exact audio length + Final 10% Anti-AI Optical Polish Pass (Halation + Temporal Film Grain!)
     target_dur = float(timeline["totalDurationSec"])
-    fparts.append(f"[{cur_label}]trim=0:{target_dur:.4f},setpts=PTS-STARTPTS[vfinal]")
+    if timeline.get("polishPass", True):
+        fparts.append(f"[{cur_label}]trim=0:{target_dur:.4f},setpts=PTS-STARTPTS,split=2[pbase][phi]")
+        fparts.append(
+            "[phi]lutrgb=r='if(gt(val,212),val,0)':g='if(gt(val,220),val*0.58,0)':b='if(gt(val,232),val*0.28,0)',gblur=sigma=10[pglow]"
+        )
+        fparts.append(
+            "[pbase][pglow]blend=all_mode=screen:all_opacity=0.12,noise=alls=3:allf=t+u[vfinal]"
+        )
+    else:
+        fparts.append(f"[{cur_label}]trim=0:{target_dur:.4f},setpts=PTS-STARTPTS[vfinal]")
 
     cmd = [
         ffmpeg,
@@ -687,7 +720,7 @@ def render_project(
         render_stats.append({"ok": True, "shotId": r_shot["shotId"], "mode": "hybrid-footage", "outputPath": str(out_cached)})
 
     ep_id = str(project.get("episodeId", project_dir.name))
-    suffix = "v8_draft" if draft else "v8_master"
+    suffix = "v9_draft" if draft else "v9_master"
     out_mp4 = output_mp4 or (ROOT / "exports" / ep_id / f"{ep_id}_{suffix}.mp4")
     master_wav = ROOT / radio_cut["masterWavPath"]
     voice_wav = ROOT / radio_cut["voiceWavPath"]

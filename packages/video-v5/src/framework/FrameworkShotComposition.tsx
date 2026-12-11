@@ -15,9 +15,11 @@ import { AnimatedSvgStage } from './AnimatedSvgStage';
 import { CleanDevice3DStage } from './CleanDevice3DStage';
 import { DataStoryChartStage } from './DataStoryChartStage';
 import { DeviceHandStage } from './DeviceHandStage';
+import { EscalationChainStage, type EscalationNode } from './EscalationChainStage';
 import { EvidenceCutoutStage } from './EvidenceCutoutStage';
 import { GradedFootageStage } from './GradedFootageStage';
 import { MultiFrameCharacterStage } from './MultiFrameCharacterStage';
+import { PhotoBurstStage, type PhotoBurstItem } from './PhotoBurstStage';
 import { SkeletalRigStage } from './SkeletalRigStage';
 import { TiltedDocumentSpotlight } from './TiltedDocumentSpotlight';
 import type {
@@ -181,6 +183,37 @@ export const FrameworkShotComposition: React.FC<FrameworkShotRenderProps> = ({
         svgMarkups={svgMarkups}
         lottieAssets={lottieAssets}
         headerKicker={payload.headerKicker ? String(payload.headerKicker) : undefined}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'photo_burst_stage') {
+    return (
+      <PhotoBurstStage
+        art={artDirection}
+        items={(payload.items ?? []) as PhotoBurstItem[]}
+        mediaUrls={mediaUrls}
+        filmGate={Boolean(payload.filmGate)}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'escalation_chain_stage') {
+    return (
+      <EscalationChainStage
+        art={artDirection}
+        mode={(payload.mode as 'chain-nodes' | 'diegetic-scrub') ?? 'chain-nodes'}
+        title={String(payload.title ?? '')}
+        subtitle={payload.subtitle ? String(payload.subtitle) : undefined}
+        nodes={(payload.nodes ?? []) as EscalationNode[]}
+        rewindAtSec={payload.rewindAtSec !== undefined ? Number(payload.rewindAtSec) : undefined}
+        rewindHeadline={payload.rewindHeadline ? String(payload.rewindHeadline) : undefined}
+        rewindSubline={payload.rewindSubline ? String(payload.rewindSubline) : undefined}
+        theme={(payload.theme as 'paper-editorial' | 'cinema-dark') ?? 'paper-editorial'}
         overlay={shot.overlay}
         durationInFrames={durationInFrames}
       />
