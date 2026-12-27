@@ -1,14 +1,14 @@
 {
   "genreId": "tech-teardown",
-  "displayName": "Track-1 Tech & Systems Architecture Teardown",
+  "displayName": "Track-1 High-End Satirical Tech Documentary & Systems Teardown (v19 Editorial + Cognitive Pacing)",
   "empiricalSources": [
-    "3Blue1Brown / Fireship / Vox Tech: real benchmarks & papers, clean 3D hardware/UI over studio depth-of-field, crisp data storytelling"
+    "Vox / Johnny Harris / ColdFusion / Bloomberg Originals / Adam McKay editorial collage: expressive real-world documentary & reaction photography/footage, citation-locked primary filings & papers, 0.0px clean device UI, syntax-highlighted code diffs, minimalist NYT/Vox charts & waffle matrices, and brain-paced Deep-Focus reveals — zero cartoon SVG avatars, zero flying-bit simulations, zero cheap 3D box pumping"
   ],
   "mindset": {
-    "visualPhilosophy": "High-authority engineering & AI teardown. Real benchmarks, real papers (arXiv/SEC), clean 3D devices over blurred real studio/server footage (NEVER flat empty CSS grids), and clean data comparisons.",
-    "colorDiscipline": "Deep obsidian #0D111A + warm editorial paper #EAE4D7 for papers + electric cyan #38D9F5 + amber #F5A623.",
-    "motionLaw": "Fast 130ms stamp-slam titles, 220ms snap-zoom PDF focus isolation, smooth spring UI scroll with 0.0px bezel lock.",
-    "audioLaw": "Tactile mechanical clicks, clean air whooshes, dark synth pulse after thesis twist, -91 dB silence drops on key revelations."
+    "visualPhilosophy": "High-end satirical documentary visual language: pair real expressive photography/documentary footage, newspaper/filing cutouts, clean device UI, crisp outlined typography (never opaque dark boxes), and minimalist NYT/Vox data visualizations. Strictly forbid cartoon vector avatars (`skeletal_rig_stage`), flying-particle Canvas2D sims (`systems_simulation_stage`), and cheap 3D box clusters (`three_hardware_topology_stage`).",
+    "colorDiscipline": "Deep obsidian #0D111A + electric cyan #38D9F5 + amber #F5A623 + emerald #2DD4BF + surgical crimson #F04438 for bottlenecks and regressions; warm editorial paper #EAE4D7 and slate-blueprint #0E1929 to break dark-grid monotony.",
+    "motionLaw": "Cognitive-load-synced pacing: fast, crisp cuts (2.0-3.5s) on satire/hooks; deliberate Deep-Focus Glide (5.0-10.0s on a persistent visual anchor with 1-beat = 1-visual-delta reveals) on dense mechanisms; crisp 0.5-1.0s consolidation breaths on payoff numbers. Typography stays pinned 1:1 to native pixels (zero zoom/pan text jitter).",
+    "audioLaw": "Tactile mechanical clicks, clean air whooshes, dark synth pulse after thesis twist, -91 dB silence drops on architectural revelations."
   },
   "artDirection": {
     "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
@@ -23,18 +23,30 @@
   },
   "allowedShotKinds": [
     "graded_footage",
-    "clean_device_3d",
+    "alpha_overlay_stage",
     "tilted_document_spotlight",
-    "data_story_chart",
     "animated_map_stage",
-    "evidence_cutout_stage",
-    "hero_video_slot"
+    "data_story_chart",
+    "hero_video_slot",
+    "smooth_still_stage",
+    "two_clock_card_stage",
+    "corkboard_canvas_stage",
+    "kinetic_beat_montage",
+    "clean_device_3d",
+    "animated_svg_stage",
+    "progressive_architecture_stage",
+    "shiki_code_diff_stage",
+    "benchmark_matrix_stage",
+    "visual_explainer_stage"
   ],
   "forbiddenShotKinds": [
+    "device_hand_stage",
     "skeletal_rig_stage",
-    "device_hand_stage"
+    "systems_simulation_stage",
+    "three_hardware_topology_stage"
   ],
   "forbidOverlayOnShotKinds": [
-    "data_story_chart"
+    "data_story_chart",
+    "benchmark_matrix_stage"
   ]
 }

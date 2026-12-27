@@ -1,12 +1,14 @@
 """
 @file model3d_hunter.py
 @description Free 3D Model API Hunter for Autonomous Studio Pro.
-Fetches real CC0/open `.glb`/`.gltf` 3D models with zero API keys from:
-  1. Khronos glTF-Sample-Assets (direct `.glb` 3D models on GitHub)
-  2. Poly Haven Public REST API (522+ CC0 3D models with direct `.gltf` + textures)
-  3. Sketchfab Data API v3 (public search metadata + optional token download)
-  4. Procedural `trimesh` 3D fallback meshes (chip-wafer, globe, lens-optics, prism)
-All downloaded `.glb` files are cached locally in `cache/models3d/`.
+Fetches real CC0/open `.glb`/`.gltf` 3D models with strict semantic matching
+(never forces an unrelated object like an antique camera or wristwatch onto
+an off-topic scene!):
+  1. Poly Haven Public REST API (522+ CC0 3D models with direct `.gltf` + textures)
+  2. Khronos glTF-Sample-Assets (strict exact-domain `.glb` models on GitHub)
+  3. Clean parametric/procedural `trimesh` spec (`procedural:<preset>` or custom
+     declarative `geometry` primitives from the brief)
+All downloaded `.glb`/`.gltf` files are cached locally in `cache/models3d/`.
 """
 
 from __future__ import annotations
@@ -17,28 +19,35 @@ import re
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
-USER_AGENT = "AutonomousStudioPro/3.0 (model3d-hunter)"
+USER_AGENT = "AutonomousStudioPro/3.5 (model3d-hunter)"
 
 # Verified direct `.glb` models from KhronosGroup/glTF-Sample-Assets (public CC/MIT)
+# Tags are strictly literal to the object so off-topic queries never falsely match!
 KHRONOS_BASE = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models"
 KHRONOS_CURATED: list[dict[str, Any]] = [
-    {"id": "AntiqueCamera", "tags": ["camera", "lens", "optics", "mirror", "laser", "photo", "machine"], "glb": f"{KHRONOS_BASE}/AntiqueCamera/glTF-Binary/AntiqueCamera.glb"},
-    {"id": "DamagedHelmet", "tags": ["helmet", "scifi", "tech", "ai", "cyber", "space", "future"], "glb": f"{KHRONOS_BASE}/DamagedHelmet/glTF-Binary/DamagedHelmet.glb"},
-    {"id": "SciFiHelmet", "tags": ["scifi", "engineering", "precision", "future", "robot"], "glb": f"{KHRONOS_BASE}/SciFiHelmet/glTF-Binary/SciFiHelmet.glb"},
-    {"id": "BoomBox", "tags": ["audio", "music", "sound", "speaker", "retro", "media"], "glb": f"{KHRONOS_BASE}/BoomBox/glTF-Binary/BoomBox.glb"},
-    {"id": "Lantern", "tags": ["light", "lamp", "energy", "history", "vintage", "glow"], "glb": f"{KHRONOS_BASE}/Lantern/glTF-Binary/Lantern.glb"},
-    {"id": "ToyCar", "tags": ["car", "auto", "vehicle", "supply", "transport", "industry"], "glb": f"{KHRONOS_BASE}/ToyCar/glTF-Binary/ToyCar.glb"},
-    {"id": "ChronographWatch", "tags": ["watch", "time", "precision", "gear", "clock", "nano", "mechanics"], "glb": f"{KHRONOS_BASE}/ChronographWatch/glTF-Binary/ChronographWatch.glb"},
-    {"id": "CompareSheen", "tags": ["material", "fabric", "sphere", "surface"], "glb": f"{KHRONOS_BASE}/SheenChair/glTF-Binary/SheenChair.glb"},
+    {"id": "AntiqueCamera", "tags": ["antique", "camera", "vintage", "photography"], "glb": f"{KHRONOS_BASE}/AntiqueCamera/glTF-Binary/AntiqueCamera.glb"},
+    {"id": "DamagedHelmet", "tags": ["helmet", "astronaut", "spacesuit", "armor", "visor"], "glb": f"{KHRONOS_BASE}/DamagedHelmet/glTF-Binary/DamagedHelmet.glb"},
+    {"id": "SciFiHelmet", "tags": ["helmet", "robot", "cyborg", "scifi"], "glb": f"{KHRONOS_BASE}/SciFiHelmet/glTF-Binary/SciFiHelmet.glb"},
+    {"id": "BoomBox", "tags": ["boombox", "radio", "cassette", "stereo", "speaker"], "glb": f"{KHRONOS_BASE}/BoomBox/glTF-Binary/BoomBox.glb"},
+    {"id": "Lantern", "tags": ["lantern", "oil", "lamp", "candle"], "glb": f"{KHRONOS_BASE}/Lantern/glTF-Binary/Lantern.glb"},
+    {"id": "ToyCar", "tags": ["car", "automobile", "vehicle", "sedan", "toy"], "glb": f"{KHRONOS_BASE}/ToyCar/glTF-Binary/ToyCar.glb"},
+    {"id": "ChronographWatch", "tags": ["watch", "wristwatch", "chronograph", "timepiece", "clock"], "glb": f"{KHRONOS_BASE}/ChronographWatch/glTF-Binary/ChronographWatch.glb"},
+    {"id": "SheenChair", "tags": ["chair", "furniture", "armchair", "sofa"], "glb": f"{KHRONOS_BASE}/SheenChair/glTF-Binary/SheenChair.glb"},
 ]
+
+_STOPWORDS = frozenset({"a", "an", "and", "of", "the", "for", "with", "3d", "model", "render", "object"})
 
 
 def _get_json(url: str, timeout: int = 12) -> Any:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
+
+
+def _tokens(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]{3,}", text.lower())) - _STOPWORDS
 
 
 class Free3DModelHunter:
@@ -60,47 +69,44 @@ class Free3DModelHunter:
                     self._polyhaven_index = {}
         return self._polyhaven_index
 
-    def _search_khronos(self, query: str) -> dict[str, Any] | None:
-        q_tokens = set(re.findall(r"[a-z0-9]+", query.lower()))
+    def _search_khronos(self, query: str) -> tuple[dict[str, Any] | None, int]:
+        q_tokens = _tokens(query)
+        if not q_tokens:
+            return None, 0
         best = None
         best_score = 0
         for item in KHRONOS_CURATED:
             tags = set(item["tags"]) | {item["id"].lower()}
-            score = len(q_tokens & tags) * 3
-            for qt in q_tokens:
-                if any(qt in t or t in qt for t in tags if len(qt) >= 3):
-                    score += 1
+            exact = len(q_tokens & tags)
+            score = exact * 4
             if score > best_score:
                 best_score = score
                 best = item
-        return best if best_score > 0 else None
+        return (best, best_score) if best_score >= 4 else (None, 0)
 
-    def _search_polyhaven(self, query: str) -> tuple[str, dict[str, Any]] | None:
+    def _search_polyhaven(self, query: str) -> tuple[str | None, dict[str, Any] | None, int]:
         index = self._get_polyhaven_index()
         if not index:
-            return None
-        q_tokens = set(re.findall(r"[a-z0-9]+", query.lower()))
+            return None, None, 0
+        q_tokens = _tokens(query)
+        if not q_tokens:
+            return None, None, 0
         best_id, best_info, best_score = None, None, 0
         for asset_id, info in index.items():
-            hay = " ".join([
-                asset_id.lower(),
-                str(info.get("name", "")).lower(),
-                " ".join(info.get("tags") or []).lower(),
-                " ".join(info.get("categories") or []).lower(),
-            ])
-            score = sum(2 for qt in q_tokens if len(qt) >= 3 and qt in hay)
+            name_toks = _tokens(f"{asset_id.replace('_', ' ')} {info.get('name', '')}")
+            tag_toks = _tokens(" ".join(info.get("tags") or []) + " " + " ".join(info.get("categories") or []))
+            score = len(q_tokens & name_toks) * 4 + len(q_tokens & tag_toks) * 2
             if score > best_score:
                 best_score = score
                 best_id, best_info = asset_id, info
-        if best_id and best_info:
-            return best_id, best_info
-        return None
+        if best_id and best_info and best_score >= 4:
+            return best_id, best_info, best_score
+        return None, None, 0
 
     def _download_polyhaven_gltf(self, asset_id: str) -> Path | None:
         try:
             files = _get_json(f"https://api.polyhaven.com/files/{asset_id}", timeout=12)
             gltf_sec = files.get("gltf") or {}
-            # Prefer smallest resolution (1k) for fast download and rendering
             res_key = next((k for k in ("1k", "2k", "4k") if k in gltf_sec), None)
             if not res_key:
                 return None
@@ -115,10 +121,11 @@ class Free3DModelHunter:
                 req = urllib.request.Request(main_url, headers={"User-Agent": USER_AGENT})
                 with urllib.request.urlopen(req, timeout=25) as r:
                     main_path.write_bytes(r.read())
-            # Download required .bin buffers referenced in include
+            # Download required .bin buffers and diffuse textures when lightweight
             for rel_path, inc in (entry.get("include") or {}).items():
                 inc_url = inc.get("url")
-                if not inc_url or not rel_path.endswith(".bin"):
+                low_rel = rel_path.lower()
+                if not inc_url or not (low_rel.endswith(".bin") or ("diff" in low_rel and low_rel.endswith((".jpg", ".png")))):
                     continue
                 dst = model_dir / rel_path
                 dst.parent.mkdir(parents=True, exist_ok=True)
@@ -130,51 +137,56 @@ class Free3DModelHunter:
             return None
 
     def hunt_3d_model_sync(self, query: str, preset: str | None = None) -> Dict[str, Any]:
-        """Find & cache a real `.glb`/`.gltf` 3D model from Khronos or Poly Haven,
-        or fall back to a procedural 3D spec (`procedural:<kind>`) if no mesh matches."""
-        q = (query or preset or "optics").strip()
+        """Find & cache a semantically matching `.glb`/`.gltf` 3D model,
+        or fall back cleanly to a parametric procedural 3D spec (`procedural:<kind>`)."""
+        q = (query or preset or "globe").strip()
         key = hashlib.sha256(q.lower().encode("utf-8")).hexdigest()[:12]
 
-        # 1. Try Khronos glTF-Sample-Assets (single self-contained .glb)
-        kh = self._search_khronos(q)
-        if kh is not None:
-            target = self.cache_dir / f"khronos_{kh['id']}.glb"
-            if not target.exists() or target.stat().st_size < 4096:
-                try:
-                    req = urllib.request.Request(kh["glb"], headers={"User-Agent": USER_AGENT})
-                    with urllib.request.urlopen(req, timeout=25) as r:
-                        target.write_bytes(r.read())
-                except Exception:
-                    target.unlink(missing_ok=True)
-            if target.exists() and target.stat().st_size >= 4096:
-                return {
-                    "id": f"3d_kh_{kh['id']}",
-                    "name": kh["id"],
-                    "kind": "3d-model",
-                    "localFilePath": str(target),
-                    "sizeBytes": target.stat().st_size,
-                    "citation": f"3D Model: Khronos glTF · {kh['id']}",
-                    "origin": {"provider": "khronos-gltf", "sourceUrl": kh["glb"]},
-                }
+        # Compare strict semantic matches across Poly Haven & Khronos — pick higher semantic score!
+        kh_item, kh_score = self._search_khronos(q)
+        ph_id, ph_info, ph_score = self._search_polyhaven(q)
 
-        # 2. Try Poly Haven CC0 3D Models API (522+ free models)
-        ph = self._search_polyhaven(q)
-        if ph is not None:
-            asset_id, info = ph
-            gltf_path = self._download_polyhaven_gltf(asset_id)
-            if gltf_path and gltf_path.exists():
-                return {
-                    "id": f"3d_ph_{asset_id}",
-                    "name": info.get("name") or asset_id,
-                    "kind": "3d-model",
-                    "localFilePath": str(gltf_path),
-                    "sizeBytes": gltf_path.stat().st_size,
-                    "citation": f"3D Model: Poly Haven CC0 · {info.get('name', asset_id)}",
-                    "origin": {"provider": "polyhaven-cc0", "assetId": asset_id},
-                }
+        # Try whichever real mesh source scored higher first
+        order = [("polyhaven", ph_score), ("khronos", kh_score)]
+        order.sort(key=lambda pair: pair[1], reverse=True)
 
-        # 3. Clean procedural 3D mesh specification (rendered by model3d_renderer.py via trimesh!)
-        proc_kind = preset or ("wafer" if any(k in q.lower() for k in ("chip", "wafer", "silicon", "euv", "litho")) else "globe")
+        for source_name, sc in order:
+            if sc < 4:
+                continue
+            if source_name == "khronos" and kh_item is not None:
+                target = self.cache_dir / f"khronos_{kh_item['id']}.glb"
+                if not target.exists() or target.stat().st_size < 4096:
+                    try:
+                        req = urllib.request.Request(kh_item["glb"], headers={"User-Agent": USER_AGENT})
+                        with urllib.request.urlopen(req, timeout=25) as r:
+                            target.write_bytes(r.read())
+                    except Exception:
+                        target.unlink(missing_ok=True)
+                if target.exists() and target.stat().st_size >= 4096:
+                    return {
+                        "id": f"3d_kh_{kh_item['id']}",
+                        "name": kh_item["id"],
+                        "kind": "3d-model",
+                        "localFilePath": str(target),
+                        "sizeBytes": target.stat().st_size,
+                        "citation": f"3D Model: Khronos glTF · {kh_item['id']}",
+                        "origin": {"provider": "khronos-gltf", "sourceUrl": kh_item["glb"]},
+                    }
+            elif source_name == "polyhaven" and ph_id and ph_info:
+                gltf_path = self._download_polyhaven_gltf(ph_id)
+                if gltf_path and gltf_path.exists():
+                    return {
+                        "id": f"3d_ph_{ph_id}",
+                        "name": ph_info.get("name") or ph_id,
+                        "kind": "3d-model",
+                        "localFilePath": str(gltf_path),
+                        "sizeBytes": gltf_path.stat().st_size,
+                        "citation": f"3D Model: Poly Haven CC0 · {ph_info.get('name', ph_id)}",
+                        "origin": {"provider": "polyhaven-cc0", "assetId": ph_id},
+                    }
+
+        # Clean procedural 3D spec (never forces an unrelated .glb!)
+        proc_kind = (preset or "globe").strip().lower()
         return {
             "id": f"3d_proc_{key}",
             "name": f"3D {q}",

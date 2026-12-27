@@ -10,13 +10,14 @@
  */
 
 import React from 'react';
-import { AbsoluteFill, Easing, Video, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, Img, Video, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { StampTitle } from './StampTitle';
 import type { ArtDirectionTokens, StampOverlaySpec, UnidirectionalCameraMove } from './types';
 
 interface GradedFootageStageProps {
   art: ArtDirectionTokens;
   videoUrl: string;
+  posterUrl?: string;
   overlayOnly?: boolean;
   startFromSec?: number;
   playbackRate?: number;
@@ -29,6 +30,7 @@ interface GradedFootageStageProps {
 export const GradedFootageStage: React.FC<GradedFootageStageProps> = ({
   art,
   videoUrl,
+  posterUrl,
   overlayOnly = false,
   startFromSec = 0,
   playbackRate = 1.0,
@@ -93,13 +95,26 @@ export const GradedFootageStage: React.FC<GradedFootageStageProps> = ({
           filter: gradeFilter,
         }}
       >
+        {posterUrl && (
+          <Img
+            src={posterUrl}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          />
+        )}
         <Video
           src={videoUrl}
           muted
           loop
-          startFrom={Math.max(0, Math.round(startFromSec * fps))}
+          startFrom={Math.max(1, Math.round(startFromSec * fps))}
           playbackRate={playbackRate}
           style={{
+            position: 'relative',
             width: '100%',
             height: '100%',
             objectFit: 'cover',

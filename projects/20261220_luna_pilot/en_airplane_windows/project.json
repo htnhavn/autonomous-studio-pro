@@ -1,0 +1,1198 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "en_airplane_windows",
+  "genreProfile": "lemmino-cinema",
+  "nicheTrack": "documentary-pilot",
+  "targetLanguage": "en",
+  "title": "Why Airplane Windows Have Rounded Corners",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "Inter, Arial, sans-serif",
+    "fontSerif": "Georgia, serif",
+    "fontMono": "Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#A0A7B2",
+    "accentPrimary": "#C8A253",
+    "accentAlert": "#C94A38",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116",
+    "artBible": {
+      "paletteName": "matte-charcoal-muted-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1",
+      "claim": "FAA accident record: Comet G-ALYV; fatigue failure in ADF window region.",
+      "sourceUrl": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/G-ALYV",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    },
+    {
+      "id": "F2",
+      "claim": "Primary investigation report: Elba accident, pressure cabin fatigue, tests and structural findings.",
+      "sourceUrl": "https://www.faa.gov/sites/faa.gov/files/2022-10/G-ALYP_Report_0.pdf",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "voiceId": "Puck",
+      "requestMode": "single_request",
+      "emotionPrompt": "Read every paragraph exactly, with natural documentary cadence, approximately 160 spoken words per minute, clear enunciation, brief breaths at paragraph breaks, and dynamic emphasis."
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "HOOK",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Intriguing and brisk, hook the listener with a question.",
+        "text": "The shape of the window beside your seat looks like a design choice. But hidden in that curve is a lesson learned from two disasters, and a mistake that survived an astonishing sixteen thousand laboratory pressure cycles. How could a test make an airplane seem safer than it really was?",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "SETUP",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational, clear, inquisitive documentary voice with dynamic emphasis.",
+        "text": "In the early nineteen fifties, Britain’s de Havilland Comet was the first commercial jet airliner to enter regular passenger service. It was fast, quiet, and sleek enough to make older propeller aircraft look like they were waiting for a bus. It also flew high enough to require a strongly pressurized cabin. ",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "MYSTERY",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Measured, solemn and respectful.",
+        "text": "Then two Comets broke apart in flight in nineteen fifty-four. The January tenth disaster was over the Mediterranean near Elba. The April eighth loss followed. Investigators recovered wreckage from the sea and began asking a brutally practical question: where had the metal given up? A defect too small to see during a routine inspection might eventually tear an entire fuselage apart.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "MECHANISM",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational, clear, inquisitive documentary voice with dynamic emphasis.",
+        "text": "A pressurized cabin is a little like an inflated bicycle tire, except the tire is a whole aircraft fuselage and the passengers are having lunch inside it. At cruising altitude, cabin pressure is kept higher than the thin air outside. The skin expands slightly. Climb, pressurize, descend, repeat. Each trip loads and unloads the metal, and a tiny crack can grow a little farther with every cycle.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "STRESS",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Conversational, clear, inquisitive documentary voice with dynamic emphasis.",
+        "text": "Now look at a square corner. The load travelling through the skin has to turn sharply around that corner. Stress crowds there, like people trying to leave a concert through a narrow doorway. A rounded opening lets the load flow around it more smoothly. ",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "EVIDENCE",
+        "deliveryMode": "serious",
+        "emotionPrompt": "Precise and measured, emphasize the evidence.",
+        "text": "The British inquiry found fatigue cracking in the fuselage structure around the automatic direction finder window region in the Elba aircraft. Passenger-window shape alone cannot explain the crashes. The whole pressurized structure, its openings, construction, and repeated cycles mattered. To investigate how quickly damage could accumulate, the engineers set up a remarkable test.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "TEST",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Build suspense, emphasize the contrast in the two numbers.",
+        "text": "The evidence was startling. A production fuselage section failed after about a thousand pressure cycles. A prototype had survived roughly sixteen thousand earlier cycles, but those earlier proof tests had overloaded and cold-worked its material, changing the result. A test specimen can pass and still teach you the wrong lesson. The next test had to reproduce the stresses a passenger airplane would actually experience, again and again.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "DESIGN",
+        "deliveryMode": "dry-wit",
+        "emotionPrompt": "Conversational, clear, inquisitive documentary voice with dynamic emphasis.",
+        "text": "Rounded windows became one visible part of a much broader redesign of fatigue-sensitive structure. Better reinforcement, manufacturing, inspection, and limits on pressurization cycles all matter. The window is a small shape inside a system that has to survive being flexed again and again. ",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "CLIFF",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Thoughtful, quietly surprising close.",
+        "text": "So the next time you lean toward the window, notice the curve. The more unsettling question is this: if a harmless-looking test can quietly strengthen a prototype, how do engineers know the airplane they tested is still the airplane they built? The answer starts with making the laboratory behave like the real world.",
+        "pauseAfterSec": 0.14
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "detective-investigations",
+        "mood": "curious",
+        "start": 0,
+        "end": "line_start:MYSTERY",
+        "gainDb": -20,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.9
+      },
+      {
+        "slot": "dark-tension-drone",
+        "mood": "investigative",
+        "start": "line_start:MYSTERY",
+        "end": "line_start:MECHANISM",
+        "gainDb": -22,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.8
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "mood": "cinematic",
+        "start": "line_start:MECHANISM",
+        "end": "end",
+        "gainDb": -20,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "low-thump",
+        "at": "line_start:HOOK",
+        "gainDb": -16.5
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:SETUP",
+        "gainDb": -16.5
+      },
+      {
+        "slot": "paper-rip",
+        "at": "line_start:MECHANISM",
+        "gainDb": -16.5
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:STRESS",
+        "gainDb": -16.5
+      },
+      {
+        "slot": "glitch-zap",
+        "at": "line_start:TEST",
+        "gainDb": -16.5
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:DESIGN",
+        "gainDb": -16.5
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:CLIFF",
+        "gainDb": -16.5
+      }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "S01_0",
+      "shotKind": "graded_footage",
+      "startAnchor": 0,
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "cabin_round"
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "THE SHAPE OF SURVIVAL",
+        "subline": ""
+      },
+      "endAnchor": "line_word:HOOK:choice"
+    },
+    {
+      "shotId": "S02_choice",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:HOOK:choice",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "flight_clouds",
+        "startFromSec": 1
+      },
+      "endAnchor": "line_word:HOOK:disasters"
+    },
+    {
+      "shotId": "S03_disasters",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:HOOK:disasters",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_historic"
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "THE COMET",
+        "subline": ""
+      },
+      "endAnchor": "line_word:HOOK:sixteen"
+    },
+    {
+      "shotId": "S04_sixteen",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:HOOK:sixteen",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "fatigue_test"
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "16,000 CYCLES",
+        "subline": "Earlier prototype tests"
+      },
+      "endAnchor": "line_word:HOOK:How"
+    },
+    {
+      "shotId": "S05_How",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:HOOK:How",
+      "cameraMove": "dolly-out",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "window_cc0"
+      },
+      "endAnchor": "line_start:SETUP"
+    },
+    {
+      "shotId": "S06_SETUP",
+      "shotKind": "photo_burst_stage",
+      "startAnchor": "line_start:SETUP",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "film-burn-flash",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "filmGate": true,
+        "items": [
+          {
+            "atSec": 0.0,
+            "mediaKey": "comet_historic",
+            "headline": "DE HAVILLAND COMET • 1950s",
+            "headlineStyle": "corner-tag",
+            "colorWash": "bw-archive",
+            "zoomDir": "in",
+            "impactShake": false,
+            "isCallback": true
+          },
+          {
+            "atSec": 2.6,
+            "mediaKey": "comet_preserved",
+            "headline": "COMET 1XB • PRESERVED AIRCRAFT",
+            "headlineStyle": "corner-tag",
+            "colorWash": "bw-archive",
+            "zoomDir": "out",
+            "impactShake": false,
+            "isCallback": true
+          }
+        ]
+      },
+      "endAnchor": "line_word:SETUP:fast"
+    },
+    {
+      "shotId": "S07_fast",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:SETUP:fast",
+      "cameraMove": "pan-right",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_nose"
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "THE JET AGE",
+        "subline": ""
+      },
+      "endAnchor": "line_word:SETUP:older"
+    },
+    {
+      "shotId": "S08_older",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:SETUP:older",
+      "cameraMove": "dolly-out",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_museum"
+      },
+      "endAnchor": "line_word:SETUP:flew"
+    },
+    {
+      "shotId": "S09_flew",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:SETUP:flew",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "flight_clouds",
+        "startFromSec": 9,
+        "isCallback": true
+      },
+      "endAnchor": "line_start:MYSTERY"
+    },
+    {
+      "shotId": "S10_MYSTERY",
+      "shotKind": "photo_burst_stage",
+      "startAnchor": "line_start:MYSTERY",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "filmGate": true,
+        "items": [
+          {
+            "atSec": 0.0,
+            "mediaKey": "comet_historic",
+            "headline": "1954 • TWO LOSSES",
+            "headlineStyle": "corner-tag",
+            "colorWash": "bw-archive",
+            "zoomDir": "in",
+            "impactShake": false,
+            "isCallback": true
+          },
+          {
+            "atSec": 2.4,
+            "mediaKey": "comet_nose",
+            "headline": "COMET • ARCHIVAL CONTEXT",
+            "headlineStyle": "corner-tag",
+            "colorWash": "bw-archive",
+            "zoomDir": "out",
+            "impactShake": false,
+            "isCallback": true
+          }
+        ]
+      },
+      "endAnchor": "line_word:MYSTERY:January"
+    },
+    {
+      "shotId": "S11_January",
+      "shotKind": "animated_map_stage",
+      "startAnchor": "line_word:MYSTERY:January",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "theme": "dark-telemetry",
+        "title": "THE ELBA DISASTER",
+        "subtitle": "10 JANUARY 1954",
+        "cameraStops": [
+          {
+            "atSec": 0,
+            "lon": 10.3,
+            "lat": 42.75,
+            "zoom": 3.0,
+            "holdSec": 2
+          }
+        ],
+        "pins": [
+          {
+            "id": "elba",
+            "label": "ELBA",
+            "lon": 10.3,
+            "lat": 42.75,
+            "tone": "alert",
+            "appearAtSec": 0.2
+          },
+          {
+            "id": "rome",
+            "label": "ROME",
+            "lon": 12.49,
+            "lat": 41.9,
+            "tone": "cyan",
+            "appearAtSec": 1.4
+          }
+        ],
+        "routes": []
+      },
+      "endAnchor": "line_word:MYSTERY:April"
+    },
+    {
+      "shotId": "S12_April",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:MYSTERY:April",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_panel"
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "8 APRIL 1954",
+        "subline": "Second loss • surviving Comet panel shown"
+      },
+      "endAnchor": "line_word:MYSTERY:Investigators"
+    },
+    {
+      "shotId": "S13_Investigators",
+      "shotKind": "evidence_cutout_stage",
+      "startAnchor": "line_word:MYSTERY:Investigators",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "theme": "cinema-dark",
+        "publication": "BRITISH ACCIDENT INQUIRY",
+        "dateLabel": "COMET • ELBA INVESTIGATION",
+        "headline": "Where did the metal fail?",
+        "bodyExcerpt": "The inquiry examined recovered fuselage structure and fatigue evidence.",
+        "highlightPhrase": "fatigue evidence",
+        "highlightAtSec": 0.6,
+        "backdropImageKey": "comet_panel"
+      },
+      "endAnchor": "line_word:MYSTERY:practical"
+    },
+    {
+      "shotId": "S13_Investigatorsb",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:MYSTERY:practical",
+      "endAnchor": "line_word:MYSTERY:defect",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_panel",
+        "isCallback": true
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "FUSELAGE STRUCTURE"
+      }
+    },
+    {
+      "shotId": "S14_defect",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:MYSTERY:defect",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "fatigue_growth"
+      },
+      "endAnchor": "line_start:MECHANISM"
+    },
+    {
+      "shotId": "S15_MECHANISM",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_start:MECHANISM",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "wipeleft",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "mediaKey": "pressure_section"
+      },
+      "endAnchor": "line_word:MECHANISM:passengers"
+    },
+    {
+      "shotId": "S16_passengers",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:MECHANISM:passengers",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "flight_landing"
+      },
+      "endAnchor": "line_word:MECHANISM:cruising"
+    },
+    {
+      "shotId": "S17_cruising",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:MECHANISM:cruising",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "pressure_section",
+        "isCallback": true
+      },
+      "endAnchor": "line_word:MECHANISM:Climb"
+    },
+    {
+      "shotId": "S18_Climb",
+      "shotKind": "escalation_chain_stage",
+      "startAnchor": "line_word:MECHANISM:Climb",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mode": "chain-nodes",
+        "theme": "dark-editorial",
+        "title": "ONE FLIGHT, ONE CYCLE",
+        "subtitle": "REPEATED CABIN LOAD",
+        "nodes": [
+          {
+            "atSec": 0,
+            "kicker": "01",
+            "metric": "CLIMB",
+            "detail": "Pressure difference builds",
+            "tone": "primary"
+          },
+          {
+            "atAnchor": "line_word:MECHANISM:pressurize",
+            "kicker": "02",
+            "metric": "PRESSURIZE",
+            "detail": "Cabin skin loads",
+            "tone": "primary"
+          },
+          {
+            "atAnchor": "line_word:MECHANISM:descend",
+            "kicker": "03",
+            "metric": "DESCEND",
+            "detail": "Pressure difference falls",
+            "tone": "cyan"
+          }
+        ]
+      },
+      "endAnchor": "line_word:MECHANISM:tiny"
+    },
+    {
+      "shotId": "S19_tiny",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:MECHANISM:tiny",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "fatigue_growth",
+        "isCallback": true
+      },
+      "endAnchor": "line_start:STRESS"
+    },
+    {
+      "shotId": "S20_STRESS",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_start:STRESS",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "solid-matte-wipe",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "mediaKey": "stress_paths"
+      },
+      "endAnchor": "line_word:STRESS:crowds"
+    },
+    {
+      "shotId": "S21_crowds",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:STRESS:crowds",
+      "cameraMove": "pan-left",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_panel",
+        "isCallback": true
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "STRESS CONCENTRATION",
+        "subline": ""
+      },
+      "endAnchor": "line_word:STRESS:rounded"
+    },
+    {
+      "shotId": "S22_rounded",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:STRESS:rounded",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "stress_paths",
+        "isCallback": true
+      },
+      "endAnchor": "line_start:EVIDENCE"
+    },
+    {
+      "shotId": "S23_EVIDENCE",
+      "shotKind": "evidence_cutout_stage",
+      "startAnchor": "line_start:EVIDENCE",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "theme": "cinema-dark",
+        "publication": "BRITISH ACCIDENT INQUIRY",
+        "dateLabel": "COMET • ELBA INVESTIGATION",
+        "headline": "Fatigue around an ADF window",
+        "bodyExcerpt": "The Elba inquiry identified fatigue cracking in the fuselage around the automatic direction finder window region.",
+        "highlightPhrase": "automatic direction finder window region",
+        "highlightAtSec": 0.6,
+        "backdropImageKey": "comet_historic"
+      },
+      "endAnchor": "line_word:EVIDENCE:automatic"
+    },
+    {
+      "shotId": "S23_EVIDENCEb",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:EVIDENCE:automatic",
+      "endAnchor": "line_word:EVIDENCE:Passenger-window",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_nose",
+        "isCallback": true
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "ADF WINDOW REGION",
+        "subline": "Comet nose shown for context"
+      }
+    },
+    {
+      "shotId": "S24_Passenger-window",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:EVIDENCE:Passenger-window",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_preserved"
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "STRUCTURAL FATIGUE",
+        "subline": "The entire pressure cabin matters"
+      },
+      "endAnchor": "line_word:EVIDENCE:whole"
+    },
+    {
+      "shotId": "S25_whole",
+      "shotKind": "photo_burst_stage",
+      "startAnchor": "line_word:EVIDENCE:whole",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "filmGate": true,
+        "items": [
+          {
+            "atSec": 0.0,
+            "mediaKey": "comet_panel",
+            "headline": "SKIN AND OPENINGS",
+            "headlineStyle": "corner-tag",
+            "colorWash": "bw-archive",
+            "zoomDir": "in",
+            "impactShake": false,
+            "isCallback": true
+          },
+          {
+            "atSec": 2.5,
+            "mediaKey": "comet_museum",
+            "headline": "THE PRESSURIZED STRUCTURE",
+            "headlineStyle": "corner-tag",
+            "colorWash": "bw-archive",
+            "zoomDir": "out",
+            "impactShake": false,
+            "isCallback": true
+          }
+        ]
+      },
+      "endAnchor": "line_word:EVIDENCE:engineers"
+    },
+    {
+      "shotId": "S26_engineers",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:EVIDENCE:engineers",
+      "cameraMove": "pan-right",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "fatigue_test",
+        "isCallback": true
+      },
+      "endAnchor": "line_start:TEST"
+    },
+    {
+      "shotId": "S27_TEST",
+      "shotKind": "data_story_chart",
+      "startAnchor": "line_start:TEST",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "dissolve",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "theme": "cinema-dark",
+        "title": "PRESSURE TEST RESULTS",
+        "subtitle": "Cycles sustained before failure / earlier survival",
+        "sourceLabel": "BRITISH COMET INQUIRY",
+        "unit": " cycles",
+        "maxValue": 16000,
+        "points": [
+          {
+            "label": "Production section",
+            "value": 1000,
+            "displayValue": "~1,000",
+            "tone": "alert"
+          },
+          {
+            "label": "Earlier prototype",
+            "value": 16000,
+            "displayValue": "~16,000",
+            "tone": "muted"
+          }
+        ],
+        "highlightAtAnchor": "line_word:TEST:prototype",
+        "focusIndex": 1
+      },
+      "endAnchor": "line_word:TEST:overloaded"
+    },
+    {
+      "shotId": "S28_overloaded",
+      "shotKind": "evidence_cutout_stage",
+      "startAnchor": "line_word:TEST:overloaded",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "theme": "cinema-dark",
+        "publication": "BRITISH ACCIDENT INQUIRY",
+        "dateLabel": "COMET • ELBA INVESTIGATION",
+        "headline": "The specimen had changed",
+        "bodyExcerpt": "Earlier proof overloads had cold-worked the prototype material, altering the fatigue test outcome.",
+        "highlightPhrase": "cold-worked",
+        "highlightAtSec": 0.6,
+        "backdropImageKey": "fatigue_test"
+      },
+      "endAnchor": "line_word:TEST:specimen"
+    },
+    {
+      "shotId": "S29_specimen",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:TEST:specimen",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_nose",
+        "isCallback": true
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "A MISLEADING PASS",
+        "subline": ""
+      },
+      "endAnchor": "line_word:TEST:next"
+    },
+    {
+      "shotId": "S30_next",
+      "shotKind": "escalation_chain_stage",
+      "startAnchor": "line_word:TEST:next",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mode": "chain-nodes",
+        "theme": "dark-editorial",
+        "title": "A REPRESENTATIVE TEST",
+        "subtitle": "REPRODUCE REAL SERVICE LOADS",
+        "nodes": [
+          {
+            "atSec": 0,
+            "kicker": "TEST",
+            "metric": "REPEAT",
+            "detail": "Representative pressurization loads",
+            "tone": "primary"
+          },
+          {
+            "atSec": 3.0,
+            "kicker": "SERVICE",
+            "metric": "VERIFY",
+            "detail": "Fatigue under repeated cycles",
+            "tone": "cyan"
+          }
+        ]
+      },
+      "endAnchor": "line_start:DESIGN"
+    },
+    {
+      "shotId": "S31_DESIGN",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_start:DESIGN",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "film-burn-flash",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "mediaKey": "cabin_round",
+        "isCallback": true
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "DESIGN FOR FATIGUE",
+        "subline": ""
+      },
+      "endAnchor": "line_word:DESIGN:Better"
+    },
+    {
+      "shotId": "S32_Better",
+      "shotKind": "escalation_chain_stage",
+      "startAnchor": "line_word:DESIGN:Better",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mode": "chain-nodes",
+        "theme": "dark-editorial",
+        "title": "A SYSTEM OF SAFEGUARDS",
+        "subtitle": "FATIGUE-SENSITIVE STRUCTURE",
+        "nodes": [
+          {
+            "atSec": 0,
+            "kicker": "DESIGN",
+            "metric": "REINFORCE",
+            "detail": "Structural details",
+            "tone": "primary"
+          },
+          {
+            "atAnchor": "line_word:DESIGN:manufacturing",
+            "kicker": "BUILD",
+            "metric": "QUALITY",
+            "detail": "Manufacturing controls",
+            "tone": "primary"
+          },
+          {
+            "atAnchor": "line_word:DESIGN:inspection",
+            "kicker": "SERVICE",
+            "metric": "INSPECT",
+            "detail": "Manage cycle limits",
+            "tone": "cyan"
+          }
+        ]
+      },
+      "endAnchor": "line_word:DESIGN:small"
+    },
+    {
+      "shotId": "S33_small",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:DESIGN:small",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "landing_cabin",
+        "startFromSec": 32,
+        "isCallback": true
+      },
+      "endAnchor": "line_start:CLIFF"
+    },
+    {
+      "shotId": "S34_CLIFF",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_start:CLIFF",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "fade",
+      "transitionDurSec": 0.16,
+      "payload": {
+        "mediaKey": "window_cc0",
+        "isCallback": true
+      },
+      "endAnchor": "line_word:CLIFF:unsettling"
+    },
+    {
+      "shotId": "S35_unsettling",
+      "shotKind": "evidence_cutout_stage",
+      "startAnchor": "line_word:CLIFF:unsettling",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "theme": "cinema-dark",
+        "publication": "BRITISH ACCIDENT INQUIRY",
+        "dateLabel": "COMET • ELBA INVESTIGATION",
+        "headline": "When the test changes the aircraft",
+        "bodyExcerpt": "A prototype altered by earlier overloads can obscure the fatigue performance of production structure.",
+        "highlightPhrase": "earlier overloads",
+        "highlightAtSec": 0.6,
+        "backdropImageKey": "fatigue_test"
+      },
+      "endAnchor": "line_word:CLIFF:prototype"
+    },
+    {
+      "shotId": "S35_unsettlingb",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:CLIFF:prototype",
+      "endAnchor": "line_word:CLIFF:answer",
+      "cameraMove": "dolly-in",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "comet_museum",
+        "isCallback": true
+      },
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "THE TESTED AIRCRAFT"
+      }
+    },
+    {
+      "shotId": "S36_answer",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:CLIFF:answer",
+      "cameraMove": "static",
+      "gradeMood": "neutral-doc",
+      "transitionIn": "cut",
+      "transitionDurSec": 0,
+      "payload": {
+        "mediaKey": "landing_cabin",
+        "startFromSec": 48,
+        "isCallback": true
+      },
+      "endAnchor": "end"
+    }
+  ],
+  "mediaAssets": {
+    "cabin_round": "projects/20261220_luna_pilot/assets/cabin_round.jpg",
+    "window_cc0": "projects/20261220_luna_pilot/assets/window_cc0.jpg",
+    "flight_clouds": "projects/20261220_luna_pilot/assets/flight_clouds.webm",
+    "flight_landing": "projects/20261220_luna_pilot/assets/flight_landing.webm",
+    "landing_cabin": "projects/20261220_luna_pilot/assets/landing_cabin.webm",
+    "comet_museum": "projects/20261220_luna_pilot/assets/comet_museum.jpg",
+    "comet_nose": "projects/20261220_luna_pilot/assets/comet_nose.jpg",
+    "comet_preserved": "projects/20261220_luna_pilot/assets/comet_preserved.jpg",
+    "comet_panel": "projects/20261220_luna_pilot/assets/comet_panel.jpg",
+    "fatigue_test": "projects/20261220_luna_pilot/assets/fatigue_test.jpg",
+    "comet_historic": "projects/20261220_luna_pilot/assets/comet_historic.jpg",
+    "pressure_section": "projects/20261220_luna_pilot/en_airplane_windows/assets/pressure_section.png",
+    "stress_paths": "projects/20261220_luna_pilot/en_airplane_windows/assets/stress_paths.png",
+    "fatigue_growth": "projects/20261220_luna_pilot/en_airplane_windows/assets/fatigue_growth.png"
+  },
+  "narrativeBeats": [
+    {
+      "id": "B1_WINDOW",
+      "role": "ANOMALY",
+      "viewerQuestion": "Why does this curve matter?",
+      "newInformation": "The rounded window is a visible clue to a fatigue investigation and misleading prototype tests.",
+      "humanAnchor": "Passengers looking through the cabin window",
+      "callbackObject": "rounded_window"
+    },
+    {
+      "id": "B2_COMET",
+      "role": "CONTEXT",
+      "newInformation": "The Comet introduced high-altitude passenger jet service and stronger cabin pressurization."
+    },
+    {
+      "id": "B3_LOSSES",
+      "role": "COMPLICATION",
+      "newInformation": "Two aircraft broke apart in 1954; investigators reconstructed the wreckage."
+    },
+    {
+      "id": "B4_MECHANISM",
+      "role": "DISCOVERY",
+      "newInformation": "Repeated pressurization cycles flex metal and stress concentrates around openings."
+    },
+    {
+      "id": "B5_EVIDENCE",
+      "role": "DISCOVERY",
+      "newInformation": "Fatigue cracking near the automatic direction finder opening implicated the fuselage structure."
+    },
+    {
+      "id": "B6_TEST",
+      "role": "REVERSAL",
+      "newInformation": "Different proof-test histories changed the prototype fatigue result relative to production structure."
+    },
+    {
+      "id": "B7_REDESIGN",
+      "role": "CONSEQUENCE",
+      "newInformation": "Rounded openings, reinforcement, manufacturing and inspection work together to reduce fatigue risk."
+    },
+    {
+      "id": "B8_PAYOFF",
+      "role": "CALLBACK",
+      "newInformation": "The window recalls the need for representative fatigue tests across a real aircraft lifetime.",
+      "callbackObject": "rounded_window"
+    }
+  ],
+  "citations": [
+    {
+      "path": "projects/20261220_luna_pilot/assets/cabin_round.jpg",
+      "title": "Airliner cabin window (45202328374).jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airliner_cabin_window_(45202328374).jpg",
+      "author": "Andrey Filippov 安德烈 from Moscow, Russia",
+      "license": "CC BY 2.0",
+      "size": 3630746,
+      "mediaKey": "cabin_round"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/window_cc0.jpg",
+      "title": "View through airplane.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_through_airplane.jpg",
+      "author": "Samridhidev",
+      "license": "CC0",
+      "size": 8333410,
+      "mediaKey": "window_cc0"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/flight_clouds.webm",
+      "title": "Vue depuis un avion de ligne survolant les nuages.webm",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vue_depuis_un_avion_de_ligne_survolant_les_nuages.webm",
+      "author": "Benoît Prieur",
+      "license": "CC0",
+      "size": 4929479,
+      "mediaKey": "flight_clouds"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/flight_landing.webm",
+      "title": "Airplane Landing Timelapse.webm",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airplane_Landing_Timelapse.webm",
+      "author": "Kingofthedead",
+      "license": "Public domain",
+      "size": 3010198,
+      "mediaKey": "flight_landing"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/landing_cabin.webm",
+      "title": "Bumpy landing at Gatwick.webm",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bumpy_landing_at_Gatwick.webm",
+      "author": "Chris Sampson",
+      "license": "CC BY 2.0",
+      "size": 19088702,
+      "mediaKey": "landing_cabin"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/comet_museum.jpg",
+      "title": "De Havilland Comet RAF Museum Cosford.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:De_Havilland_Comet_RAF_Museum_Cosford.jpg",
+      "author": "Tony Hisgett from Birmingham, UK",
+      "license": "CC BY 2.0",
+      "size": 6077621,
+      "mediaKey": "comet_museum"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/comet_nose.jpg",
+      "title": "De Havilland Comet RAF Museum Cosford (1).jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:De_Havilland_Comet_RAF_Museum_Cosford_(1).jpg",
+      "author": "Tony Hisgett from Birmingham, UK",
+      "license": "CC BY 2.0",
+      "size": 5492240,
+      "mediaKey": "comet_nose"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/comet_preserved.jpg",
+      "title": "De Havilland Comet 1XB (10051391894).jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:De_Havilland_Comet_1XB_(10051391894).jpg",
+      "author": "ozz13x",
+      "license": "CC BY 2.0",
+      "size": 668525,
+      "mediaKey": "comet_preserved"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/comet_panel.jpg",
+      "title": "De Havilland Comet 1A G-ALYU Fuselage Panel (27698073420).jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:De_Havilland_Comet_1A_G-ALYU_Fuselage_Panel_(27698073420).jpg",
+      "author": "Clemens Vasters from Viersen, Germany, Germany",
+      "license": "CC BY 2.0",
+      "size": 8830280,
+      "mediaKey": "comet_panel"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/fatigue_test.jpg",
+      "title": "Fatigue Test on Fuselage of Comet 1 G-ALYU (27698073420).jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fatigue_Test_on_Fuselage_of_Comet_1_G-ALYU_(27698073420).jpg",
+      "author": "Clemens Vasters from Viersen, Germany, Germany",
+      "license": "CC BY 2.0",
+      "size": 4093736,
+      "mediaKey": "fatigue_test"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/assets/comet_historic.jpg",
+      "title": "British Overseas Airways Corporation - de Havilland DH-106 Comet 1 G-ALYP.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:British_Overseas_Airways_Corporation_-_de_Havilland_DH-106_Comet_1_G-ALYP.jpg",
+      "author": "Originally Photographer Unknown",
+      "license": "Public domain",
+      "size": 106527,
+      "mediaKey": "comet_historic"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/en_airplane_windows/assets/pressure_section.png",
+      "title": "Pressurized cabin cross-section",
+      "author": "Original production schematic",
+      "license": "Original artwork",
+      "source": "Qualitative explanation based on episode fact ledger; not a quantitative stress model.",
+      "mediaKey": "pressure_section"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/en_airplane_windows/assets/stress_paths.png",
+      "title": "Stress around square and rounded openings",
+      "author": "Original production schematic",
+      "license": "Original artwork",
+      "source": "Qualitative explanation based on episode fact ledger; not a quantitative stress model.",
+      "mediaKey": "stress_paths"
+    },
+    {
+      "path": "projects/20261220_luna_pilot/en_airplane_windows/assets/fatigue_growth.png",
+      "title": "Fatigue crack growth sequence",
+      "author": "Original production schematic",
+      "license": "Original artwork",
+      "source": "Qualitative explanation based on episode fact ledger; not a quantitative stress model.",
+      "mediaKey": "fatigue_growth"
+    }
+  ]
+}

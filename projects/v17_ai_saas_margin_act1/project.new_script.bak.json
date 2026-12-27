@@ -1,0 +1,1308 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "v17_ai_saas_margin_act1",
+  "genreProfile": "tech-teardown",
+  "nicheTrack": "track-1-tech-ai",
+  "targetLanguage": "en",
+  "title": "Why Popular AI Products Can Lose Money (Act I)",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F4F5F7",
+    "inkMuted": "#98A2B3",
+    "accentPrimary": "#FF5A1F",
+    "accentAlert": "#F04438",
+    "paperSurface": "#E8E3D9",
+    "darkSurface": "#111214",
+    "artBible": {
+      "paletteName": "matte-white-vermilion",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 2
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1_WSJ_COPILOT_LOSS",
+      "claim": "In October 2023, The Wall Street Journal reported that GitHub Copilot charged individual users $10 per month, lost more than $20 per user per month on average in early 2023, and some heavy users cost Microsoft as much as $80 per month.",
+      "entities": [
+        "Microsoft",
+        "GitHub Copilot",
+        "The Wall Street Journal"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2023-10",
+      "sourceUrl": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+    },
+    {
+      "id": "F2_BESSEMER_SAAS_MARGINS",
+      "claim": "Bessemer State of AI 2025 reports ~25% average gross margin for AI Supernovas and ~60% for Shooting Stars. The 80% traditional software margin and 50% AI margin in this act are illustrative comparisons.",
+      "entities": [
+        "Bessemer Venture Partners",
+        "SaaS gross margin",
+        "AI inference COGS"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "isClimax": true,
+      "asOfDate": "2025-08",
+      "sourceUrl": "https://www.bvp.com/atlas/the-state-of-ai-2025"
+    },
+    {
+      "id": "F3_H100_MEMORY_WALL",
+      "claim": "NVIDIA H100 SXM has 3.35 TB/s HBM3 bandwidth and 989 TFLOPS dense FP16 tensor compute. Low-batch decoding can be memory-bandwidth limited. The $30,000 Ferrari and 88% idle figure are an illustrative workload analogy.",
+      "entities": [
+        "NVIDIA H100",
+        "HBM3",
+        "memory wall"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2025-10",
+      "sourceUrl": "https://resources.nvidia.com/en-us-tensor-core/nvidia-tensor-core-gpu-datasheet"
+    },
+    {
+      "id": "F4_VLLM_PAGED_KV_WASTE",
+      "claim": "Kwon et al. (vLLM / SOSP 2023) found 60–80% of reserved KV cache memory was wasted in prior systems and PagedAttention reduced waste to near zero. 73% represents example waste within that range, and 75% margin is an illustrative business target.",
+      "entities": [
+        "vLLM",
+        "PagedAttention",
+        "KV-Cache"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2023-10",
+      "sourceUrl": "https://arxiv.org/abs/2309.06180"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "id": "B1_POWER_USER_MOCKERY",
+      "role": "ANOMALY",
+      "viewerQuestion": "Why can your most loyal customer lose you money?",
+      "newInformation": "Copilot charged $10/month, with reported average losses above $20 and heavy users costing up to $80.",
+      "humanAnchor": "Microsoft Copilot finance team & heavy coding subscribers",
+      "callbackObject": "ten_dollar_monthly_seat"
+    },
+    {
+      "id": "B2_REDACTED_COGS_TEASE",
+      "role": "QUESTION",
+      "viewerQuestion": "Where does the money go?",
+      "newInformation": "A simple $1 margin example introduces the cost of serving AI customers."
+    },
+    {
+      "id": "B3_ONE_CLICK_TWO_PHYSICS",
+      "role": "CONTEXT",
+      "viewerQuestion": "Why does each AI message cost more?",
+      "newInformation": "A photocopier reuses a flyer; a chef cooks a fresh meal for every order."
+    },
+    {
+      "id": "B4_QUADRATIC_CODE_TAX",
+      "role": "COMPLICATION",
+      "viewerQuestion": "Why does a ten-message chat cost so much?",
+      "newInformation": "Without cached work, rereading one through ten equal-length pages adds up to 55 pages."
+    },
+    {
+      "id": "B5_H100_SILICON_WALL",
+      "role": "DISCOVERY",
+      "viewerQuestion": "Why does an expensive AI chip spend time waiting?",
+      "newInformation": "A Ferrari in a narrow alley illustrates the H100 memory-bandwidth bottleneck."
+    },
+    {
+      "id": "B6_ELECTRIC_UTILITY_REVERSAL",
+      "role": "REVERSAL",
+      "viewerQuestion": "What happens to a hundred-million-dollar business?",
+      "newInformation": "At 50% serving cost, $50 million goes to running the service before paying other staff."
+    },
+    {
+      "id": "B7_KV_CACHE_CLIFFHANGER",
+      "role": "CLIFFHANGER",
+      "viewerQuestion": "Can the ten-dollar seat become profitable?",
+      "newInformation": "A bookmark illustrates cached work, and paged memory can reclaim waste; the 75% margin is a target for the next chapter.",
+      "callbackObject": "ten_dollar_monthly_seat"
+    }
+  ],
+  "mediaAssets": {},
+  "citations": [
+    {
+      "kind": "article",
+      "title": "WSJ (Oct 2023): GitHub Copilot subscription and reported losses",
+      "url": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+    },
+    {
+      "kind": "report",
+      "title": "Bessemer State of AI 2025: AI startup gross margin benchmarks",
+      "url": "https://www.bvp.com/atlas/the-state-of-ai-2025"
+    },
+    {
+      "kind": "datasheet",
+      "title": "NVIDIA H100 GPU datasheet",
+      "url": "https://resources.nvidia.com/en-us-tensor-core/nvidia-tensor-core-gpu-datasheet"
+    },
+    {
+      "kind": "paper",
+      "title": "Kwon et al. (SOSP 2023): Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "url": "https://arxiv.org/abs/2309.06180"
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "voiceId": "Puck",
+      "modelId": "gemini-2.5-flash-preview-tts"
+    },
+    "pronunciationMap": {
+      "H100": "H one hundred"
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "L01_HOOK_BANKRUPT",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Open with a sharp, amused smirk and electric YouTube documentary energy — teasing Silicon Valley startup founders like How Money Works meets Internet Historian.",
+        "text": "Congratulations — you built an AI product so good that your favorite customers are actively bankrupting you.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L02_COPILOT_JOKE",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Playful disbelief. Clearly separate the ten-dollar subscription, the average loss, and the expensive heavy user.",
+        "text": "In October twenty twenty-three, the Wall Street Journal reported that GitHub Copilot charged ten dollars a month. But Microsoft lost over twenty dollars per customer on average. A heavy user could cost eighty dollars a month.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L03_STAY_OUTSIDE_ROAST",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Amused disbelief with a dry chuckle — roasting the absurdity of paying customers to NOT use your product.",
+        "text": "At that point, Microsoft would have saved money by mailing every power user a twenty-dollar bill and politely begging them to go touch grass.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L04_REDACTED_MARGIN",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conspiratorial curiosity, then a clean pivot into the question.",
+        "text": "Old software could keep eighty cents of each dollar after serving customers. But some fast-growing AI businesses keep barely half that. So where does the money go?",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L05_CLASSIC_VS_AI_CLICK",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Friendly, dry comic timing. Let the familiar photocopier image settle.",
+        "text": "Think photocopier. Once you've made the flyer, handing someone another copy costs almost nothing. That's normal software.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L06_RENTING_POWER_PLANT",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Lightly amused, as if explaining a ridiculous restaurant bill. Punch every plate.",
+        "text": "AI is like hiring a chef. Every message is a fresh order, so the chef cooks a new meal from scratch. You pay for every plate.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L07_QUADRATIC_CODE_ROAST",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Playful goldfish joke, then increasing disbelief as the pages pile up.",
+        "text": "Now imagine AI has the memory of a goldfish. Without a cache, every message makes it read the whole chat again. By message ten, it reads ten pages. That's fifty-five pages read for a ten-page conversation.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L08_H100_SILICON_TAX",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Amused disbelief, then slow down for the absurd image of the Ferrari trapped in an alley.",
+        "text": "Picture a thirty-thousand-dollar Ferrari. That's the H100, a powerful AI chip. But it's stuck in a one-lane alley. Data trickles in. Imagine eighty-eight percent of that engine sitting idle, waiting for fuel.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L09_SUPERCOMPUTER_IDLE",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Short devastating deadpan. Leave a tiny pause between the two sentences.",
+        "text": "You paid Ferrari money for the privilege of sitting in traffic.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L10_HUNDRED_MILLION_BURN",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Financial thriller urgency, emphasize fifty million.",
+        "text": "Take a hundred-million-dollar AI business. If half goes to the bill for running AI, fifty million is gone before you pay the engineers.",
+        "pauseAfterSec": 0.78
+      },
+      {
+        "id": "L11_UTILITY_MIC_DROP",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Close, razor-sharp sarcastic whisper. Let the absurdity land.",
+        "text": "They sold investors a software business... and accidentally built an electric utility.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L12_KV_CLIFFHANGER",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Knowing playful cliffhanger. Slow slightly for the bookmark, build intrigue on seventy-five percent, cut on the tease.",
+        "text": "But what if AI could keep a bookmark and pick up where it left off? Researchers found old memory systems wasted sixty to eighty percent of the space. Imagine reclaiming seventy-three percent. Could that put our ten-dollar subscription back above seventy-five percent margin? That's the next trick.",
+        "pauseAfterSec": 0.2
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "dark-synth-pulse",
+        "mood": "high-voltage",
+        "start": 0.0,
+        "end": "line_start:L04_REDACTED_MARGIN",
+        "seekSec": 0.0,
+        "gainDb": -11.5,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.45
+      },
+      {
+        "slot": "tech-reformat",
+        "mood": "satire",
+        "start": "line_start:L04_REDACTED_MARGIN",
+        "end": "line_start:L08_H100_SILICON_TAX",
+        "seekSec": 0.0,
+        "gainDb": -12.0,
+        "jCutLeadSec": 0.4,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.45
+      },
+      {
+        "slot": "tech-live-beat",
+        "mood": "hardware",
+        "start": "line_start:L08_H100_SILICON_TAX",
+        "end": "line_start:L11_UTILITY_MIC_DROP",
+        "seekSec": 4.0,
+        "gainDb": -11.5,
+        "jCutLeadSec": 0.4,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.18
+      },
+      {
+        "slot": "epic-incredulity",
+        "mood": "cliffhanger",
+        "start": "line_start:L11_UTILITY_MIC_DROP",
+        "end": "end",
+        "seekSec": 18.0,
+        "gainDb": -11.0,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.6
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_start:L11_UTILITY_MIC_DROP",
+        "startOffsetSec": -0.72,
+        "end": "line_start:L11_UTILITY_MIC_DROP",
+        "endOffsetSec": -0.04
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "low-thump",
+        "at": "line_start:L01_HOOK_BANKRUPT",
+        "offsetSec": -0.04,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "ui-click",
+        "at": "line_start:L02_COPILOT_JOKE",
+        "offsetSec": 0.05,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:L03_STAY_OUTSIDE_ROAST",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "typewriter-key",
+        "at": "line_start:L04_REDACTED_MARGIN",
+        "offsetSec": 0.05,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L05_CLASSIC_VS_AI_CLICK",
+        "offsetSec": -0.08,
+        "gainDb": -14.5
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L06_RENTING_POWER_PLANT",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "keyboard-burst",
+        "at": "line_start:L07_QUADRATIC_CODE_ROAST",
+        "offsetSec": 0.1,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:L08_H100_SILICON_TAX",
+        "offsetSec": 0.0,
+        "gainDb": -11.5,
+        "climaxImpact": true
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L09_SUPERCOMPUTER_IDLE",
+        "offsetSec": -0.05,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L10_HUNDRED_MILLION_BURN",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:L11_UTILITY_MIC_DROP",
+        "offsetSec": 0.02,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L12_KV_CLIFFHANGER",
+        "offsetSec": 0.0,
+        "gainDb": -14.0
+      }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "S01_CUSTOMERS",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": 0,
+      "endAnchor": "line_word:L01_HOOK_BANKRUPT:good",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Your favorite customers",
+        "items": [
+          {
+            "svgKey": "user-round",
+            "label": "More users"
+          },
+          {
+            "svgKey": "wallet",
+            "label": "Less money",
+            "tone": "accent"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "favorite"
+        ]
+      }
+    },
+    {
+      "shotId": "S02_BANKRUPT",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L01_HOOK_BANKRUPT:good",
+      "endAnchor": "line_start:L02_COPILOT_JOKE",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Too popular?",
+        "items": [
+          {
+            "svgKey": "flame",
+            "label": "Cash burn",
+            "tone": "accent"
+          }
+        ],
+        "metric": "More users",
+        "stamp": "LOSING MONEY",
+        "stampAtAnchor": "line_word:L01_HOOK_BANKRUPT:actively"
+      }
+    },
+    {
+      "shotId": "S03_COPILOT",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L02_COPILOT_JOKE",
+      "endAnchor": "line_word:L02_COPILOT_JOKE:But",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "The subscription",
+        "items": [
+          {
+            "svgKey": "user-round",
+            "label": "Coder"
+          },
+          {
+            "svgKey": "banknote",
+            "label": "$10 / month"
+          }
+        ],
+        "operator": "→",
+        "sourceLabel": "WSJ · OCT 2023",
+        "sourceUrl": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+      }
+    },
+    {
+      "shotId": "S04_AVG_LOSS",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L02_COPILOT_JOKE:But",
+      "endAnchor": "line_word:L02_COPILOT_JOKE:heavy",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Average customer",
+        "items": [
+          {
+            "svgKey": "wallet",
+            "label": "Monthly loss",
+            "tone": "accent"
+          }
+        ],
+        "metric": "−$20+",
+        "stamp": "OUCH",
+        "stampAtSec": 0.7,
+        "sourceLabel": "WSJ · OCT 2023",
+        "sourceUrl": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+      }
+    },
+    {
+      "shotId": "S05_HEAVY_USER",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L02_COPILOT_JOKE:heavy",
+      "endAnchor": "line_start:L03_STAY_OUTSIDE_ROAST",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "multiply-compare",
+        "headline": "One heavy user",
+        "items": [
+          {
+            "svgKey": "banknote",
+            "label": "$10 paid",
+            "count": 1
+          },
+          {
+            "svgKey": "banknote",
+            "label": "$80 cost",
+            "count": 8,
+            "tone": "accent",
+            "overlaySvgKey": "flame"
+          }
+        ],
+        "sourceLabel": "WSJ · OCT 2023",
+        "sourceUrl": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+      }
+    },
+    {
+      "shotId": "S06_TOUCH_GRASS",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L03_STAY_OUTSIDE_ROAST",
+      "endAnchor": "line_word:L03_STAY_OUTSIDE_ROAST:politely",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "A cheaper plan?",
+        "items": [
+          {
+            "svgKey": "banknote",
+            "label": "$20 gift"
+          },
+          {
+            "svgKey": "tree-pine",
+            "label": "Touch grass"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "cheaper"
+        ]
+      },
+      "retentionBeat": "thesis-pivot"
+    },
+    {
+      "shotId": "S07_GO_OUTSIDE",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L03_STAY_OUTSIDE_ROAST:politely",
+      "endAnchor": "line_start:L04_REDACTED_MARGIN",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Please go outside",
+        "items": [
+          {
+            "svgKey": "tree-pine",
+            "label": "No AI bill"
+          }
+        ],
+        "metric": "$0",
+        "stamp": "PLEASE LOG OFF",
+        "stampAtSec": 0.7
+      }
+    },
+    {
+      "shotId": "S08_OLD_MARGIN",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L04_REDACTED_MARGIN",
+      "endAnchor": "line_word:L04_REDACTED_MARGIN:But",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Old software",
+        "items": [
+          {
+            "svgKey": "banknote",
+            "label": "$1 earned"
+          },
+          {
+            "svgKey": "wallet",
+            "label": "80¢ kept"
+          }
+        ],
+        "operator": "→",
+        "sourceLabel": "ILLUSTRATIVE MARGIN"
+      }
+    },
+    {
+      "shotId": "S09_AI_MARGIN",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L04_REDACTED_MARGIN:But",
+      "endAnchor": "line_word:L04_REDACTED_MARGIN:where",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "AI software",
+        "items": [
+          {
+            "svgKey": "banknote",
+            "label": "$1 earned"
+          },
+          {
+            "svgKey": "wallet",
+            "label": "40¢ kept",
+            "tone": "accent"
+          }
+        ],
+        "operator": "→",
+        "sourceLabel": "ILLUSTRATIVE MARGIN"
+      }
+    },
+    {
+      "shotId": "S10_WHERE_MONEY",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L04_REDACTED_MARGIN:where",
+      "endAnchor": "line_start:L05_CLASSIC_VS_AI_CLICK",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Where does it go?",
+        "items": [
+          {
+            "svgKey": "receipt",
+            "label": "Serving cost"
+          }
+        ],
+        "metric": "$",
+        "stamp": "CHECK THE BILL",
+        "stampAtSec": 0.7
+      }
+    },
+    {
+      "shotId": "S11_PHOTOCOPY",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L05_CLASSIC_VS_AI_CLICK",
+      "endAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:costs",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "metaphor-steps",
+        "headline": "Copy the flyer",
+        "items": [
+          {
+            "svgKey": "file-text",
+            "label": "Make once"
+          },
+          {
+            "svgKey": "printer",
+            "label": "Copy",
+            "revealAtAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:flyer"
+          },
+          {
+            "svgKey": "copy",
+            "label": "Repeat",
+            "revealAtAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:another"
+          }
+        ],
+        "accentWords": [
+          "Copy"
+        ]
+      }
+    },
+    {
+      "shotId": "S12_CHEAP_COPY",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:costs",
+      "endAnchor": "line_start:L06_RENTING_POWER_PLANT",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "multiply-compare",
+        "headline": "One design, many copies",
+        "items": [
+          {
+            "svgKey": "file-text",
+            "label": "Original",
+            "count": 1
+          },
+          {
+            "svgKey": "file-text",
+            "label": "More copies",
+            "count": 6
+          }
+        ],
+        "accentWords": [
+          "copies"
+        ]
+      }
+    },
+    {
+      "shotId": "S13_CHEF",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L06_RENTING_POWER_PLANT",
+      "endAnchor": "line_word:L06_RENTING_POWER_PLANT:fresh",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Hire a chef",
+        "items": [
+          {
+            "svgKey": "message-square",
+            "label": "One message"
+          },
+          {
+            "svgKey": "chef-hat",
+            "label": "One meal"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "chef"
+        ]
+      }
+    },
+    {
+      "shotId": "S14_NEW_MEAL",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L06_RENTING_POWER_PLANT:fresh",
+      "endAnchor": "line_start:L07_QUADRATIC_CODE_ROAST",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "metaphor-steps",
+        "headline": "Every new order",
+        "items": [
+          {
+            "svgKey": "message-square",
+            "label": "Order"
+          },
+          {
+            "svgKey": "cooking-pot",
+            "label": "Cook again",
+            "revealAtSec": 0.6
+          },
+          {
+            "svgKey": "receipt",
+            "label": "Pay again",
+            "revealAtSec": 1.4
+          }
+        ],
+        "accentWords": [
+          "Every"
+        ]
+      }
+    },
+    {
+      "shotId": "S15_GOLDFISH",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L07_QUADRATIC_CODE_ROAST",
+      "endAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:Without",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Goldfish memory",
+        "items": [
+          {
+            "svgKey": "fish",
+            "label": "Forget"
+          },
+          {
+            "svgKey": "book-open",
+            "label": "Start over",
+            "tone": "accent"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "Goldfish"
+        ]
+      }
+    },
+    {
+      "shotId": "S16_REREAD",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:Without",
+      "endAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:By",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "metaphor-steps",
+        "headline": "Read it all again",
+        "items": [
+          {
+            "svgKey": "message-square",
+            "label": "New message"
+          },
+          {
+            "svgKey": "book-open",
+            "label": "Old chat",
+            "revealAtSec": 0.5
+          },
+          {
+            "svgKey": "receipt",
+            "label": "Pay again",
+            "revealAtSec": 1.2
+          }
+        ],
+        "accentWords": [
+          "again"
+        ]
+      }
+    },
+    {
+      "shotId": "S17_TEN_PAGES",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:By",
+      "endAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:That",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "multiply-compare",
+        "headline": "Message one vs ten",
+        "items": [
+          {
+            "svgKey": "file-text",
+            "label": "1 page",
+            "count": 1
+          },
+          {
+            "svgKey": "file-text",
+            "label": "10 pages",
+            "count": 10,
+            "tone": "accent"
+          }
+        ],
+        "accentWords": [
+          "ten"
+        ]
+      }
+    },
+    {
+      "shotId": "S18_FIFTY_FIVE",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:That",
+      "endAnchor": "line_start:L08_H100_SILICON_TAX",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Ten-page conversation",
+        "items": [
+          {
+            "svgKey": "book-open",
+            "label": "Pages reread",
+            "tone": "accent"
+          }
+        ],
+        "metric": "55 pages",
+        "stamp": "EXTRA WORK",
+        "stampAtSec": 0.7,
+        "sourceLabel": "EQUAL-LENGTH PAGES · 1 + 2 + … + 10"
+      }
+    },
+    {
+      "shotId": "S19_FERRARI",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L08_H100_SILICON_TAX",
+      "endAnchor": "line_word:L08_H100_SILICON_TAX:But",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "A $30,000 Ferrari",
+        "items": [
+          {
+            "svgKey": "cpu",
+            "label": "H100 chip"
+          },
+          {
+            "svgKey": "car-front",
+            "label": "Sports car",
+            "tone": "accent"
+          }
+        ],
+        "operator": "=",
+        "sourceLabel": "NVIDIA H100 · MEMORY BANDWIDTH",
+        "sourceUrl": "https://resources.nvidia.com/en-us-tensor-core/nvidia-tensor-core-gpu-datasheet"
+      },
+      "retentionBeat": "re-hook"
+    },
+    {
+      "shotId": "S20_ALLEY",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L08_H100_SILICON_TAX:But",
+      "endAnchor": "line_word:L08_H100_SILICON_TAX:Imagine",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "metaphor-steps",
+        "headline": "Stuck in traffic",
+        "items": [
+          {
+            "svgKey": "database",
+            "label": "Data"
+          },
+          {
+            "svgKey": "route",
+            "label": "Narrow lane",
+            "tone": "accent",
+            "revealAtSec": 0.5
+          },
+          {
+            "svgKey": "car-front",
+            "label": "Waiting engine",
+            "revealAtSec": 1.0
+          }
+        ],
+        "accentWords": [
+          "traffic"
+        ]
+      }
+    },
+    {
+      "shotId": "S21_IDLE",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L08_H100_SILICON_TAX:Imagine",
+      "endAnchor": "line_start:L09_SUPERCOMPUTER_IDLE",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Engine waiting",
+        "items": [
+          {
+            "svgKey": "car-front",
+            "label": "Illustrative load"
+          }
+        ],
+        "metric": "88% idle",
+        "stamp": "MEMORY WALL",
+        "stampAtSec": 0.7,
+        "sourceLabel": "NVIDIA H100 · MEMORY BANDWIDTH",
+        "sourceUrl": "https://resources.nvidia.com/en-us-tensor-core/nvidia-tensor-core-gpu-datasheet"
+      }
+    },
+    {
+      "shotId": "S22_TRAFFIC",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L09_SUPERCOMPUTER_IDLE",
+      "endAnchor": "line_start:L10_HUNDRED_MILLION_BURN",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "You paid for speed",
+        "items": [
+          {
+            "svgKey": "car-front",
+            "label": "Ferrari"
+          }
+        ],
+        "metric": "1 lane",
+        "stamp": "TRAFFIC JAM",
+        "stampAtSec": 0.7
+      }
+    },
+    {
+      "shotId": "S23_HUNDRED_M",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L10_HUNDRED_MILLION_BURN",
+      "endAnchor": "line_word:L10_HUNDRED_MILLION_BURN:If",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "A $100M business",
+        "items": [
+          {
+            "svgKey": "wallet",
+            "label": "Revenue"
+          },
+          {
+            "svgKey": "banknote",
+            "label": "$100M"
+          }
+        ],
+        "operator": "=",
+        "sourceLabel": "ILLUSTRATIVE BUSINESS"
+      }
+    },
+    {
+      "shotId": "S24_HALF_GONE",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L10_HUNDRED_MILLION_BURN:If",
+      "endAnchor": "line_start:L11_UTILITY_MIC_DROP",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "multiply-compare",
+        "headline": "Half the money gone",
+        "items": [
+          {
+            "svgKey": "banknote",
+            "label": "$100M revenue",
+            "count": 2
+          },
+          {
+            "svgKey": "flame",
+            "label": "$50M running AI",
+            "count": 1,
+            "tone": "accent"
+          }
+        ],
+        "sourceLabel": "ILLUSTRATIVE BUSINESS"
+      }
+    },
+    {
+      "shotId": "S25_UTILITY",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L11_UTILITY_MIC_DROP",
+      "endAnchor": "line_start:L12_KV_CLIFFHANGER",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Software business?",
+        "items": [
+          {
+            "svgKey": "cpu",
+            "label": "Software"
+          },
+          {
+            "svgKey": "plug-zap",
+            "label": "Electric utility",
+            "tone": "accent"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "business?"
+        ]
+      }
+    },
+    {
+      "shotId": "S26_BOOKMARK",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L12_KV_CLIFFHANGER",
+      "endAnchor": "line_word:L12_KV_CLIFFHANGER:Researchers",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Keep a bookmark",
+        "items": [
+          {
+            "svgKey": "book-open",
+            "label": "Read once"
+          },
+          {
+            "svgKey": "bookmark",
+            "label": "Save place",
+            "tone": "accent"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "bookmark"
+        ]
+      }
+    },
+    {
+      "shotId": "S27_WASTED_SPACE",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L12_KV_CLIFFHANGER:Researchers",
+      "endAnchor": "line_word:L12_KV_CLIFFHANGER:Imagine",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Old memory systems",
+        "items": [
+          {
+            "svgKey": "database",
+            "label": "Reserved space"
+          }
+        ],
+        "metric": "60–80%",
+        "stamp": "WASTED SPACE",
+        "stampAtSec": 0.7,
+        "sourceLabel": "vLLM · SOSP 2023",
+        "sourceUrl": "https://arxiv.org/abs/2309.06180"
+      }
+    },
+    {
+      "shotId": "S28_RECLAIM",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L12_KV_CLIFFHANGER:Imagine",
+      "endAnchor": "line_word:L12_KV_CLIFFHANGER:put",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Reclaim wasted space",
+        "items": [
+          {
+            "svgKey": "library-big",
+            "label": "Crowded memory",
+            "tone": "accent"
+          },
+          {
+            "svgKey": "bookmark",
+            "label": "73% example"
+          }
+        ],
+        "operator": "→",
+        "sourceLabel": "vLLM · SOSP 2023",
+        "sourceUrl": "https://arxiv.org/abs/2309.06180"
+      }
+    },
+    {
+      "shotId": "S29_MARGIN_TARGET",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L12_KV_CLIFFHANGER:put",
+      "endAnchor": "line_word:L12_KV_CLIFFHANGER:next",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "The $10 comeback",
+        "items": [
+          {
+            "svgKey": "banknote",
+            "label": "Same price"
+          }
+        ],
+        "metric": "75%+",
+        "stamp": "THE TARGET",
+        "stampAtSec": 0.7,
+        "sourceLabel": "ILLUSTRATIVE MARGIN TARGET"
+      }
+    },
+    {
+      "shotId": "S30_NEXT",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L12_KV_CLIFFHANGER:next",
+      "endAnchor": "end",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "The next trick",
+        "items": [
+          {
+            "svgKey": "bookmark",
+            "label": "Saved memory"
+          },
+          {
+            "svgKey": "wallet",
+            "label": "More margin"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "trick"
+        ]
+      }
+    }
+  ],
+  "svgAutoHydrate": [
+    {
+      "svgKey": "banknote",
+      "iconId": "lucide:banknote",
+      "height": 128
+    },
+    {
+      "svgKey": "book-open",
+      "iconId": "lucide:book-open",
+      "height": 128
+    },
+    {
+      "svgKey": "bookmark",
+      "iconId": "lucide:bookmark",
+      "height": 128
+    },
+    {
+      "svgKey": "car-front",
+      "iconId": "lucide:car-front",
+      "height": 128
+    },
+    {
+      "svgKey": "chef-hat",
+      "iconId": "lucide:chef-hat",
+      "height": 128
+    },
+    {
+      "svgKey": "cooking-pot",
+      "iconId": "lucide:cooking-pot",
+      "height": 128
+    },
+    {
+      "svgKey": "copy",
+      "iconId": "lucide:copy",
+      "height": 128
+    },
+    {
+      "svgKey": "cpu",
+      "iconId": "lucide:cpu",
+      "height": 128
+    },
+    {
+      "svgKey": "database",
+      "iconId": "lucide:database",
+      "height": 128
+    },
+    {
+      "svgKey": "file-text",
+      "iconId": "lucide:file-text",
+      "height": 128
+    },
+    {
+      "svgKey": "fish",
+      "iconId": "lucide:fish",
+      "height": 128
+    },
+    {
+      "svgKey": "flame",
+      "iconId": "lucide:flame",
+      "height": 128
+    },
+    {
+      "svgKey": "library-big",
+      "iconId": "lucide:library-big",
+      "height": 128
+    },
+    {
+      "svgKey": "message-square",
+      "iconId": "lucide:message-square",
+      "height": 128
+    },
+    {
+      "svgKey": "plug-zap",
+      "iconId": "lucide:plug-zap",
+      "height": 128
+    },
+    {
+      "svgKey": "printer",
+      "iconId": "lucide:printer",
+      "height": 128
+    },
+    {
+      "svgKey": "receipt",
+      "iconId": "lucide:receipt",
+      "height": 128
+    },
+    {
+      "svgKey": "route",
+      "iconId": "lucide:route",
+      "height": 128
+    },
+    {
+      "svgKey": "tree-pine",
+      "iconId": "lucide:tree-pine",
+      "height": 128
+    },
+    {
+      "svgKey": "user-round",
+      "iconId": "lucide:user-round",
+      "height": 128
+    },
+    {
+      "svgKey": "wallet",
+      "iconId": "lucide:wallet",
+      "height": 128
+    }
+  ]
+}

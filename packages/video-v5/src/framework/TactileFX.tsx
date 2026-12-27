@@ -1,40 +1,47 @@
 /**
  * @file TactileFX.tsx
- * @description Framework v9.0 Anti-AI Tactile & Optical Finishing Primitives.
+ * @description Framework v10.0 Anti-AI Tactile & Optical Finishing Primitives (ZERO Runtime SVG Turbulence!).
  *
- * Directly ported from frame-by-frame study of Vox, Dodford, MagnatesMedia, Mustard & Flick Edit:
- *   1. `RoughenEdgesDefs`: SVG `<feTurbulence>` + `<feDisplacementMap>` filters that destroy
- *      sterile digital CSS rectangles on paper cutouts and yellow felt-tip highlighters.
- *   2. `DualFpsCrumpleOverlay`: Stepped **12fps** (`Math.floor(frame/2)*2`) animated paper crumple
- *      & subtle film dust floating over smooth 24/30fps camera motion (dual-framerate handmade feel!).
- *   3. `useImpactMicroShake`: Damped camera kick (`amplitude: 9–12px`, `decay: 220ms`) triggered
- *      EXCLUSIVELY on impact frames (`impactAtSec[]`) — strictly 0px outside impact windows!
- *   4. `FilmGateFrame`: Rounded 16mm archival film-gate mask with subtle warm edge halation (Mustard).
+ * Phase 0 Performance Rule:
+ *   Runtime `<feTurbulence>` / `<feDisplacementMap>` SVG filters are PERMANENTLY BANNED because
+ *   Chromium software-rasterizes them every frame (5x-10x slowdown on 8GB machines).
+ *   Instead we use:
+ *     1. Pre-baked seamless 512x512 PNG grain/crumple tiles (`public/textures/`) stepped at 12fps via CSS.
+ *     2. Deterministic CSS `clip-path: polygon(...)` torn-paper & marker-stroke masks (GPU instant).
+ *     3. `useImpactMicroShake`: damped camera kick exclusively inside 220ms impact windows.
+ *     4. `FilmGateFrame`: rounded 16mm archival film-gate mask.
  */
 
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 
-export const RoughenEdgesDefs: React.FC = () => (
-  <svg width={0} height={0} style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden>
-    <defs>
-      {/* Matches Premiere Pro `Roughen Edges (Border=38)` for hand-drawn marker highlights */}
-      <filter id="roughenMarker" x="-8%" y="-25%" width="116%" height="150%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.045 0.14" numOctaves="3" seed="7" result="noise" />
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
+const FILM_GRAIN_TILES = [
+  staticFile('textures/film_grain_0.png'),
+  staticFile('textures/film_grain_1.png'),
+  staticFile('textures/film_grain_2.png'),
+  staticFile('textures/film_grain_3.png'),
+];
 
-      {/* Jagged organic torn-paper border for physical editorial clippings */}
-      <filter id="roughenPaper" x="-4%" y="-4%" width="108%" height="108%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="4" seed="19" result="pnoise" />
-        <feDisplacementMap in="SourceGraphic" in2="pnoise" scale="11" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-  </svg>
-);
+const PAPER_CRUMPLE_TILES = [
+  staticFile('textures/paper_crumple_0.png'),
+  staticFile('textures/paper_crumple_1.png'),
+  staticFile('textures/paper_crumple_2.png'),
+  staticFile('textures/paper_crumple_3.png'),
+];
+
+/** Organic hand-drawn felt-tip marker polygon (instant CSS clip-path, zero feDisplacementMap). */
+export const MARKER_CLIP_PATH =
+  'polygon(0.6% 8%, 14% 2%, 31% 6%, 52% 1%, 74% 5%, 91% 2%, 99.4% 9%, 98.8% 92%, 84% 98%, 63% 93%, 41% 99%, 19% 94%, 1.2% 96%)';
+
+/** Organic torn-paper cutout border polygon (instant CSS clip-path, zero feDisplacementMap). */
+export const TORN_PAPER_CLIP_PATH =
+  'polygon(0.3% 0.8%, 8% 0.2%, 17% 0.9%, 28% 0.3%, 39% 0.8%, 51% 0.2%, 63% 0.9%, 75% 0.3%, 87% 0.8%, 96% 0.2%, 99.7% 0.9%, 99.4% 14%, 99.8% 29%, 99.3% 46%, 99.8% 63%, 99.4% 81%, 99.7% 99.1%, 91% 99.7%, 79% 99.1%, 67% 99.8%, 54% 99.2%, 41% 99.7%, 27% 99.1%, 14% 99.8%, 3% 99.2%, 0.3% 99.4%, 0.6% 82%, 0.2% 64%, 0.7% 45%, 0.2% 27%, 0.6% 12%)';
+
+/** No-op legacy mount kept for backwards-compatible imports (runtime SVG filters removed). */
+export const RoughenEdgesDefs: React.FC = () => null;
 
 interface DualFpsCrumpleOverlayProps {
-  /** 'paper' for light Vox surfaces (multiply blend), 'film' for dark cinema/footage (screen blend) */
+  /** 'paper' for light editorial surfaces (multiply blend), 'film' for dark cinema/footage (screen blend) */
   mode?: 'paper' | 'film';
   opacity?: number;
   stepFps?: number;
@@ -50,73 +57,44 @@ export const DualFpsCrumpleOverlay: React.FC<DualFpsCrumpleOverlayProps> = ({
   const step = Math.max(1, Math.round(fps / stepFps));
   const steppedTick = Math.floor(frame / step);
 
-  // Subtle discrete 12fps texture jump (organic stop-motion paper/film life, NEVER smooth digital drift!)
-  const seed = (steppedTick % 8) + 1;
-  const shiftX = ((steppedTick * 37) % 18) - 9;
-  const shiftY = ((steppedTick * 53) % 18) - 9;
+  const tileIdx = steppedTick % 4;
+  const posX = (steppedTick * 97) % 512;
+  const posY = (steppedTick * 131) % 512;
 
   if (mode === 'film') {
     return (
-      <AbsoluteFill style={{ pointerEvents: 'none', overflow: 'hidden' }}>
-        <svg
-          width="104%"
-          height="104%"
-          style={{
-            position: 'absolute',
-            left: '-2%',
-            top: '-2%',
-            transform: `translate3d(${shiftX}px, ${shiftY}px, 0)`,
-            opacity,
-            mixBlendMode: 'screen',
-          }}
-        >
-          <filter id={`filmGrain12_${seed}`}>
-            <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" seed={seed} />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter={`url(#filmGrain12_${seed})`} />
-          {/* Occasional subtle analog dust specks on 12fps clock */}
-          {Array.from({ length: 14 }).map((_, i) => {
-            const cx = ((steppedTick * 193 + i * 277) % 1880) + 20;
-            const cy = ((steppedTick * 131 + i * 199) % 1040) + 20;
-            const r = (i % 3) * 0.7 + 0.8;
-            return <circle key={i} cx={cx} cy={cy} r={r} fill="rgba(255,248,235,0.45)" />;
-          })}
-        </svg>
-      </AbsoluteFill>
+      <AbsoluteFill
+        style={{
+          pointerEvents: 'none',
+          backgroundImage: `url(${FILM_GRAIN_TILES[tileIdx]})`,
+          backgroundRepeat: 'repeat',
+          backgroundSize: '512px 512px',
+          backgroundPosition: `${posX}px ${posY}px`,
+          opacity,
+          mixBlendMode: 'screen',
+        }}
+      />
     );
   }
 
   return (
-    <AbsoluteFill style={{ pointerEvents: 'none', overflow: 'hidden' }}>
-      <svg
-        width="104%"
-        height="104%"
-        style={{
-          position: 'absolute',
-          left: '-2%',
-          top: '-2%',
-          transform: `translate3d(${shiftX}px, ${shiftY}px, 0)`,
-          opacity,
-          mixBlendMode: 'multiply',
-        }}
-      >
-        <filter id={`paperCrumple12_${seed}`}>
-          <feTurbulence type="fractalNoise" baseFrequency="0.018 0.022" numOctaves="4" seed={seed} result="crumple" />
-          <feColorMatrix
-            type="matrix"
-            values="0.35 0 0 0 0.62  0 0.34 0 0 0.60  0 0 0.32 0 0.56  0 0 0 1 0"
-          />
-        </filter>
-        <rect width="100%" height="100%" filter={`url(#paperCrumple12_${seed})`} />
-      </svg>
-    </AbsoluteFill>
+    <AbsoluteFill
+      style={{
+        pointerEvents: 'none',
+        backgroundImage: `url(${PAPER_CRUMPLE_TILES[tileIdx]})`,
+        backgroundRepeat: 'repeat',
+        backgroundSize: '512px 512px',
+        backgroundPosition: `${posX}px ${posY}px`,
+        opacity,
+        mixBlendMode: 'multiply',
+      }}
+    />
   );
 };
 
 /**
  * Compute damped impact-only camera micro-shake (ZERO shake outside 220ms impact window!).
- * Always pair with 101–102% overscan on the outer wrapper so edges never show black gaps.
+ * Always pair with 101-102% overscan on the outer wrapper so edges never show black gaps.
  */
 export function useImpactMicroShake(impactAtSec: number[] = [], amplitudePx = 10): { x: number; y: number; rot: number } {
   const frame = useCurrentFrame();

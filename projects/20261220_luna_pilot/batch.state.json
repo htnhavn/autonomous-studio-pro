@@ -1,0 +1,114 @@
+{
+  "contractSha256": "65cddb59633cc775890dba3dfe8e7b623db856ffd131c11628c7de00add76143",
+  "scriptHashes": {
+    "projects/20261220_luna_pilot/en_airplane_windows": "9e1876e2b305e502dadecc8dea16e3e9f00aecaad44cf1f95e7db2ebaf77f230",
+    "projects/20261220_luna_pilot/en_gps_clocks": "5a7a631f89c0ce0cddf8659087eb3e9ffde2b729d50e27fe336820241f6052ac",
+    "projects/20261220_luna_pilot/en_penny": "f99b45af2924be84676f7b7491e747be864b1f3495a29b43c1cdf99ed38aac6f",
+    "projects/20261220_luna_pilot/vn_qr": "8b6bb01c85cdb018fc3297fa366d80e13f339ef4093e3f71afb2ee944ca36d7a",
+    "projects/20261220_luna_pilot/vn_heatpump": "29509f9bceb87a435ad6320704495f72c4ad2a387968bb17a03dafa7a0f163e3",
+    "projects/20261220_luna_pilot/vn_regen": "063569db0626ce0462326bc6da6d67a23b6d57ce08cd4367c6131b202934c00d",
+    "projects/20261220_luna_pilot/vn_gb_gib": "6f877edaff944405de14e974a72ad12b12110dcd9b2ff960bbf562d94b6bbcb3"
+  },
+  "ttsRequests": 7,
+  "renderAttempts": 0,
+  "audio": {
+    "projects/20261220_luna_pilot/en_airplane_windows": {
+      "durationSec": 176.995,
+      "ttsProvidersUsed": [
+        "gemini-tts"
+      ],
+      "wordTimingSource": "estimated-gemini-audio",
+      "radioSha256": "4e2708ac42d8db652066ee2d5a5460931626f97e3ba467385e52c5c620fb261f",
+      "voiceWavPath": {
+        "path": "projects/20261220_luna_pilot/en_airplane_windows/audio/voice_en.wav",
+        "sha256": "bf53bf1ecaebe891d4415d38b6d74e0c0711c5dea41c1880cd243f34d5ccb6d0"
+      },
+      "masterWavPath": {
+        "path": "projects/20261220_luna_pilot/en_airplane_windows/audio/master_en.wav",
+        "sha256": "47fc16a47891167a673ecc115efeb47b9867cd2ecbed685c3602e63619494adb"
+      }
+    },
+    "projects/20261220_luna_pilot/en_gps_clocks": {
+      "durationSec": 113.935,
+      "ttsProvidersUsed": [
+        "gemini-tts"
+      ],
+      "wordTimingSource": "estimated-gemini-audio",
+      "radioSha256": "284b09ccaedcbac8263c5fd320de39061364b3472ce457d8ab3399834d5ff406",
+      "voiceWavPath": {
+        "path": "projects/20261220_luna_pilot/en_gps_clocks/audio/voice_en.wav",
+        "sha256": "da68f0603ff37d2d4bbaaf90ff52806252ee1fdd38c835d233dc0844ce6200c1"
+      },
+      "masterWavPath": {
+        "path": "projects/20261220_luna_pilot/en_gps_clocks/audio/master_en.wav",
+        "sha256": "1e47fa22682b967f1239402f1c8999908214470e314d0fb3564bc485a74a6521"
+      }
+    },
+    "projects/20261220_luna_pilot/en_penny": {
+      "durationSec": 110.685,
+      "ttsProvidersUsed": [
+        "gemini-tts"
+      ],
+      "wordTimingSource": "estimated-gemini-audio",
+      "radioSha256": "949aea341969a2b39259f01fd6dbb3b691691fbb9e94c51903deaa7ba1275a56",
+      "voiceWavPath": {
+        "path": "projects/20261220_luna_pilot/en_penny/audio/voice_en.wav",
+        "sha256": "a0feac9da0013a23d68709662a43335c43a67f80f071b94cd59758ae9a74b3bf"
+      },
+      "masterWavPath": {
+        "path": "projects/20261220_luna_pilot/en_penny/audio/master_en.wav",
+        "sha256": "dde7cc9a04e94120fcf513f47cf8c478a875cbf5f7d07b3b16ff2d1729705e58"
+      }
+    },
+    "projects/20261220_luna_pilot/vn_qr": {
+      "durationSec": 99.415,
+      "ttsProvidersUsed": [
+        "gemini-tts"
+      ],
+      "wordTimingSource": "estimated-gemini-audio",
+      "radioSha256": "d928269c11ed16b56cf8f935c657918cbfde59350dfe86224212bd98608caa55",
+      "voiceWavPath": {
+        "path": "projects/20261220_luna_pilot/vn_qr/audio/voice_en.wav",
+        "sha256": "99b33cf5092daee05358f46469035835466b0400d2290e0125eac3d75eb315df"
+      },
+      "masterWavPath": {
+        "path": "projects/20261220_luna_pilot/vn_qr/audio/master_en.wav",
+        "sha256": "97381c0a006c4609edae02a849af78b5e97483652c67cc9529aadd86ff8f65df"
+      }
+    },
+    "projects/20261220_luna_pilot/vn_heatpump": {
+      "durationSec": 108.985,
+      "ttsProvidersUsed": [
+        "gemini-tts"
+      ],
+      "wordTimingSource": "estimated-gemini-audio",
+      "radioSha256": "b03926bbed150efc7918079362ea452587ebc56db988083aec8ac0adb47d1481",
+      "voiceWavPath": {
+        "path": "projects/20261220_luna_pilot/vn_heatpump/audio/voice_en.wav",
+        "sha256": "2565dbed3ab48a2e84510e24fbe22042ca13c40f5a8f36c66de7d7dd8a1e6f8a"
+      },
+      "masterWavPath": {
+        "path": "projects/20261220_luna_pilot/vn_heatpump/audio/master_en.wav",
+        "sha256": "b02960b976a5d3ac57adad437818e4b16cde519b4602492012e875d348fc90a3"
+      }
+    },
+    "projects/20261220_luna_pilot/vn_regen": {
+      "durationSec": 98.185,
+      "ttsProvidersUsed": [
+        "gemini-tts"
+      ],
+      "wordTimingSource": "estimated-gemini-audio",
+      "radioSha256": "73f8055564fcf6142f7fbb261c8daa19f25314cb8c99fdd93715a7b960c2dcea",
+      "voiceWavPath": {
+        "path": "projects/20261220_luna_pilot/vn_regen/audio/voice_en.wav",
+        "sha256": "6fa197e48aaec0ee9c6722b767f6416c2ac91299b9240585ff1539ffdedaab6c"
+      },
+      "masterWavPath": {
+        "path": "projects/20261220_luna_pilot/vn_regen/audio/master_en.wav",
+        "sha256": "d4d675fd7bf7e6d963184a0f919ae4e47dfe3c9f3f6565d590a307f586c160bb"
+      }
+    }
+  },
+  "render": null,
+  "lastError": "Gemini TTS synthesis failed (Gemini TTS incomplete response (OTHER)) — refusing silent fallback to banned `edge-tts`."
+}

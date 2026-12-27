@@ -47,21 +47,28 @@ export interface DirectorBriefMeta {
   readonly targetDurationSec: number;
 }
 
-export interface ElevenLabsVoicePlan {
-  readonly provider: 'elevenlabs';
+export interface DirectorVoicePlan {
+  readonly provider: 'elevenlabs' | 'edge-tts' | 'gtts' | 'auto';
   /** Environment variable that holds the key. Never inline a real key. */
-  readonly apiKeyEnvVar: string;
-  readonly voiceId: string;
-  readonly modelId: string;
-  readonly stability: number;
-  readonly similarityBoost: number;
-  readonly style: number;
-  readonly speed: number;
-  readonly outputFormat: string;
+  readonly apiKeyEnvVar?: string;
+  readonly voiceId?: string;
+  readonly edgeVoice?: string;
+  readonly fallbackVoiceId?: string;
+  readonly allowEnglishFallbackOn402?: boolean;
+  readonly modelId?: string;
+  readonly language?: string;
+  readonly stability?: number;
+  readonly similarityBoost?: number;
+  readonly style?: number;
+  readonly speed?: number;
+  readonly rate?: string;
+  readonly outputFormat?: string;
 }
 
+export type ElevenLabsVoicePlan = DirectorVoicePlan;
+
 export interface DirectorAudioPlan {
-  readonly voice: ElevenLabsVoicePlan | null;
+  readonly voice: DirectorVoicePlan | null;
   readonly music: {
     readonly sourcePath?: string;
     readonly searchQuery?: string;
@@ -70,6 +77,9 @@ export interface DirectorAudioPlan {
     /** Negative dB applied to music while the voice is speaking. */
     readonly duckAmountDb: number;
   } | null;
+  readonly syncDurationToVoice?: boolean;
+  readonly scenePauseSec?: number;
+  readonly autoSfx?: 'restrained' | 'full' | 'none';
   readonly loudnessTargetLufs: number;
   readonly truePeakDb: number;
 }
@@ -139,28 +149,161 @@ export interface DirectorSceneWidget {
   readonly accentColorHex: string;
 }
 
+export type DirectorTransitionType =
+  | 'cut'
+  | 'crossfade'
+  | 'dip-to-black'
+  | 'slide-left'
+  | 'slide-up'
+  | 'wipe-left'
+  | 'whip'
+  | 'whip-pan-left'
+  | 'whip-pan-right'
+  | 'whip-pan-up'
+  | 'iris-circle'
+  | 'split-shutter'
+  | 'zoom'
+  | 'zoom-through'
+  | 'zoom-punch-cut'
+  | 'flash'
+  | 'glitch-flash';
+
+export interface NarratorPoseBeat {
+  readonly atProgress?: number;
+  readonly atSec?: number;
+  readonly pose?: string;
+  readonly moveSet?: MoveSetId | string;
+  readonly emote?: string;
+}
+
+export interface NarratorPoseGrid {
+  readonly path: string;
+  readonly cols: number;
+  readonly rows: number;
+  readonly names?: readonly string[];
+}
+
+export interface DirectorNarratorConfig {
+  readonly show?: boolean;
+  readonly imagePath?: string;
+  readonly rigPath?: string;
+  readonly prompt?: string;
+  readonly poses?: Readonly<Record<string, string | { readonly path?: string; readonly imagePath?: string }>>;
+  readonly poseDir?: string;
+  readonly poseGrid?: NarratorPoseGrid;
+  readonly poseBeats?: readonly NarratorPoseBeat[];
+  readonly defaultPose?: string;
+  readonly moveSet?: MoveSetId | string;
+  readonly side?: 'left' | 'right' | 'bottom-left' | 'bottom-right';
+  readonly scale?: number;
+  readonly flip?: boolean;
+  readonly emote?: string;
+  readonly cartoonFps?: number;
+}
+
+export type EditorialAnnotation =
+  | {
+      readonly type: 'circle';
+      readonly x: number;
+      readonly y: number;
+      readonly rx: number;
+      readonly ry?: number;
+      readonly label?: string;
+      readonly color?: string;
+      readonly atProgress?: number;
+      readonly duration?: number;
+    }
+  | {
+      readonly type: 'arrow';
+      readonly from: readonly [number, number];
+      readonly to: readonly [number, number];
+      readonly curve?: number;
+      readonly label?: string;
+      readonly color?: string;
+      readonly atProgress?: number;
+      readonly duration?: number;
+    }
+  | {
+      readonly type: 'callout';
+      readonly x: number;
+      readonly y: number;
+      readonly text: string;
+      readonly dx?: number;
+      readonly dy?: number;
+      readonly color?: string;
+      readonly atProgress?: number;
+      readonly duration?: number;
+    }
+  | {
+      readonly type: 'crossout';
+      readonly x: number;
+      readonly y: number;
+      readonly w: number;
+      readonly h?: number;
+      readonly label?: string;
+      readonly color?: string;
+      readonly atProgress?: number;
+      readonly duration?: number;
+    }
+  | {
+      readonly type: 'highlight';
+      readonly x: number;
+      readonly y: number;
+      readonly w: number;
+      readonly h?: number;
+      readonly color?: string;
+      readonly atProgress?: number;
+      readonly duration?: number;
+    };
+
+export type EditorialDocLayoutId =
+  | 'hook-montage'
+  | 'hero-hook'
+  | 'chapter-rehook'
+  | 'narrator-stage'
+  | 'photo-cutin'
+  | 'split-evidence'
+  | 'model3d-showcase'
+  | 'data-chart'
+  | 'story-flow'
+  | 'quote-thesis'
+  | 'full-broll-overlay';
+
 export interface DirectorScene {
   readonly id: string;
   readonly narration: string;
+  /** Group consecutive scenes into one fluent TTS utterance split cleanly across visual cuts. */
+  readonly audioGroup?: string;
+  /** Override trailing breath pause (sec) after this scene or audioGroup. */
+  readonly pauseAfterSec?: number;
+  readonly pacingMode?: 'hook-punch' | 'fast-escalate' | 'deep-explain' | 'twist-drop';
+  readonly openLoop?: string;
+  readonly musicDrop?: boolean;
+  readonly patternInterrupt?: string;
+  readonly narrator?: boolean | DirectorNarratorConfig;
+  readonly annotations?: readonly EditorialAnnotation[];
   readonly onScreenText?: string;
   /** Optional explicit duration. If omitted, derived from narration length. */
   readonly durationSec?: number;
-  readonly asset: DirectorSceneAsset;
-  readonly backdrop: string;
-  readonly atmosphere: string;
-  readonly cameraRig: CameraRigPresetId;
-  readonly actors: readonly DirectorSceneActor[];
-  readonly widgets: readonly DirectorSceneWidget[];
-  readonly effects: readonly DirectorSceneEffectCue[];
-  readonly transitionIn: {
-    readonly type: 'cut' | 'crossfade' | 'whip' | 'zoom' | 'flash';
+  readonly asset?: DirectorSceneAsset | Readonly<Record<string, unknown>>;
+  readonly montageAssets?: readonly Readonly<Record<string, unknown>>[];
+  readonly docScene?: Readonly<Record<string, unknown>>;
+  readonly sketchScene?: Readonly<Record<string, unknown>>;
+  readonly backdrop?: string;
+  readonly atmosphere?: string;
+  readonly cameraRig?: CameraRigPresetId;
+  readonly actors?: readonly DirectorSceneActor[];
+  readonly widgets?: readonly DirectorSceneWidget[];
+  readonly effects?: readonly DirectorSceneEffectCue[];
+  readonly transitionIn?: {
+    readonly type: DirectorTransitionType;
     readonly durationSec: number;
   };
-  readonly transitionOut: {
-    readonly type: 'cut' | 'crossfade' | 'whip' | 'zoom' | 'flash';
+  readonly transitionOut?: {
+    readonly type: DirectorTransitionType;
     readonly durationSec: number;
   };
-  readonly captionStyleId: CaptionStylePresetId;
+  readonly captionStyleId?: CaptionStylePresetId;
 }
 
 export interface DirectorQaPlan {
@@ -217,6 +360,8 @@ const DEFAULT_WORDS_PER_SECOND: Readonly<Record<string, number>> = {
   'lore-chronicle': 2.8,
   'vox-documentary': 3.3,
   'pixel-retro-arcade': 3.4,
+  'sketch-economics-essay': 2.9,
+  'editorial-documentary': 3.0,
 };
 
 const EMPHASIS_HINTS = [

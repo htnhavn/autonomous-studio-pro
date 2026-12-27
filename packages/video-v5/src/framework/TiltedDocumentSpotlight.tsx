@@ -15,7 +15,7 @@ import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
-import { DualFpsCrumpleOverlay, RoughenEdgesDefs } from './TactileFX';
+import { DualFpsCrumpleOverlay, MARKER_CLIP_PATH } from './TactileFX';
 import type { ArtDirectionTokens, DocumentFocusTarget, StampOverlaySpec } from './types';
 
 interface TiltedDocumentSpotlightProps {
@@ -172,7 +172,7 @@ export const TiltedDocumentSpotlight: React.FC<TiltedDocumentSpotlightProps> = (
                 height: `${b.h * 100 + 0.7}%`,
                 backgroundColor: 'rgba(255, 212, 42, 0.78)',
                 mixBlendMode: 'darken',
-                filter: 'url(#roughenMarker)',
+                clipPath: MARKER_CLIP_PATH,
                 transform: 'rotate(-0.4deg)',
                 borderBottom: '2px solid rgba(217, 119, 6, 0.85)',
               }}
@@ -189,7 +189,6 @@ export const TiltedDocumentSpotlight: React.FC<TiltedDocumentSpotlightProps> = (
         overflow: 'hidden',
       }}
     >
-      <RoughenEdgesDefs />
       <CinemaSurfaceBackdrop variant="paper-grain" baseColor={art.paperSurface} />
       {/* 3D Tilted Camera Stage */}
       <AbsoluteFill

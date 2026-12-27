@@ -1,0 +1,157 @@
+{
+  "episodeId": "ep01_2036_no_work",
+  "title": "Wake Up. It's 2036 \u2014 Nobody Is Hiring.",
+  "leadInSec": 0.22,
+  "tailSec": 0.85,
+  "musicDuckDb": -12.0,
+  "voice": {
+    "provider": "elevenlabs",
+    "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+    "modelId": "eleven_multilingual_v2",
+    "edgeVoice": "en-US-AndrewMultilingualNeural"
+  },
+  "lines": [
+    {
+      "id": "L01",
+      "text": "Imagine tomorrow you wake up in 2036.",
+      "pauseAfterSec": 0.22
+    },
+    {
+      "id": "L02",
+      "text": "Sunlight hits your blinds, your phone chimes\u2014and you reach out to check the morning.",
+      "pauseAfterSec": 0.2
+    },
+    {
+      "id": "L03",
+      "text": "Your inbox is empty. Every Slack channel is dead silent. Every hiring board across the country is completely frozen.",
+      "pauseAfterSec": 0.24
+    },
+    {
+      "id": "L04",
+      "text": "Nobody is hiring.",
+      "pauseAfterSec": 0.55
+    },
+    {
+      "id": "L05",
+      "text": "Because overnight, software stopped assisting workers\u2014and quietly replaced entire departments.",
+      "pauseAfterSec": 0.22
+    },
+    {
+      "id": "L06",
+      "text": "Yet this isn't sci-fi: OpenAI's own researchers already proved that eighty percent of the U.S. workforce has tasks exposed to large language models, while nineteen percent of workers could see half of their paid job automated.",
+      "pauseAfterSec": 0.25
+    },
+    {
+      "id": "L07",
+      "text": "Fast-forward ten years. Glass towers sit spotless with zero human chairs.",
+      "pauseAfterSec": 0.22
+    },
+    {
+      "id": "L08",
+      "text": "Beneath the city, trillion-dollar AI cathedrals pump out more value than any empire in history\u2014but nobody needs your paycheck to keep the machine running.",
+      "pauseAfterSec": 0.25
+    },
+    {
+      "id": "L09",
+      "text": "So when human labor hits zero... who buys anything? That is the 2036 paradox.",
+      "pauseAfterSec": 0.35
+    }
+  ],
+  "musicCues": [
+    {
+      "slot": "piano-intimate",
+      "start": 0.0,
+      "end": "line_start:L04",
+      "endOffsetSec": -0.05,
+      "trackSeekSec": 14.0,
+      "gainDb": -14.0,
+      "fadeInSec": 0.35,
+      "fadeOutSec": 0.14
+    },
+    {
+      "slot": "dark-synth-pulse",
+      "start": "line_start:L05",
+      "startOffsetSec": -0.08,
+      "end": "end",
+      "trackSeekSec": 14.2,
+      "gainDb": -13.0,
+      "fadeInSec": 0.16,
+      "fadeOutSec": 0.8
+    }
+  ],
+  "hardSilenceDrops": [
+    {
+      "start": "line_start:L04",
+      "startOffsetSec": -0.06,
+      "durationSec": 1.55
+    }
+  ],
+  "sfxCues": [
+    {
+      "slot": "soft-chime",
+      "at": "word:chimes",
+      "offsetSec": -0.1,
+      "gainDb": -9.5
+    },
+    {
+      "slot": "ui-click",
+      "at": "line_start:L03",
+      "offsetSec": 0.05,
+      "gainDb": -9.0
+    },
+    {
+      "slot": "ui-click",
+      "at": "word:slack",
+      "offsetSec": -0.05,
+      "gainDb": -9.0
+    },
+    {
+      "slot": "ui-click",
+      "at": "word:hiring",
+      "offsetSec": -0.05,
+      "gainDb": -8.5
+    },
+    {
+      "slot": "sub-punch",
+      "at": "line_start:L05",
+      "offsetSec": -0.08,
+      "gainDb": -6.0
+    },
+    {
+      "slot": "page-turn",
+      "at": "line_start:L06",
+      "offsetSec": 0.05,
+      "gainDb": -9.0
+    },
+    {
+      "slot": "clean-whoosh",
+      "at": "word:eighty",
+      "offsetSec": -0.12,
+      "gainDb": -8.5
+    },
+    {
+      "slot": "camera-shutter",
+      "at": "word:nineteen",
+      "offsetSec": -0.08,
+      "gainDb": -9.5
+    },
+    {
+      "slot": "clean-whoosh",
+      "at": "line_start:L07",
+      "offsetSec": -0.08,
+      "gainDb": -9.0
+    },
+    {
+      "slot": "sub-punch",
+      "at": "word:cathedrals",
+      "offsetSec": -0.1,
+      "gainDb": -7.0
+    },
+    {
+      "slot": "sub-punch",
+      "at": "word:paradox",
+      "offsetSec": -0.08,
+      "gainDb": -6.5
+    }
+  ]
+}

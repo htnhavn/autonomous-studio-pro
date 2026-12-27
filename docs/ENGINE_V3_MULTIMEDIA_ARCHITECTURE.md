@@ -1,74 +1,45 @@
-# Autonomous Studio Pro — Engine v3 Multimedia Documentary Architecture
+# Autonomous Studio Pro — Engine v3.5 Multimedia Documentary Architecture
 
-Tài liệu kỹ thuật tổng hợp quá trình giải mã kỹ thuật kể chuyện, nâng cấp năng lực cốt lõi của **Autonomous Studio Pro Engine v3**, và mô thức inject AI chi phí thấp (**Hydrogen / `flash_lite`**) chạy tự động từ đầu đến cuối trong engine.
+Tài liệu kỹ thuật tổng hợp kiến trúc **Autonomous Studio Pro Engine v3.5** — động cơ dựng phim tài liệu & tiểu luận thị giác tự hành đa nền tảng (macOS / Windows / Linux), 0% hardcode chủ đề, tối ưu cho cả AI Director chi phí thấp (**Hydrogen**) lẫn biên tập viên chuyên sâu.
 
 ---
 
 ## 1. Kiến trúc tổng thể (Zero-Token Deterministic Engine + Low-Cost AI Director)
 
-Nguyên tắc thiết kế: **AI giá rẻ chỉ xuất JSON khai báo (`DirectorBrief`) và duyệt 1 ảnh Contact Sheet; toàn bộ phần nặng chạy xác định trong Studio Engine.**
+Nguyên tắc thiết kế: **AI chỉ viết JSON khai báo (`DirectorBrief`), kiểm tra báo cáo cấu trúc (`validate-brief`) và duyệt 1 ảnh Contact Sheet; toàn bộ phần nặng (săn media, 3D SSAA, subpixel Ken Burns, chuyển cảnh, đồng bộ giọng đọc & phụ đề) chạy xác định trong Studio Engine.**
 
 ```
-[Hydrogen / Low-Cost AI Director]
+[AI Director (Hydrogen / Neon / Claude)]
        │
        ├── 1. Viết DirectorBrief JSON (editorial-documentary / sketch-economics-essay)
-       ├── 2. studio_agent_cli.py validate-brief   (kiểm tra schema + ngân sách ký tự TTS)
-       ├── 3. studio_agent_cli.py hunt-assets      (săn ảnh thật + tạo ảnh AI + tải model 3D .glb)
+       ├── 2. studio_agent_cli.py validate-brief   (schema + linter chất lượng cấu trúc)
+       ├── 3. studio_agent_cli.py hunt-assets      (ảnh thật + video B-Roll + AI art + 3D .glb; đường dẫn tương đối đa OS)
        ├── 4. studio_agent_cli.py probe-brief      (xuất 1 ảnh contact_sheet.jpg -> QA 1 lần gọi vision)
-       └── 5. studio_agent_cli.py render-brief     (ElevenLabs /with-timestamps + SFX + BGM + FFmpeg rawvideo)
+       └── 5. studio_agent_cli.py render-brief     (audioGroup TTS liên mạch + WordBoundary + transitions + FFmpeg)
 ```
 
 ---
 
-## 2. Các pipeline tài nguyên mới được tích hợp vào Engine
+## 2. Các nâng cấp cốt lõi ở Engine v3.5
 
-### A. Săn ảnh thật & tư liệu đa nguồn (`services/ai-sidecar/pipelines/asset_hunter.py`)
-- **Wikipedia PageImages API** (`en.wikipedia.org`): Truy xuất ảnh chuẩn theo thực thể/nhân vật/công nghệ (`entity`), độ phân giải cao.
-- **Openverse API** (`api.openverse.org/v1/images/`): Tìm kiếm 700M+ ảnh Creative Commons thật (Flickr, Rawpixel, Museums), lọc tỉ lệ khung hình ngang và độ phân giải.
-- **Wikimedia Commons API** (`commons.wikimedia.org`): Tìm ảnh lịch sử, thiết bị khoa học, phòng sạch, bằng sáng chế và tự trích xuất nguồn tác giả/giấy phép từ `extmetadata`.
-- **Kiểm định thực tế**: Mọi ảnh tải về `cache/assets/` đều qua `PIL.Image.open().load()`, loại bỏ HTML/SVG/logo/ảnh dưới 420px, và lưu kèm `.meta.json` chứa trích dẫn nguồn thật (`Ảnh: Wikipedia...`, `Ảnh: Wikimedia Commons...`, `Ảnh: Rawpixel (CC)`).
+### A. Tiện ích dùng chung đa nền tảng ([`scripts/studio_common.py`](../scripts/studio_common.py))
+- **Font chữ Unicode tiếng Việt đa OS**: Tự ưu tiên biến môi trường `STUDIO_FONT_<STYLE>` / `STUDIO_FONT_DIR`, sau đó tự phát hiện font cài sẵn trên **macOS**, **Windows**, và **Linux** (không bao giờ rơi xuống bitmap font lỗi dấu).
+- **Đường dẫn tương đối di động (`to_portable_path` / `resolve_portable_path`)**: Brief luôn lưu `cache/...` chuẩn POSIX và tự cứu các đường dẫn tuyệt đối cũ khi kéo git giữa Windows và macOS.
+- **Phụ đề ngắt theo mệnh đề (`select_caption_chunk`)**: Tách cụm 4–7 từ theo dấu câu & khoảng nghỉ tự nhiên (không chặt ngang cụm từ), đo chính xác độ rộng từng từ bold/regular để không bao giờ tràn viền pill.
+- **Subpixel Affine Ken Burns (`ken_burns_affine`)**: Dùng `Image.Transform.AFFINE` + `BICUBIC` theo tọa độ dấu phẩy động thay cho `int` crop, loại bỏ hoàn toàn rung giật micro-jitter ở 30fps.
+- **Bộ đệm khung hình Video B-Roll (`load_video_broll_frame`)**: Tách frame một lần qua FFmpeg vào `cache/video_frames/` để mọi layout (`hero-hook`, `full-broll-overlay`, `photo-cutin`, `split-evidence`, `quote-thesis`) phát video MP4/WebM thật mượt mà trong chế độ render đa tiến trình.
 
-### B. Tạo ảnh AI miễn phí (`services/ai-sidecar/pipelines/ai_image_gen.py`)
-- **Pollinations.ai Flux** (mặc định, 0 API key, `1024×576`, tự cắt sạch góc watermark dưới, cache tại `cache/ai_images/`).
-- **Perchance Adapter**: Hỗ trợ gọi local OpenAI-compatible bridge qua biến môi trường `PERCHANCE_API_URL` (không vượt CAPTCHA/anti-bot; tự fallback an toàn sang Pollinations/AI Horde khi chưa chạy bridge).
-- **AI Horde** (`stablehorde.net`, anonymous key `0000000000`) làm tầng dự phòng.
+### B. Săn tài nguyên có chấm điểm ngữ nghĩa & Video B-Roll ([`asset_hunter.py`](../services/ai-sidecar/pipelines/asset_hunter.py) & [`model3d_hunter.py`](../services/ai-sidecar/pipelines/model3d_hunter.py))
+- **Semantic Relevance Ranking (`score_candidate_relevance`)**: Chấm điểm độ khớp từ khóa trên tiêu đề/mô tả/tags trước khi cộng điểm nguồn; tự động trừ điểm mạnh các ảnh bảng chữ, biển hiệu, logo, sơ đồ trừ khi query yêu cầu; trả về `relevanceScore` + top-3 `alternateCandidates`.
+- **Săn Video B-Roll thật (`source: "video"`)**: Hỗ trợ Pexels Video (`PEXELS_API_KEY`), Pixabay Video (`PIXABAY_API_KEY`), và **Wikimedia Commons `filetype:video`** (0 API key), tự chuẩn hóa 720p H.264 vào `cache/videos/`.
+- **Săn mô hình 3D chuẩn ngữ nghĩa**: Nâng ngưỡng khớp nghiêm ngặt trên Poly Haven CC0 (522+ model) và Khronos glTF; loại bỏ tag gây khớp nhầm — không bao giờ ép vật thể lệch chủ đề vào cảnh.
 
-### C. API mô hình 3D miễn phí & Renderer 3D `.glb` (`model3d_hunter.py` + `scripts/model3d_renderer.py`)
-- **Khronos glTF-Sample-Assets**: Tải trực tiếp file `.glb` công khai (`AntiqueCamera.glb`, `ChronographWatch.glb`, `DamagedHelmet.glb`, ...).
-- **Poly Haven Public REST API** (`api.polyhaven.com/assets?t=models`): 522+ mô hình 3D CC0 miễn phí (0 API key).
-- **Procedural `trimesh` fallback**: Dựng mesh 3D (`wafer`, `optics`, `globe`) khi truy vấn chuyên ngành không có `.glb` CC0 phù hợp.
-- **3D Software Turntable Renderer**: Dùng `trimesh` + NumPy perspective projection + Painter depth-sort + ánh sáng studio 3 điểm (key, warm fill, colored rim) + đổ bóng mềm, render trực tiếp 30fps vào khung hình video.
+### C. Renderer 3D 2× SSAA & Khung hình sống động ([`model3d_renderer.py`](../scripts/model3d_renderer.py), [`editorial_doc_renderer.py`](../scripts/editorial_doc_renderer.py), [`sketch_essay_renderer.py`](../scripts/sketch_essay_renderer.py))
+- **Giảm mặt đa giác bảo toàn bề mặt (`_cluster_simplify_mesh`)**: Thay thế `faces[::step]` bằng spatial vertex-clustering (không còn thủng lỗ đa giác), giữ màu texture PBR qua `visual.to_color()`, khử răng cưa **2× SSAA**, hỗ trợ dựng hình 3D tham số khai báo (`docScene.geometry`) không hardcode chủ đề.
+- **Xóa dead-time**: Thêm ánh sáng/hình học nền chuyển động chậm, đếm số mượt tổng quát (`animate_numeric_label`), tiêu điểm tuần tự trên từng thẻ KPI/bullet/timeline, nhãn đơn vị `unit` trên biểu đồ, và chuyển con dấu (`stamp`) về góc trên phải để không che chủ thể.
 
----
-
-## 3. Hai Genre Kit mới trong Studio Engine
-
-1. **`editorial-documentary`** ([scripts/editorial_doc_renderer.py](../scripts/editorial_doc_renderer.py)) — Động cơ phim tài liệu đa phương tiện tổng quát cho mọi chủ đề:
-   - 8 bố cục: `hero-hook`, `photo-cutin`, `split-evidence`, `model3d-showcase`, `data-chart` (`bar` / `stacked` / `kpi-cards`), `story-flow`, `full-broll-overlay`, `quote-thesis`.
-   - 4 chủ đề màu: `obsidian`, `navy`, `paper`, `sepia`.
-2. **`sketch-economics-essay`** ([scripts/sketch_essay_renderer.py](../scripts/sketch_essay_renderer.py)) — Phong cách tiểu luận vẽ tay trên giấy kem (`#F4EFE0`) với nét mực wobbly 6fps, nhân vật chibi 2x SSAA và 10 mẫu cảnh đồ họa.
-
----
-
-## 4. Hệ thống Âm thanh & Tiết kiệm Credit ElevenLabs (`scripts/studio_render_engine.py`)
-
-- **Nạp bí mật an toàn**: Tự đọc `.env` (gitignored) cho `ELEVENLABS_API_KEY`; tuyệt đối không lưu key trong code hay JSON brief.
-- **Tiết kiệm tối đa Free Tier**:
-  - Mặc định dùng **`eleven_flash_v2_5`** (chỉ tốn **0.5 credit/ký tự**, hỗ trợ tiếng Việt `language_code: "vi"`).
-  - Gọi endpoint `/with-timestamps` để lấy mốc thời gian khớp từng chữ cho phụ đề.
-  - Cache vĩnh viễn MP3 + word-timings tại `cache/tts/` (render lại tốn **0 credit**).
-  - Tự động fallback khi gặp `HTTP 402` (voice thư viện cộng đồng bị chặn API trên gói Free) sang voice kể chuyện premade **`George` (`JBFqnCBsd6RMkjVDRZzb`)**.
-  - Đồng bộ thời lượng từng phân cảnh theo đúng độ dài giọng đọc thật (`syncDurationToVoice: true`), trộn SFX (`shutter`, `whoosh`, `pop`, `stamp`, `ding`, `hit`) + nhạc nền tự động duck `-14 dB` và master chuẩn EBU R128 `-14.0 LUFS`.
-- **Hiệu năng render**: `ProcessPoolExecutor` đa nhân + pipe `rgb24` thẳng vào `ffmpeg` (không ghi hàng nghìn ảnh JPG tạm ra đĩa).
-
----
-
-## 5. Kết quả kiểm chứng thực tế với Hydrogen (`flash_lite`)
-
-- **Chủ đề độc lập**: *"Cỗ Máy 380 Triệu Đô: Bí Mật Đằng Sau Mọi Con Chip AI Trên Trái Đất"* (ASML & Quang khắc EUV)
-- **Brief JSON**: [`examples/briefs/hydrogen_asml_euv_2min.json`](../examples/briefs/hydrogen_asml_euv_2min.json)
-- **QA Contact Sheet (20/20 cảnh)**: [`exports/probe_hydrogen_asml/contact_sheet.jpg`](../exports/probe_hydrogen_asml/contact_sheet.jpg)
-- **Thông số bản xuất Master (`exports/hydrogen_asml_euv_2min.mp4`)**:
-  - Thời lượng: `01:53.26` (`113.27s`, 20 cảnh, 3.398 frames @ 30fps, `1280×720 H.264 + AAC 44.1 kHz`)
-  - Tư liệu tự săn: `9` Wikipedia + `2` Wikimedia Commons + `3` Openverse + `1` Pollinations Flux AI + `2` Khronos `.glb` 3D + `1` Procedural 3D Wafer
-  - Tiêu hao ElevenLabs: **967 credits** cho toàn bộ 20 cảnh (cache sẵn 20/20 MP3).
+### D. Audio liên mạch theo Beat (`audioGroup`), Chuyển cảnh & Edge WordBoundary ([`studio_render_engine.py`](../scripts/studio_render_engine.py))
+- **Tách nhịp Audio khỏi nhịp Visual (`audioGroup`)**: Các cảnh liên tiếp cùng `audioGroup` được tổng hợp trong **1 lần gọi TTS duy nhất** rồi cắt hình chính xác theo mốc từng từ (0ms khựng giữa các cú cắt nhanh).
+- **Edge-TTS `WordBoundary` miễn phí (0 credit)**: Tự trích xuất mốc từng chữ trực tiếp từ Microsoft Neural Voices (`vi-VN-NamMinhNeural`, `en-US-AndrewMultilingualNeural`, ...) và cache `.words.json`.
+- **Chuyển cảnh điện ảnh mặc định**: Hỗ trợ `crossfade`, `dip-to-black` (tự kích hoạt khi chuyển đổi giữa theme sáng và tối), `slide-left`, `slide-up`, `wipe-left`, `zoom-through`, `flash`.
+- **Nhạc nền & SFX tiết chế**: Hỗ trợ file BGM thật (`sourcePath` hoặc biến môi trường `STUDIO_BGM_PATH`), nâng cấp nhạc nền thủ tục với bộ lọc làm ấm low-pass + động lực 3 hồi, và chế độ `autoSfx: "restrained"` mặc định để tránh lặp `whoosh/shutter` gây mệt tai.

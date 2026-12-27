@@ -204,6 +204,79 @@ def fetch_lottie_animation(
     return meta
 
 
+ROBOT_EXPRESSION_MAP: dict[str, tuple[str, str]] = {
+    "calm": ("eva", "smile01"),
+    "neutral": ("eva", "square01"),
+    "serious": ("frame1", "square02"),
+    "happy": ("happy", "smile01"),
+    "smile": ("happy", "smile02"),
+    "laugh": ("happy", "grill02"),
+    "concerned": ("roundFrame01", "diagram"),
+    "stressed": ("dizzy", "bite"),
+    "panic": ("dizzy", "bite"),
+    "shocked": ("bulging", "bite"),
+    "awe": ("bulging", "square01"),
+    "amnesia": ("dizzy", "diagram"),
+    "confused": ("dizzy", "diagram"),
+    "sad": ("roundFrame02", "diagram"),
+    "crying": ("roundFrame02", "bite"),
+    "despair": ("dizzy", "bite"),
+    "angry": ("robocop", "bite"),
+    "overheated": ("glow", "bite"),
+    "sleeping": ("shade01", "square01"),
+    "idle": ("shade01", "square01"),
+    "thinking": ("sensor", "diagram"),
+}
+
+ANIMAL_EXPRESSION_ICONS: dict[str, dict[str, str]] = {
+    "animal-cat": {
+        "calm": "twemoji:cat-face",
+        "neutral": "twemoji:cat-face",
+        "happy": "twemoji:grinning-cat",
+        "smile": "twemoji:grinning-cat-with-smiling-eyes",
+        "laugh": "twemoji:cat-with-tears-of-joy",
+        "smug": "twemoji:cat-with-wry-smile",
+        "crying": "twemoji:crying-cat",
+        "sad": "twemoji:crying-cat",
+        "despair": "twemoji:crying-cat",
+        "shocked": "twemoji:weary-cat",
+        "panic": "twemoji:weary-cat",
+        "stressed": "twemoji:weary-cat",
+        "concerned": "twemoji:weary-cat",
+        "angry": "twemoji:pouting-cat",
+        "love": "twemoji:smiling-cat-with-heart-eyes",
+    },
+    "animal-monkey": {
+        "calm": "noto:monkey-face",
+        "happy": "noto:monkey-face",
+        "crying": "noto:see-no-evil-monkey",
+        "despair": "noto:see-no-evil-monkey",
+        "stressed": "noto:see-no-evil-monkey",
+        "shocked": "noto:hear-no-evil-monkey",
+        "panic": "noto:hear-no-evil-monkey",
+        "concerned": "noto:speak-no-evil-monkey",
+    },
+    "animal-fox": {
+        "calm": "noto:fox",
+        "happy": "noto:fox",
+        "smug": "noto:fox",
+        "thinking": "noto:fox",
+    },
+    "animal-fish": {
+        "calm": "noto:tropical-fish",
+        "amnesia": "noto:tropical-fish",
+        "confused": "noto:fish",
+        "panic": "noto:blowfish",
+        "shocked": "noto:blowfish",
+    },
+    "animal-dog": {
+        "calm": "noto:dog-face",
+        "happy": "noto:dog-face",
+        "concerned": "twemoji:dog-face",
+    },
+}
+
+
 def fetch_modular_character_pack(
     seed: str,
     *,
@@ -214,13 +287,15 @@ def fetch_modular_character_pack(
     force: bool = False,
 ) -> dict[str, Any]:
     """
-    Fetch a modular, consistent CC0/MIT vector character pack via DiceBear (`open-peeps`, `notionists`, `micah`).
-    Fetches matching expressions (e.g. `calm`, `awe`, `concerned`, `smile`) plus clean transparent SVG
-    so `SkeletalRigStage.tsx` can mount them onto a real hierarchical 2D bone rig with ZERO AI-slop
-    and ZERO ugly LLM stickman drawing!
+    Fetch a modular, consistent CC0/MIT/Apache-2.0 vector character pack across 3 species:
+      - Human (`open-peeps`, `notionists`, `micah`, `adventurer`) via DiceBear 9.x
+      - Robot (`bottts` / `robot`) via DiceBear 9.x with locked identity + expressive eyes/mouth
+      - Animal (`animal-cat`, `animal-monkey`, `animal-fox`, `animal-fish`, `animal-dog`) via Iconify
+    Returns transparent SVGs mounted onto `SkeletalRigStage.tsx` or `VisualExplainerStage.tsx`.
     """
+    norm_style = "bottts" if style == "robot" else style
     expr_list = expressions or ["calm", "concerned", "awe", "smile"]
-    out_dir = FREE_CACHE_DIR / "character_packs" / re.sub(r"[^a-zA-Z0-9_-]+", "_", f"{style}_{seed}")
+    out_dir = FREE_CACHE_DIR / "character_packs" / re.sub(r"[^a-zA-Z0-9_-]+", "_", f"{norm_style}_{seed}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Open Peeps supports explicit `face` parameter for exact acting states!
@@ -230,38 +305,67 @@ def fetch_modular_character_pack(
         "neutral": "serious",
         "serious": "serious",
         "concerned": "concerned",
+        "stressed": "fear",
+        "panic": "fear",
+        "despair": "fear",
+        "crying": "hectic",
         "shocked": "awe",
         "awe": "awe",
         "smile": "smile",
         "happy": "smileBig",
+        "laugh": "smileLOL",
+        "angry": "angryWithFang",
         "thinking": "contempt",
+        "smug": "cheeky",
     }
 
     part_files: dict[str, str] = {}
     for expr in expr_list:
         out_svg = out_dir / f"{expr}.svg"
         if not out_svg.exists() or force:
-            params: dict[str, str] = {
-                "seed": seed,
-                "backgroundColor": "transparent",
-            }
-            if style == "open-peeps":
-                params["face"] = face_map.get(expr, "calm")
-                params["clothingColor"] = clothing_color
-                params["skinColor"] = skin_color
-                params["headContrastColor"] = "1f2937"
-            url = f"https://api.dicebear.com/9.x/{urllib.parse.quote(style)}/svg?{urllib.parse.urlencode(params)}"
-            svg_bytes = _http_get_bytes(url)
-            if b"<svg" not in svg_bytes:
-                raise RuntimeError(f"DiceBear returned non-SVG for {style}/{seed}/{expr}")
-            out_svg.write_bytes(svg_bytes)
+            if norm_style in ANIMAL_EXPRESSION_ICONS:
+                icon_map = ANIMAL_EXPRESSION_ICONS[norm_style]
+                icon_id = icon_map.get(expr) or icon_map.get("calm") or next(iter(icon_map.values()))
+                res = fetch_iconify_svg(icon_id, height=256, force=force)
+                out_svg.write_text(res["svgMarkup"], encoding="utf-8")
+            else:
+                params: dict[str, str] = {
+                    "seed": seed,
+                    "backgroundColor": "transparent",
+                }
+                if norm_style == "open-peeps":
+                    params["face"] = face_map.get(expr, "calm")
+                    params["clothingColor"] = clothing_color
+                    params["skinColor"] = skin_color
+                    params["headContrastColor"] = "1f2937"
+                elif norm_style == "bottts":
+                    eyes, mouth = ROBOT_EXPRESSION_MAP.get(expr, ("eva", "smile01"))
+                    params["eyes"] = eyes
+                    params["mouth"] = mouth
+                    if clothing_color:
+                        params["baseColor"] = clothing_color.lstrip("#")
+                url = f"https://api.dicebear.com/9.x/{urllib.parse.quote(norm_style)}/svg?{urllib.parse.urlencode(params)}"
+                svg_bytes = _http_get_bytes(url)
+                if b"<svg" not in svg_bytes:
+                    raise RuntimeError(f"DiceBear returned non-SVG for {norm_style}/{seed}/{expr}")
+                out_svg.write_bytes(svg_bytes)
         part_files[expr] = str(out_svg.relative_to(ROOT))
 
+    lic = (
+        "CC0-1.0 (Pablo Stanley Open Peeps via DiceBear)"
+        if norm_style == "open-peeps"
+        else "CC-BY-4.0 / Apache-2.0 (Twemoji/Noto via Iconify)"
+        if norm_style in ANIMAL_EXPRESSION_ICONS
+        else "Free/MIT (Bottts Robot via DiceBear)"
+        if norm_style == "bottts"
+        else "CC0/MIT (DiceBear)"
+    )
     manifest = {
         "ok": True,
         "seed": seed,
-        "style": style,
-        "license": "CC0-1.0 (Pablo Stanley Open Peeps via DiceBear)" if style == "open-peeps" else "CC0/MIT (DiceBear)",
+        "style": norm_style,
+        "species": "animal" if norm_style in ANIMAL_EXPRESSION_ICONS else ("robot" if norm_style == "bottts" else "human"),
+        "license": lic,
         "expressions": part_files,
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

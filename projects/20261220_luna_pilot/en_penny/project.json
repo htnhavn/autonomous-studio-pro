@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "en_penny",
+  "genreProfile": "vox-investigative",
+  "nicheTrack": "documentary-pilot",
+  "targetLanguage": "en",
+  "title": "Why the US Penny Costs More Than a Penny",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "Inter, Arial, sans-serif",
+    "fontSerif": "Georgia, serif",
+    "fontMono": "Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#A0A7B2",
+    "accentPrimary": "#C8A253",
+    "accentAlert": "#C94A38",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116",
+    "artBible": {
+      "paletteName": "matte-charcoal-muted-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1",
+      "claim": "US Mint FY2024 annual report: penny 3.69 cents and nickel 13.78 cents production cost.",
+      "sourceUrl": "https://www.usmint.gov/content/dam/usmint/reports/2024-annual-report.pdf",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    },
+    {
+      "id": "F2",
+      "claim": "US Mint penny production suspension, legal-tender status and estimated $56m annual production savings.",
+      "sourceUrl": "https://www.usmint.gov/news/media-kit/penny",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "voiceId": "Puck",
+      "requestMode": "single_request",
+      "emotionPrompt": "Read every paragraph exactly, with natural documentary cadence, approximately 160 spoken words per minute, clear enunciation, brief breaths at paragraph breaks, and dynamic emphasis."
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "HOOK",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "The United States made a coin in twenty twenty-four that cost almost four cents to produce. Somehow, it was still worth one.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "A",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "The US Mint’s annual report put the cost of making and distributing a penny at 3.69 cents. A nickel cost 13.78 cents. That is a production-cost comparison, not a claim that every coin costs exactly that much at every mint or in every future year.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "B",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "A penny has one job: be worth a penny. It is doing the job. The manufacturing department is having a more complicated quarter.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "C",
+        "deliveryMode": "evidence",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "The numbers come from the Mint’s fiscal-year twenty twenty-four report. Producing a coin involves metal, manufacturing, and distribution. When metal costs rise, the face value does not politely update itself.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "D",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "The Mint later announced suspension of circulating penny production. Existing pennies remain legal tender. Suspending new production does not make the coins already in drawers, tills, and cupholders suddenly illegal.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "E",
+        "deliveryMode": "escalation",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "The Mint estimated the suspension could save about fifty-six million dollars annually in production costs. That estimate is about the government’s manufacturing program; it is not a promise that every shop or household saves money immediately.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "F",
+        "deliveryMode": "dry-wit",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "There is a real convenience question here. Cash totals may need rounding if pennies become scarce, but card payments can still settle exact cents. Countries that stop issuing low-value coins often make rounding rules part of the policy.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "G",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "And a coin can outlive the decision to make more of it. Old pennies keep circulating, which means the transition is less a dramatic disappearance than a slow thinning of the coin jar.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "CLIFF",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "A one-cent coin that costs several cents to make looks like an obvious accounting mistake. But if the penny vanishes from production, who decides how cash purchases round—and who gets the extra cent when they do?",
+        "pauseAfterSec": 0.14
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "detective-investigations",
+        "mood": "curious",
+        "start": 0,
+        "end": "line_start:D",
+        "gainDb": -20,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.9
+      },
+      {
+        "slot": "dark-tension-drone",
+        "mood": "investigative",
+        "start": "line_start:D",
+        "end": "line_start:G",
+        "gainDb": -22,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.8
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "mood": "cinematic",
+        "start": "line_start:G",
+        "end": "end",
+        "gainDb": -20,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "sfxCues": []
+  },
+  "shotSpecs": []
+}

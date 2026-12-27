@@ -7,6 +7,17 @@
  * footage, pre-animated SVGs, Lottie JSONs, modular character rigs, real PDFs, maps, and charts purely as data.
  */
 
+export interface EpisodeArtBible {
+  /** Global palette lock: 1 base + 1 accent + 1 alert (prevents 7-preset fragmentation) */
+  paletteName?: string;
+  /** Consistent light source direction across all scenes */
+  lightDirection?: 'top-left' | 'overhead' | 'top-right';
+  /** Minimum legible px size at 1080p for mobile screens */
+  minMobileReadablePx?: number;
+  /** Max distinct visual mood worlds permitted in short-form (<90s) */
+  maxVisualWorlds?: number;
+}
+
 export interface ArtDirectionTokens {
   /** Primary display font stack for physical stamping / cinema titles */
   fontDisplay: string;
@@ -26,6 +37,8 @@ export interface ArtDirectionTokens {
   paperSurface: string;
   /** Matte cinema dark tone (never harsh #000000 neon) */
   darkSurface: string;
+  /** Optional v13 global episode art bible */
+  artBible?: EpisodeArtBible;
 }
 
 export interface StampOverlaySpec {
@@ -38,8 +51,21 @@ export interface StampOverlaySpec {
   /** Blur + darken background behind stamp for Focus Isolation (Vox/Kallaway law) */
   blurBackground?: boolean;
   appearAtSec?: number;
+  durationSec?: number;
   fontSizePx?: number;
   yPct?: number;
+  editorialBarBottomPx?: number;
+}
+
+export interface ImpactFxSpec {
+  kind: 'drop-slam' | 'shatter-break' | 'firework-confetti';
+  atSec?: number;
+  atAnchor?: string;
+  atOffsetSec?: number;
+  targetText?: string;
+  shockwave?: boolean;
+  /** Landing position in the 1920×1080 design space for a drop-slam badge. */
+  centerY?: number;
 }
 
 export interface DeviceScreenSlide {
@@ -71,6 +97,26 @@ export interface DocumentFocusTarget {
   accentColor?: string;
 }
 
+export type CharacterActingMotion =
+  | 'idle-breathe'
+  | 'panic-shake'
+  | 'laugh-bounce'
+  | 'head-despair'
+  | 'robot-glitch'
+  | 'hop-excited'
+  | 'walk-enter'
+  | 'snooze-sway';
+
+export type CharacterEmotionFx =
+  | 'sweat-drops'
+  | 'tears'
+  | 'anger-vein'
+  | 'steam-ears'
+  | 'question-marks'
+  | 'laugh-lines'
+  | 'spark-glitch'
+  | 'zzz';
+
 export interface SkeletalPoseKeyframe {
   atSec: number;
   expression?: string;
@@ -82,6 +128,14 @@ export interface SkeletalPoseKeyframe {
   propSvgKey?: string;
   propLottieKey?: string;
   captionBadge?: string;
+  actingMotion?: CharacterActingMotion;
+  emotionFx?: CharacterEmotionFx;
+  speechBubble?: string;
+  speechTone?: 'light' | 'alert' | 'accent';
+  secondaryExpression?: string;
+  secondaryMotion?: CharacterActingMotion;
+  secondaryEmotionFx?: CharacterEmotionFx;
+  secondarySpeechBubble?: string;
 }
 
 export interface MapPinSpec {
@@ -91,6 +145,28 @@ export interface MapPinSpec {
   lat: number;
   tone?: 'primary' | 'alert' | 'cyan';
   appearAtSec?: number;
+  durationSec?: number;
+}
+
+export interface GlobeCameraStop {
+  atSec: number;
+  lon: number;
+  lat: number;
+  zoom?: number;
+  holdSec?: number;
+}
+
+export interface HighlightedCountrySpec {
+  name?: string;
+  isoNumeric?: string;
+  color?: string;
+  appearAtSec?: number;
+  durationSec?: number;
+}
+
+export interface MapLegendItem {
+  label: string;
+  color: string;
 }
 
 export interface MapRouteSpec {
@@ -99,8 +175,10 @@ export interface MapRouteSpec {
   toLon: number;
   toLat: number;
   appearAtSec?: number;
+  durationSec?: number;
   drawDurSec?: number;
   color?: string;
+  label?: string;
 }
 
 export interface DataChartPoint {
@@ -111,8 +189,111 @@ export interface DataChartPoint {
   iconSvgKey?: string;
 }
 
+export interface ArchitectureNodeSpec {
+  id: string;
+  label: string;
+  sublabel?: string;
+  metric?: string;
+  badge?: string;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  tone?: 'amber' | 'cyan' | 'danger' | 'success' | 'neutral';
+  /** Relative reveal time in seconds (preferred in v17, compiled from revealAtAnchor) */
+  revealAtSec?: number;
+  /** Legacy normalized [0..1] reveal fraction */
+  revealAt?: number;
+  /** Optional relative second when node flips into highlighted bottleneck state */
+  bottleneckAtSec?: number;
+  bottleneck?: boolean;
+  iconSvgKey?: string;
+}
+
+export interface ArchitectureEdgeSpec {
+  from: string;
+  to: string;
+  label?: string;
+  tone?: 'amber' | 'cyan' | 'danger' | 'success';
+  revealAtSec?: number;
+  revealAt?: number;
+  packets?: number;
+  speed?: number;
+  bottleneck?: boolean;
+}
+
+export interface SimulationRequestSpec {
+  name: string;
+  used: number;
+  reserved: number;
+  blocked?: boolean;
+  blockedText?: string;
+  color?: string;
+}
+
+export interface UnitEconomicsBucketSpec {
+  label: string;
+  sharePct: number;
+  valueText: string;
+  sublabel?: string;
+  tone?: 'amber' | 'cyan' | 'success' | 'alert' | 'muted';
+}
+
+export interface HardwareCalloutSpec {
+  label: string;
+  value: string;
+  side: 'left' | 'right';
+  accent?: 'amber' | 'cyan' | 'danger' | 'success';
+  appearAtSec?: number;
+  durationSec?: number;
+}
+
+export interface ThreeCameraBeatSpec {
+  atSec: number;
+  preset?: 'wide-hero' | 'macro-die' | 'low-angle' | 'top-down' | 'orbit-right';
+  angleDeg?: number;
+  radius?: number;
+  height?: number;
+  lookAtY?: number;
+  /** 'cut' = crisp hard camera angle switch on beat; 'glide' = smooth cubic dolly */
+  transition?: 'cut' | 'glide';
+}
+
+export interface BenchmarkColumnSpec {
+  key: string;
+  label: string;
+  unit?: string;
+  align?: 'left' | 'right' | 'center';
+  better?: 'higher' | 'lower';
+}
+
+export interface BenchmarkRowSpec {
+  id?: string;
+  label: string;
+  sublabel?: string;
+  badge?: string;
+  values: Record<string, string | number>;
+  tones?: Record<string, 'primary' | 'cyan' | 'success' | 'alert' | 'muted'>;
+  highlight?: boolean;
+  winner?: boolean;
+}
+
+export interface CaptionWordItem {
+  word: string;
+  startSec: number;
+  endSec: number;
+}
+
 export type FrameworkShotKind =
   | 'graded_footage'
+  | 'alpha_overlay_stage'
+  | 'smooth_still_stage'
+  | 'two_clock_card_stage'
+  | 'corkboard_canvas_stage'
+  | 'kinetic_beat_montage'
+  | 'flow_ledger_stage'
+  | 'document_proof_stage'
+  | 'mystery_tease_stage'
   | 'multiframe_character'
   | 'device_hand_stage'
   | 'clean_device_3d'
@@ -124,7 +305,14 @@ export type FrameworkShotKind =
   | 'animated_svg_stage'
   | 'photo_burst_stage'
   | 'escalation_chain_stage'
-  | 'hero_video_slot';
+  | 'hero_video_slot'
+  | 'progressive_architecture_stage'
+  | 'shiki_code_diff_stage'
+  | 'systems_simulation_stage'
+  | 'three_hardware_topology_stage'
+  | 'benchmark_matrix_stage'
+  | 'visual_explainer_stage'
+  | 'paper_cutout_puppet_stage';
 
 export type UnidirectionalCameraMove =
   | 'dolly-in'
@@ -137,17 +325,36 @@ export type UnidirectionalCameraMove =
 export interface FrameworkShot {
   shotId: string;
   shotKind: FrameworkShotKind;
-  renderer: 'remotion-v7' | 'remotion-v8' | 'remotion-v9';
+  renderer:
+    | 'remotion-v7'
+    | 'remotion-v8'
+    | 'remotion-v9'
+    | 'remotion-v10'
+    | 'remotion-v11'
+    | 'remotion-v12'
+    | 'remotion-v13'
+    | 'remotion-v14'
+    | 'remotion-v15'
+    | 'remotion-v16'
+    | 'remotion-v17'
+    | 'remotion-v18'
+    | 'remotion-v19'
+    | 'remotion-v20'
+    | 'remotion-v21';
   startSec: number;
   endSec: number;
   durationSec: number;
+  cognitiveLoad?: 'low' | 'medium' | 'high';
   cameraMove?: UnidirectionalCameraMove;
   gradeMood?: 'warm-cinema' | 'cold-dystopia' | 'neutral-doc';
   transitionIn?: string;
   transitionDurSec?: number;
   overlay?: StampOverlaySpec;
+  /** Optional word-level timestamps relative to shot start for living KineticCaptionOverlay */
+  captionWords?: CaptionWordItem[];
+  showKineticCaptions?: boolean;
   /** Generic payload specific to `shotKind` (100% data-driven, zero episode hardcoding) */
-  payload: Record<string, unknown>;
+  payload: Record<string, unknown> & { impactFx?: ImpactFxSpec };
 }
 
 export interface FrameworkShotRenderProps {

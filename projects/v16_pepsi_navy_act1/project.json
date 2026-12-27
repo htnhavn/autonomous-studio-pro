@@ -1,0 +1,1153 @@
+{
+  "schemaVersion": "16.0.0",
+  "episodeId": "v16_pepsi_navy_act1",
+  "genreProfile": "lemmino-cinema",
+  "nicheTrack": "history-business-documentary",
+  "targetLanguage": "en",
+  "title": "How Pepsi Accidentally Became the World's 6th Largest Navy (Act I \u00b7 00:00-02:00 Slice)",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F8FAFC",
+    "inkMuted": "#94A3B8",
+    "accentPrimary": "#FACC15",
+    "accentAlert": "#EF4444",
+    "paperSurface": "#EFE7D6",
+    "darkSurface": "#070A11",
+    "artBible": {
+      "paletteName": "cold-war-obsidian-crimson-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1_KENDALL_SCOWCROFT_QUOTE",
+      "claim": "In May 1989, PepsiCo chairman Donald Kendall joked to US National Security Advisor Brent Scowcroft: 'We are disarming the Soviet Union faster than you are.'",
+      "entities": [
+        "Donald Kendall",
+        "Brent Scowcroft",
+        "PepsiCo",
+        "Soviet Union"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "sourceUrl": "https://www.nytimes.com/1989/05/10/business/foreign-desk-pepsi-will-be-bartered-for-ships-vodka-deal-with-soviets.html"
+    },
+    {
+      "id": "F2_1989_WARSHIP_OFFER",
+      "claim": "In May 1989, the Soviet Union agreed to barter 17 diesel-electric submarines, a cruiser, a frigate, and a destroyer toward a multi-billion-dollar PepsiCo trade renewal.",
+      "entities": [
+        "PepsiCo",
+        "Soviet Navy",
+        "17 submarines"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "isClimax": true,
+      "sourceUrl": "https://www.nytimes.com/1989/05/10/business/foreign-desk-pepsi-will-be-bartered-for-ships-vodka-deal-with-soviets.html"
+    },
+    {
+      "id": "F3_KITCHEN_DEBATE_1959",
+      "claim": "In July 1959 at the American National Exhibition in Sokolniki Park, Moscow, VP Richard Nixon and Premier Nikita Khrushchev held the Kitchen Debate, and Pepsi executive Donald Kendall steered Khrushchev to the Pepsi booth for a front-page photo drinking Pepsi.",
+      "entities": [
+        "Richard Nixon",
+        "Nikita Khrushchev",
+        "Donald Kendall",
+        "Sokolniki Park"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "sourceUrl": "https://www.history.com/news/pepsi-navy-soviet-union-cold-war"
+    },
+    {
+      "id": "F4_NOVOROSSIYSK_VODKA_BARTER",
+      "claim": "Pepsi opened its first Soviet bottling plant in Novorossiysk in 1974; because Soviet rubles were non-convertible outside the USSR, PepsiCo bartered cola concentrate for Stolichnaya vodka sold in the United States.",
+      "entities": [
+        "Novorossiysk",
+        "Stolichnaya",
+        "Soviet ruble",
+        "PepsiCo"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2026-12",
+      "sourceUrl": "https://www.nytimes.com/1990/04/09/business/international-report-pepsi-s-3-billion-deal-with-soviets.html"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "id": "B1_COLD_OPEN_FLEX",
+      "role": "ANOMALY",
+      "viewerQuestion": "Why is the boss of a soda company bragging to the White House about owning 17 Soviet submarines?",
+      "newInformation": "May 1989: Donald Kendall tells Brent Scowcroft 'We're disarming the Soviet Union faster than you are.'",
+      "humanAnchor": "Donald Kendall",
+      "callbackObject": "vintage_pepsi_cans"
+    },
+    {
+      "id": "B2_REDACTED_CABLE_TEASE",
+      "role": "QUESTION",
+      "viewerQuestion": "What ridiculous catch was buried inside Pepsi's $3 billion Soviet warship contract?",
+      "newInformation": "Redacted 1989 Moscow trade cable planting the Chapter 2/3 mystery."
+    },
+    {
+      "id": "B3_KITCHEN_AMBUSH",
+      "role": "CONTEXT",
+      "viewerQuestion": "How did an American soda company even get behind the Iron Curtain?",
+      "newInformation": "July 1959 Moscow: Donald Kendall uses Nixon to ambush a sweaty Nikita Khrushchev with Pepsi."
+    },
+    {
+      "id": "B4_RUBLE_PROBLEM",
+      "role": "COMPLICATION",
+      "viewerQuestion": "How do you get paid by a superpower whose money is worthless outside its borders?",
+      "newInformation": "Soviet rubles were non-convertible and illegal to export \u2014 worth zero on Wall Street."
+    },
+    {
+      "id": "B5_VODKA_LOOP",
+      "role": "DISCOVERY",
+      "viewerQuestion": "How did Pepsi turn Soviet soda sales into real American dollars?",
+      "newInformation": "Pepsi traded cola syrup for Stolichnaya vodka and sold the vodka in US liquor stores for 15 years."
+    },
+    {
+      "id": "B6_1989_COLLAPSE",
+      "role": "REVERSAL",
+      "viewerQuestion": "What broke the vodka-for-cola trade in 1989?",
+      "newInformation": "The Soviet economy imploded and vodka couldn't cover a $3 billion renewal."
+    },
+    {
+      "id": "B7_ACT1_CLIFFHANGER",
+      "role": "CLIFFHANGER",
+      "viewerQuestion": "How did Washington let a soda company buy 17 Soviet submarines \u2014 and why did the fleet vanish?",
+      "newInformation": "Moscow offers 17 submarines + 3 warships; Act 1 cuts before Chapter 2 reveals the real twist.",
+      "callbackObject": "vintage_pepsi_cans"
+    }
+  ],
+  "mediaAssets": {
+    "manhattan_aerial_hd": "projects/v16_pepsi_navy_act1/assets/manhattan_aerial_hd.mp4",
+    "kremlin_clock_hd": "projects/v16_pepsi_navy_act1/assets/kremlin_clock_hd.mp4",
+    "white_house": "projects/v16_pepsi_navy_act1/assets/white_house.jpg",
+    "scowcroft_portrait": "projects/v16_pepsi_navy_act1/assets/scowcroft_portrait.jpg",
+    "vintage_pepsi_cans": "projects/v16_pepsi_navy_act1/assets/vintage_pepsi_cans.jpg",
+    "pepsi_nyc_sign": "projects/v16_pepsi_navy_act1/assets/pepsi_nyc_sign.jpg",
+    "pepsi_bottles_kyiv": "projects/v16_pepsi_navy_act1/assets/pepsi_bottles_kyiv.jpg",
+    "kitchen_debate": "projects/v16_pepsi_navy_act1/assets/kitchen_debate.jpg",
+    "nixon_khrushchev_tv": "projects/v16_pepsi_navy_act1/assets/nixon_khrushchev_tv.jpg",
+    "khrushchev_nixon_brezhnev": "projects/v16_pepsi_navy_act1/assets/khrushchev_nixon_brezhnev.jpg",
+    "kremlin_red_square": "projects/v16_pepsi_navy_act1/assets/kremlin_red_square.jpg",
+    "soviet_ruble_1988": "projects/v16_pepsi_navy_act1/assets/soviet_ruble_1988.jpg",
+    "stolichnaya_vodka": "projects/v16_pepsi_navy_act1/assets/stolichnaya_vodka.jpg",
+    "whiskey_sub_s189": "projects/v16_pepsi_navy_act1/assets/whiskey_sub_s189.jpg",
+    "soviet_sub_b515": "projects/v16_pepsi_navy_act1/assets/soviet_sub_b515.jpg",
+    "foxtrot_sub_ocean": "projects/v16_pepsi_navy_act1/assets/foxtrot_sub_ocean.jpg",
+    "soviet_cruiser_1983": "projects/v16_pepsi_navy_act1/assets/soviet_cruiser_1983.jpg",
+    "soviet_warship_moskva": "projects/v16_pepsi_navy_act1/assets/soviet_warship_moskva.jpg"
+  },
+  "citations": [
+    {
+      "kind": "article",
+      "title": "New York Times (May 10, 1989): Pepsi Will Be Bartered for Ships & Vodka in Deal With Soviets",
+      "url": "https://www.nytimes.com/1989/05/10/business/foreign-desk-pepsi-will-be-bartered-for-ships-vodka-deal-with-soviets.html"
+    },
+    {
+      "kind": "article",
+      "title": "New York Times (April 9, 1990): Pepsi's $3 Billion Deal With Soviets",
+      "url": "https://www.nytimes.com/1990/04/09/business/international-report-pepsi-s-3-billion-deal-with-soviets.html"
+    },
+    {
+      "kind": "article",
+      "title": "History.com: How Pepsi Briefly Became a Naval Superpower During the Cold War",
+      "url": "https://www.history.com/news/pepsi-navy-soviet-union-cold-war"
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "elevenlabs",
+      "voiceId": "IKne3meq5aSn9XLyUdCD",
+      "modelId": "eleven_multilingual_v2"
+    },
+    "pronunciationMap": {
+      "Khrushchev": "Kroo-shov",
+      "Novorossiysk": "No-vo-ro-seesk",
+      "Stolichnaya": "Sto-lich-nye-ah",
+      "Sokolniki": "So-kol-nee-kee",
+      "Scowcroft": "Skow-kroft"
+    },
+    "leadInSec": 0.12,
+    "tailSec": 0.9,
+    "musicDuckDb": -7.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 10.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "L01_COLD_OPEN_FLEX",
+        "deliveryMode": "hyped-hook",
+        "text": "In May nineteen eighty-nine, the boss of Pepsi walked up to America's National Security Advisor and dropped the pettiest flex of the Cold War.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L02_DISARM_QUOTE",
+        "deliveryMode": "sarcastic-punch",
+        "text": "We're disarming the Soviet Union faster than you are.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L03_SUBMARINE_SHOCK",
+        "deliveryMode": "disbelief-escalation",
+        "text": "He wasn't joking. Overnight, a company that sells fizzy sugar water had just been offered seventeen Soviet attack submarines, a cruiser, a frigate, and a destroyer.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L04_REDACTED_CATCH",
+        "deliveryMode": "curious-probe",
+        "text": "On paper, Pepsi had become the sixth largest navy on Earth. Except buried inside that three-billion-dollar Moscow contract was one ridiculous catch nobody mentions.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L05_CHAPTER1_REWIND",
+        "deliveryMode": "sarcastic-punch",
+        "text": "To see how soda ended up trading for Cold War warships, rewind thirty years to Moscow \u2014 where Vice President Richard Nixon and Soviet Premier Nikita Khrushchev were arguing over a washing machine.",
+        "pauseAfterSec": 0.12
+      },
+      {
+        "id": "L06_KENDALL_PANIC",
+        "deliveryMode": "curious-probe",
+        "text": "It was July nineteen fifty-nine, scorching hot inside Sokolniki Park, and standing in the crowd was a stressed-out Pepsi executive named Donald Kendall.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L07_IMPOSSIBLE_MISSION",
+        "deliveryMode": "sarcastic-punch",
+        "text": "His career was riding on one impossible mission: get a Pepsi into Khrushchev's hand. So Kendall pulled the slickest ambush in marketing history.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L08_SWEATY_COLA_PHOTO",
+        "deliveryMode": "hyped-hook",
+        "text": "He asked Nixon to steer the sweaty Soviet leader straight to his booth. Seconds later, cameras flashed as Khrushchev downed cup after cup of capitalist cola \u2014 and swore the Russian-water batch tasted better.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L09_IRON_CURTAIN_GLOBE",
+        "deliveryMode": "disbelief-escalation",
+        "text": "That single front-page photo cracked open the Iron Curtain. Kendall climbed to CEO, and by nineteen seventy-four, Pepsi opened the very first American consumer plant inside the Soviet Union \u2014 down in Novorossiysk.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L10_RUBLE_MONOPOLY",
+        "deliveryMode": "sarcastic-punch",
+        "text": "Just one tiny problem. Soviet rubles were basically Monopoly money \u2014 illegal to take out of the country, and worth exactly zero on Wall Street.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L11_VODKA_BARTER_LOOP",
+        "deliveryMode": "urgent-escalation",
+        "text": "So Kendall invented the dumbest, most brilliant barter loop in economics. Pepsi shipped cola syrup to Moscow. Moscow paid them back in cases of Stolichnaya vodka. And Pepsi flipped that vodka to American liquor stores for real dollars.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L12_FIFTEEN_YEARS_HAMMERED",
+        "deliveryMode": "sarcastic-punch",
+        "text": "For fifteen straight years, Americans got hammered on Soviet vodka so teenagers in Moscow could drink Pepsi.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L13_1989_BROKE",
+        "deliveryMode": "urgent-escalation",
+        "text": "Then nineteen eighty-nine hit. The Soviet economy was bleeding out, vodka couldn't cover a brand-new three-billion-dollar renewal, and Moscow's bank account was completely dry.",
+        "pauseAfterSec": 0.85
+      },
+      {
+        "id": "L14_PARKING_LOT_WARSHIPS",
+        "deliveryMode": "dramatic-whisper",
+        "text": "They had no cash left. What they did have... was a parking lot full of rusty Cold War warships.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L15_ACT1_CLIFFHANGER",
+        "deliveryMode": "sarcastic-punch",
+        "text": "So Moscow handed a soda company seventeen submarines. Which leaves one question: how did Washington let Pepsi buy an enemy fleet \u2014 and why did every single ship vanish before a drop of cola ever touched a torpedo?",
+        "pauseAfterSec": 0.25
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -30.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.6,
+        "keepThroughSilence": true
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "noir-jazz-cool",
+        "mood": "cold-war",
+        "start": 0.0,
+        "end": "line_start:L05_CHAPTER1_REWIND",
+        "seekSec": 0.0,
+        "gainDb": -12.0,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.55
+      },
+      {
+        "slot": "detective-covert",
+        "mood": "espionage",
+        "start": "line_start:L05_CHAPTER1_REWIND",
+        "end": "line_start:L10_RUBLE_MONOPOLY",
+        "seekSec": 2.0,
+        "gainDb": -12.5,
+        "jCutLeadSec": 0.55,
+        "fadeInSec": 0.55,
+        "fadeOutSec": 0.55
+      },
+      {
+        "slot": "satire-scheme",
+        "mood": "barter",
+        "start": "line_start:L10_RUBLE_MONOPOLY",
+        "end": "line_start:L14_PARKING_LOT_WARSHIPS",
+        "seekSec": 0.0,
+        "gainDb": -13.0,
+        "jCutLeadSec": 0.55,
+        "fadeInSec": 0.55,
+        "fadeOutSec": 0.25
+      },
+      {
+        "slot": "epic-incredulity",
+        "mood": "cliffhanger",
+        "start": "line_start:L14_PARKING_LOT_WARSHIPS",
+        "end": "end",
+        "seekSec": 14.0,
+        "gainDb": -11.5,
+        "fadeInSec": 0.35,
+        "fadeOutSec": 0.7
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_start:L14_PARKING_LOT_WARSHIPS",
+        "startOffsetSec": -0.78,
+        "end": "line_start:L14_PARKING_LOT_WARSHIPS",
+        "endOffsetSec": -0.04
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "low-thump",
+        "at": "line_start:L01_COLD_OPEN_FLEX",
+        "offsetSec": -0.05,
+        "gainDb": -16.0
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L02_DISARM_QUOTE",
+        "offsetSec": -0.14,
+        "gainDb": -18.0
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:L03_SUBMARINE_SHOCK",
+        "offsetSec": 3.4,
+        "gainDb": -16.5
+      },
+      {
+        "slot": "typewriter-key",
+        "at": "line_start:L04_REDACTED_CATCH",
+        "offsetSec": 0.1,
+        "gainDb": -16.5
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L05_CHAPTER1_REWIND",
+        "offsetSec": -0.12,
+        "gainDb": -19.0
+      },
+      {
+        "slot": "paper-rustle",
+        "at": "line_start:L06_KENDALL_PANIC",
+        "gainDb": -19.0
+      },
+      {
+        "slot": "camera-shutter",
+        "at": "line_start:L08_SWEATY_COLA_PHOTO",
+        "offsetSec": 2.4,
+        "gainDb": -16.0
+      },
+      {
+        "slot": "typewriter-key",
+        "at": "line_start:L10_RUBLE_MONOPOLY",
+        "offsetSec": -0.12,
+        "gainDb": -18.0
+      },
+      {
+        "slot": "paper-rustle",
+        "at": "line_start:L13_1989_BROKE",
+        "gainDb": -18.0
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:L14_PARKING_LOT_WARSHIPS",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L15_ACT1_CLIFFHANGER",
+        "offsetSec": 5.0,
+        "gainDb": -18.0
+      }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "S1_COLD_OPEN_FLEX",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": 0.0,
+      "endAnchor": "line_start:L04_REDACTED_CATCH",
+      "transitionIn": "cut",
+      "payload": {
+        "beats": [
+          {
+            "id": "b1_ny",
+            "startSec": 0.0,
+            "endSec": 2.9,
+            "mediaKey": "manhattan_aerial_hd",
+            "isVideo": true,
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "MAY 1989 \u2022 COLD WAR ARCHIVE",
+            "headline": "THE PETTIEST FLEX",
+            "subline": "OF THE COLD WAR",
+            "accentColor": "#FACC15",
+            "barSweepDurSec": 0.36
+          },
+          {
+            "id": "b2_wh",
+            "startSec": 2.9,
+            "endSec": 6.0,
+            "mediaKey": "white_house",
+            "colorWash": "amber-gold",
+            "cameraPunch": "push-slow",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "floating-headline-rack",
+            "kicker": "WASHINGTON, D.C.",
+            "headline": "PEPSI CEO MEETS THE WHITE HOUSE",
+            "highlightPhrase": "WHITE HOUSE"
+          },
+          {
+            "id": "b2b_neon",
+            "startSec": 6.0,
+            "endSec": 8.42,
+            "mediaKey": "pepsi_nyc_sign",
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "transitionIn": "film-burn-flash",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "CORPORATE TRASH TALK",
+            "headline": "THE PETTIEST FLEX",
+            "accentColor": "#EF4444",
+            "barSweepDurSec": 0.34
+          },
+          {
+            "id": "b3_quote",
+            "startSec": 8.42,
+            "endSec": 11.78,
+            "mediaKey": "scowcroft_portrait",
+            "mediaPosition": "50% 18%",
+            "colorWash": "noir-bw",
+            "cameraPunch": "punch-in",
+            "transitionIn": "rgb-glitch-tear",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "DONALD KENDALL TO BRENT SCOWCROFT",
+            "headline": "FASTER",
+            "subline": "THAN YOU ARE.",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "b4_pepsi",
+            "startSec": 11.78,
+            "endSec": 15.85,
+            "mediaKey": "vintage_pepsi_cans",
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "transitionIn": "torn-paper-rip",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "FIZZY SUGAR WATER",
+            "headline": "FOR SOVIET WARSHIPS",
+            "accentColor": "#38BDF8",
+            "barSweepDurSec": 0.36
+          },
+          {
+            "id": "b5_subs",
+            "startSec": 15.85,
+            "endSec": 19.4,
+            "mediaKey": "foxtrot_sub_ocean",
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "transitionIn": "film-burn-flash",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "SOVIET NAVY BARTER OFFER",
+            "headline": "17 SUBMARINES",
+            "subline": "+ 3 SURFACE WARSHIPS",
+            "accentColor": "#EF4444"
+          },
+          {
+            "id": "b6_cruiser",
+            "startSec": 19.4,
+            "endSec": 24.0,
+            "mediaKey": "soviet_warship_moskva",
+            "colorWash": "crimson-red",
+            "cameraPunch": "pull-out",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "FLEET MANIFEST",
+            "headline": "CRUISER \u2022 FRIGATE \u2022 DESTROYER",
+            "accentColor": "#FACC15",
+            "barSweepDurSec": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S2_REDACTED_CABLE_TEASE",
+      "shotKind": "mystery_tease_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L04_REDACTED_CATCH",
+      "endAnchor": "line_start:L05_CHAPTER1_REWIND",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "silhouette-tease",
+        "backdropMediaKey": "kremlin_clock_hd",
+        "kicker": "DECLASSIFIED TRADE FILE \u2022 MOSCOW",
+        "docHeaderLeft": "USSR\u2013PEPSICO BARTER AGREEMENT",
+        "docHeaderRight": "MAY 1989",
+        "stampText": "CLASSIFIED",
+        "docRows": [
+          {
+            "label": "DEAL VALUE",
+            "prefix": "USD $3,000,000,000 RENEWAL (10-YEAR TERM)"
+          },
+          {
+            "label": "FLEET PAYOUT",
+            "prefix": "17 SUBMARINES + 3 WARSHIPS \u2014",
+            "redactedText": "REDACTED",
+            "clueTag": "\u2190 CLUE #1",
+            "accent": "#FACC15"
+          },
+          {
+            "label": "HIDDEN CATCH",
+            "prefix": "FINAL DESTINATION:",
+            "redactedText": "REDACTED",
+            "clueTag": "\u2190 CLUE #2",
+            "accent": "#EF4444"
+          }
+        ],
+        "headline": "THE 6TH LARGEST NAVY ON PAPER",
+        "subline": "Buried inside the $3B contract was one catch nobody mentions.",
+        "accentColor": "#FACC15"
+      }
+    },
+    {
+      "shotId": "S3_CHAPTER1_STINGER",
+      "shotKind": "mystery_tease_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L05_CHAPTER1_REWIND",
+      "endAnchor": "line_start:L05_CHAPTER1_REWIND",
+      "endOffsetSec": 4.6,
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "chapter-stinger",
+        "backdropMediaKey": "kremlin_red_square",
+        "chapterBadge": "CHAPTER 01",
+        "headline": "THE SWEATY KITCHEN AMBUSH",
+        "subline": "MOSCOW \u2022 JULY 1959",
+        "accentColor": "#FACC15"
+      }
+    },
+    {
+      "shotId": "S4A_KITCHEN_CORKBOARD",
+      "shotKind": "corkboard_canvas_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L05_CHAPTER1_REWIND",
+      "startOffsetSec": 4.6,
+      "endAnchor": "line_start:L06_KENDALL_PANIC",
+      "endOffsetSec": 6.0,
+      "transitionIn": "cut",
+      "payload": {
+        "surface": "corkboard",
+        "topicBadge": "SOKOLNIKI PARK • JULY 1959",
+        "headerNote": {
+          "x": 960,
+          "y": 175,
+          "widthPx": 860,
+          "text": "HOW ONE SWEATY PHOTO SOLD PEPSI TO THE USSR",
+          "highlightPhrase": "SOLD PEPSI",
+          "revealAtSec": 0.1,
+          "highlightAtSec": 0.6
+        },
+        "cameraPath": [
+          {
+            "atSec": 0.0,
+            "x": 760,
+            "y": 495,
+            "zoom": 1.04,
+            "rotateDeg": -0.5
+          },
+          {
+            "atSec": 7.5,
+            "x": 1160,
+            "y": 505,
+            "zoom": 1.07,
+            "rotateDeg": 0.4
+          },
+          {
+            "atSec": 13.5,
+            "x": 960,
+            "y": 500,
+            "zoom": 0.96,
+            "rotateDeg": 0.0
+          }
+        ],
+        "items": [
+          {
+            "id": "card_kitchen",
+            "x": 620,
+            "y": 585,
+            "widthPx": 520,
+            "mediaHeightPx": 300,
+            "mediaKey": "khrushchev_nixon_brezhnev",
+            "title": "THE WASHING MACHINE FIGHT",
+            "note": "Nixon & Khrushchev arguing in 90°F Moscow heat.",
+            "highlightPhrase": "90°F Moscow heat",
+            "noteTag": "JULY 24, 1959",
+            "rotateDeg": -2.0,
+            "revealAtSec": 0.15,
+            "highlightAtSec": 1.4
+          },
+          {
+            "id": "card_kendall",
+            "x": 1300,
+            "y": 595,
+            "widthPx": 520,
+            "mediaHeightPx": 300,
+            "mediaKey": "kitchen_debate",
+            "title": "SCORCHING SOKOLNIKI PARK",
+            "note": "Inside the crowd: a stressed-out Pepsi executive.",
+            "highlightPhrase": "stressed-out Pepsi executive",
+            "noteTag": "AMERICAN EXHIBITION",
+            "rotateDeg": 1.5,
+            "revealAtSec": 6.4,
+            "highlightAtSec": 8.2
+          }
+        ],
+        "strings": [
+          {
+            "fromId": "card_kitchen",
+            "toId": "card_kendall",
+            "appearAtSec": 6.8
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S4B_KENDALL_MISSION_SNAP",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L06_KENDALL_PANIC",
+      "startOffsetSec": 6.0,
+      "endAnchor": "line_start:L08_SWEATY_COLA_PHOTO",
+      "transitionIn": "torn-paper-rip",
+      "payload": {
+        "beats": [
+          {
+            "id": "m1_kendall",
+            "startSec": 0.0,
+            "endSec": 5.24,
+            "mediaKey": "pepsi_nyc_sign",
+            "colorWash": "amber-gold",
+            "cameraPunch": "punch-in",
+            "transitionIn": "torn-paper-rip",
+            "textMode": "floating-headline-rack",
+            "kicker": "PEPSI INTERNATIONAL VP",
+            "headline": "DONALD KENDALL'S GAMBLE",
+            "highlightPhrase": "GAMBLE"
+          },
+          {
+            "id": "m2_mission",
+            "startSec": 5.24,
+            "endSec": 10.0,
+            "mediaKey": "kremlin_red_square",
+            "colorWash": "noir-bw",
+            "cameraPunch": "push-slow",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "CAREER ON THE LINE",
+            "headline": "ONE IMPOSSIBLE MISSION",
+            "accentColor": "#FACC15",
+            "barSweepDurSec": 0.36
+          },
+          {
+            "id": "m3_ambush",
+            "startSec": 10.0,
+            "endSec": 14.8,
+            "mediaKey": "kremlin_clock_hd",
+            "isVideo": true,
+            "sourceStartSec": 0.5,
+            "colorWash": "crimson-red",
+            "cameraPunch": "punch-in",
+            "transitionIn": "film-burn-flash",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "MARKETING HISTORY",
+            "headline": "THE AMBUSH",
+            "subline": "BEHIND THE IRON CURTAIN",
+            "accentColor": "#FACC15"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S4C_KITCHEN_AMBUSH_SNAP",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L08_SWEATY_COLA_PHOTO",
+      "endAnchor": "line_start:L09_IRON_CURTAIN_GLOBE",
+      "transitionIn": "cut",
+      "payload": {
+        "beats": [
+          {
+            "id": "a1_steer",
+            "startSec": 0.0,
+            "endSec": 4.6,
+            "mediaKey": "nixon_khrushchev_tv",
+            "colorWash": "noir-bw",
+            "cameraPunch": "punch-in",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "floating-headline-rack",
+            "kicker": "THE SETUP • SOKOLNIKI PARK",
+            "headline": "STEER HIM TO THE PEPSI BOOTH",
+            "highlightPhrase": "PEPSI BOOTH"
+          },
+          {
+            "id": "a2_cola",
+            "startSec": 4.6,
+            "endSec": 9.4,
+            "mediaKey": "pepsi_bottles_kyiv",
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "transitionIn": "film-burn-flash",
+            "impactShake": true,
+            "textMode": "sweep-highlight-bar",
+            "kicker": "CAMERAS FLASHING WORLDWIDE",
+            "headline": "CUP AFTER CUP OF CAPITALIST COLA",
+            "accentColor": "#FACC15",
+            "barSweepDurSec": 0.38
+          },
+          {
+            "id": "a3_verdict",
+            "startSec": 9.4,
+            "endSec": 14.5,
+            "mediaKey": "vintage_pepsi_cans",
+            "colorWash": "amber-gold",
+            "cameraPunch": "pull-out",
+            "transitionIn": "film-burn-flash",
+            "textMode": "giant-backdrop-word",
+            "kicker": "KHRUSHCHEV'S TASTE TEST",
+            "headline": "RUSSIAN WATER",
+            "subline": "TASTED BETTER.",
+            "accentColor": "#FACC15"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S5_GLOBE_IRON_CURTAIN",
+      "shotKind": "animated_map_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L09_IRON_CURTAIN_GLOBE",
+      "endAnchor": "line_start:L10_RUBLE_MONOPOLY",
+      "transitionIn": "cut",
+      "payload": {
+        "title": "CRACKING THE IRON CURTAIN",
+        "subtitle": "NEW YORK HQ \u2192 MOSCOW \u2192 NOVOROSSIYSK PLANT (1974)",
+        "theme": "dark-telemetry",
+        "cameraStops": [
+          {
+            "atSec": 0.0,
+            "lon": -74.0,
+            "lat": 40.7,
+            "zoom": 1.25
+          },
+          {
+            "atSec": 5.2,
+            "lon": 37.6,
+            "lat": 55.7,
+            "zoom": 1.68
+          },
+          {
+            "atSec": 10.6,
+            "lon": 37.77,
+            "lat": 44.72,
+            "zoom": 2.08
+          }
+        ],
+        "highlightedCountries": [
+          {
+            "name": "United States of America",
+            "isoNumeric": "840",
+            "fillColor": "#38BDF8",
+            "strokeColor": "#7DD3FC"
+          },
+          {
+            "name": "Russia",
+            "isoNumeric": "643",
+            "fillColor": "#EF4444",
+            "strokeColor": "#FCA5A5"
+          }
+        ],
+        "pins": [
+          {
+            "id": "nyc",
+            "label": "NEW YORK (PEPSI HQ)",
+            "lon": -74.0,
+            "lat": 40.7,
+            "tone": "accent",
+            "appearAtSec": 0.3
+          },
+          {
+            "id": "moscow",
+            "label": "MOSCOW (KREMLIN)",
+            "lon": 37.6,
+            "lat": 55.7,
+            "tone": "alert",
+            "appearAtSec": 4.2
+          },
+          {
+            "id": "novorossiysk",
+            "label": "NOVOROSSIYSK (1974 PLANT)",
+            "lon": 37.77,
+            "lat": 44.72,
+            "tone": "accent",
+            "appearAtSec": 9.2
+          }
+        ],
+        "routes": [
+          {
+            "fromLon": -74.0,
+            "fromLat": 40.7,
+            "toLon": 37.6,
+            "toLat": 55.7,
+            "color": "#FACC15",
+            "label": "EXCLUSIVE DEAL",
+            "startSec": 1.6,
+            "endSec": 5.5
+          },
+          {
+            "fromLon": 37.6,
+            "fromLat": 55.7,
+            "toLon": 37.77,
+            "toLat": 44.72,
+            "color": "#EF4444",
+            "label": "1ST USSR PLANT",
+            "startSec": 6.4,
+            "endSec": 10.4
+          }
+        ],
+        "legend": [
+          {
+            "color": "#38BDF8",
+            "label": "PEPSI SYRUP SUPPLY"
+          },
+          {
+            "color": "#EF4444",
+            "label": "SOVIET EXCLUSIVE TERRITORY"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S6_RUBLE_MONOPOLY",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L10_RUBLE_MONOPOLY",
+      "endAnchor": "line_start:L11_VODKA_BARTER_LOOP",
+      "transitionIn": "cut",
+      "payload": {
+        "beats": [
+          {
+            "id": "r1_coin",
+            "startSec": 0.0,
+            "endSec": 3.8,
+            "mediaKey": "soviet_ruble_1988",
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "impactShake": true,
+            "textMode": "floating-headline-rack",
+            "kicker": "THE CURRENCY TRAP",
+            "headline": "SOVIET RUBLES = MONOPOLY MONEY",
+            "highlightPhrase": "MONOPOLY MONEY"
+          },
+          {
+            "id": "r2_wallst",
+            "startSec": 3.8,
+            "endSec": 7.1,
+            "mediaKey": "manhattan_aerial_hd",
+            "isVideo": true,
+            "sourceStartSec": 3.5,
+            "colorWash": "electric-blue",
+            "cameraPunch": "push-slow",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "giant-backdrop-word",
+            "kicker": "GLOBAL EXCHANGE VALUE",
+            "headline": "WORTH $0.00",
+            "subline": "ON WALL STREET",
+            "accentColor": "#EF4444"
+          },
+          {
+            "id": "r3_bottles",
+            "startSec": 7.1,
+            "endSec": 11.5,
+            "mediaKey": "khrushchev_nixon_brezhnev",
+            "colorWash": "noir-bw",
+            "cameraPunch": "pull-out",
+            "transitionIn": "film-burn-flash",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "ILLEGAL TO EXPORT",
+            "headline": "ZERO HARD DOLLARS",
+            "accentColor": "#FACC15",
+            "barSweepDurSec": 0.35
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S7_VODKA_BARTER_LOOP",
+      "shotKind": "flow_ledger_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L11_VODKA_BARTER_LOOP",
+      "endAnchor": "line_start:L12_FIFTEEN_YEARS_HAMMERED",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "money-split-tree",
+        "kicker": "COLD WAR ECONOMICS • LIVE BARTER CIRCUIT",
+        "title": "HOW PEPSI TURNED SODA INTO DOLLARS",
+        "nodes": [
+          {
+            "id": "n_syrup",
+            "xPct": 50,
+            "yPct": 14,
+            "amount": "PEPSI SYRUP",
+            "label": "SHIPPED FROM NEW YORK",
+            "sublabel": "Concentrate crosses Iron Curtain",
+            "color": "#38BDF8",
+            "appearAtSec": 0.3
+          },
+          {
+            "id": "n_moscow",
+            "xPct": 24,
+            "yPct": 49,
+            "amount": "20+ PLANTS",
+            "label": "SOVIET BOTTLING",
+            "sublabel": "Rubles trapped inside USSR",
+            "color": "#EF4444",
+            "appearAtSec": 4.2
+          },
+          {
+            "id": "n_vodka",
+            "xPct": 76,
+            "yPct": 49,
+            "amount": "STOLICHNAYA",
+            "label": "SOVIET VODKA PAYOUT",
+            "sublabel": "Exported exclusively by PepsiCo",
+            "color": "#FACC15",
+            "paperStyle": true,
+            "appearAtSec": 7.6
+          },
+          {
+            "id": "n_usd",
+            "xPct": 50,
+            "yPct": 80,
+            "amount": "REAL USD $",
+            "label": "AMERICAN LIQUOR STORES",
+            "sublabel": "Pepsi cashes out in hard currency",
+            "color": "#22C55E",
+            "appearAtSec": 11.4
+          }
+        ],
+        "edges": [
+          {
+            "fromId": "n_syrup",
+            "toId": "n_moscow",
+            "color": "#38BDF8",
+            "appearAtSec": 3.5
+          },
+          {
+            "fromId": "n_moscow",
+            "toId": "n_vodka",
+            "color": "#FACC15",
+            "appearAtSec": 7.0
+          },
+          {
+            "fromId": "n_vodka",
+            "toId": "n_usd",
+            "color": "#22C55E",
+            "appearAtSec": 10.8
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S8_VODKA_TO_1989_CRISIS",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L12_FIFTEEN_YEARS_HAMMERED",
+      "endAnchor": "line_start:L14_PARKING_LOT_WARSHIPS",
+      "transitionIn": "cut",
+      "payload": {
+        "beats": [
+          {
+            "id": "c1_vodka",
+            "startSec": 0.0,
+            "endSec": 7.4,
+            "mediaKey": "stolichnaya_vodka",
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "15 STRAIGHT YEARS",
+            "headline": "VODKA FOR PEPSI",
+            "accentColor": "#FACC15",
+            "barSweepDurSec": 0.36
+          },
+          {
+            "id": "c2_1989",
+            "startSec": 7.4,
+            "endSec": 11.8,
+            "mediaKey": "kremlin_clock_hd",
+            "isVideo": true,
+            "sourceStartSec": 2.0,
+            "colorWash": "crimson-red",
+            "cameraPunch": "punch-in",
+            "transitionIn": "rgb-glitch-tear",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "SOVIET ECONOMY IMPLODING",
+            "headline": "1989",
+            "subline": "THE BILL COMES DUE",
+            "accentColor": "#EF4444"
+          },
+          {
+            "id": "c3_3b",
+            "startSec": 11.8,
+            "endSec": 15.8,
+            "mediaKey": "pepsi_nyc_sign",
+            "colorWash": "clean",
+            "cameraPunch": "push-slow",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "floating-headline-rack",
+            "kicker": "NEW CONTRACT RENEWAL",
+            "headline": "$3,000,000,000 PRICE TAG",
+            "highlightPhrase": "$3,000,000,000"
+          },
+          {
+            "id": "c4_empty",
+            "startSec": 15.8,
+            "endSec": 21.0,
+            "mediaKey": "soviet_ruble_1988",
+            "isCallback": true,
+            "colorWash": "noir-bw",
+            "cameraPunch": "push-slow",
+            "textMode": "typo-spotlight",
+            "kicker": "MOSCOW TREASURY",
+            "headline": "CASH BALANCE: $0",
+            "highlightPhrase": "$0",
+            "subline": "COMPLETELY DRY."
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S9_ACT1_CLIFFHANGER_FLEET",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L14_PARKING_LOT_WARSHIPS",
+      "endAnchor": "end",
+      "transitionIn": "cut",
+      "payload": {
+        "beats": [
+          {
+            "id": "f1_yard",
+            "startSec": 0.0,
+            "endSec": 6.9,
+            "mediaKey": "soviet_sub_b515",
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "transitionIn": "film-burn-flash",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "WHAT MOSCOW DID HAVE",
+            "headline": "COLD WAR",
+            "subline": "PARKING LOT",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "f2_subs",
+            "startSec": 6.9,
+            "endSec": 11.4,
+            "mediaKey": "whiskey_sub_s189",
+            "colorWash": "clean",
+            "cameraPunch": "punch-in",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "SODA FOR STEEL",
+            "headline": "17 ATTACK SUBMARINES",
+            "accentColor": "#EF4444",
+            "barSweepDurSec": 0.36
+          },
+          {
+            "id": "f3_wash",
+            "startSec": 11.4,
+            "endSec": 16.8,
+            "mediaKey": "white_house",
+            "colorWash": "noir-bw",
+            "cameraPunch": "push-slow",
+            "transitionIn": "film-burn-flash",
+            "textMode": "floating-headline-rack",
+            "kicker": "THE IMPOSSIBLE QUESTION",
+            "headline": "HOW DID WASHINGTON SIGN OFF?",
+            "highlightPhrase": "WASHINGTON"
+          },
+          {
+            "id": "f4_vanish",
+            "startSec": 16.8,
+            "endSec": 25.0,
+            "mediaKey": "soviet_cruiser_1983",
+            "colorWash": "crimson-red",
+            "cameraPunch": "pull-out",
+            "transitionIn": "rgb-glitch-tear",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "NEXT IN CHAPTER 02",
+            "headline": "WHY DID THEY",
+            "subline": "ALL VANISH?",
+            "accentColor": "#FACC15"
+          }
+        ]
+      }
+    }
+  ]
+}

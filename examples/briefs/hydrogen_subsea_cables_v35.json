@@ -1,0 +1,754 @@
+{
+  "schemaVersion": "2.0.0",
+  "meta": {
+    "title": "Cáp Quang Đáy Biển: Bí Mật 99% Internet Chạy Dưới Đại Dương",
+    "topic": "Subsea fiber optic cables carrying 99% of global internet traffic, engineering, geopolitical chokepoints, and Big Tech ownership",
+    "genreKit": "editorial-documentary",
+    "language": "vi",
+    "toneKeywords": [
+      "tài liệu",
+      "kể chuyện",
+      "địa chính trị",
+      "công nghệ"
+    ],
+    "widthPx": 1280,
+    "heightPx": 720,
+    "fps": 30,
+    "targetDurationSec": 115
+  },
+  "audio": {
+    "voice": {
+      "provider": "edge-tts",
+      "edgeVoice": "vi-VN-NamMinhNeural",
+      "language": "vi",
+      "allowEnglishFallbackOn402": false,
+      "speed": 1.0,
+      "rate": "+4%"
+    },
+    "music": {
+      "sourcePath": "",
+      "gainDb": -16,
+      "duckAmountDb": -14
+    },
+    "autoSfx": "restrained",
+    "syncDurationToVoice": true,
+    "scenePauseSec": 0.22,
+    "loudnessTargetLufs": -14.0,
+    "truePeakDb": -1.5
+  },
+  "colorGrade": {
+    "enabled": false
+  },
+  "scenes": [
+    {
+      "id": "scene-1",
+      "audioGroup": "beat-1",
+      "docScene": {
+        "layout": "hero-hook",
+        "theme": "obsidian",
+        "chapter": "CHƯƠNG 01",
+        "title": "ĐÁM MÂY NẰM DƯỚI ĐÁY BIỂN",
+        "subtitle": "99% dữ liệu liên lục địa đi qua đại dương",
+        "statBadge": "99% INTERNET",
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "video",
+          "query": "ocean waves",
+          "pickIndex": 0,
+          "path": "cache/videos/vid_ocean_waves_9c077752d012b538.mp4",
+          "citation": "Video: Wikimedia Commons (Alexander Grebenkov)",
+          "resolvedProvider": "wikimedia-video"
+        }
+      },
+      "narration": "Mỗi cú nhấp chuột gửi tin nhắn đi nửa vòng Trái Đất không hề bay qua vệ tinh trên bầu trời."
+    },
+    {
+      "id": "scene-2",
+      "audioGroup": "beat-1",
+      "pauseAfterSec": 0.4,
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "navy",
+        "chartType": "bar",
+        "eyebrow": "NGỘ NHẬN VỆ TINH",
+        "title": "AI ĐANG GÁNH INTERNET TOÀN CẦU?",
+        "unit": "% lưu lượng",
+        "bars": [
+          {
+            "label": "Cáp quang biển",
+            "value": 99,
+            "valueLabel": "99%",
+            "color": "cyan"
+          },
+          {
+            "label": "Vệ tinh quỹ đạo",
+            "value": 1,
+            "valueLabel": "1%",
+            "color": "amber"
+          }
+        ],
+        "asset": {
+          "source": "web",
+          "entity": "Submarine_communications_cable",
+          "query": "submarine communications cable map world",
+          "pickIndex": 1,
+          "path": "cache/assets/web_submarine_communications_cable_c3a61d477a29d5f3.jpg",
+          "citation": "Ảnh: Wikimedia Commons",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "Thực tế, hơn chín mươi chín phần trăm dữ liệu quốc tế đang chạy ngầm dưới đáy đại dương tối tăm."
+    },
+    {
+      "id": "scene-3",
+      "audioGroup": "beat-2",
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.28
+      },
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "paper",
+        "photoSide": "left",
+        "eyebrow": "NGHỊCH LÝ VẬT LÝ",
+        "title": "MỎNG NHƯ ỐNG TƯỚI CÂY",
+        "badge": "ĐƯỜNG KÍNH",
+        "stat": "2–5 cm",
+        "bullets": [
+          "Cáp biển sâu chỉ nhỏ bằng vòi nước sân vườn",
+          "Chịu áp suất gấp 800 lần mặt nước biển",
+          "Dẫn ánh sáng qua lõi thủy tinh tinh khiết"
+        ],
+        "tone": "normal",
+        "asset": {
+          "source": "web",
+          "entity": "Optical_fiber",
+          "query": "optical fiber glass strands glowing",
+          "pickIndex": 0,
+          "path": "cache/assets/web_optical_fiber_3e60cac4db445d09.jpg",
+          "citation": "Ảnh: Wikipedia · Multi-mode optical fiber",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Điều phi lý là tuyến huyết mạch nuôi sống kinh tế số ấy ở vùng biển sâu chỉ dày bằng ống tưới vườn."
+    },
+    {
+      "id": "scene-4",
+      "audioGroup": "beat-2",
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.28
+      },
+      "docScene": {
+        "layout": "model3d-showcase",
+        "theme": "navy",
+        "eyebrow": "CẤU TRÚC ĐA TẦNG",
+        "title": "GIẢI PHẪU SỢI CÁP QUANG BIỂN",
+        "yawStartDeg": -28,
+        "turntableDeg": 72,
+        "tiltDeg": 18,
+        "callouts": [
+          {
+            "label": "Lớp vỏ ngoài",
+            "value": "Nhựa PE & dây thép chịu áp"
+          },
+          {
+            "label": "Ống đồng",
+            "value": "Cấp điện 10.000V cho trạm lặp"
+          },
+          {
+            "label": "Lõi thủy tinh",
+            "value": "Sợi quang mảnh bằng sợi tóc"
+          },
+          {
+            "label": "Tín hiệu",
+            "value": "Tia laser truyền hàng trăm Tbps"
+          }
+        ],
+        "geometry": [
+          {
+            "shape": "annulus",
+            "innerRadius": 0.66,
+            "outerRadius": 0.84,
+            "height": 0.72,
+            "sections": 48,
+            "pos": [
+              -0.35,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#1E293B"
+          },
+          {
+            "shape": "annulus",
+            "innerRadius": 0.5,
+            "outerRadius": 0.65,
+            "height": 0.94,
+            "sections": 48,
+            "pos": [
+              -0.18,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#94A3B8"
+          },
+          {
+            "shape": "annulus",
+            "innerRadius": 0.34,
+            "outerRadius": 0.49,
+            "height": 1.16,
+            "sections": 48,
+            "pos": [
+              -0.02,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#D97706"
+          },
+          {
+            "shape": "annulus",
+            "innerRadius": 0.18,
+            "outerRadius": 0.33,
+            "height": 1.36,
+            "sections": 44,
+            "pos": [
+              0.14,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#475569"
+          },
+          {
+            "shape": "cylinder",
+            "radius": 0.055,
+            "height": 1.65,
+            "sections": 24,
+            "pos": [
+              0.34,
+              0.0,
+              0.0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#38BDF8"
+          },
+          {
+            "shape": "cylinder",
+            "radius": 0.045,
+            "height": 1.6,
+            "sections": 24,
+            "pos": [
+              0.32,
+              0.09,
+              0.0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#22D3EE"
+          },
+          {
+            "shape": "cylinder",
+            "radius": 0.045,
+            "height": 1.6,
+            "sections": 24,
+            "pos": [
+              0.32,
+              -0.09,
+              0.0
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#22D3EE"
+          },
+          {
+            "shape": "cylinder",
+            "radius": 0.045,
+            "height": 1.6,
+            "sections": 24,
+            "pos": [
+              0.32,
+              0.0,
+              0.09
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#60A5FA"
+          },
+          {
+            "shape": "cylinder",
+            "radius": 0.045,
+            "height": 1.6,
+            "sections": 24,
+            "pos": [
+              0.32,
+              0.0,
+              -0.09
+            ],
+            "rot": [
+              0,
+              90,
+              0
+            ],
+            "color": "#60A5FA"
+          }
+        ]
+      },
+      "narration": "Để chống chọi cá mập và áp suất nghiền nát, lõi thủy tinh mảnh như sợi tóc được bọc kín trong ống đồng cấp điện và giáp thép."
+    },
+    {
+      "id": "scene-5",
+      "audioGroup": "beat-2",
+      "pauseAfterSec": 0.38,
+      "docScene": {
+        "layout": "full-broll-overlay",
+        "theme": "obsidian",
+        "title": "BỘ KHUẾCH ĐẠI DƯỚI ĐÁY SÂU",
+        "subtitle": "Cứ mỗi 60 đến 80 km lại có trạm lặp laser",
+        "statBadge": "60–80 KM",
+        "kenBurns": "pan-right",
+        "asset": {
+          "source": "ai-image",
+          "prompt": "cinematic editorial underwater photography of a sleek glowing cyan fiber optic cable and cylindrical repeater resting on dark abyssal ocean seabed",
+          "provider": "auto",
+          "path": "cache/ai_images/scene5_deep_cable_repeater.jpg",
+          "citation": "Minh họa AI: Autonomous Studio Pro",
+          "resolvedProvider": "ai-image-gen"
+        }
+      },
+      "narration": "Vì ánh sáng yếu dần khi đi xa, các trạm lặp dưới đáy biển phải bơm thêm năng lượng mỗi tám mươi kilômét."
+    },
+    {
+      "id": "scene-6",
+      "audioGroup": "beat-3",
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.28
+      },
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "paper",
+        "photoSide": "right",
+        "eyebrow": "HẠ TẦNG KHỔNG LỒ",
+        "title": "NHỮNG CON TÀU RẢI CÁP XUYÊN ĐẠI DƯƠNG",
+        "badge": "HẢI TRÌNH",
+        "stat": "500+ Tuyến",
+        "bullets": [
+          "Cuộn cáp hàng nghìn tấn nằm gọn trong hầm tàu",
+          "Hải trình rải cáp kéo dài liên tục nhiều tháng",
+          "Tàu cày rãnh giấu cáp ở vùng nước nông"
+        ],
+        "tone": "normal",
+        "asset": {
+          "source": "web",
+          "entity": "Cable_layer",
+          "query": "cable laying ship vessel ocean",
+          "pickIndex": 0,
+          "path": "cache/assets/web_cable_layer_3498e21c5560d83f.jpg",
+          "citation": "Ảnh: Wikipedia · Cable layer",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Nhưng đặt những sợi cáp dài hàng vạn kilômét đó xuống đáy vực sâu lại đòi hỏi các con tàu rải cáp chuyên dụng."
+    },
+    {
+      "id": "scene-7",
+      "audioGroup": "beat-3",
+      "pauseAfterSec": 0.4,
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.28
+      },
+      "docScene": {
+        "layout": "story-flow",
+        "theme": "navy",
+        "eyebrow": "QUY TRÌNH KỸ THUẬT",
+        "title": "TỪ HẦM TÀU ĐẾN TRẠM CẬP BỜ",
+        "steps": [
+          {
+            "year": "01",
+            "label": "Khảo sát đáy biển",
+            "detail": "Quét sonar né núi lửa và rãnh đứt gãy",
+            "color": "cyan"
+          },
+          {
+            "year": "02",
+            "label": "Chôn cáp ven bờ",
+            "detail": "Máy cày ngầm giấu cáp dưới bùn cát",
+            "color": "blue"
+          },
+          {
+            "year": "03",
+            "label": "Thả xuống vực sâu",
+            "detail": "Rải tự do ở độ sâu hơn 4.000 mét",
+            "color": "amber"
+          },
+          {
+            "year": "04",
+            "label": "Cập trạm bờ",
+            "detail": "Nối thẳng vào mạng lưới quốc gia",
+            "color": "gold"
+          }
+        ],
+        "takeaway": "Tổng chiều dài cáp biển hiện vượt 1,4 triệu kilômét"
+      },
+      "narration": "Từ khâu quét địa hình đáy biển đến cày rãnh ven bờ, nhân loại đã dệt nên mạng lưới hơn một triệu bốn trăm nghìn kilômét cáp."
+    },
+    {
+      "id": "scene-8",
+      "audioGroup": "beat-4",
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "obsidian",
+        "chartType": "bar",
+        "eyebrow": "THỦ PHẠM THẬT SỰ",
+        "title": "NGUYÊN NHÂN GÂY ĐỨT CÁP BIỂN",
+        "unit": "% sự cố",
+        "bars": [
+          {
+            "label": "Neo tàu & đánh cá",
+            "value": 70,
+            "valueLabel": "70%",
+            "color": "amber"
+          },
+          {
+            "label": "Động đất & sạt lở",
+            "value": 15,
+            "valueLabel": "15%",
+            "color": "cyan"
+          },
+          {
+            "label": "Hao mòn & lỗi khác",
+            "value": 14,
+            "valueLabel": "14%",
+            "color": "blue"
+          },
+          {
+            "label": "Cá mập cắn",
+            "value": 1,
+            "valueLabel": "<1%",
+            "color": "gold"
+          }
+        ],
+        "asset": {
+          "source": "web",
+          "entity": "Anchor",
+          "query": "heavy steel ship anchor",
+          "pickIndex": 1,
+          "path": "cache/assets/web_anchor_489063d128b955dd.jpg",
+          "citation": "Ảnh: Wikipedia · Anchor",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Vì vậy rủi ro lớn nhất không nằm ở đáy sâu, mà đến từ mỏ neo tàu hàng và lưới kéo cá ở vùng nước nông."
+    },
+    {
+      "id": "scene-9",
+      "audioGroup": "beat-4",
+      "pauseAfterSec": 0.38,
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.28
+      },
+      "docScene": {
+        "layout": "split-evidence",
+        "theme": "paper",
+        "eyebrow": "ĐIỂM NGHẼN ĐỊA CHÍNH TRỊ",
+        "title": "NHỮNG YẾT HẦU CỦA MẠNG TOÀN CẦU",
+        "left": {
+          "title": "Eo Biển Luzon & Biển Đỏ",
+          "color": "amber",
+          "stat": "Nút Thắt",
+          "bullets": [
+            "Hơn 15 tuyến cáp Á - Âu đi qua Biển Đỏ",
+            "Đứt vài tuyến là mạng khu vực chậm hẳn"
+          ],
+          "stamp": "RỦI RO CAO",
+          "asset": {
+            "source": "web",
+            "entity": "Red_Sea",
+            "query": "Red Sea Suez Canal satellite NASA",
+            "pickIndex": 1,
+            "path": "cache/assets/web_red_sea_0f396cc5cda5bf4b.jpg",
+            "citation": "Ảnh: Wikimedia Commons (NASA)",
+            "resolvedProvider": "wikimedia-commons"
+          }
+        },
+        "right": {
+          "title": "Tàu Sửa Cáp Biển",
+          "color": "cyan",
+          "stat": "2–6 Tuần",
+          "bullets": [
+            "Móc cáp từ độ sâu hàng nghìn mét",
+            "Hàn nối từng sợi quang trên boong tàu"
+          ],
+          "asset": {
+            "source": "ai-image",
+            "prompt": "editorial documentary illustration of deep sea yellow ROV underwater robot arm grappling a damaged submarine fiber optic cable on dark ocean seabed",
+            "provider": "auto",
+            "path": "cache/ai_images/scene9_rov_cable_repair.jpg",
+            "citation": "Minh họa AI: Autonomous Studio Pro",
+            "resolvedProvider": "ai-image-gen"
+          }
+        }
+      },
+      "narration": "Chỉ cần vài tuyến cáp tại Biển Đỏ hay eo biển Luzon gặp sự cố, lưu lượng giữa hai châu lục lập tức tắc nghẽn nhiều tuần liền."
+    },
+    {
+      "id": "scene-10",
+      "audioGroup": "beat-5",
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.28
+      },
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "navy",
+        "chartType": "kpi-cards",
+        "eyebrow": "RỦI RO TÀI CHÍNH",
+        "title": "KHI DỮ LIỆU LÀ HUYẾT MẠCH KINH TẾ",
+        "cards": [
+          {
+            "value": "10.000 Tỷ USD",
+            "label": "Giao dịch mỗi ngày",
+            "sublabel": "Chạy qua cáp quang biển",
+            "color": "gold"
+          },
+          {
+            "value": "200+",
+            "label": "Sự cố mỗi năm",
+            "sublabel": "Cần sửa chữa khẩn cấp",
+            "color": "cyan"
+          },
+          {
+            "value": "~60 Tàu",
+            "label": "Đội tàu cáp toàn cầu",
+            "sublabel": "Chuyên dụng rất khan hiếm",
+            "color": "amber"
+          }
+        ]
+      },
+      "narration": "Hơn mười nghìn tỷ đô la giao dịch tài chính mỗi ngày phụ thuộc vào một đội tàu sửa chữa chỉ đếm trên đầu ngón tay."
+    },
+    {
+      "id": "scene-11",
+      "audioGroup": "beat-5",
+      "docScene": {
+        "layout": "full-broll-overlay",
+        "theme": "obsidian",
+        "title": "CUỘC ĐUA TỰ KÉO CÁP CỦA BIG TECH",
+        "subtitle": "Các tập đoàn công nghệ tự xây hạ tầng riêng",
+        "statBadge": "CHỦ QUYỀN SỐ",
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "video",
+          "query": "Fiber Optic Filament Tips",
+          "pickIndex": 0,
+          "path": "cache/videos/vid_fiber_optic_filament_tips_03842116ff59ea7c.mp4",
+          "citation": "Video: Wikimedia Commons (Jeffrey Beach)",
+          "resolvedProvider": "wikimedia-video"
+        }
+      },
+      "narration": "Vì vậy, các gã khổng lồ công nghệ đã quyết định tự bỏ tiền kéo đường cao tốc riêng xuyên đại dương."
+    },
+    {
+      "id": "scene-12",
+      "audioGroup": "beat-5",
+      "pauseAfterSec": 0.4,
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.28
+      },
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "paper",
+        "chartType": "stacked",
+        "eyebrow": "CÁN CÂN QUYỀN LỰC MỚI",
+        "title": "AI SỞ HỮU DUNG LƯỢNG CÁP QUANG BIỂN?",
+        "unit": "% dung lượng",
+        "series": [
+          {
+            "name": "Big Tech (Google, Meta, MSFT, AWS)",
+            "color": "cyan"
+          },
+          {
+            "name": "Nhà mạng viễn thông truyền thống",
+            "color": "amber"
+          }
+        ],
+        "columns": [
+          {
+            "label": "2012",
+            "values": [
+              10,
+              90
+            ],
+            "totalLabel": "100%"
+          },
+          {
+            "label": "2018",
+            "values": [
+              48,
+              52
+            ],
+            "totalLabel": "100%"
+          },
+          {
+            "label": "2024",
+            "values": [
+              71,
+              29
+            ],
+            "totalLabel": "100%"
+          }
+        ]
+      },
+      "narration": "Từ chưa tới mười phần trăm một thập kỷ trước, nhóm Big Tech nay nắm giữ hơn bảy mươi phần trăm dung lượng toàn cầu."
+    },
+    {
+      "id": "scene-13",
+      "audioGroup": "beat-6",
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.28
+      },
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "navy",
+        "photoSide": "left",
+        "eyebrow": "HẠ TẦNG KỶ NGUYÊN AI",
+        "title": "BĂNG THÔNG DÀNH CHO TRÍ TUỆ NHÂN TẠO",
+        "badge": "24 CẶP SỢI",
+        "stat": "500 Tbps",
+        "bullets": [
+          "Cáp thế hệ mới tăng gấp đôi số cặp sợi quang",
+          "Đủ truyền hàng chục triệu video 4K cùng lúc",
+          "Nối thẳng các cụm siêu máy tính xuyên lục địa"
+        ],
+        "stamp": "BỨT PHÁ",
+        "tone": "normal",
+        "asset": {
+          "source": "web",
+          "query": "server room data center lights",
+          "pickIndex": 0,
+          "path": "cache/assets/web_server_room_data_center_lights_f70b00a4fa77370b.jpg",
+          "citation": "Ảnh: Wikipedia · Server room",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Những tuyến cáp thế hệ mới của Google hay Meta đạt băng thông hàng trăm terabit mỗi giây để kết nối các siêu trung tâm AI."
+    },
+    {
+      "id": "scene-14",
+      "audioGroup": "beat-6",
+      "docScene": {
+        "layout": "split-evidence",
+        "theme": "obsidian",
+        "eyebrow": "TƯƠNG LAI SONG HÀNH",
+        "title": "VỆ TINH KHÔNG THỂ THAY THẾ ĐÁY BIỂN",
+        "left": {
+          "title": "Cáp Quang Biển",
+          "color": "cyan",
+          "stat": "< 100 ms",
+          "bullets": [
+            "Độ trễ thấp và ổn định tuyệt đối",
+            "Băng thông khổng lồ chi phí rẻ"
+          ],
+          "asset": {
+            "source": "ai-image",
+            "prompt": "editorial infographic style dark world ocean map with glowing cyan submarine fiber optic cable routes crossing Pacific and Atlantic oceans",
+            "provider": "auto",
+            "path": "cache/ai_images/scene14_global_subsea_map.jpg",
+            "citation": "Minh họa AI: Autonomous Studio Pro",
+            "resolvedProvider": "ai-image-gen"
+          }
+        },
+        "right": {
+          "title": "Vệ Tinh Quỹ Đạo",
+          "color": "amber",
+          "stat": "Phủ Vùng Xa",
+          "bullets": [
+            "Cứu cánh cho hải đảo và tàu biển",
+            "Không thể gánh thay dung lượng cáp ngầm"
+          ],
+          "asset": {
+            "source": "web",
+            "entity": "Starlink",
+            "query": "communications satellite orbit earth",
+            "pickIndex": 0,
+            "path": "cache/assets/web_starlink_2d165764034a9c83.jpg",
+            "citation": "Ảnh: Wikimedia Commons (Starlink)",
+            "resolvedProvider": "wikimedia-commons"
+          }
+        }
+      },
+      "narration": "Dù vệ tinh quỹ đạo thấp ngày càng phủ sóng rộng, chúng vẫn chỉ là lớp dự phòng chứ không thể thay thế cáp ngầm.",
+      "pauseAfterSec": 0.45
+    },
+    {
+      "id": "scene-15",
+      "audioGroup": "beat-7",
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.35
+      },
+      "docScene": {
+        "layout": "quote-thesis",
+        "theme": "obsidian",
+        "eyebrow": "BÀI HỌC CỐT LÕI",
+        "quote": "Thế giới số tưởng như vô hình trên mây, nhưng thực chất được neo chặt bằng những sợi thủy tinh mỏng manh dưới đáy đại dương.",
+        "highlightWord": "sợi thủy tinh mỏng manh",
+        "attribution": "Hạ tầng thực của kỷ nguyên Internet",
+        "asset": {
+          "source": "video",
+          "query": "coral reef underwater",
+          "pickIndex": 1,
+          "path": "cache/videos/vid_coral_reef_underwater_500308422d7288d1.mp4",
+          "citation": "Video: Wikimedia Commons (Dominique Pelletier)",
+          "resolvedProvider": "wikimedia-video"
+        }
+      },
+      "narration": "Thế giới số tưởng như bay bổng trên những đám mây vô hình, nhưng thực chất được neo giữ dưới đáy sâu thẳm của đại dương."
+    }
+  ],
+  "qa": {
+    "probeFramesPerScene": 1,
+    "checks": [
+      "framing",
+      "asset-match"
+    ],
+    "minScore": 0.85,
+    "autoFix": true
+  }
+}

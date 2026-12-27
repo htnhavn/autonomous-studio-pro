@@ -21,10 +21,13 @@ import re
 import statistics
 import subprocess
 from collections import Counter
+from itertools import groupby
 from pathlib import Path
 from typing import Any
 
 from audio_asset_hunter import find_ffmpeg
+from core.genre_director import V10_SHOT_KINDS, load_genre_preset
+from core.timeline_anchors import make_anchor_resolver
 
 # Explicit audio blacklist (banned cheesy stock / mismatched foley)
 BLACKLISTED_AUDIO_SLOTS = {
@@ -32,6 +35,8 @@ BLACKLISTED_AUDIO_SLOTS = {
     "alarm-morning",      # 1950s cartoon brass bell
     "sub-impact-gong",    # Chinese temple gong
 }
+SFX_MAX_GAIN_DB = -13.5
+CLIMAX_SFX_MAX_GAIN_DB = -11.0
 
 BANNED_OPENING_PHRASES = (
     "hey guys",
@@ -40,11 +45,16 @@ BANNED_OPENING_PHRASES = (
     "before we start",
     "don't forget to subscribe",
     "my name is",
+    "xin chào các bạn",
+    "chào mừng các bạn",
+    "trong video hôm nay",
 )
 
 PIVOT_CONNECTORS = (
     "but", "however", "yet", "except", "instead", "suddenly", "until",
     "because", "therefore", "so", "which meant", "which led", "as a result",
+    "nhưng", "tuy nhiên", "thế nhưng", "vậy mà", "bởi vì", "vì thế", "do đó",
+    "thế nên", "cho nên", "thành ra", "hóa ra", "trớ trêu", "kết quả là",
 )
 FLAT_ADDITIVE_STARTERS = ("and then", "next,", "after that", "also,", "meanwhile,")
 
@@ -52,9 +62,32 @@ FLAT_ADDITIVE_STARTERS = ("and then", "next,", "after that", "also,", "meanwhile
 ALLOWED_V7_OVERLAY_STYLES = {"stamp-slam", "world-pinned", "editorial-bar", "source-tag"}
 BANNED_DIZZY_OVERLAY_STYLES = {"kinetic-drop-wobble", "wobble", "continuous-bounce", "shaky-text"}
 ALLOWED_V7_CAMERA_MOVES = {"dolly-in", "dolly-out", "pan-left", "pan-right", "snap-in", "static"}
-ALLOWED_V7_RENDERERS = {"remotion-v7", "remotion-v8", "remotion-v9"}
+ALLOWED_V7_RENDERERS = {
+    "remotion-v7", "remotion-v8", "remotion-v9", "remotion-v10",
+    "remotion-v11", "remotion-v12", "remotion-v13", "remotion-v14",
+    "remotion-v15", "remotion-v16", "remotion-v17", "remotion-v18",
+    "remotion-v19", "remotion-v20", "remotion-v21", "remotion-v22",
+    "remotion-v23", "remotion-v24",
+}
+ALLEGORY_FORBIDDEN_ECON_TERMS = (
+    "leverage", "interest rate", "rate hike", "rates", "federal reserve", "fed ", "wall street",
+    "margin call", "bonds", "bond yield", "short-term debt", "quarterly returns", "liquidity",
+    "credit boom", "inflation", "silicon valley bank", "svb", "fdic", "0% rates", "+5.25%",
+    "10x leverage", "balance sheet", "đòn bẩy", "lãi suất", "trái phiếu", "ngân hàng", "chứng khoán", "tín dụng",
+)
+VALID_COGNITIVE_LOADS = {"low", "medium", "high"}
+ALLOWED_SIMULATION_MODES = {"queue_bottleneck", "memory_allocation", "unit_economics_flow"}
+ALLOWED_THREE_TOPOLOGIES = {"gpu_cluster", "server_stack", "network_mesh"}
 V7_FRAMEWORK_SHOT_KINDS = {
     "graded_footage",
+    "alpha_overlay_stage",
+    "smooth_still_stage",
+    "two_clock_card_stage",
+    "corkboard_canvas_stage",
+    "kinetic_beat_montage",
+    "mystery_tease_stage",
+    "flow_ledger_stage",
+    "document_proof_stage",
     "multiframe_character",
     "device_hand_stage",
     "clean_device_3d",
@@ -67,11 +100,490 @@ V7_FRAMEWORK_SHOT_KINDS = {
     "photo_burst_stage",
     "escalation_chain_stage",
     "hero_video_slot",
+    "progressive_architecture_stage",
+    "shiki_code_diff_stage",
+    "systems_simulation_stage",
+    "three_hardware_topology_stage",
+    "benchmark_matrix_stage",
+    "visual_explainer_stage",
+    "paper_cutout_puppet_stage",
+}
+
+# Material and data-driven worlds that provide a visual change from SVG explainer layouts.
+REAL_MEDIA_SHOT_KINDS = {
+    "graded_footage", "kinetic_beat_montage", "tilted_document_spotlight",
+    "evidence_cutout_stage", "data_story_chart", "smooth_still_stage",
+    "animated_map_stage", "alpha_overlay_stage", "hero_video_slot",
+    "photo_burst_stage", "document_proof_stage",
+}
+# v18 Creativity Contract: genuine character storytelling & real photographic/footage cuts (separate from charts).
+CHARACTER_SHOT_KINDS = {"skeletal_rig_stage", "multiframe_character"}
+PHOTO_FOOTAGE_SHOT_KINDS = {
+    "graded_footage", "smooth_still_stage", "photo_burst_stage",
+    "kinetic_beat_montage", "hero_video_slot",
+}
+# v19 High-End Documentary Editorial Presence: real photos/footage + primary press/document evidence (zero SVG avatar requirement).
+EDITORIAL_PRESENCE_SHOT_KINDS = PHOTO_FOOTAGE_SHOT_KINDS | {
+    "evidence_cutout_stage", "tilted_document_spotlight", "document_proof_stage",
+}
+# Flash, slam and fast-motion transitions require a synchronized acoustic accent.
+EXPLOSIVE_TRANSITIONS = {
+    "rgb-glitch-tear", "film-burn-flash", "solid-matte-wipe",
+    "card-whip-slide", "breath-cutout-slam", "whip-pan-blur",
+}
+RENDERED_TRANSITION_OVERLAYS = EXPLOSIVE_TRANSITIONS | {"torn-paper-rip"}
+XFADE_TRANSITIONS = {"fade", "fadeblack", "dissolve", "wipeleft", "wiperight", "smoothleft", "smoothright"}
+XFADE_ALIASES = {"whipleft": "smoothleft", "whipright": "smoothright"}
+IMPACT_FX_KINDS = {"drop-slam", "shatter-break", "firework-confetti"}
+DEFAULT_IMPACT_AT_SEC = 0.45
+
+
+def _enforce_combination_gates(schema_version: Any, strict: bool) -> bool:
+    # Pre-v17 project contracts predate these episode-wide locks.
+    major = str(schema_version or "").split(".", 1)[0]
+    return strict or not major.isdecimal() or int(major) >= 17
+
+
+def _enforce_v18_creativity_gates(schema_version: Any) -> bool:
+    major = str(schema_version or "").split(".", 1)[0]
+    return major.isdecimal() and int(major) == 18
+
+
+def _enforce_v19_editorial_gates(schema_version: Any) -> bool:
+    major = str(schema_version or "").split(".", 1)[0]
+    return major.isdecimal() and int(major) >= 19
+
+
+def _has_editorial_presence(shot: dict[str, Any]) -> bool:
+    kind = str(shot.get("shotKind") or shot.get("shotType") or "")
+    if kind in EDITORIAL_PRESENCE_SHOT_KINDS:
+        return True
+    payload = shot.get("payload") or {}
+    return bool(payload.get("backdropPhotoKey") or payload.get("backdropImageKey"))
+
+
+def _v19_editorial_creativity_errors(shots: list[dict[str, Any]], total_dur: float) -> list[str]:
+    """Enforce v19 high-end satirical documentary visual presence & anti-monotony (no cartoon SVG avatars)."""
+    errors: list[str] = []
+    if len(shots) < 8 or total_dur < 45.0:
+        return errors
+
+    ed_shots = [sh for sh in shots if _has_editorial_presence(sh)]
+    ed_sec = sum(_shot_duration(sh) for sh in ed_shots)
+    if len(ed_shots) < 4 or (ed_sec / total_dur) < 0.25 - 1e-9:
+        errors.append(
+            f"GATE_EDITORIAL_HUMAN_PRESENCE: Real editorial photography/footage/primary-source evidence appears in "
+            f"{len(ed_shots)} shots / {100 * ed_sec / total_dur:.1f}% of runtime (v19 requires >= 4 shots AND >= 25%)"
+        )
+
+    photo_shots = [sh for sh in shots if _has_real_photo_or_footage(sh)]
+    photo_sec = sum(_shot_duration(sh) for sh in photo_shots)
+    if len(photo_shots) < 4 or (photo_sec / total_dur) < 0.20 - 1e-9:
+        errors.append(
+            f"GATE_REAL_PHOTO_CUTS: Genuine real-photo/footage cuts appear in {len(photo_shots)} shots / "
+            f"{100 * photo_sec / total_dur:.1f}% of runtime (v19 requires >= 4 shots AND >= 20% runtime; charts do not count)"
+        )
+
+    plain_sec = sum(_shot_duration(sh) for sh in shots if _is_plain_visual_explainer(sh))
+    if (plain_sec / total_dur) > 0.35 + 1e-9:
+        errors.append(
+            f"GATE_EXPLAINER_MONOTONY_CAP: Plain 2-icon `visual_explainer_stage` occupies {100 * plain_sec / total_dur:.1f}% "
+            f"of runtime (v19 cap <= 35%; mix in real editorial photography, clean devices, charts, or primary documents)"
+        )
+
+    for is_plain, group in groupby(_is_plain_visual_explainer(sh) for sh in shots):
+        if is_plain:
+            streak = len(list(group))
+            if streak >= 3:
+                errors.append(
+                    f"GATE_EXPLAINER_MONOTONY_CAP: {streak} consecutive plain `visual_explainer_stage` shots (v19 max 2)"
+                )
+    return errors
+
+
+def _v19_cognitive_pacing_errors(shots: list[dict[str, Any]]) -> list[str]:
+    """Enforce v19 Cognitive Pacing (Sweller/Cowan): protect working memory on hard beats & punchy speed on short cuts."""
+    errors: list[str] = []
+    for sh in shots:
+        sid = str(sh.get("shotId") or "?")
+        kind = str(sh.get("shotKind") or sh.get("shotType") or "")
+        dur = _shot_duration(sh)
+        payload = sh.get("payload") or {}
+        cog = sh.get("cognitiveLoad")
+        if cog is not None and str(cog) not in VALID_COGNITIVE_LOADS:
+            errors.append(
+                f"GATE_COGNITIVE_PACING: `{sid}` has invalid cognitiveLoad `{cog}` (must be low | medium | high)"
+            )
+            continue
+
+        if cog == "high":
+            if kind == "shiki_code_diff_stage" and dur <= 4.5:
+                code_lines = [ln for ln in str(payload.get("code") or "").splitlines() if ln.strip()]
+                if len(code_lines) > 7:
+                    errors.append(
+                        f"GATE_COGNITIVE_PACING: `{sid}` (`high` load code shot, {dur:.2f}s <= 4.5s) has {len(code_lines)} non-empty lines (max 7 so eyes can parse)"
+                    )
+            if kind == "data_story_chart" and str(payload.get("chartStyle") or "bars") == "bars" and dur <= 4.5:
+                pts = payload.get("points") or []
+                if len(pts) > 4:
+                    errors.append(
+                        f"GATE_COGNITIVE_PACING: `{sid}` (`high` load chart, {dur:.2f}s <= 4.5s) has {len(pts)} bars (Cowan limit max 4)"
+                    )
+
+        if cog == "low" and dur > 6.5:
+            has_beats = bool(
+                len(payload.get("beats") or []) >= 2
+                or len(payload.get("screens") or []) >= 2
+                or len(payload.get("points") or []) >= 2
+            )
+            if not has_beats:
+                errors.append(
+                    f"GATE_COGNITIVE_PACING: `{sid}` (`low` load satire/hook) lasts {dur:.2f}s (> 6.5s without >=2 internal beats)"
+                )
+
+        if dur > 0 and dur < 2.2:
+            headline = str(payload.get("headline") or (sh.get("overlay") or {}).get("headline") or "").strip()
+            h_words = _word_tokens(headline)
+            if len(h_words) > 6:
+                errors.append(
+                    f"GATE_COGNITIVE_PACING: `{sid}` lasts only {dur:.2f}s (< 2.2s) with {len(h_words)}-word headline '{headline}' (max 6 words for rapid legibility)"
+                )
+    return errors
+
+
+def _is_plain_visual_explainer(shot: dict[str, Any]) -> bool:
+    if str(shot.get("shotKind") or shot.get("shotType") or "") != "visual_explainer_stage":
+        return False
+    payload = shot.get("payload") or {}
+    return not (payload.get("actorMediaKey") or payload.get("backdropPhotoKey"))
+
+
+def _has_character_actor(shot: dict[str, Any]) -> bool:
+    kind = str(shot.get("shotKind") or shot.get("shotType") or "")
+    if kind in CHARACTER_SHOT_KINDS:
+        return True
+    payload = shot.get("payload") or {}
+    return kind == "visual_explainer_stage" and bool(payload.get("actorMediaKey"))
+
+
+def _has_real_photo_or_footage(shot: dict[str, Any]) -> bool:
+    kind = str(shot.get("shotKind") or shot.get("shotType") or "")
+    if kind in PHOTO_FOOTAGE_SHOT_KINDS:
+        return True
+    payload = shot.get("payload") or {}
+    return bool(payload.get("backdropPhotoKey") or payload.get("backdropImageKey"))
+
+
+def _v18_creativity_errors(shots: list[dict[str, Any]], total_dur: float) -> list[str]:
+    """Enforce v18 script-driven creativity: animated characters + multi-cut real photography + anti-monotony."""
+    errors: list[str] = []
+    if len(shots) < 8 or total_dur < 45.0:
+        return errors
+
+    char_shots = [sh for sh in shots if _has_character_actor(sh)]
+    char_sec = sum(_shot_duration(sh) for sh in char_shots)
+    if len(char_shots) < 2 or (char_sec / total_dur) < 0.12 - 1e-9:
+        errors.append(
+            f"GATE_CHARACTER_STORYTELLING: Animated character storytelling appears in {len(char_shots)} shots / "
+            f"{100 * char_sec / total_dur:.1f}% of runtime (v18 requires >= 2 shots AND >= 12% via `skeletal_rig_stage` "
+            f"or `visual_explainer_stage.actorMediaKey`)"
+        )
+
+    photo_shots = [sh for sh in shots if _has_real_photo_or_footage(sh)]
+    photo_sec = sum(_shot_duration(sh) for sh in photo_shots)
+    if len(photo_shots) < 4 or (photo_sec / total_dur) < 0.20 - 1e-9:
+        errors.append(
+            f"GATE_REAL_PHOTO_CUTS: Genuine real-photo/footage cuts appear in {len(photo_shots)} shots / "
+            f"{100 * photo_sec / total_dur:.1f}% of runtime (v18 requires >= 4 shots AND >= 20% runtime; charts do not count)"
+        )
+
+    plain_sec = sum(_shot_duration(sh) for sh in shots if _is_plain_visual_explainer(sh))
+    if (plain_sec / total_dur) > 0.35 + 1e-9:
+        errors.append(
+            f"GATE_EXPLAINER_MONOTONY_CAP: Plain 2-icon `visual_explainer_stage` occupies {100 * plain_sec / total_dur:.1f}% "
+            f"of runtime (v18 cap <= 35%; mix in animated characters, real-photo backdrops, or richer stages)"
+        )
+
+    for is_plain, group in groupby(_is_plain_visual_explainer(sh) for sh in shots):
+        if is_plain:
+            streak = len(list(group))
+            if streak >= 3:
+                errors.append(
+                    f"GATE_EXPLAINER_MONOTONY_CAP: {streak} consecutive plain `visual_explainer_stage` shots (v18 max 2)"
+                )
+    return errors
+
+
+def _shot_duration(shot: dict[str, Any]) -> float:
+    start = float(shot.get("startSec", 0.0))
+    return max(0.0, float(shot.get("endSec", start + float(shot.get("durationSec", 0.0)))) - start)
+
+
+def _episode_duration(timeline: dict[str, Any], radio_cut: dict[str, Any] | None = None) -> float:
+    shots = timeline.get("shots") or []
+    return float(timeline.get("totalDurationSec") or (radio_cut or {}).get("totalDurationSec")
+                 or sum(_shot_duration(shot) for shot in shots))
+
+
+def _transition_values(shot: dict[str, Any], *, include_splice: bool = True) -> set[str]:
+    payload = shot.get("payload") or {}
+    overlay = payload.get("transitionFx")
+    if overlay is None:
+        overlay = shot.get("transitionFx")
+    if overlay is None:
+        overlay = shot.get("transitionIn")
+    values = {overlay} if overlay in RENDERED_TRANSITION_OVERLAYS else set()
+    splice = str(shot.get("transitionIn") or "cut")
+    if include_splice and splice != "cut" and float(shot.get("transitionDurSec") or 0.0) > 0.02:
+        transition = XFADE_ALIASES.get(splice, splice)
+        values.add(transition if transition in XFADE_TRANSITIONS else "fade")
+    return values
+
+
+VIRAL_SVG_CORE_KINDS = {
+    "visual_explainer_stage", "animated_svg_stage", "data_story_chart",
+    "evidence_cutout_stage", "shiki_code_diff_stage", "tilted_document_spotlight",
+    "flow_ledger_stage",
 }
 
 
+def _is_viral_svg_explainer(genre_profile: Any) -> bool:
+    return str(genre_profile or "").strip().lower() == "viral-svg-explainer"
+
+
+def _is_paper_cutout_puppet(genre_profile: Any) -> bool:
+    return str(genre_profile or "").strip().lower() == "paper-cutout-puppet"
+
+
+def _schema_major_int(schema_version: Any) -> int:
+    head = str(schema_version or "").split(".", 1)[0]
+    return int(head) if head.isdecimal() else 0
+
+
+def _paper_cutout_puppet_errors(
+    shots: list[dict[str, Any]],
+    total_dur: float,
+    *,
+    schema_version: Any = None,
+) -> list[str]:
+    """Enforce Stack-3 Paper-Cutout Puppet Theater craft lock (v23.0): real puppet casts, 2.5D depth, camera cuts, story FX."""
+    errors: list[str] = []
+    if not shots or total_dur <= 0:
+        return errors
+    puppet_shots = [sh for sh in shots if str(sh.get("shotKind") or "") == "paper_cutout_puppet_stage"]
+    puppet_sec = sum(_shot_duration(sh) for sh in puppet_shots)
+    if (puppet_sec / total_dur) < 0.45 - 1e-9:
+        errors.append(
+            f"GATE_PUPPET_STAGE_PRESENCE: `paper_cutout_puppet_stage` covers {100 * puppet_sec / total_dur:.1f}% "
+            f"(paper-cutout-puppet requires >= 45%)"
+        )
+    for sh in puppet_shots:
+        sid = str(sh.get("shotId") or "?")
+        actors = (sh.get("payload") or {}).get("actors") or []
+        char_actors = [a for a in actors if isinstance(a, dict) and a.get("role") != "setpiece"]
+        if not actors:
+            errors.append(f"GATE_PUPPET_ACTORS: `{sid}` paper_cutout_puppet_stage requires >=1 actor cutout")
+        elif len(char_actors) > 3 or len(actors) > 5:
+            errors.append(
+                f"GATE_PUPPET_ACTORS: `{sid}` has {len(char_actors)} characters / {len(actors)} total actors "
+                f"(max 3 characters and 5 total actors including setpieces for visual clarity)"
+            )
+
+    # v23.0 Craft Lock: permanently ban flat 1-angle static wide puppet shows!
+    if _schema_major_int(schema_version) >= 23 and total_dur >= 45.0 and puppet_shots:
+        has_camera_rig = any(
+            len((sh.get("payload") or {}).get("cameraKeyframes") or []) >= 2
+            for sh in puppet_shots
+        )
+        has_depth_or_weather = any(
+            bool((sh.get("payload") or {}).get("foregroundLayers"))
+            or str((sh.get("payload") or {}).get("weather") or "none") != "none"
+            or bool((sh.get("payload") or {}).get("lightningAtSec"))
+            for sh in puppet_shots
+        )
+        has_staging_fx = any(
+            bool((sh.get("payload") or {}).get("storyFx"))
+            or any(
+                isinstance(a, dict) and a.get("buildAtSec") is not None
+                for a in ((sh.get("payload") or {}).get("actors") or [])
+            )
+            for sh in puppet_shots
+        )
+        if not has_camera_rig:
+            errors.append(
+                "GATE_PUPPET_CRAFT_LOCK: v23 paper-cutout-puppet episode >= 45s requires >=1 shot with `cameraKeyframes` (>=2 camera angles/moves)"
+            )
+        if not has_depth_or_weather:
+            errors.append(
+                "GATE_PUPPET_CRAFT_LOCK: v23 paper-cutout-puppet episode >= 45s requires >=1 shot with `foregroundLayers`, `weather`, or `lightningAtSec`"
+            )
+        if not has_staging_fx:
+            errors.append(
+                "GATE_PUPPET_CRAFT_LOCK: v23 paper-cutout-puppet episode >= 45s requires >=1 shot with `storyFx` or progressive `buildAtSec` setpiece"
+            )
+
+    # v24.0 Label Clutter & Minimalism Lock: labels introduce characters/concepts ONCE, never spam the screen!
+    if _schema_major_int(schema_version) >= 24:
+        for sh in puppet_shots:
+            sid = str(sh.get("shotId") or "?")
+            pl = sh.get("payload") or {}
+            pops = pl.get("sfxPops") or []
+            if len(pops) > 2:
+                errors.append(f"GATE_PUPPET_LABEL_CLUTTER: `{sid}` has {len(pops)} sfxPops (max 2 per shot)")
+            actors = pl.get("actors") or []
+            persistent_count = sum(
+                1 for a in actors if isinstance(a, dict) and (
+                    a.get("persistNameTag") or any(isinstance(e, dict) and e.get("persistTag") for e in (a.get("expressions") or []))
+                )
+            )
+            if persistent_count > 1:
+                errors.append(
+                    f"GATE_PUPPET_LABEL_CLUTTER: `{sid}` has {persistent_count} permanently pinned actor labels "
+                    f"(max 1; let intro badges auto-dismiss after 2.2s)"
+                )
+    return errors
+
+
+def _viral_svg_microbeat_errors(shots: list[dict[str, Any]], total_dur: float) -> list[str]:
+    """Enforce Stack-2 viral-svg-explainer (@diepykien/@tienvetuiai): fast SVG motion & micro-beat rhythm, zero stock-photo bloat."""
+    errors: list[str] = []
+    if not shots or total_dur <= 0:
+        return errors
+    core_sec = sum(_shot_duration(sh) for sh in shots if str(sh.get("shotKind") or "") in VIRAL_SVG_CORE_KINDS)
+    if (core_sec / total_dur) < 0.50 - 1e-9:
+        errors.append(
+            f"GATE_VIRAL_SVG_MICROBEAT: Core SVG/motion/evidence stages cover only {100 * core_sec / total_dur:.1f}% "
+            f"of runtime (viral-svg-explainer requires >= 50%)"
+        )
+    for sh in shots:
+        sid = str(sh.get("shotId") or "?")
+        dur = _shot_duration(sh)
+        pl = sh.get("payload") or {}
+        if dur > 5.5:
+            beat_marks = sum([
+                1 if pl.get("stampAtSec") is not None else 0,
+                1 if pl.get("strikeHeadlineAtSec") is not None else 0,
+                1 if pl.get("highlightAtSec") is not None else 0,
+                len([it for it in (pl.get("items") or []) if isinstance(it, dict) and (it.get("revealAtSec") is not None or it.get("appearAtSec") is not None)]),
+                len(pl.get("points") or []),
+            ])
+            if beat_marks < 2:
+                errors.append(
+                    f"GATE_VIRAL_SVG_MICROBEAT: `{sid}` holds for {dur:.2f}s (> 5.5s without >=2 internal micro-beat reveals)"
+                )
+    return errors
+
+
+def _episode_mix_errors(shots: list[dict[str, Any]], total_dur: float, strict: bool, *, genre_profile: Any = None) -> list[str]:
+    errors: list[str] = []
+    if not strict and len(shots) < 6:
+        return errors
+    viral_svg = _is_viral_svg_explainer(genre_profile)
+    puppet_doc = _is_paper_cutout_puppet(genre_profile)
+
+    # Timeline order is authoritative. Montage internal cuts count toward transition variety.
+    kinds = [str(shot.get("shotKind") or shot.get("shotType") or "") for shot in shots]
+    for kind, group in groupby(kinds):
+        count = len(list(group))
+        if (viral_svg and kind == "visual_explainer_stage") or (puppet_doc and kind == "paper_cutout_puppet_stage"):
+            continue
+        if kind and count >= 4:
+            errors.append(f"GATE_CONSECUTIVE_STAGE_MONOTONY: {count} consecutive `{kind}` shots (max 3)")
+
+    transitions: set[str] = set()
+    for index, shot in enumerate(shots):
+        transitions.update(_transition_values(shot, include_splice=index > 0))
+        if shot.get("shotKind") == "kinetic_beat_montage":
+            for beat in (shot.get("payload") or {}).get("beats") or []:
+                transitions.update(_transition_values(beat, include_splice=False))
+    if len(transitions) < 3:
+        errors.append(f"GATE_TRANSITION_VARIETY: Only {len(transitions)} distinct rendered non-cut transitions (min 3)")
+
+    if not viral_svg and not puppet_doc and total_dur > 0 and (strict or total_dur >= 30.0):
+        explainer_sec = sum(_shot_duration(shot) for shot, kind in zip(shots, kinds)
+                            if kind == "visual_explainer_stage")
+        real_media_sec = sum(_shot_duration(shot) for shot, kind in zip(shots, kinds)
+                             if kind in REAL_MEDIA_SHOT_KINDS)
+        if explainer_sec / total_dur > 0.55 + 1e-9:
+            errors.append(
+                f"GATE_STAGE_DOMINANCE: `visual_explainer_stage` occupies {100 * explainer_sec / total_dur:.1f}% of runtime (> 55% cap)"
+            )
+        if real_media_sec / total_dur < 0.20 - 1e-9:
+            errors.append(
+                f"GATE_REAL_MEDIA_MIX: Non-explainer visual worlds occupy {100 * real_media_sec / total_dur:.1f}% of runtime (min 20%)"
+            )
+    return errors
+
+
+def _impact_sync_errors(
+    shots: list[dict[str, Any]],
+    script: dict[str, Any],
+    radio_cut: dict[str, Any],
+    strict: bool = False,
+) -> list[str]:
+    if not strict and len(shots) < 6:
+        return []
+    if "sfxCuesResolved" not in radio_cut and "sfxCues" not in script:
+        return []
+
+    # Use actual mixed timestamps when available, including an explicitly empty resolved list.
+    # Authored cues use the same anchor grammar as timeline compilation.
+    timing = {**radio_cut}
+    timing.setdefault("totalDurationSec", sum(_shot_duration(shot) for shot in shots))
+    resolve = make_anchor_resolver(timing)
+    cue_times: list[float] = []
+    if "sfxCuesResolved" in radio_cut:
+        cue_times = [float(cue["at_sec"]) for cue in radio_cut.get("sfxCuesResolved") or [] if "at_sec" in cue]
+    else:
+        for cue in script.get("sfxCues") or []:
+            try:
+                at = resolve(cue["at"], cue.get("offsetSec", 0.0))
+            except (KeyError, ValueError, TypeError):
+                continue
+            default_pre = 0.14 if (cue.get("slot") in {"clean-whoosh", "whoosh-high", "paper-rustle", "riser-tension"}
+                                   or cue.get("stack") in {"transition-3band", "impact-3band"}) else 0.0
+            cue_times.append(max(0.0, at - float(cue.get("preLeadSec", default_pre))))
+
+    silences: list[tuple[float, float]] = []
+    for drop in radio_cut.get("hardSilenceDrops", script.get("hardSilenceDrops")) or []:
+        if "start_sec" in drop and "end_sec" in drop:
+            silences.append((float(drop["start_sec"]), float(drop["end_sec"])))
+        else:
+            try:
+                start = resolve(drop["start"], drop.get("startOffsetSec", 0.0))
+                end = (resolve(drop["end"], drop.get("endOffsetSec", 0.0)) if "end" in drop
+                       else start + float(drop.get("durationSec", 0.45)))
+            except (KeyError, ValueError, TypeError):
+                continue
+            silences.append((start, end))
+
+    errors: list[str] = []
+    for shot in shots:
+        start = float(shot.get("startSec", 0.0))
+        payload = shot.get("payload") or {}
+        overlay = shot.get("overlay") or {}
+        events: list[tuple[str, float]] = []
+        if payload.get("stamp"):
+            events.append(("stamp", start + float(payload.get("stampAtSec", 0.65))))
+        if overlay.get("style") == "stamp-slam" and overlay.get("headline"):
+            events.append(("stamp-slam", start + float(overlay.get("appearAtSec", 0.08))))
+        impact = payload.get("impactFx") or {}
+        if impact.get("kind") in IMPACT_FX_KINDS:
+            events.append((impact["kind"], start + float(impact.get("atSec", DEFAULT_IMPACT_AT_SEC))))
+        for transition in sorted(_transition_values(shot) & EXPLOSIVE_TRANSITIONS):
+            events.append((transition, start))
+        for kind, at in events:
+            if any(lo <= at < hi for lo, hi in silences):
+                continue
+            if not any(abs(cue - at) <= 0.55 + 1e-9 for cue in cue_times):
+                errors.append(
+                    f"GATE_SFX_VISUAL_IMPACT_SYNC: `{shot.get('shotId', '?')}` {kind} at {at:.3f}s has no SFX cue within +/-0.55s"
+                )
+    return errors
+
+
 def _word_tokens(text: str) -> list[str]:
-    return re.findall(r"[a-zA-Z0-9$%'-]+", (text or "").lower())
+    return re.findall(r"[\w$%'-]+", (text or "").lower())
 
 
 def _split_sentences(text: str) -> list[str]:
@@ -79,7 +591,8 @@ def _split_sentences(text: str) -> list[str]:
     return [s.strip() for s in raw if len(_word_tokens(s)) >= 1]
 
 
-def validate_script_gates(script_spec: dict[str, Any]) -> dict[str, Any]:
+def validate_script_gates(script_spec: dict[str, Any], *, timeline: dict[str, Any] | None = None,
+                          radio_cut: dict[str, Any] | None = None, strict: bool = False) -> dict[str, Any]:
     """Run deterministic script-craft gates (Jeltema Hook + Kallaway Rhythm/Dance + Runia Spine)."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -90,6 +603,22 @@ def validate_script_gates(script_spec: dict[str, Any]) -> dict[str, Any]:
 
     full_text = " ".join(str(l.get("text") or "") for l in lines)
     first_line_low = str(lines[0].get("text") or "").lower()
+
+    # 0. Strict v10 Ban on robotic `edge-tts` + v17 Expressive TTS Lock (forbid flat Kokoro on sarcastic/dramatic scripts)
+    voice_prov = str(((script_spec.get("voice") or {}).get("provider") or "")).lower().strip()
+    if voice_prov == "edge-tts":
+        errors.append("GATE_NO_EDGE_TTS: `edge-tts` is strictly banned (robotic cadence). Use `gemini-tts`, `elevenlabs`, or `human_wav`.")
+    expressive_modes = {"sarcastic-punch", "disbelief-escalation", "dramatic-whisper", "hyped-hook"}
+    used_expressive = sorted({
+        str(l.get("deliveryMode") or "").strip().lower()
+        for l in lines
+        if str(l.get("deliveryMode") or "").strip().lower() in expressive_modes
+    })
+    if voice_prov in ("kokoro", "kokoro-local") and used_expressive:
+        errors.append(
+            f"GATE_FLAT_TTS_EMOTION: Provider `{voice_prov}` cannot act expressive delivery modes {used_expressive} "
+            f"(speed-only modulation sounds flat). Use `gemini-tts` (free AI Studio with emotion prompts), `elevenlabs`, or `human_wav`."
+        )
 
     # 1. Ban weak greeting formalities (Dave Jeltema Mistake #2)
     for bad in BANNED_OPENING_PHRASES:
@@ -103,7 +632,7 @@ def validate_script_gates(script_spec: dict[str, Any]) -> dict[str, Any]:
         # Stuck-record monotony detector: 3+ consecutive sentences within ±2 words
         for i in range(len(word_counts) - 2):
             win3 = word_counts[i : i + 3]
-            if max(win3) - min(win3) <= 1 and max(win3) <= 10:
+            if min(win3) >= 4 and max(win3) - min(win3) <= 1 and max(win3) <= 10:
                 errors.append(
                     f"GATE_RHYTHM_MONOTONY: 3 consecutive near-identical sentence lengths {win3} near '{sentences[i][:35]}...'"
                 )
@@ -147,19 +676,135 @@ def validate_script_gates(script_spec: dict[str, Any]) -> dict[str, Any]:
         if slot in BLACKLISTED_AUDIO_SLOTS:
             errors.append(f"GATE_AUDIO_BLACKLIST: Slot `{slot}` is permanently blacklisted (cheesy/mismatched)")
 
-    # 5. Multi-Mood Music Spotting Check (for sequences >= 25s)
-    music_slots = {str(c.get("slot")) for c in (script_spec.get("musicCues") or [])}
+    # Check declared moods against the same catalog and resolver used for mixing.
+    music_slots = set()
+    for cue in script_spec.get("musicCues") or []:
+        slot = str(cue.get("slot") or "")
+        mood = str(cue.get("mood") or "").strip().lower()
+        if mood:
+            from studio_sound_engine import VERIFIED_STUDIO_AUDIO, resolve_music_slot_for_mood
+
+            resolved = slot or resolve_music_slot_for_mood(mood, script_spec.get("genreProfile"))
+            track = VERIFIED_STUDIO_AUDIO.get(resolved, {})
+            if track.get("kind") != "music" or mood not in track.get("moods", []):
+                errors.append(f"GATE_MUSIC_MOOD_COHERENCE: music slot `{resolved}` does not match mood `{mood}`")
+            slot = resolved
+        if slot:
+            music_slots.add(slot)
+
+    for cue in script_spec.get("sfxCues") or []:
+        gain_db = float(cue.get("gainDb", -17.0))
+        max_db = CLIMAX_SFX_MAX_GAIN_DB if cue.get("climaxImpact") else SFX_MAX_GAIN_DB
+        if gain_db > max_db:
+            label = cue.get("slot") or cue.get("stack") or "unnamed"
+            errors.append(f"GATE_SFX_HOT_GAIN: `{label}` requests {gain_db:g} dB (ceiling {max_db:g} dB)")
+
+    # Multi-Mood Music Spotting Check (for sequences >= 25s)
     if len(lines) >= 6 and len(music_slots) < 2:
         warnings.append("GATE_SINGLE_MUSIC_BED: Consider >=2 contrasting music cues or silence drops for dynamic arc")
 
-    # 6. Framework v7/v8/v9 Environmental Ambience Bus Gate (LEMMiNO / Vox law)
+    # 6. Framework v7+ Environmental Ambience Bus Gate + v23 Puppet Audio World Lock
     sv = str(script_spec.get("schemaVersion") or "")
+    sv_major = _schema_major_int(sv)
     is_v7 = sv.startswith("7.") or sv.startswith("8.") or sv.startswith("9.")
     if is_v7 and not script_spec.get("noAmbienceOk"):
         if len(script_spec.get("ambienceCues") or []) < 1:
             errors.append(
                 "GATE_AMBIENCE_LAYER: v7.0 scripts must include >=1 real commercial-safe `ambienceCues` layer (rain/crowd/room-tone)"
             )
+    if _is_paper_cutout_puppet(script_spec.get("genreProfile")) and sv_major >= 23 and not script_spec.get("noAmbienceOk"):
+        est_dur = _episode_duration(timeline or {}, radio_cut) if (timeline or radio_cut) else (len(lines) * 4.5)
+        if est_dur >= 30.0:
+            if len(script_spec.get("ambienceCues") or []) < 1:
+                errors.append(
+                    "GATE_PUPPET_AUDIO_WORLD: v23 paper-cutout-puppet requires >=1 environmental `ambienceCues` bed (e.g. meadow-birds-ambience / storm-wind-ambience)"
+                )
+            distinct_foley = {
+                str(c.get("slot") or c.get("stack") or "").strip()
+                for c in (script_spec.get("sfxCues") or [])
+                if str(c.get("slot") or c.get("stack") or "").strip()
+            }
+            if len(distinct_foley) < 4:
+                errors.append(
+                    f"GATE_PUPPET_AUDIO_WORLD: v23 paper-cutout-puppet requires >=4 distinct physical foley/SFX cues (got {len(distinct_foley)})"
+                )
+
+    # 7. v24.0 Storytelling Craft Locks: Pure Allegory Cold Open + Adrenaline Hook + Punch-and-Breathe Cadence
+    if sv_major >= 24 and len(lines) >= 4:
+        first_sent = _split_sentences(str(lines[0].get("text") or ""))
+        if first_sent and len(_word_tokens(first_sent[0])) > 20:
+            errors.append(
+                f"GATE_HOOK_ADRENALINE: Opening hook sentence is {len(_word_tokens(first_sent[0]))} words "
+                f"(v24 requires a sharp punchy hook <= 20 words to spike adrenaline immediately)"
+            )
+        if len(lines) >= 6:
+            breathing_lines = sum(1 for ln in lines[:-1] if float(ln.get("pauseAfterSec", 0.0)) >= 0.30)
+            if breathing_lines < max(2, int(len(lines) * 0.30)):
+                errors.append(
+                    f"GATE_PUNCH_AND_BREATHE: Only {breathing_lines}/{len(lines)} lines leave >=0.30s breathing room "
+                    f"(v24 requires >=30% punch-and-breathe pauses so viewers absorb sharp lines & illustrations)"
+                )
+
+    allegory_end = str(script_spec.get("allegoryEndLineId") or "").strip()
+    if allegory_end:
+        for ln in lines:
+            lid = str(ln.get("id") or "")
+            if lid == allegory_end:
+                break
+            low = f" {str(ln.get('text') or '').lower()} "
+            hits = [term for term in ALLEGORY_FORBIDDEN_ECON_TERMS if term in low]
+            if hits:
+                errors.append(
+                    f"GATE_ALLEGORY_PURE_OPEN: Line `{lid}` inside pure fable cold open leaks economic jargon "
+                    f"{hits} before pivot `{allegory_end}` (tell the relatable fable PURE first, then pivot!)"
+                )
+
+    # 8. v24.0 Audible M&E Stem Check (never let music + foley silently vanish under VO!)
+    if isinstance(radio_cut, dict) and radio_cut.get("musicToVoiceDeltaDb") is not None:
+        me_delta = float(radio_cut["musicToVoiceDeltaDb"])
+        if me_delta < -14.5:
+            errors.append(
+                f"GATE_AUDIO_ME_STEM_AUDIBLE: M&E stem (music + foley + ambience) is {me_delta:.1f} dB below VO "
+                f"(floor -14.5 dB — raise music/ambience/SFX levels or reduce musicDuckDb!)"
+            )
+
+    visual_timeline = timeline or script_spec
+    shots = visual_timeline.get("shots") or []
+    if shots and allegory_end:
+        pre_pivot_ids = set()
+        for ln in lines:
+            if str(ln.get("id") or "") == allegory_end:
+                break
+            pre_pivot_ids.add(str(ln.get("id") or ""))
+        for sh in shots:
+            anchor = str(sh.get("startAnchor") or "")
+            is_pre_pivot = anchor in ("0", "0.0", "") or any(anchor == f"line_start:{lid}" for lid in pre_pivot_ids)
+            if not is_pre_pivot:
+                continue
+            pl = sh.get("payload") or {}
+            vis_texts = [
+                str(pl.get("headline") or ""),
+                str(pl.get("twistHeadline") or ""),
+                str(pl.get("stamp") or ""),
+            ]
+            for a in pl.get("actors") or []:
+                if isinstance(a, dict):
+                    vis_texts.append(str(a.get("nameTag") or ""))
+                    if isinstance(a.get("attachedProp"), dict):
+                        vis_texts.append(str(a["attachedProp"].get("placardText") or ""))
+                    for ex in a.get("expressions") or []:
+                        if isinstance(ex, dict):
+                            vis_texts.append(str(ex.get("tag") or ""))
+            blob = " " + " ".join(vis_texts).lower() + " "
+            hits = [term for term in ALLEGORY_FORBIDDEN_ECON_TERMS if term in blob]
+            if hits:
+                errors.append(
+                    f"GATE_ALLEGORY_PURE_OPEN: Shot `{sh.get('shotId')}` inside pure fable cold open displays "
+                    f"economic text {hits} before pivot `{allegory_end}`"
+                )
+    if shots:
+        findings = _impact_sync_errors(shots, script_spec, radio_cut or {}, strict)
+        (errors if _enforce_combination_gates(visual_timeline.get("schemaVersion"), strict) else warnings).extend(findings)
 
     return {
         "ok": len(errors) == 0,
@@ -174,13 +819,100 @@ def validate_script_gates(script_spec: dict[str, Any]) -> dict[str, Any]:
 def _load_genre_profile(genre_id: str | None) -> dict[str, Any] | None:
     if not genre_id:
         return None
-    p = Path(__file__).resolve().parent.parent / "presets" / "genres" / f"{genre_id}.json"
-    if not p.exists():
+    try:
+        return load_genre_preset(genre_id)
+    except FileNotFoundError:
         return None
-    return json.loads(p.read_text(encoding="utf-8"))
 
 
-def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, Any] | None = None) -> dict[str, Any]:
+def _visual_explainer_errors(shot: dict[str, Any], svg_paths: dict[str, str]) -> list[str]:
+    """Validate the five SVG layouts against their hydrated asset manifest."""
+    sid = shot.get("shotId", "?")
+    payload = shot.get("payload") or {}
+    mode = payload.get("mode")
+    expected_counts = {
+        "equation": 2,
+        "multiply-compare": 2,
+        "metaphor-steps": 3,
+        "verdict-stamp": 1,
+        "highlight-grid": 1,
+    }
+    if not isinstance(mode, str) or mode not in expected_counts:
+        return [f"GATE_EXPLAINER_MODE: `{sid}` requires a supported visual explainer mode"]
+    items = payload.get("items")
+    if not isinstance(items, list) or len(items) != expected_counts[mode] or any(
+        not isinstance(item, dict) for item in items
+    ):
+        return [f"GATE_EXPLAINER_ITEMS: `{sid}` ({mode}) requires {expected_counts[mode]} icon items"]
+
+    errors = []
+    headline = payload.get("headline")
+    if not isinstance(headline, str) or not headline.strip() or len(_word_tokens(headline)) > 7:
+        errors.append(f"GATE_EXPLAINER_HEADLINE: `{sid}` requires a 1–7 word headline")
+    accents = payload.get("accentWords", [])
+    if not isinstance(accents, list) or any(not isinstance(word, str) or not word.strip() for word in accents):
+        errors.append(f"GATE_EXPLAINER_HEADLINE: `{sid}` accentWords must be a list of non-empty strings")
+
+    duration = float(shot.get("endSec", 0.0)) - float(shot.get("startSec", 0.0))
+    label_limit = 4 if mode in ("metaphor-steps", "highlight-grid") else 3
+    for item in items:
+        label = item.get("label")
+        if not isinstance(label, str) or not label.strip() or len(label.split()) > label_limit:
+            errors.append(f"GATE_EXPLAINER_LABEL: `{sid}` icon labels require 1–{label_limit} words")
+        has_lottie = isinstance(item.get("lottieKey"), str) and bool(item.get("lottieKey").strip())
+        svg_keys = []
+        if not has_lottie or item.get("svgKey"):
+            svg_keys.append(item.get("svgKey"))
+        if "overlaySvgKey" in item:
+            svg_keys.append(item["overlaySvgKey"])
+        for key in svg_keys:
+            if not isinstance(key, str) or not key or not svg_paths.get(key) or not Path(svg_paths[key]).is_file():
+                errors.append(f"GATE_EXPLAINER_SVG: `{sid}` missing hydrated SVG `{key}`")
+        if item.get("tone", "ink") not in ("ink", "accent"):
+            errors.append(f"GATE_EXPLAINER_TONE: `{sid}` item tone must be ink or accent")
+        count = item.get("count", 1)
+        if mode == "multiply-compare" and (type(count) is not int or not 1 <= count <= 16):
+            errors.append(f"GATE_EXPLAINER_COUNT: `{sid}` multiplier must be an integer from 1 to 16")
+
+    if mode == "highlight-grid":
+        tot = payload.get("totalCount", 10)
+        hl = payload.get("highlightCount", 3)
+        if type(tot) is not int or not 4 <= tot <= 30:
+            errors.append(f"GATE_EXPLAINER_COUNT: `{sid}` highlight-grid totalCount must be 4..30")
+        if type(hl) is not int or not 1 <= hl <= (tot if isinstance(tot, int) else 30):
+            errors.append(f"GATE_EXPLAINER_COUNT: `{sid}` highlight-grid highlightCount must be 1..totalCount")
+
+    if mode == "equation" and payload.get("operator", "→") not in ("→", "->", "="):
+        errors.append(f"GATE_EXPLAINER_OPERATOR: `{sid}` equation requires → or =")
+    if mode == "verdict-stamp":
+        if payload.get("stampTone", "red") not in ("red", "amber"):
+            errors.append(f"GATE_EXPLAINER_VERDICT: `{sid}` stampTone must be red or amber")
+        for field in ("metric", "stamp"):
+            value = payload.get(field)
+            if not isinstance(value, str) or not value.strip() or len(value.split()) > 4:
+                errors.append(f"GATE_EXPLAINER_VERDICT: `{sid}` requires a short {field}")
+    times = [(payload, "revealAtSec"), (payload, "stampAtSec")] + [
+        (item, "revealAtSec") for item in items
+    ]
+    for target, field in times:
+        if field not in target:
+            continue
+        value = target[field]
+        if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value < duration:
+            errors.append(f"GATE_EXPLAINER_TIMING: `{sid}` {field} must be inside the shot")
+    if mode == "metaphor-steps":
+        default_reveal = payload.get("revealAtSec", 0)
+        if isinstance(default_reveal, (int, float)):
+            reveals = [item.get("revealAtSec", default_reveal + idx * 0.65) for idx, item in enumerate(items)]
+            if all(type(value) in (int, float) for value in reveals) and (
+                reveals != sorted(reveals) or reveals[-1] >= duration
+            ):
+                errors.append(f"GATE_EXPLAINER_TIMING: `{sid}` step reveals must be sequential and inside the shot")
+    return errors
+
+
+def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, Any] | None = None,
+                                 *, strict: bool = False) -> dict[str, Any]:
     """Run deterministic pre-render visual & pacing gates on `timeline.otio.json`."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -189,8 +921,30 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
     if not shots:
         return {"ok": False, "errors": ["GATE_TIMELINE_EMPTY: 0 shots in timeline"], "warnings": []}
 
+    genre_profile = timeline.get("genreProfile")
+    findings = _episode_mix_errors(shots, _episode_duration(timeline, radio_cut), strict, genre_profile=genre_profile)
+    findings.extend(_impact_sync_errors(shots, {}, radio_cut or {}, strict))
+    (errors if _enforce_combination_gates(timeline.get("schemaVersion"), strict) else warnings).extend(findings)
+    if _is_viral_svg_explainer(genre_profile):
+        errors.extend(_viral_svg_microbeat_errors(shots, _episode_duration(timeline, radio_cut)))
+    elif _is_paper_cutout_puppet(genre_profile):
+        errors.extend(
+            _paper_cutout_puppet_errors(
+                shots, _episode_duration(timeline, radio_cut), schema_version=timeline.get("schemaVersion")
+            )
+        )
+    elif _enforce_v18_creativity_gates(timeline.get("schemaVersion")):
+        errors.extend(_v18_creativity_errors(shots, _episode_duration(timeline, radio_cut)))
+    elif _enforce_v19_editorial_gates(timeline.get("schemaVersion")):
+        errors.extend(_v19_editorial_creativity_errors(shots, _episode_duration(timeline, radio_cut)))
+        errors.extend(_v19_cognitive_pacing_errors(shots))
+    elif any(sh.get("cognitiveLoad") is not None for sh in shots):
+        errors.extend(_v19_cognitive_pacing_errors(shots))
+
+    media_paths = timeline.get("mediaPaths") or {}
     sv_tl = str(timeline.get("schemaVersion") or "")
-    is_v7 = sv_tl.startswith("7.") or sv_tl.startswith("8.") or sv_tl.startswith("9.") or any(
+    is_v10 = sv_tl.startswith(("10.", "11."))
+    is_v7 = is_v10 or sv_tl.startswith(("7.", "8.", "9.")) or any(
         sh.get("shotKind") in V7_FRAMEWORK_SHOT_KINDS for sh in shots
     )
 
@@ -237,8 +991,79 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                     errors.append(f"GATE_RIG_PARTS_REQUIRED: `{sid}` skeletal_rig_stage requires `expressionMediaKeys` or `modularPartKeys` (zero code-drawn characters)")
             if sh.get("shotKind") == "data_story_chart":
                 payload = sh.get("payload") or {}
-                if len(payload.get("points") or []) < 2:
+                is_waffle = str(payload.get("chartStyle") or "bars") == "waffle-grid"
+                if is_waffle:
+                    if int(payload.get("totalCells") or 0) < 10 or payload.get("activeCells") is None:
+                        errors.append(f"GATE_CHART_DATA_MIN: `{sid}` waffle-grid data_story_chart requires totalCells >= 10 and activeCells")
+                elif len(payload.get("points") or []) < 2:
                     errors.append(f"GATE_CHART_DATA_MIN: `{sid}` data_story_chart requires >=2 data points")
+            if sh.get("shotKind") == "progressive_architecture_stage":
+                payload = sh.get("payload") or {}
+                arch_nodes = payload.get("nodes") or []
+                arch_edges = payload.get("edges") or []
+                if len(arch_nodes) < 2:
+                    errors.append(
+                        f"GATE_ARCH_NODES_MIN: `{sid}` progressive_architecture_stage requires >=2 nodes"
+                    )
+                else:
+                    # Prevent empty void slides from missing x/y coordinates or bad from/to edge keys!
+                    xs = [nd.get("x") for nd in arch_nodes if isinstance(nd, dict) and isinstance(nd.get("x"), (int, float))]
+                    ys = [nd.get("y") for nd in arch_nodes if isinstance(nd, dict) and isinstance(nd.get("y"), (int, float))]
+                    if len(xs) != len(arch_nodes) or len(ys) != len(arch_nodes):
+                        errors.append(
+                            f"GATE_ARCH_GEOMETRY: `{sid}` progressive_architecture_stage nodes must define numeric `x` and `y` (not `xPct`/`yPct`)"
+                        )
+                    elif (max(xs) - min(xs)) < 320 and (max(ys) - min(ys)) < 180:
+                        errors.append(
+                            f"GATE_ARCH_GEOMETRY: `{sid}` progressive_architecture_stage nodes collapse into a tiny cluster (spread >= 320px horizontally or >= 180px vertically)"
+                        )
+                    node_ids = {nd.get("id") for nd in arch_nodes if isinstance(nd, dict)}
+                    for ed in arch_edges:
+                        if not isinstance(ed, dict) or ed.get("from") not in node_ids or ed.get("to") not in node_ids:
+                            errors.append(
+                                f"GATE_ARCH_GEOMETRY: `{sid}` edge must use valid `from` and `to` node IDs (not `fromId`/`toId`)"
+                            )
+                            break
+            if sh.get("shotKind") == "shiki_code_diff_stage":
+                payload = sh.get("payload") or {}
+                if not str(payload.get("code") or "").strip():
+                    errors.append(f"GATE_CODE_STAGE_EMPTY: `{sid}` shiki_code_diff_stage requires non-empty `code`")
+            if sh.get("shotKind") == "systems_simulation_stage":
+                payload = sh.get("payload") or {}
+                sim_mode = str(payload.get("mode") or "")
+                if sim_mode not in ALLOWED_SIMULATION_MODES:
+                    errors.append(
+                        f"GATE_SIM_MODE_INVALID: `{sid}` systems_simulation_stage mode `{sim_mode}` must be one of {sorted(ALLOWED_SIMULATION_MODES)}"
+                    )
+            if sh.get("shotKind") == "three_hardware_topology_stage":
+                payload = sh.get("payload") or {}
+                topo = str(payload.get("topology") or "")
+                if topo not in ALLOWED_THREE_TOPOLOGIES:
+                    errors.append(
+                        f"GATE_THREE_TOPOLOGY_INVALID: `{sid}` three_hardware_topology_stage topology `{topo}` must be one of {sorted(ALLOWED_THREE_TOPOLOGIES)}"
+                    )
+                dur_3d = float(sh.get("durationSec") or (float(sh.get("endSec", 0.0)) - float(sh.get("startSec", 0.0))))
+                cam_beats = payload.get("cameraBeats") or []
+                if dur_3d > 9.5 and len(cam_beats) < 2:
+                    errors.append(
+                        f"GATE_3D_STATIC_CAMERA: `{sid}` three_hardware_topology_stage lasts {dur_3d:.1f}s (> 9.5s) without >=2 `cameraBeats` cuts"
+                    )
+            if sh.get("shotKind") == "visual_explainer_stage":
+                errors.extend(_visual_explainer_errors(sh, timeline.get("svgPaths") or {}))
+            if sh.get("shotKind") == "benchmark_matrix_stage":
+                payload = sh.get("payload") or {}
+                if not str(payload.get("sourceLabel") or "").strip():
+                    errors.append(
+                        f"GATE_BENCHMARK_SOURCE_REQUIRED: `{sid}` benchmark_matrix_stage requires a non-empty `sourceLabel` for auto-citation"
+                    )
+                if len(payload.get("columns") or []) < 2:
+                    errors.append(
+                        f"GATE_BENCHMARK_COLUMNS_MIN: `{sid}` benchmark_matrix_stage requires >=2 columns"
+                    )
+                if len(payload.get("rows") or []) < 2:
+                    errors.append(
+                        f"GATE_BENCHMARK_ROWS_MIN: `{sid}` benchmark_matrix_stage requires >=2 rows"
+                    )
 
         max_budget = timeline.get("maxDurationSec")
         if max_budget is None and timeline.get("projectMode") == "hook":
@@ -289,6 +1114,79 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                         f"GATE_STYLE_COHESION: `{sid}` ({sk}) forbids stacked `overlay` to prevent colliding text on charts"
                     )
 
+        # Framework v10/v11 Hard Cinema Gates (kill slideshow whiplash, fake HTML cards, split-attention & 14s static card loopholes!)
+        if is_v10:
+            total_dur_v10 = max(0.01, sum(float(s.get("durationSec", 0.0)) for s in shots))
+            spine_dur = 0.0
+            video_dur = 0.0
+            has_video_tags = False
+            graphic_streak = 0.0
+            for sh in shots:
+                sid = sh.get("shotId", "?")
+                sk = str(sh.get("shotKind") or "")
+                dur = float(sh.get("durationSec", 0.0))
+                pl = sh.get("payload") or {}
+                if sk not in V10_SHOT_KINDS:
+                    errors.append(
+                        f"GATE_V10_BANNED_STAGE: {sid!r} uses {sk!r}. Allowed v10/v11 shot kinds: {', '.join(sorted(V10_SHOT_KINDS))}"
+                    )
+                # v11 Split-Attention Guard: do NOT put a sparkline chart in a corner over unblurred moving video!
+                ao = pl.get("alphaOverlay")
+                if (
+                    sv_tl.startswith("11.")
+                    and sk == "graded_footage"
+                    and pl.get("mediaType") == "video"
+                    and isinstance(ao, dict)
+                    and ao.get("kind") == "sparkline-overlay"
+                    and not pl.get("blurBackground", False)
+                ):
+                    errors.append(
+                        f"GATE_V11_NO_SPLIT_ATTENTION: `{sid}` stacks `sparkline-overlay` over unblurred moving video (set `blurBackground: true` or use a calm still/card stage)"
+                    )
+                if sk in ("graded_footage", "hero_video_slot", "smooth_still_stage"):
+                    spine_dur += dur
+                    graphic_streak = 0.0
+                    if pl.get("mediaType"):
+                        has_video_tags = True
+                        if pl.get("mediaType") == "video":
+                            video_dur += dur
+                elif sk == "two_clock_card_stage" and len(pl.get("cards") or []) >= 2:
+                    # 2-Clock Macro Canvas (Bee Sự Thật / Johnny Harris) counts toward healthy visual spine!
+                    spine_dur += dur
+                    graphic_streak = 0.0
+                elif sk in ("corkboard_canvas_stage", "kinetic_beat_montage") and (
+                    len(pl.get("items") or []) >= 2 or len(pl.get("beats") or []) >= 1
+                ):
+                    # v12 Living 2.5D Corkboard / Multi-Beat Duotone Montage counts toward active visual spine!
+                    spine_dur += dur
+                    graphic_streak = 0.0
+                elif sk in (
+                    "progressive_architecture_stage",
+                    "shiki_code_diff_stage",
+                    "systems_simulation_stage",
+                    "three_hardware_topology_stage",
+                    "benchmark_matrix_stage",
+                    "visual_explainer_stage",
+                ):
+                    # v17 Tech-Teardown living programmatic stages (Canvas2D / WebGL / SVG packets / AST diff) count toward active motion spine!
+                    spine_dur += dur
+                    graphic_streak = 0.0
+                else:
+                    graphic_streak += dur
+                    if graphic_streak > 7.5:
+                        errors.append(
+                            f"GATE_V10_MAX_GRAPHIC_STREAK: `{sid}` extends consecutive non-footage graphic streak to {graphic_streak:.2f}s (> 7.5s max; interleave moving footage!)"
+                        )
+            spine_ratio = spine_dur / total_dur_v10
+            if spine_ratio < 0.60:
+                errors.append(
+                    f"GATE_V10_MOTION_SPINE_RATIO: Footage spine is {spine_ratio*100:.1f}% (< 60% minimum; avoid static slide decks!)"
+                )
+            if has_video_tags and (video_dur / total_dur_v10) < 0.40:
+                errors.append(
+                    f"GATE_V10_REAL_VIDEO_RATIO: Moving video is {(video_dur/total_dur_v10)*100:.1f}% (< 40% minimum; source real moving video clips!)"
+                )
+
     # 1. GATE_ASSET_UNIQUENESS: Ban lazy slideshow recycling!
     asset_counts: Counter[str] = Counter()
     prev_asset: str | None = None
@@ -303,6 +1201,43 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             asset = str(payload.get("docImageKey") or "tilted_document_spotlight")
         elif stype in ("graded_footage", "hero_video_slot"):
             asset = str(payload.get("mediaKey") or payload.get("heroVideoKey") or (payload.get("fallbackFrames") or [{}])[0].get("mediaKey") or stype)
+        elif stype == "kinetic_beat_montage" and payload.get("beats"):
+            asset = "kbm:" + "|".join(str(b.get("mediaKey") or b.get("headline") or b.get("id")) for b in payload["beats"])
+        elif stype == "corkboard_canvas_stage" and payload.get("items"):
+            asset = "cork:" + "|".join(str(it.get("mediaKey") or it.get("id")) for it in payload["items"])
+        elif stype == "mystery_tease_stage":
+            asset = f"mystery:{payload.get('mode')}:{payload.get('backdropMediaKey')}:{payload.get('headline')}"
+        elif stype == "progressive_architecture_stage":
+            asset = f"arch:{payload.get('title')}:{len(payload.get('nodes') or [])}"
+        elif stype == "shiki_code_diff_stage":
+            asset = f"shiki:{payload.get('filename')}:{payload.get('title')}"
+        elif stype == "systems_simulation_stage":
+            asset = f"sim:{payload.get('mode')}:{payload.get('title')}"
+        elif stype == "three_hardware_topology_stage":
+            asset = f"three:{payload.get('topology')}:{payload.get('title')}"
+        elif stype == "visual_explainer_stage":
+            items = payload.get("items")
+            signature = [
+                (item.get("svgKey"), item.get("overlaySvgKey"), item.get("label"), item.get("count", 1))
+                for item in (items if isinstance(items, list) else []) if isinstance(item, dict)
+            ]
+            asset = f"explainer:{payload.get('mode')}:{signature}:{payload.get('metric')}:{payload.get('stamp')}:{payload.get('actorMediaKey')}:{payload.get('backdropPhotoKey')}"
+        elif stype == "skeletal_rig_stage":
+            asset = f"rig:{payload.get('layout')}:{payload.get('expressionMediaKeys')}:{payload.get('secondaryExpressionMediaKeys')}:{payload.get('headline')}"
+        elif stype == "smooth_still_stage":
+            asset = f"still:{payload.get('mediaKey')}:{(sh.get('overlay') or {}).get('headline')}"
+        elif stype == "photo_burst_stage" and payload.get("items"):
+            asset = "burst:" + "|".join(str(it.get("mediaKey")) for it in payload["items"])
+        elif stype == "benchmark_matrix_stage":
+            asset = f"bench:{payload.get('title')}:{payload.get('sourceLabel')}"
+        elif stype == "data_story_chart":
+            asset = f"chart:{payload.get('chartStyle', 'bars')}:{payload.get('title')}:{len(payload.get('points') or [])}"
+        elif stype == "paper_cutout_puppet_stage":
+            actor_sig = [
+                (a.get("id"), [e.get("mediaKey") for e in (a.get("expressions") or [])])
+                for a in (payload.get("actors") or []) if isinstance(a, dict)
+            ]
+            asset = f"puppet:{payload.get('headline')}:{actor_sig}"
         else:
             asset = str(sh.get("assetPath") or (sh.get("pdfEvidence") or {}).get("pngPath") or stype)
         # Allow consecutive PDF refocus ONLY when using unified multi-focus shot; forbid consecutive identical assets
@@ -312,10 +1247,20 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
         if stype in ("real_footage", "animated_avatar", "windows_gpu_hero", "graded_footage", "multiframe_character", "hero_video_slot"):
             asset_counts[asset] += 1
 
+    total_tl_for_recycle = max(1.0, sum(float(s.get("durationSec", 0.0)) for s in shots))
+    first_asset = None
+    last_asset = None
+    if shots:
+        p0, pN = (shots[0].get("payload") or {}), (shots[-1].get("payload") or {})
+        first_asset = str(p0.get("mediaKey") or p0.get("heroVideoKey") or "")
+        last_asset = str(pN.get("mediaKey") or pN.get("heroVideoKey") or "")
+
     for asset, cnt in asset_counts.items():
-        if cnt > 2:
+        is_bookend = is_v10 and asset and asset == first_asset and asset == last_asset and cnt == 2
+        max_allowed = 1 if (is_v10 and total_tl_for_recycle < 90.0 and not is_bookend) else 2
+        if cnt > max_allowed:
             errors.append(
-                f"GATE_ASSET_RECYCLE: Asset `{asset}` reused {cnt} times (hard cap = 2 per sequence; fetch distinct footage/scenes!)"
+                f"GATE_ASSET_RECYCLE: Asset `{asset}` reused {cnt} times (hard cap = {max_allowed} for {total_tl_for_recycle:.0f}s sequence; fetch distinct footage!)"
             )
 
     # 2. GATE_HOOK_VISUAL_CADENCE: Max shot duration <= 4.5s in first 30s (<= 3.8s in 0-15s)
@@ -332,18 +1277,60 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             or (stype == "multiframe_character" and len(payload.get("frames") or []) >= 2)
             or (stype == "skeletal_rig_stage" and len(payload.get("poseTrack") or []) >= 2)
             or (stype == "animated_map_stage" and len(payload.get("pins") or payload.get("routes") or []) >= 2)
-            or (stype == "data_story_chart" and len(payload.get("points") or []) >= 2)
+            or (stype == "data_story_chart" and (len(payload.get("points") or []) >= 2 or str(payload.get("chartStyle") or "") == "waffle-grid"))
             or (stype == "animated_svg_stage" and len(payload.get("items") or []) >= 1)
             or (stype == "photo_burst_stage" and len(payload.get("items") or []) >= 2)
             or (stype == "escalation_chain_stage" and len(payload.get("nodes") or []) >= 2)
+            or (stype == "kinetic_beat_montage" and len(payload.get("beats") or []) >= 2)
+            or (stype == "corkboard_canvas_stage" and (len(payload.get("items") or []) >= 2 or len(payload.get("cameraPath") or []) >= 2))
+            or (stype == "flow_ledger_stage" and (len(payload.get("clockRows") or []) >= 2 or len(payload.get("unitGroups") or []) >= 2 or len(payload.get("nodes") or []) >= 2))
+            or (stype == "document_proof_stage" and (len(payload.get("fields") or []) >= 2 or bool(payload.get("charDiffCompare"))))
+            or (stype == "progressive_architecture_stage" and len(payload.get("nodes") or []) >= 2)
+            or (stype == "shiki_code_diff_stage" and bool(payload.get("focusLines") or payload.get("addedLines") or payload.get("removedLines")))
+            or (stype in ("systems_simulation_stage", "three_hardware_topology_stage"))
+            or (stype == "benchmark_matrix_stage" and len(payload.get("rows") or []) >= 2)
+            or (stype == "visual_explainer_stage" and bool(payload.get("items")))
+            or (stype == "paper_cutout_puppet_stage" and bool(payload.get("actors")))
         )
-        if st < 15.0 and raw_dur > 4.2 and not has_internal_beats:
+        backdrop_path = media_paths.get(payload.get("backdropMediaKey"), "")
+        has_moving_tease = (
+            stype == "mystery_tease_stage"
+            and Path(backdrop_path or "").suffix.lower() in (".mp4", ".mov", ".webm")
+        )
+        if is_v10:
+            is_two_clock_macro = stype == "two_clock_card_stage" and len(payload.get("cards") or []) >= 2
+            # Close the v9 `has_internal_beats` loophole: NEVER allow 13-14s card holds! (2-Clock macro capped at 10.5s with >=2 micro cards)
+            if st < 15.0 and raw_dur > (9.5 if is_two_clock_macro else 4.2):
+                errors.append(
+                    f"GATE_V10_HOOK_CADENCE_0_15: `{sh['shotId']}` lasts {raw_dur:.2f}s (> 4.2s hard cap in 0-15s hook)"
+                )
+            elif raw_dur > (10.5 if is_two_clock_macro else (7.5 if stype in ("animated_map_stage", "tilted_document_spotlight") and has_internal_beats else 6.5)):
+                errors.append(
+                    f"GATE_V10_MAX_SHOT_HOLD: `{sh['shotId']}` lasts {raw_dur:.2f}s (hard cap 6.5s, 7.5s multi-target map/evidence, 10.5s 2-Clock macro)"
+                )
+        elif st < 15.0 and raw_dur > 4.2 and not has_internal_beats:
             errors.append(
                 f"GATE_HOOK_CADENCE_0_15: `{sh['shotId']}` lasts {raw_dur:.2f}s (> 4.2s max in 0-15s hook without internal state beats)"
             )
-        elif raw_dur > 6.5 and not has_internal_beats:
+        elif raw_dur > 6.5 and not (has_internal_beats or has_moving_tease):
             errors.append(
                 f"GATE_STATIC_HOLD: `{sh['shotId']}` lasts {raw_dur:.2f}s (> 6.5s max without internal state beats)"
+            )
+        # v17.1 Anti-Slide-Deck Hard Cap (v19 relaxes to 12.5s for Deep-Focus `cognitiveLoad: high` shots with progressive reveals)
+        tech_hold_cap = 12.5 if (sh.get("cognitiveLoad") == "high" and has_internal_beats) else 10.5
+        if stype in (
+            "progressive_architecture_stage",
+            "shiki_code_diff_stage",
+            "systems_simulation_stage",
+            "benchmark_matrix_stage",
+            "visual_explainer_stage",
+        ) and raw_dur > tech_hold_cap:
+            errors.append(
+                f"GATE_MAX_TECH_STAGE_HOLD: `{sh['shotId']}` ({stype}) lasts {raw_dur:.2f}s (> {tech_hold_cap:.1f}s hard cap — cut to a new angle or stage!)"
+            )
+        elif stype == "three_hardware_topology_stage" and raw_dur > 14.5:
+            errors.append(
+                f"GATE_MAX_TECH_STAGE_HOLD: `{sh['shotId']}` ({stype}) lasts {raw_dur:.2f}s (> 14.5s hard cap even with cameraBeats)"
             )
 
     # 3. GATE_LIVING_AVATAR: Every `animated_avatar` / `multiframe_character` shot MUST have living motion (frames>=2 or atmosphere)
@@ -363,6 +1350,15 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
     # 4. GATE_ESSENCE_HOOK_TEXT (Dave Jeltema 3-5 word rule & non-verbatim distillation)
     has_early_hook_text = False
     for sh in shots:
+        if float(sh.get("startSec", 99.0)) <= 10.0 and sh.get("shotKind") == "kinetic_beat_montage":
+            for bt in (sh.get("payload") or {}).get("beats") or []:
+                if str(bt.get("headline") or "").strip():
+                    has_early_hook_text = True
+                    break
+        if float(sh.get("startSec", 99.0)) <= 10.0 and sh.get("shotKind") == "visual_explainer_stage":
+            words = _word_tokens(str((sh.get("payload") or {}).get("headline") or ""))
+            if 1 <= len(words) <= 5:
+                has_early_hook_text = True
         ov = sh.get("overlay")
         if not ov:
             continue
@@ -389,6 +1385,41 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                 errors.append(
                     f"GATE_PDF_BLUR_ISOLATION: `{sh['shotId']}` must set surroundBlurSigma >= 6.0 to isolate the highlighted line"
                 )
+
+    # Modern timelines must supply a media manifest. Legacy pacing-only timelines may omit it.
+    schema_major = sv_tl.split(".", 1)[0]
+    requires_media_manifest = schema_major.isdecimal() and int(schema_major) >= 14
+    shots_to_check = shots if timeline.get("mediaPaths") is not None or requires_media_manifest else ()
+    for sh in shots_to_check:
+        sid = str(sh.get("shotId") or "unknown")
+        pl = sh.get("payload") or {}
+        ref_keys = [
+            pl.get(field) for field in (
+                "mediaKey", "backdropMediaKey", "backdropImageKey", "silhouetteMediaKey",
+                "foregroundCutoutKey", "heroVideoKey", "docImageKey", "deviceBackdropKey", "thumbHandKey",
+            )
+        ]
+        for collection, field in (
+            ("beats", "mediaKey"), ("items", "mediaKey"), ("frames", "mediaKey"), ("cards", "imageKey"),
+        ):
+            ref_keys.extend(item.get(field) for item in pl.get(collection) or [])
+        for actor in pl.get("actors") or []:
+            if isinstance(actor, dict):
+                ref_keys.extend(ex.get("mediaKey") for ex in (actor.get("expressions") or []) if isinstance(ex, dict))
+                if isinstance(actor.get("attachedProp"), dict):
+                    ref_keys.append(actor["attachedProp"].get("mediaKey"))
+        for fg in pl.get("foregroundLayers") or []:
+            if isinstance(fg, dict):
+                ref_keys.append(fg.get("mediaKey"))
+        ref_keys.append((pl.get("alphaOverlay") or {}).get("imageKey"))
+        for field in ("expressionMediaKeys", "modularPartKeys"):
+            ref_keys.extend((pl.get(field) or {}).values())
+        for key in dict.fromkeys(str(ref) for ref in ref_keys if ref):
+            media_path = media_paths.get(key)
+            if not media_path:
+                errors.append(f"GATE_MISSING_MEDIA_KEY: `{sid}` references `{key}` absent from `timeline.mediaPaths`")
+            elif not Path(media_path).is_file():
+                errors.append(f"GATE_MISSING_MEDIA_FILE: `{sid}` references `{key}` at `{media_path}`, which is not a file")
 
     return {
         "ok": len(errors) == 0,
@@ -431,10 +1462,27 @@ def validate_master_mp4_post_render(
             f"GATE_AV_SYNC_DRIFT: MP4 duration {actual_dur:.2f}s drifts {drift:.2f}s from audio {expected_duration_sec:.2f}s (max 0.45s)"
         )
 
-    # 2. Broadcast Loudness Gate
+    # A near-black opening frame followed immediately by a bright frame is a visible flash.
+    # Measure only frames 0 and 1 on a consistent 8-bit luminance scale.
+    frames = subprocess.run(
+        [ffmpeg, "-v", "error", "-i", str(mp4_path), "-map", "0:v:0",
+         "-vf", "trim=end_frame=2,format=yuv420p,signalstats,metadata=mode=print:key=lavfi.signalstats.YAVG:file=-",
+         "-frames:v", "2", "-f", "null", "-"],
+        capture_output=True, text=True, timeout=20, check=False,
+    )
+    opening_yavg = [float(value) for value in re.findall(r"lavfi\.signalstats\.YAVG=(\d+(?:\.\d+)?)", frames.stdout)]
+    if frames.returncode or len(opening_yavg) != 2:
+        errors.append("GATE_FIRST_FRAME_STUTTER: could not measure luminance for the first two video frames")
+    elif opening_yavg[0] <= 24.0 and opening_yavg[1] - opening_yavg[0] >= 16.0:
+        errors.append(
+            f"GATE_FIRST_FRAME_STUTTER: near-black opening frame jumps from {opening_yavg[0]:.2f} to "
+            f"{opening_yavg[1]:.2f} YAVG in one frame"
+        )
+
+    # 2. Broadcast Loudness Gate (-vn skips 1080p video decoding for 20x faster audio scan!)
     vproc = subprocess.run(
-        [ffmpeg, "-hide_banner", "-nostats", "-i", str(mp4_path), "-af", "volumedetect", "-f", "null", "-"],
-        capture_output=True, text=True, timeout=30, check=False,
+        [ffmpeg, "-hide_banner", "-nostats", "-i", str(mp4_path), "-vn", "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True, text=True, timeout=60, check=False,
     )
     m_mean = re.search(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", vproc.stderr)
     m_max = re.search(r"max_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", vproc.stderr)
@@ -445,11 +1493,34 @@ def validate_master_mp4_post_render(
     if max_db > -0.2:
         errors.append(f"GATE_CLIPPING: max_volume {max_db:.1f} dB exceeds true-peak ceiling -0.2 dB")
 
+    # 2b. EBU R128 Loudness, Loudness Range (LRA) & True Peak Gate (v13.0 Anti-Brickwall Check)
+    ebur = subprocess.run(
+        [ffmpeg, "-hide_banner", "-nostats", "-i", str(mp4_path), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"],
+        capture_output=True, text=True, timeout=max(30, actual_dur / 4), check=False,
+    )
+    m_i = re.findall(r"I:\s*(-?\d+(?:\.\d+)?)\s*LUFS", ebur.stderr)
+    m_lra = re.findall(r"LRA:\s*(\d+(?:\.\d+)?)\s*LU", ebur.stderr)
+    m_tp = re.findall(r"Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS", ebur.stderr)
+    integrated_lufs = float(m_i[-1]) if m_i else None
+    loudness_range_lu = float(m_lra[-1]) if m_lra else None
+    true_peak_dbtp = float(m_tp[-1]) if m_tp else None
+    if loudness_range_lu is not None and actual_dur >= 30.0:
+        if loudness_range_lu < 2.8:
+            errors.append(
+                f"GATE_AUDIO_FLAT_LRA: Loudness Range is only {loudness_range_lu:.1f} LU (< 2.8 LU hard floor) — mix is brickwall-flat"
+            )
+        elif loudness_range_lu < 4.5:
+            warnings.append(
+                f"GATE_AUDIO_FLAT_LRA: Loudness Range is only {loudness_range_lu:.1f} LU (< 4.5 LU) — mix feels compressed"
+            )
+    if true_peak_dbtp is not None and true_peak_dbtp > -0.3:
+        errors.append(f"GATE_TRUE_PEAK: True Peak {true_peak_dbtp:.1f} dBTP exceeds -0.3 dBTP broadcast ceiling")
+
     # 3. Dead-Air Lead-In Gate (Dave Jeltema <= 0.35s lead-in)
     if voice_wav_path and voice_wav_path.exists():
         sproc = subprocess.run(
             [ffmpeg, "-hide_banner", "-nostats", "-i", str(voice_wav_path), "-af", "silencedetect=n=-35dB:d=0.4", "-f", "null", "-"],
-            capture_output=True, text=True, timeout=25, check=False,
+            capture_output=True, text=True, timeout=max(25, actual_dur / 4), check=False,
         )
         m_start = re.search(r"silence_start:\s*0(?:\.0+)?\b.*?silence_end:\s*(\d+(?:\.\d+)?)", sproc.stderr, re.S)
         if m_start and float(m_start.group(1)) > 0.40:
@@ -462,6 +1533,276 @@ def validate_master_mp4_post_render(
         "driftSec": round(drift, 3),
         "meanVolumeDb": mean_db,
         "maxVolumeDb": max_db,
+        "integratedLufs": integrated_lufs,
+        "loudnessRangeLu": loudness_range_lu,
+        "truePeakDbtp": true_peak_dbtp,
+        "openingFrameYavg": opening_yavg,
         "errors": errors,
         "warnings": warnings,
+    }
+
+
+def _vo_text_in_window(radio_cut: dict[str, Any], start_sec: float, end_sec: float) -> str:
+    words = radio_cut.get("allWords") or []
+    picked = [
+        str(w.get("word") or "")
+        for w in words
+        if float(w.get("endSec", 0.0)) >= start_sec - 0.3 and float(w.get("startSec", 9999.0)) <= end_sec + 0.3
+    ]
+    if picked:
+        return " ".join(picked)
+    beats = radio_cut.get("beats") or []
+    return " ".join(
+        str(b.get("text") or "")
+        for b in beats
+        if float(b.get("endSec", 0.0)) >= start_sec and float(b.get("startSec", 9999.0)) <= end_sec
+    )
+
+
+def run_v13_edit_critic(
+    project: dict[str, Any],
+    timeline: dict[str, Any],
+    radio_cut: dict[str, Any],
+    *,
+    strict: bool = False,
+) -> dict[str, Any]:
+    """Automated Documentary Edit Critic (v13.0).
+
+    Audits the full timeline holistically before rendering to catch:
+      1. Single-stage fatigue (>14.5s continuous or >26% of timeline in one scene family)
+      2. Unmotivated asset reuse within <45s (unless marked isCallback=True)
+      3. Swallowed rapid beats (<0.62s legibility floor)
+      4. Text-echoing-VO syndrome (>7 on-screen words echoing >=60% of spoken VO)
+      5. Layout echo (identical template repeated within <14s, or >=3 consecutive ending title cards)
+      6. Transition material discontinuity (torn-paper-rip out of a non-paper dark shot)
+      7. Fact ledger & narrative beat structural checks (delegated to core.editorial)
+    """
+    from core.editorial import validate_fact_ledger, validate_narrative_beats
+    from core.subtitle_engine import extract_text_echo_ratio
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    shots = timeline.get("shots") or []
+    total_dur = max(1.0, _episode_duration(timeline, radio_cut))
+    genre_profile = timeline.get("genreProfile") or project.get("genreProfile")
+    findings = _episode_mix_errors(shots, total_dur, strict, genre_profile=genre_profile)
+    findings.extend(_impact_sync_errors(shots, project.get("script") or {}, radio_cut, strict))
+    schema_version = timeline.get("schemaVersion") or project.get("schemaVersion")
+    (errors if _enforce_combination_gates(schema_version, strict) else warnings).extend(findings)
+    if _is_viral_svg_explainer(genre_profile):
+        errors.extend(_viral_svg_microbeat_errors(shots, total_dur))
+    elif _is_paper_cutout_puppet(genre_profile):
+        errors.extend(
+            _paper_cutout_puppet_errors(
+                shots, total_dur, schema_version=timeline.get("schemaVersion") or project.get("schemaVersion")
+            )
+        )
+    elif _enforce_v18_creativity_gates(schema_version):
+        errors.extend(_v18_creativity_errors(shots, total_dur))
+    elif _enforce_v19_editorial_gates(schema_version):
+        errors.extend(_v19_editorial_creativity_errors(shots, total_dur))
+        errors.extend(_v19_cognitive_pacing_errors(shots))
+
+    def _flag(msg: str, hard: bool = False) -> None:
+        if hard or strict:
+            errors.append(msg)
+        else:
+            warnings.append(msg)
+
+    fact_res = validate_fact_ledger(project, strict=strict)
+    narr_res = validate_narrative_beats(project, strict=strict)
+    errors.extend(fact_res["errors"])
+    warnings.extend(fact_res["warnings"])
+    errors.extend(narr_res["errors"])
+    warnings.extend(narr_res["warnings"])
+
+    kind_totals: dict[str, float] = {}
+    last_asset_seen: dict[str, tuple[float, str]] = {}
+    layout_history: list[tuple[float, str, str]] = []
+    still_second_half_sec = 0.0
+    second_half_sec = 0.0
+    media_assets = project.get("mediaAssets") or {}
+    video_exts = (".mp4", ".mov", ".webm", ".mkv")
+
+    def _is_video_key(mkey: str) -> bool:
+        val = str(media_assets.get(mkey) or mkey).lower()
+        return any(val.endswith(ext) for ext in video_exts)
+
+    for idx, sh in enumerate(shots):
+        sid = str(sh.get("shotId") or f"S{idx + 1}")
+        kind = str(sh.get("shotKind") or sh.get("shotType") or "")
+        st = float(sh.get("startSec", 0.0))
+        en = float(sh.get("endSec", st))
+        dur = max(0.0, en - st)
+        payload = sh.get("payload") or {}
+
+        kind_totals[kind] = kind_totals.get(kind, 0.0) + dur
+        if dur > 14.5 and kind in (
+            "corkboard_canvas_stage",
+            "two_clock_card_stage",
+            "smooth_still_stage",
+            "progressive_architecture_stage",
+            "shiki_code_diff_stage",
+            "systems_simulation_stage",
+            "three_hardware_topology_stage",
+            "benchmark_matrix_stage",
+            "visual_explainer_stage",
+        ):
+            _flag(
+                f"GATE_SINGLE_STAGE_FATIGUE: `{sid}` ({kind}) runs continuously for {dur:.1f}s (> 14.5s max before visual world change)",
+                hard=dur > 18.0 or kind in (
+                    "progressive_architecture_stage",
+                    "shiki_code_diff_stage",
+                    "systems_simulation_stage",
+                    "three_hardware_topology_stage",
+                    "benchmark_matrix_stage",
+                    "visual_explainer_stage",
+                ),
+            )
+
+        if en > total_dur * 0.5:
+            overlap = en - max(st, total_dur * 0.5)
+            second_half_sec += overlap
+            if kind == "smooth_still_stage":
+                still_second_half_sec += overlap
+            elif kind == "kinetic_beat_montage":
+                beats = payload.get("beats") or []
+                if beats and all(not _is_video_key(str(b.get("mediaKey") or "")) for b in beats):
+                    still_second_half_sec += overlap
+
+        tfx = str(payload.get("transitionFx") or sh.get("transitionIn") or "")
+        if tfx == "torn-paper-rip" and idx > 0:
+            prev = shots[idx - 1]
+            prev_kind = str(prev.get("shotKind") or "")
+            prev_payload = prev.get("payload") or {}
+            prev_surface = str(prev_payload.get("surfaceMaterial") or prev_payload.get("surface") or "").lower()
+            is_paper_out = (
+                prev_surface in ("paper", "editorial-paper", "corkboard")
+                or prev_kind in ("corkboard_canvas_stage", "document_proof_stage", "tilted_document_spotlight")
+            )
+            if not is_paper_out:
+                _flag(
+                    f"GATE_TRANSITION_CONTINUITY: `{sid}` uses `torn-paper-rip` immediately after non-paper shot `{prev.get('shotId')}` ({prev_kind})",
+                    hard=True,
+                )
+
+        used_keys: list[tuple[str, float, bool]] = []
+        if payload.get("mediaKey"):
+            used_keys.append((str(payload["mediaKey"]), st, bool(payload.get("isCallback"))))
+        for item in payload.get("items") or []:
+            if item.get("mediaKey"):
+                used_keys.append((str(item["mediaKey"]), st + float(item.get("appearAtSec", 0.0)), bool(item.get("isCallback"))))
+        beats = payload.get("beats") or []
+        for b_idx, bt in enumerate(beats):
+            b_st = float(bt.get("startSec", 0.0))
+            b_en = float(bt.get("endSec", b_st))
+            b_dur = max(0.0, b_en - b_st)
+            if b_dur < 0.62:
+                _flag(
+                    f"GATE_MIN_BEAT_LEGIBILITY: `{sid}` beat #{b_idx + 1} ('{bt.get('headline', '')}') lasts only {b_dur:.2f}s (< 0.62s floor — risks being swallowed)",
+                    hard=True,
+                )
+            if bt.get("mediaKey"):
+                used_keys.append((str(bt["mediaKey"]), st + b_st, bool(bt.get("isCallback"))))
+            tmode = str(bt.get("textMode") or "")
+            if tmode in ("floating-headline-rack", "sweep-highlight-bar"):
+                layout_history.append((st + b_st, tmode, f"{sid}#b{b_idx + 1}"))
+            hl = str(bt.get("headline") or "").strip()
+            if len(_word_tokens(hl)) > 7:
+                vo_seg = _vo_text_in_window(radio_cut, st + b_st, st + b_en)
+                echo = extract_text_echo_ratio(hl, vo_seg)
+                if echo >= 0.60:
+                    _flag(
+                        f"GATE_TEXT_ECHO_VO: `{sid}#b{b_idx + 1}` headline ({len(_word_tokens(hl))} words) echoes {echo*100:.0f}% of VO — distill to <=6-word evidence/metric",
+                        hard=False,
+                    )
+
+        for c_idx, item in enumerate(payload.get("items") or []):
+            note = str(item.get("noteText") or "").strip()
+            if len(_word_tokens(note)) > 8:
+                vo_seg = _vo_text_in_window(radio_cut, st, en)
+                echo = extract_text_echo_ratio(note, vo_seg)
+                if echo >= 0.65:
+                    _flag(
+                        f"GATE_TEXT_ECHO_VO: `{sid}` corkboard note #{c_idx + 1} echoes {echo*100:.0f}% of VO — keep notes concise (<=7 words)",
+                        hard=False,
+                    )
+
+        for mkey, ts_at, is_cb in used_keys:
+            if not mkey or is_cb:
+                continue
+            prev_seen = last_asset_seen.get(mkey)
+            if prev_seen is not None and (ts_at - prev_seen[0]) < 45.0:
+                _flag(
+                    f"GATE_ASSET_REUSE_WINDOW: `{mkey}` reused in `{sid}` at {ts_at:.1f}s only {ts_at - prev_seen[0]:.1f}s after `{prev_seen[1]}` (< 45s; mark `isCallback: true` if intentional callback)",
+                    hard=True,
+                )
+            last_asset_seen[mkey] = (ts_at, sid)
+
+    for k, k_dur in kind_totals.items():
+        if k in ("corkboard_canvas_stage", "two_clock_card_stage", "smooth_still_stage") and (k_dur / total_dur) > 0.26:
+            _flag(
+                f"GATE_STAGE_DOMINANCE: `{k}` occupies {100.0 * k_dur / total_dur:.1f}% of total runtime (> 26% cap)",
+                hard=(k_dur / total_dur) > 0.30,
+            )
+
+    for i in range(len(layout_history) - 1):
+        t1, m1, id1 = layout_history[i]
+        t2, m2, id2 = layout_history[i + 1]
+        if m1 == "floating-headline-rack" and m2 == "floating-headline-rack" and (t2 - t1) < 14.0:
+            _flag(
+                f"GATE_LAYOUT_ECHO: `floating-headline-rack` repeated at `{id1}` ({t1:.1f}s) and `{id2}` ({t2:.1f}s), only {t2 - t1:.1f}s apart (< 14s)",
+                hard=False,
+            )
+
+    if shots:
+        last_sh = shots[-1]
+        if last_sh.get("shotKind") == "kinetic_beat_montage":
+            fin_beats = (last_sh.get("payload") or {}).get("beats") or []
+            slam_modes = [str(b.get("textMode") or "") for b in fin_beats]
+            if len(slam_modes) >= 3 and all(m == "giant-backdrop-word" for m in slam_modes[-3:]):
+                _flag(
+                    f"GATE_FINALE_TRIPLE_TITLECARD: `{last_sh.get('shotId')}` ends with 3 consecutive centered `giant-backdrop-word` cards — end on a concrete visual callback instead",
+                    hard=False,
+                )
+
+    if second_half_sec > 10.0 and (still_second_half_sec / second_half_sec) > 0.55:
+        _flag(
+            f"GATE_SECOND_HALF_MOTION: Second half of video is {100.0 * still_second_half_sec / second_half_sec:.0f}% still-image shots (> 55% cap) — inject live footage, 3D globe, or data visualization",
+            hard=False,
+        )
+
+    # v17.1 Visual Cut Cadence Gate: catch slow slide-deck pacing (>9.5s/visual cut across videos >=30s)
+    if total_dur >= 30.0 and shots:
+        visual_cuts = 0
+        for sh in shots:
+            sk = str(sh.get("shotKind") or "")
+            pl = sh.get("payload") or {}
+            if sk == "kinetic_beat_montage" and len(pl.get("beats") or []) >= 1:
+                visual_cuts += len(pl.get("beats") or [])
+            elif sk == "three_hardware_topology_stage" and len(pl.get("cameraBeats") or []) >= 2:
+                visual_cuts += len(pl.get("cameraBeats") or [])
+            elif sk == "paper_cutout_puppet_stage":
+                # Count distinct staged puppet beats (actor entrances, expression swaps, storyFx, stamps)
+                puppet_events = 1
+                for actor in pl.get("actors") or []:
+                    if isinstance(actor, dict):
+                        puppet_events += max(0, len(actor.get("expressions") or []) - 1)
+                puppet_events += len(pl.get("storyFx") or []) + (1 if pl.get("stamp") else 0)
+                visual_cuts += min(4, max(1, puppet_events))
+            else:
+                visual_cuts += 1
+        sec_per_cut = total_dur / max(1, visual_cuts)
+        if sec_per_cut > 9.5:
+            _flag(
+                f"GATE_CUT_CADENCE_SLOW: Average {sec_per_cut:.2f}s per visual cut ({visual_cuts} cuts / {total_dur:.1f}s; max 9.5s/cut — add cameraBeats or tighter shot cuts!)",
+                hard=True,
+            )
+
+    return {
+        "ok": len(errors) == 0,
+        "errors": errors,
+        "warnings": warnings,
+        "factLedger": fact_res,
+        "narrativeBeats": narr_res,
     }

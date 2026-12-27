@@ -207,9 +207,10 @@ def _load_studio_render_engine():
     import sys
     from utils.binaries import REPO_ROOT
 
-    scripts_dir = str(REPO_ROOT / "scripts")
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
+    for sub in ("scripts", "scripts/legacy"):
+        p = str(REPO_ROOT / sub)
+        if p not in sys.path:
+            sys.path.insert(0, p)
     import studio_render_engine  # type: ignore[import-not-found]
 
     return studio_render_engine
@@ -242,9 +243,11 @@ async def ai_validate_director_brief(body: DirectorBriefRequest) -> dict[str, An
     if errors:
         return {"valid": False, "errors": errors}
     compiled = engine.compile_brief(body.brief)
+    warnings = engine.audit_brief_quality(body.brief) if hasattr(engine, "audit_brief_quality") else []
     return {
         "valid": True,
         "errors": [],
+        "warnings": warnings,
         "genre": compiled.genre,
         "scenes": len(compiled.scenes),
         "estimatedDurationSec": compiled.total_duration_sec,

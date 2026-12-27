@@ -1,0 +1,1658 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "v17_ai_saas_margin_act1",
+  "genreProfile": "tech-teardown",
+  "nicheTrack": "track-1-tech-ai",
+  "targetLanguage": "en",
+  "title": "Why Every AI SaaS Has a 45% Gross Margin Problem (Act I)",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F4F5F7",
+    "inkMuted": "#98A2B3",
+    "accentPrimary": "#FF5A1F",
+    "accentAlert": "#F04438",
+    "paperSurface": "#E8E3D9",
+    "darkSurface": "#111214",
+    "artBible": {
+      "paletteName": "matte-white-vermilion",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 2
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1_WSJ_COPILOT_LOSS",
+      "claim": "In October 2023, The Wall Street Journal reported that GitHub Copilot charged individual users $10 per month, lost more than $20 per user per month on average in early 2023, and some heavy users cost Microsoft as much as $80 per month.",
+      "entities": [
+        "Microsoft",
+        "GitHub Copilot",
+        "The Wall Street Journal"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2023-10",
+      "sourceUrl": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+    },
+    {
+      "id": "F2_BESSEMER_SAAS_MARGINS",
+      "claim": "Bessemer State of AI 2025 reports ~25% average gross margin for AI Supernovas and ~60% for Shooting Stars; traditional software printed ~80% gross margins while AI startup margins have compressed toward ~45%.",
+      "entities": [
+        "Bessemer Venture Partners",
+        "SaaS gross margin",
+        "AI inference COGS"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "isClimax": true,
+      "asOfDate": "2025-08",
+      "sourceUrl": "https://www.bvp.com/atlas/the-state-of-ai-2025"
+    },
+    {
+      "id": "F3_H100_MEMORY_WALL",
+      "claim": "NVIDIA H100 SXM packs 989 TFLOPS dense FP16 tensor compute with 3.35 TB/s HBM3 bandwidth; single-token decoding leaves roughly 88% of tensor cores waiting on memory (~11% utilization).",
+      "entities": [
+        "NVIDIA H100",
+        "HBM3",
+        "memory wall"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2025-10",
+      "sourceUrl": "https://resources.nvidia.com/en-us-tensor-core/nvidia-tensor-core-gpu-datasheet"
+    },
+    {
+      "id": "F4_VLLM_PAGED_KV_WASTE",
+      "claim": "Kwon et al. (vLLM / SOSP 2023) showed naive KV-cache pre-allocation wastes 60-80% of GPU memory and PagedAttention reclaims it via a KV page table, helping push inference-heavy AI margins back past 75%.",
+      "entities": [
+        "vLLM",
+        "PagedAttention",
+        "KV-Cache"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2023-10",
+      "sourceUrl": "https://arxiv.org/abs/2309.06180"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "id": "B1_POWER_USER_MOCKERY",
+      "role": "ANOMALY",
+      "viewerQuestion": "Why can your most loyal customer lose you money?",
+      "newInformation": "Copilot charged $10/month, with reported average losses above $20 and heavy users costing up to $80.",
+      "humanAnchor": "Microsoft Copilot finance team & heavy coding subscribers",
+      "callbackObject": "ten_dollar_monthly_seat"
+    },
+    {
+      "id": "B2_REDACTED_COGS_TEASE",
+      "role": "QUESTION",
+      "viewerQuestion": "Where does the money go?",
+      "newInformation": "A simple $1 margin example introduces the cost of serving AI customers."
+    },
+    {
+      "id": "B3_ONE_CLICK_TWO_PHYSICS",
+      "role": "CONTEXT",
+      "viewerQuestion": "Why does each AI message cost more?",
+      "newInformation": "A photocopier reuses a flyer; a chef cooks a fresh meal for every order."
+    },
+    {
+      "id": "B4_QUADRATIC_CODE_TAX",
+      "role": "COMPLICATION",
+      "viewerQuestion": "Why does a ten-message chat cost so much?",
+      "newInformation": "Without cached work, rereading one through ten equal-length pages adds up to 55 pages."
+    },
+    {
+      "id": "B5_H100_SILICON_WALL",
+      "role": "DISCOVERY",
+      "viewerQuestion": "Why does an expensive AI chip spend time waiting?",
+      "newInformation": "A Ferrari in a narrow alley illustrates the H100 memory-bandwidth bottleneck."
+    },
+    {
+      "id": "B6_ELECTRIC_UTILITY_REVERSAL",
+      "role": "REVERSAL",
+      "viewerQuestion": "What happens to a hundred-million-dollar business?",
+      "newInformation": "At 50% serving cost, $50 million goes to running the service before paying other staff."
+    },
+    {
+      "id": "B7_KV_CACHE_CLIFFHANGER",
+      "role": "CLIFFHANGER",
+      "viewerQuestion": "Can the ten-dollar seat become profitable?",
+      "newInformation": "A bookmark illustrates cached work, and paged memory can reclaim waste; the 75% margin is a target for the next chapter.",
+      "callbackObject": "ten_dollar_monthly_seat"
+    }
+  ],
+  "mediaAssets": {
+    "ws_market": "../../cache/assets/Wall_Street_stock_market_1704_2.jpg",
+    "ws_crash": "../../cache/assets/Wall_Street_Stock_Market_Crash_2717.jpg",
+    "ws_crash_2": "../../cache/assets/Wall_Street_Market_Crash_3435.jpg",
+    "software_dev": "assets/software_dev.jpg",
+    "nersc_rack": "assets/nersc_rack_closeup.jpg",
+    "server_cables": "assets/server_rack_cables.jpg",
+    "ai_microchip": "assets/h100_024.png",
+    "nersc_tech": "assets/nersc_technician.jpg",
+    "supercomp_chip": "assets/frontier_aisle.jpg",
+    "ws_market_2": "../../cache/assets/Wall_Street_stock_market_7237.jpg",
+    "ws_crash_3": "../../cache/assets/Wall_Street_Stock_Market_Crash_3256.jpg",
+    "h100_compute_wafer": "assets/wafer_close.jpg"
+  },
+  "citations": [
+    {
+      "kind": "article",
+      "title": "WSJ (Oct 2023): GitHub Copilot subscription and reported losses",
+      "url": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+    },
+    {
+      "kind": "report",
+      "title": "Bessemer State of AI 2025: AI startup gross margin benchmarks",
+      "url": "https://www.bvp.com/atlas/the-state-of-ai-2025"
+    },
+    {
+      "kind": "datasheet",
+      "title": "NVIDIA H100 GPU datasheet",
+      "url": "https://resources.nvidia.com/en-us-tensor-core/nvidia-tensor-core-gpu-datasheet"
+    },
+    {
+      "kind": "paper",
+      "title": "Kwon et al. (SOSP 2023): Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "url": "https://arxiv.org/abs/2309.06180"
+    },
+    {
+      "kind": "media",
+      "sourceLabel": "NVIDIA H100 (极客湾Geekerwan) 024.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_024.png",
+      "author": "极客湾Geekerwan",
+      "license": "CC BY 3.0"
+    },
+    {
+      "kind": "media",
+      "sourceLabel": "Silicon wafer close view.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Silicon_wafer_close_view.jpg",
+      "author": "Le hollandais volant",
+      "license": "CC BY 4.0"
+    },
+    {
+      "kind": "media",
+      "sourceLabel": "Frontier Supercomputer (3).jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(3).jpg",
+      "author": "OLCF at ORNL",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "voiceId": "Puck",
+      "modelId": "gemini-2.5-flash-preview-tts"
+    },
+    "pronunciationMap": {
+      "H100": "H one hundred"
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "L01_HOOK_BANKRUPT",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Open with a sharp, amused smirk and electric YouTube documentary energy — teasing Silicon Valley startup founders like How Money Works meets Internet Historian.",
+        "text": "Congratulations — you built an AI product so good that your favorite customers are actively bankrupting you.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L02_COPILOT_JOKE",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Playful disbelief. Clearly separate the ten-dollar subscription, the average loss, and the expensive heavy user.",
+        "text": "In October twenty twenty-three, the Wall Street Journal leaked the bill for Microsoft's GitHub Copilot. Coders paid ten dollars a month — yet average users cost twenty, and loyal power users torched up to eighty dollars a month in GPU compute.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L03_STAY_OUTSIDE_ROAST",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Amused disbelief with a dry chuckle — roasting the absurdity of paying customers to NOT use your product.",
+        "text": "At that point, Microsoft would have saved money by mailing every power user a twenty-dollar bill and politely begging them to go touch grass.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L04_REDACTED_MARGIN",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conspiratorial curiosity, then a clean pivot into the question.",
+        "text": "For twenty years, software printed eighty-percent gross margins because copying code was free. Yet across Silicon Valley's hottest AI startups, margins just cratered toward forty-five percent — all because of one ugly mistake hiding in the billing stack.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L05_CLASSIC_VS_AI_CLICK",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Friendly, dry comic timing. Let the familiar photocopier image settle.",
+        "text": "Watch what happens when one human hits Enter. In classic Salesforce, a tiny database query runs in two milliseconds on a shared CPU — serving the millionth user costs a fraction of a penny.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L06_RENTING_POWER_PLANT",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Lightly amused, as if explaining a ridiculous restaurant bill. Punch every plate.",
+        "text": "Now hit Enter on an AI agent. One click expands fifty thousand tokens and drags billions of model weights across memory for every single word. On the pitch deck, it's software. On silicon, you're renting a tiny power plant per keystroke.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L07_QUADRATIC_CODE_ROAST",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Playful goldfish joke, then increasing disbelief as the pages pile up.",
+        "text": "And most startups make it worse on day one. Because transformers have total amnesia between API calls, naive chat code resends the entire conversation every turn — multiplying your token invoice quadratically.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L08_H100_SILICON_TAX",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Amused disbelief, then slow down for the absurd image of the Ferrari trapped in an alley.",
+        "text": "Then the silicon slaps you with tax number two: the memory wall. Even on a thirty-thousand-dollar H100 packing nine hundred eighty-nine teraflops, generating tokens one by one leaves eighty-eight percent of the tensor cores sitting dark waiting on memory.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L09_SUPERCOMPUTER_IDLE",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Short devastating deadpan. Leave a tiny pause between the two sentences.",
+        "text": "You rented a literal supercomputer, and you're running it at eleven percent utilization.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L10_HUNDRED_MILLION_BURN",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Financial thriller urgency, emphasize fifty million.",
+        "text": "Scale that mess to a hundred-million-dollar AI business. Nearly half of every dollar collected vanishes straight into GPU and API bills before you even pay an engineer.",
+        "pauseAfterSec": 0.78
+      },
+      {
+        "id": "L11_UTILITY_MIC_DROP",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Close, razor-sharp sarcastic whisper. Let the absurdity land.",
+        "text": "They raised money at software multiples... and accidentally built an electric utility.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L12_KV_CLIFFHANGER",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Knowing playful cliffhanger. Slow slightly for the bookmark, build intrigue on seventy-five percent, cut on the tease.",
+        "text": "So if every ten-dollar seat bleeds cash at scale, how did a handful of AI teams drag margins back past seventy-five percent without raising prices? Not cheaper GPUs — the trick is hiding inside the KV page table.",
+        "pauseAfterSec": 0.2
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "dark-synth-pulse",
+        "mood": "high-voltage",
+        "start": 0.0,
+        "end": "line_start:L04_REDACTED_MARGIN",
+        "seekSec": 0.0,
+        "gainDb": -11.5,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.45
+      },
+      {
+        "slot": "tech-reformat",
+        "mood": "satire",
+        "start": "line_start:L04_REDACTED_MARGIN",
+        "end": "line_start:L08_H100_SILICON_TAX",
+        "seekSec": 0.0,
+        "gainDb": -12.0,
+        "jCutLeadSec": 0.4,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.45
+      },
+      {
+        "slot": "tech-live-beat",
+        "mood": "hardware",
+        "start": "line_start:L08_H100_SILICON_TAX",
+        "end": "line_start:L11_UTILITY_MIC_DROP",
+        "seekSec": 4.0,
+        "gainDb": -11.5,
+        "jCutLeadSec": 0.4,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.18
+      },
+      {
+        "slot": "epic-incredulity",
+        "mood": "cliffhanger",
+        "start": "line_start:L11_UTILITY_MIC_DROP",
+        "end": "end",
+        "seekSec": 18.0,
+        "gainDb": -11.0,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.6
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_start:L11_UTILITY_MIC_DROP",
+        "startOffsetSec": -0.72,
+        "end": "line_start:L11_UTILITY_MIC_DROP",
+        "endOffsetSec": -0.04
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "firework-confetti",
+        "at": "line_start:L01_HOOK_BANKRUPT",
+        "offsetSec": 0.05,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "glitch-zap",
+        "at": "line_word:L01_HOOK_BANKRUPT:good",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_word:L01_HOOK_BANKRUPT:actively",
+        "offsetSec": 0.0,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "camera-shutter",
+        "at": "line_start:L02_COPILOT_JOKE",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "marker-swipe",
+        "at": "line_word:L02_COPILOT_JOKE:Coders",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_word:L02_COPILOT_JOKE:yet",
+        "offsetSec": 0.05,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_word:L02_COPILOT_JOKE:yet",
+        "offsetSec": 0.55,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "impact-clang",
+        "at": "line_word:L02_COPILOT_JOKE:loyal",
+        "offsetSec": 0.1,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "whoosh-high",
+        "at": "line_start:L03_STAY_OUTSIDE_ROAST",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_word:L03_STAY_OUTSIDE_ROAST:politely",
+        "offsetSec": 0.65,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L04_REDACTED_MARGIN",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L04_REDACTED_MARGIN:Yet",
+        "offsetSec": 0.05,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L04_REDACTED_MARGIN:cratered",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_word:L04_REDACTED_MARGIN:mistake",
+        "offsetSec": 0.55,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "ui-click",
+        "at": "line_start:L05_CLASSIC_VS_AI_CLICK",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "node-tick",
+        "at": "line_word:L05_CLASSIC_VS_AI_CLICK:database",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "whoosh-high",
+        "at": "line_word:L05_CLASSIC_VS_AI_CLICK:serving",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_word:L05_CLASSIC_VS_AI_CLICK:millionth",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L06_RENTING_POWER_PLANT",
+        "offsetSec": 0.02,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "keyboard-burst",
+        "at": "line_word:L06_RENTING_POWER_PLANT:fifty",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "riser-tension",
+        "at": "line_word:L06_RENTING_POWER_PLANT:pitch",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L07_QUADRATIC_CODE_ROAST",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_word:L07_QUADRATIC_CODE_ROAST:naive",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "keyboard-burst",
+        "at": "line_word:L07_QUADRATIC_CODE_ROAST:resends",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_word:L07_QUADRATIC_CODE_ROAST:multiplying",
+        "offsetSec": 0.05,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_start:L08_H100_SILICON_TAX",
+        "offsetSec": 0.05,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "camera-shutter",
+        "at": "line_word:L08_H100_SILICON_TAX:Even",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L08_H100_SILICON_TAX:generating",
+        "offsetSec": 0.65,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "impact-clang",
+        "at": "line_start:L09_SUPERCOMPUTER_IDLE",
+        "offsetSec": 0.05,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_word:L09_SUPERCOMPUTER_IDLE:running",
+        "offsetSec": 0.5,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_start:L10_HUNDRED_MILLION_BURN",
+        "offsetSec": 0.05,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L10_HUNDRED_MILLION_BURN:Nearly",
+        "offsetSec": 0.55,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:L11_UTILITY_MIC_DROP",
+        "offsetSec": 0.02,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L12_KV_CLIFFHANGER",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "firework-confetti",
+        "at": "line_word:L12_KV_CLIFFHANGER:how",
+        "offsetSec": 0.45,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L12_KV_CLIFFHANGER:Not",
+        "offsetSec": 0.3,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "paper-rip",
+        "at": "line_word:L12_KV_CLIFFHANGER:trick",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_word:L12_KV_CLIFFHANGER:trick",
+        "offsetSec": 0.15,
+        "gainDb": -13.5
+      }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "S01_CUSTOMERS",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": 0,
+      "endAnchor": "line_word:L01_HOOK_BANKRUPT:good",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Congratulations — more users",
+        "items": [
+          {
+            "svgKey": "user-round",
+            "label": "More users"
+          },
+          {
+            "svgKey": "wallet",
+            "label": "Less money",
+            "tone": "accent"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "Congratulations"
+        ],
+        "impactFx": {
+          "kind": "firework-confetti",
+          "atSec": 0.15
+        }
+      }
+    },
+    {
+      "shotId": "S02_BANKRUPT",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L01_HOOK_BANKRUPT:good",
+      "endAnchor": "line_start:L02_COPILOT_JOKE",
+      "cameraMove": "static",
+      "transitionIn": "rgb-glitch-tear",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Too popular?",
+        "items": [
+          {
+            "svgKey": "flame",
+            "label": "Cash burn",
+            "tone": "accent"
+          }
+        ],
+        "metric": "Bankrupt",
+        "impactFx": {
+          "kind": "drop-slam",
+          "atAnchor": "line_word:L01_HOOK_BANKRUPT:actively",
+          "targetText": "LOSING MONEY",
+          "centerY": 765
+        },
+        "stamp": "LOSING MONEY",
+        "stampTone": "red",
+        "stampAtAnchor": "line_word:L01_HOOK_BANKRUPT:actively"
+      }
+    },
+    {
+      "shotId": "S03_WSJ_EVIDENCE",
+      "shotKind": "evidence_cutout_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L02_COPILOT_JOKE",
+      "endAnchor": "line_word:L02_COPILOT_JOKE:leaked",
+      "cameraMove": "dolly-in",
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "publication": "THE WALL STREET JOURNAL",
+        "dateLabel": "OCT 2023 · EXCLUSIVE",
+        "headline": "GitHub Copilot Losing Over $20 Per User",
+        "bodyExcerpt": "The Wall Street Journal leaked the compute bill for Microsoft's GitHub Copilot.",
+        "highlightPhrase": "Losing Over $20 Per User",
+        "highlightAtSec": 0.85,
+        "badgeLottieKey": "money_wings",
+        "backdropImageKey": "ws_market",
+        "theme": "photo-blur"
+      }
+    },
+    {
+      "shotId": "S03B_COPILOT_PLAN",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L02_COPILOT_JOKE:leaked",
+      "endAnchor": "line_word:L02_COPILOT_JOKE:Coders",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "The $10 subscription",
+        "items": [
+          {
+            "svgKey": "user-round",
+            "label": "Developer"
+          },
+          {
+            "svgKey": "banknote",
+            "label": "$10 / month"
+          }
+        ],
+        "operator": "→",
+        "sourceLabel": "WSJ · OCT 2023"
+      }
+    },
+    {
+      "shotId": "S04_AVG_LOSS",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L02_COPILOT_JOKE:Coders",
+      "endAnchor": "line_word:L02_COPILOT_JOKE:loyal",
+      "cameraMove": "static",
+      "transitionIn": "card-whip-slide",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "$10 plan vs real cost",
+        "items": [
+          {
+            "svgKey": "wallet",
+            "label": "Monthly loss",
+            "tone": "accent"
+          }
+        ],
+        "metric": "−$20+",
+        "stamp": "LOST MONEY",
+        "stampAtAnchor": "line_word:L02_COPILOT_JOKE:yet",
+        "stampOffsetSec": 0.55,
+        "sourceLabel": "WSJ · OCT 2023"
+      }
+    },
+    {
+      "shotId": "S05_COPILOT_COST_CHART",
+      "shotKind": "data_story_chart",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L02_COPILOT_JOKE:loyal",
+      "endAnchor": "line_start:L03_STAY_OUTSIDE_ROAST",
+      "cameraMove": "static",
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "title": "Copilot Revenue vs GPU Cost",
+        "subtitle": "Monthly compute per subscriber",
+        "sourceLabel": "WSJ · OCT 2023",
+        "unit": "$",
+        "maxValue": 90,
+        "theme": "dark-editorial",
+        "backdropImageKey": "ws_market_2",
+        "points": [
+          {
+            "label": "Price Paid",
+            "value": 10,
+            "displayValue": "$10",
+            "tone": "cyan"
+          },
+          {
+            "label": "Avg User",
+            "value": 20,
+            "displayValue": "$20+",
+            "tone": "primary"
+          },
+          {
+            "label": "Power User",
+            "value": 80,
+            "displayValue": "$80",
+            "tone": "alert"
+          }
+        ],
+        "focusIndex": 2,
+        "highlightAtSec": 0.9
+      }
+    },
+    {
+      "shotId": "S06_TOUCH_GRASS",
+      "shotKind": "animated_svg_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L03_STAY_OUTSIDE_ROAST",
+      "endAnchor": "line_word:L03_STAY_OUTSIDE_ROAST:politely",
+      "cameraMove": "static",
+      "transitionIn": "whip-pan-blur",
+      "retentionBeat": "thesis-pivot",
+      "payload": {
+        "headerKicker": "A CHEAPER PLAN FOR MICROSOFT",
+        "items": [
+          {
+            "lottieKey": "money_wings",
+            "label": "Mail $20 Bill",
+            "sublabel": "Save on GPUs",
+            "appearAtSec": 0.15,
+            "size": 150
+          },
+          {
+            "svgKey": "tree-pine",
+            "label": "Touch Grass",
+            "sublabel": "Go outside",
+            "appearAtSec": 1.6,
+            "size": 140
+          },
+          {
+            "lottieKey": "mind_blown",
+            "label": "Cheaper!",
+            "sublabel": "No $80 burn",
+            "appearAtSec": 3.4,
+            "size": 150
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S07_GO_OUTSIDE",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L03_STAY_OUTSIDE_ROAST:politely",
+      "endAnchor": "line_start:L04_REDACTED_MARGIN",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Please go outside",
+        "items": [
+          {
+            "svgKey": "tree-pine",
+            "label": "No GPU bill"
+          }
+        ],
+        "metric": "$0",
+        "impactFx": {
+          "kind": "drop-slam",
+          "atSec": 0.65,
+          "targetText": "PLEASE LOG OFF",
+          "centerY": 765
+        },
+        "stamp": "PLEASE LOG OFF",
+        "stampTone": "red",
+        "stampAtSec": 0.65
+      }
+    },
+    {
+      "shotId": "S08_OLD_MARGIN",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L04_REDACTED_MARGIN",
+      "endAnchor": "line_word:L04_REDACTED_MARGIN:Yet",
+      "cameraMove": "static",
+      "transitionIn": "solid-matte-wipe",
+      "payload": {
+        "mode": "equation",
+        "headline": "20 years of software",
+        "items": [
+          {
+            "svgKey": "copy",
+            "label": "Free copies"
+          },
+          {
+            "svgKey": "wallet",
+            "label": "80% margin"
+          }
+        ],
+        "operator": "→",
+        "sourceLabel": "TRADITIONAL SAAS BENCHMARK"
+      }
+    },
+    {
+      "shotId": "S09_MARGIN_CRASH_CHART",
+      "shotKind": "data_story_chart",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L04_REDACTED_MARGIN:Yet",
+      "endAnchor": "line_word:L04_REDACTED_MARGIN:mistake",
+      "cameraMove": "static",
+      "transitionIn": "rgb-glitch-tear",
+      "payload": {
+        "title": "Gross Margin Collapse",
+        "subtitle": "Traditional SaaS vs AI-native startups",
+        "sourceLabel": "BESSEMER STATE OF AI 2025",
+        "unit": "%",
+        "maxValue": 100,
+        "theme": "dark-editorial",
+        "backdropImageKey": "ws_crash",
+        "points": [
+          {
+            "label": "Classic SaaS",
+            "value": 80,
+            "displayValue": "80%",
+            "tone": "cyan"
+          },
+          {
+            "label": "AI Startups",
+            "value": 45,
+            "displayValue": "45%",
+            "tone": "alert"
+          }
+        ],
+        "focusIndex": 1,
+        "highlightAtAnchor": "line_word:L04_REDACTED_MARGIN:cratered",
+        "impactFx": {
+          "kind": "shatter-break",
+          "atAnchor": "line_word:L04_REDACTED_MARGIN:cratered",
+          "targetText": "80% MARGIN"
+        }
+      }
+    },
+    {
+      "shotId": "S10_WHERE_MONEY",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L04_REDACTED_MARGIN:mistake",
+      "endAnchor": "line_start:L05_CLASSIC_VS_AI_CLICK",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "One ugly mistake",
+        "items": [
+          {
+            "svgKey": "receipt",
+            "label": "Billing stack"
+          }
+        ],
+        "metric": "45%",
+        "stamp": "CHECK THE STACK",
+        "stampAtSec": 0.55
+      }
+    },
+    {
+      "shotId": "S11_CLASSIC_ARCH",
+      "shotKind": "progressive_architecture_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L05_CLASSIC_VS_AI_CLICK",
+      "endAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:serving",
+      "cameraMove": "static",
+      "transitionIn": "solid-matte-wipe",
+      "payload": {
+        "eyebrow": "CLASSIC SAAS PHYSICS",
+        "title": "One Click on Classic SaaS",
+        "subtitle": "2ms database lookup on a shared CPU",
+        "sourceLabel": "TRADITIONAL CLOUD ARCHITECTURE",
+        "theme": "dark-editorial",
+        "nodes": [
+          {
+            "id": "user",
+            "label": "Human Click",
+            "sublabel": "Enter key",
+            "xPct": 16,
+            "yPct": 52,
+            "svgKey": "user-round",
+            "tone": "cyan"
+          },
+          {
+            "id": "db",
+            "label": "SQL Query",
+            "sublabel": "2 ms",
+            "metric": "2ms",
+            "xPct": 50,
+            "yPct": 52,
+            "svgKey": "database",
+            "tone": "emerald",
+            "revealAtAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:database"
+          },
+          {
+            "id": "cpu",
+            "label": "Shared CPU",
+            "sublabel": "Fraction of 1¢",
+            "xPct": 84,
+            "yPct": 52,
+            "svgKey": "cpu",
+            "tone": "amber",
+            "revealAtAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:shared"
+          }
+        ],
+        "edges": [
+          {
+            "fromId": "user",
+            "toId": "db",
+            "label": "request",
+            "revealAtAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:Salesforce"
+          },
+          {
+            "fromId": "db",
+            "toId": "cpu",
+            "label": "cached read",
+            "revealAtAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:shared"
+          }
+        ],
+        "focusNodeId": "cpu",
+        "focusAtAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:shared"
+      }
+    },
+    {
+      "shotId": "S12_MILLIONTH_USER",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L05_CLASSIC_VS_AI_CLICK:serving",
+      "endAnchor": "line_start:L06_RENTING_POWER_PLANT",
+      "cameraMove": "static",
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "mode": "multiply-compare",
+        "headline": "1,000,000th user = pennies",
+        "items": [
+          {
+            "svgKey": "user-round",
+            "label": "1 user",
+            "count": 1
+          },
+          {
+            "svgKey": "user-round",
+            "label": "1M users (<1¢)",
+            "count": 6
+          }
+        ],
+        "accentWords": [
+          "pennies"
+        ]
+      }
+    },
+    {
+      "shotId": "S13_AI_DATACENTER_MONTAGE",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L06_RENTING_POWER_PLANT",
+      "endAnchor": "line_word:L06_RENTING_POWER_PLANT:pitch",
+      "cameraMove": "static",
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "beats": [
+          {
+            "id": "B13_1",
+            "startSec": 0.0,
+            "endSec": 3.5,
+            "mediaKey": "nersc_rack",
+            "colorWash": "crimson-red",
+            "scanlines": true,
+            "cameraPunch": "punch-in",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "ONE CLICK ON AI",
+            "headline": "50,000 TOKENS",
+            "highlightPhrase": "50,000",
+            "accentColor": "#FF5A1F"
+          },
+          {
+            "id": "B13_2",
+            "startSec": 3.5,
+            "endSec": 9.3,
+            "mediaKey": "server_cables",
+            "colorWash": "amber-gold",
+            "scanlines": true,
+            "cameraPunch": "push-slow",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "sweep-highlight-bar",
+            "headline": "DRAGS BILLIONS OF WEIGHTS",
+            "highlightPhrase": "BILLIONS OF WEIGHTS",
+            "accentColor": "#FF5A1F"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S14_POWER_PLANT",
+      "shotKind": "animated_svg_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L06_RENTING_POWER_PLANT:pitch",
+      "endAnchor": "line_start:L07_QUADRATIC_CODE_ROAST",
+      "cameraMove": "static",
+      "transitionIn": "card-whip-slide",
+      "payload": {
+        "headerKicker": "PITCH DECK VS REAL SILICON",
+        "items": [
+          {
+            "svgKey": "file-text",
+            "label": "Pitch Deck",
+            "sublabel": "Looks like software",
+            "appearAtSec": 0.1,
+            "size": 140
+          },
+          {
+            "lottieKey": "fire",
+            "label": "Tiny Power Plant",
+            "sublabel": "Per keystroke",
+            "appearAtSec": 1.8,
+            "size": 160
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S15_AMNESIA",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L07_QUADRATIC_CODE_ROAST",
+      "endAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:naive",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Total AI amnesia",
+        "items": [
+          {
+            "svgKey": "fish",
+            "label": "Forgets every call"
+          },
+          {
+            "svgKey": "book-open",
+            "label": "Zero memory",
+            "tone": "accent"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "amnesia"
+        ]
+      }
+    },
+    {
+      "shotId": "S16_RESEND_CHAT",
+      "shotKind": "smooth_still_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:naive",
+      "endAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:multiplying",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "breath-cutout-slam",
+      "overlay": {
+        "style": "editorial-bar",
+        "subline": "NAIVE CHAT CODE",
+        "headline": "RESENDS THE ENTIRE HISTORY",
+        "appearAtSec": 0.15
+      },
+      "payload": {
+        "mediaKey": "software_dev"
+      },
+      "showKineticCaptions": false
+    },
+    {
+      "shotId": "S17_QUADRATIC_BILL",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L07_QUADRATIC_CODE_ROAST:multiplying",
+      "endAnchor": "line_start:L08_H100_SILICON_TAX",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "multiply-compare",
+        "headline": "Quadratic token invoice",
+        "items": [
+          {
+            "svgKey": "receipt",
+            "label": "Turn 1",
+            "count": 1
+          },
+          {
+            "svgKey": "receipt",
+            "label": "Turn 10 (55x)",
+            "count": 10,
+            "tone": "accent"
+          }
+        ],
+        "accentWords": [
+          "Quadratic"
+        ]
+      }
+    },
+    {
+      "shotId": "S18_MEMORY_WALL",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L08_H100_SILICON_TAX",
+      "endAnchor": "line_word:L08_H100_SILICON_TAX:Even",
+      "cameraMove": "static",
+      "transitionIn": "rgb-glitch-tear",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Tax #2: The memory wall",
+        "items": [
+          {
+            "svgKey": "database",
+            "label": "Bandwidth bottleneck",
+            "tone": "accent"
+          }
+        ],
+        "metric": "HBM3",
+        "impactFx": {
+          "kind": "drop-slam",
+          "atSec": 0.08,
+          "targetText": "MEMORY WALL",
+          "centerY": 765
+        },
+        "sourceLabel": "NVIDIA H100 · MEMORY BANDWIDTH",
+        "stamp": "MEMORY WALL",
+        "stampTone": "red",
+        "stampAtSec": 0.08
+      }
+    },
+    {
+      "shotId": "S19_H100_CHIP_MONTAGE",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L08_H100_SILICON_TAX:Even",
+      "endAnchor": "line_word:L08_H100_SILICON_TAX:generating",
+      "cameraMove": "static",
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "beats": [
+          {
+            "id": "B19_1",
+            "startSec": 0.0,
+            "endSec": 3.0,
+            "mediaKey": "ai_microchip",
+            "colorWash": "electric-blue",
+            "scanlines": false,
+            "cameraPunch": "punch-in",
+            "textMode": "floating-headline-rack",
+            "kicker": "NVIDIA H100",
+            "headline": "$30,000 SILICON",
+            "highlightPhrase": "$30,000"
+          },
+          {
+            "id": "B19_2",
+            "startSec": 3.0,
+            "endSec": 5.9,
+            "mediaKey": "h100_compute_wafer",
+            "colorWash": "electric-blue",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "giant-backdrop-word",
+            "headline": "989 TFLOPS"
+          }
+        ]
+      },
+      "retentionBeat": "re-hook"
+    },
+    {
+      "shotId": "S20_CORES_DARK",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L08_H100_SILICON_TAX:generating",
+      "endAnchor": "line_start:L09_SUPERCOMPUTER_IDLE",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "One token at a time",
+        "items": [
+          {
+            "svgKey": "cpu",
+            "label": "Waiting on memory",
+            "tone": "accent"
+          }
+        ],
+        "metric": "88% dark",
+        "stamp": "MEMORY WALL",
+        "stampAtSec": 0.65,
+        "impactFx": {
+          "kind": "shatter-break",
+          "atSec": 0.65,
+          "targetText": "989 TFLOPS"
+        },
+        "sourceLabel": "NVIDIA H100 · MEMORY BANDWIDTH"
+      }
+    },
+    {
+      "shotId": "S21_SUPERCOMPUTER",
+      "shotKind": "smooth_still_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L09_SUPERCOMPUTER_IDLE",
+      "endAnchor": "line_word:L09_SUPERCOMPUTER_IDLE:running",
+      "cameraMove": "dolly-in",
+      "gradeMood": "crimson-tension",
+      "transitionIn": "card-whip-slide",
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "SUPERCOMPUTER",
+        "appearAtSec": 0.1
+      },
+      "payload": {
+        "mediaKey": "supercomp_chip"
+      }
+    },
+    {
+      "shotId": "S22_ELEVEN_PCT",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L09_SUPERCOMPUTER_IDLE:running",
+      "endAnchor": "line_start:L10_HUNDRED_MILLION_BURN",
+      "cameraMove": "static",
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Actual compute used",
+        "items": [
+          {
+            "svgKey": "cpu",
+            "label": "Mostly idle",
+            "tone": "accent"
+          }
+        ],
+        "metric": "11%",
+        "stamp": "UTILIZATION",
+        "stampAtSec": 0.5
+      }
+    },
+    {
+      "shotId": "S23_HUNDRED_M",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L10_HUNDRED_MILLION_BURN",
+      "endAnchor": "line_word:L10_HUNDRED_MILLION_BURN:Nearly",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "A $100M AI business",
+        "items": [
+          {
+            "svgKey": "wallet",
+            "label": "Revenue"
+          },
+          {
+            "svgKey": "banknote",
+            "label": "$100M"
+          }
+        ],
+        "operator": "=",
+        "sourceLabel": "ILLUSTRATIVE SCALE"
+      }
+    },
+    {
+      "shotId": "S24_HALF_GONE_CHART",
+      "shotKind": "data_story_chart",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L10_HUNDRED_MILLION_BURN:Nearly",
+      "endAnchor": "line_start:L11_UTILITY_MIC_DROP",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "title": "Where $100M Revenue Goes",
+        "subtitle": "Before paying a single engineer",
+        "sourceLabel": "ILLUSTRATIVE SCALE",
+        "unit": "M",
+        "maxValue": 100,
+        "theme": "dark-editorial",
+        "backdropImageKey": "ws_crash_2",
+        "points": [
+          {
+            "label": "Collected",
+            "value": 100,
+            "displayValue": "$100M",
+            "tone": "cyan"
+          },
+          {
+            "label": "GPU & API Bills",
+            "value": 50,
+            "displayValue": "~$50M",
+            "tone": "alert"
+          }
+        ],
+        "focusIndex": 1,
+        "highlightAtSec": 0.6,
+        "impactFx": {
+          "kind": "shatter-break",
+          "atSec": 0.6,
+          "targetText": "$50M BURNED"
+        }
+      }
+    },
+    {
+      "shotId": "S25_UTILITY",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L11_UTILITY_MIC_DROP",
+      "endAnchor": "line_start:L12_KV_CLIFFHANGER",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "equation",
+        "headline": "Software multiples?",
+        "items": [
+          {
+            "svgKey": "cpu",
+            "label": "Software valuation"
+          },
+          {
+            "svgKey": "plug-zap",
+            "label": "Electric utility",
+            "tone": "accent"
+          }
+        ],
+        "operator": "→",
+        "accentWords": [
+          "multiples?"
+        ]
+      }
+    },
+    {
+      "shotId": "S26_BLEED_CASH",
+      "shotKind": "smooth_still_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_start:L12_KV_CLIFFHANGER",
+      "endAnchor": "line_word:L12_KV_CLIFFHANGER:how",
+      "cameraMove": "dolly-out",
+      "gradeMood": "crimson-tension",
+      "transitionIn": "cut",
+      "overlay": {
+        "style": "editorial-bar",
+        "subline": "AT SCALE",
+        "headline": "EVERY $10 SEAT BLEEDS CASH",
+        "appearAtSec": 0.2
+      },
+      "payload": {
+        "mediaKey": "ws_crash_3"
+      },
+      "showKineticCaptions": false
+    },
+    {
+      "shotId": "S27_MARGIN_75",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L12_KV_CLIFFHANGER:how",
+      "endAnchor": "line_word:L12_KV_CLIFFHANGER:Not",
+      "cameraMove": "static",
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Same $10 price",
+        "items": [
+          {
+            "svgKey": "banknote",
+            "label": "No price hike"
+          }
+        ],
+        "metric": "75%+",
+        "stamp": "MARGIN BACK",
+        "stampAtSec": 0.65,
+        "impactFx": {
+          "kind": "firework-confetti",
+          "atSec": 0.45
+        },
+        "sourceLabel": "ILLUSTRATIVE TARGET"
+      }
+    },
+    {
+      "shotId": "S28_NOT_CHEAPER_GPU",
+      "shotKind": "visual_explainer_stage",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L12_KV_CLIFFHANGER:Not",
+      "endAnchor": "line_word:L12_KV_CLIFFHANGER:trick",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "verdict-stamp",
+        "headline": "Not cheaper GPUs",
+        "items": [
+          {
+            "svgKey": "cpu",
+            "label": "Hardware discounts"
+          }
+        ],
+        "metric": "GPUs",
+        "stamp": "NOT THE FIX",
+        "stampAtSec": 0.35,
+        "impactFx": {
+          "kind": "shatter-break",
+          "atSec": 0.3,
+          "targetText": "CHEAPER GPUS"
+        }
+      }
+    },
+    {
+      "shotId": "S29_KV_PAGE_TABLE_PDF",
+      "shotKind": "tilted_document_spotlight",
+      "renderer": "remotion-v17",
+      "startAnchor": "line_word:L12_KV_CLIFFHANGER:trick",
+      "endAnchor": "end",
+      "cameraMove": "static",
+      "transitionIn": "breath-cutout-slam",
+      "overlay": {
+        "style": "editorial-bar",
+        "subline": "KWON ET AL. · SOSP 2023",
+        "headline": "THE TRICK: KV PAGE TABLE",
+        "appearAtSec": 0.25
+      },
+      "payload": {
+        "surroundBlurPx": 16,
+        "focusTargets": [
+          {
+            "phraseTargetKey": "vllm_paged_hl",
+            "atSec": 0.15,
+            "zoom": 1.38
+          },
+          {
+            "phraseTargetKey": "vllm_kv_hl",
+            "atSec": 1.6,
+            "zoom": 1.52
+          }
+        ]
+      }
+    }
+  ],
+  "svgAutoHydrate": [
+    {
+      "svgKey": "banknote",
+      "iconId": "lucide:banknote",
+      "height": 128
+    },
+    {
+      "svgKey": "book-open",
+      "iconId": "lucide:book-open",
+      "height": 128
+    },
+    {
+      "svgKey": "bookmark",
+      "iconId": "lucide:bookmark",
+      "height": 128
+    },
+    {
+      "svgKey": "car-front",
+      "iconId": "lucide:car-front",
+      "height": 128
+    },
+    {
+      "svgKey": "chef-hat",
+      "iconId": "lucide:chef-hat",
+      "height": 128
+    },
+    {
+      "svgKey": "cooking-pot",
+      "iconId": "lucide:cooking-pot",
+      "height": 128
+    },
+    {
+      "svgKey": "copy",
+      "iconId": "lucide:copy",
+      "height": 128
+    },
+    {
+      "svgKey": "cpu",
+      "iconId": "lucide:cpu",
+      "height": 128
+    },
+    {
+      "svgKey": "database",
+      "iconId": "lucide:database",
+      "height": 128
+    },
+    {
+      "svgKey": "file-text",
+      "iconId": "lucide:file-text",
+      "height": 128
+    },
+    {
+      "svgKey": "fish",
+      "iconId": "lucide:fish",
+      "height": 128
+    },
+    {
+      "svgKey": "flame",
+      "iconId": "lucide:flame",
+      "height": 128
+    },
+    {
+      "svgKey": "library-big",
+      "iconId": "lucide:library-big",
+      "height": 128
+    },
+    {
+      "svgKey": "message-square",
+      "iconId": "lucide:message-square",
+      "height": 128
+    },
+    {
+      "svgKey": "plug-zap",
+      "iconId": "lucide:plug-zap",
+      "height": 128
+    },
+    {
+      "svgKey": "printer",
+      "iconId": "lucide:printer",
+      "height": 128
+    },
+    {
+      "svgKey": "receipt",
+      "iconId": "lucide:receipt",
+      "height": 128
+    },
+    {
+      "svgKey": "route",
+      "iconId": "lucide:route",
+      "height": 128
+    },
+    {
+      "svgKey": "tree-pine",
+      "iconId": "lucide:tree-pine",
+      "height": 128
+    },
+    {
+      "svgKey": "user-round",
+      "iconId": "lucide:user-round",
+      "height": 128
+    },
+    {
+      "svgKey": "wallet",
+      "iconId": "lucide:wallet",
+      "height": 128
+    },
+    {
+      "svgKey": "alert-triangle",
+      "iconId": "lucide:alert-triangle",
+      "height": 128
+    },
+    {
+      "svgKey": "zap",
+      "iconId": "lucide:zap",
+      "height": 128
+    },
+    {
+      "svgKey": "server",
+      "iconId": "lucide:server",
+      "height": 128
+    },
+    {
+      "svgKey": "coins",
+      "iconId": "lucide:coins",
+      "height": 128
+    }
+  ],
+  "lottieAutoHydrate": [
+    {
+      "lottieKey": "money_wings",
+      "source": "1f4b8",
+      "slug": "money_wings"
+    },
+    {
+      "lottieKey": "fire",
+      "source": "1f525",
+      "slug": "fire"
+    },
+    {
+      "lottieKey": "mind_blown",
+      "source": "1f92f",
+      "slug": "mind_blown"
+    }
+  ],
+  "pdfAutoHydrate": [
+    {
+      "mediaKey": "vllm_paper_pdf",
+      "url": "https://arxiv.org/pdf/2309.06180.pdf",
+      "slug": "vllm_pagedattention",
+      "pageIndex": 0,
+      "cropTopFrac": 0.0,
+      "cropBottomFrac": 0.65,
+      "phrases": [
+        {
+          "targetKey": "vllm_paged_hl",
+          "phrase": "PagedAttention"
+        },
+        {
+          "targetKey": "vllm_kv_hl",
+          "phrase": "KV cache"
+        }
+      ]
+    }
+  ]
+}

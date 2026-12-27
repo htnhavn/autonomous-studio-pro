@@ -1,0 +1,1000 @@
+{
+  "schemaVersion": "21.0.0",
+  "episodeId": "v22_three_pigs_puppet",
+  "genreProfile": "paper-cutout-puppet",
+  "nicheTrack": "track-2-storytelling",
+  "targetLanguage": "vi",
+  "title": "Chuyện Ba Chú Heo Con — Sân Khấu Rối Cắt Giấy",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#FAF6EE",
+    "inkMuted": "#CBD5E1",
+    "accentPrimary": "#E54D2E",
+    "accentAlert": "#EF4444",
+    "paperSurface": "#E8E0D2",
+    "darkSurface": "#15171E"
+  },
+  "factLedger": [
+    {
+      "claimId": "F01",
+      "claim": "Ba chú heo con xây lần lượt nhà rơm, nhà gỗ và nhà gạch — chỉ nhà gạch chịu được cơn thổi của Sói Già.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/The_Three_Little_Pigs",
+      "locator": "Traditional English folktale (Halliwell-Phillipps, 1843)",
+      "asOfDate": "2026-12",
+      "confidence": "verified"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "beatId": "B1",
+      "role": "ANOMALY",
+      "newInformation": "Hai anh heo xây nhà rơm và gỗ qua loa để đi uống trà sữa thay vì xây móng.",
+      "humanAnchor": "Ba anh em nhà heo ra ở riêng"
+    },
+    {
+      "beatId": "B2",
+      "role": "COMPLICATION",
+      "newInformation": "Sói Già chỉ cần một hơi thổi đã cuốn bay cả nhà rơm lẫn nhà gỗ."
+    },
+    {
+      "beatId": "B3",
+      "role": "CLIFFHANGER",
+      "newInformation": "Chỉ căn nhà gạch nền móng chắc của heo út trụ vững, buộc Sói Già bỏ về tay trắng."
+    }
+  ],
+  "mediaAssets": {
+    "bg_meadow": "assets/backgrounds/bg_meadow.jpg",
+    "bg_forest_dusk": "assets/backgrounds/bg_forest_dusk.jpg",
+    "pig_chill": "assets/cutouts/pig_chill.png",
+    "pig_panic": "assets/cutouts/pig_panic.png",
+    "pig_smart": "assets/cutouts/pig_smart.png",
+    "wolf_sneaky": "assets/cutouts/wolf_sneaky.png",
+    "wolf_blow": "assets/cutouts/wolf_blow.png",
+    "house_straw": "assets/cutouts/house_straw.png",
+    "house_wood": "assets/cutouts/house_wood.png",
+    "house_brick": "assets/cutouts/house_brick.png"
+  },
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "voiceId": "Puck",
+      "modelId": "gemini-2.5-flash-preview-tts"
+    },
+    "pronunciationMap": {},
+    "leadInSec": 0.1,
+    "tailSec": 0.35,
+    "musicDuckDb": -14.0,
+    "masterTargetLufs": -14.0,
+    "masterTargetLra": 6.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "L01_INTRO",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Speak natural, lively northern-neutral Vietnamese like a witty YouTube storyteller with a playful grin, brisk engaging pace.",
+        "text": "Ngày xửa ngày xưa, có ba anh em nhà heo ra ở riêng. Nhưng thay vì bàn bản vẽ, hai ông anh chỉ muốn xây cho lẹ để còn đi uống trà sữa.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L02_SMART_PIG",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Witty, slightly teasing Vietnamese storytelling tone — contrasting the hardworking youngest pig against his lazy brothers.",
+        "text": "Chỉ riêng cậu em út cặm cụi xây nhà bằng gạch đặc có móng đàng hoàng. Hai ông anh đứng ngoài cười khẩy, bảo thời buổi này ai còn tốn công thế.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L03_WOLF_STRAW",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Dramatic playful escalation in Vietnamese — build suspense as the Big Bad Wolf arrives and blow away the straw house with comedic punch.",
+        "text": "Và rồi, đoàn kiểm định chất lượng mang tên Sói Già ghé thăm. Gã chỉ hít một hơi sâu rồi thổi phù một phát, căn nhà rơm lập tức bay thẳng lên mây.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L04_WOLF_WOOD",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Fast energetic Vietnamese comedic panic — the pig sprints away, and the sloppy wooden house collapses in three seconds.",
+        "text": "Hoảng hồn, chú heo chạy thục mạng sang nhà gỗ của anh hai. Nhưng công trình thi công đối phó cũng chỉ trụ đúng ba giây trước khi sập tan tành.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L05_BRICK_SHOWDOWN",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Confident dramatic comedy in Vietnamese — Wolf blows with all his might, then deadpan pause as the brick wall doesn't budge.",
+        "text": "Cả hai chú heo đành dắt nhau chui tọt vào nhà gạch của cậu út. Sói Già lấy hết sức bình sinh thổi đỏ mặt tía tai, nhưng bức tường vẫn đứng im như chưa hề có chuyện gì.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L06_MORAL_PUNCH",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Warm, crisp, wry Vietnamese closing punchline — triumphant yet dryly funny moral.",
+        "text": "Cuối cùng, Sói Già hụt hơi đành lủi thủi bỏ về tay trắng. Nhà xây cho nhanh thì rẻ thật, nhưng lúc gặp biến thì chỉ có nền móng chắc mới cứu nổi bạn.",
+        "pauseAfterSec": 0.25
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "tech-reformat",
+        "mood": "satire",
+        "start": 0.0,
+        "end": "line_start:L03_WOLF_STRAW",
+        "gainDb": -12.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.4
+      },
+      {
+        "slot": "epic-incredulity",
+        "mood": "climax",
+        "start": "line_start:L03_WOLF_STRAW",
+        "end": "line_start:L06_MORAL_PUNCH",
+        "gainDb": -11.5,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.4
+      },
+      {
+        "slot": "tech-reformat",
+        "mood": "satire",
+        "start": "line_start:L06_MORAL_PUNCH",
+        "end": "end",
+        "gainDb": -12.0,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.5
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "paper-rustle",
+        "at": "line_start:L01_INTRO",
+        "offsetSec": 0.1,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L02_SMART_PIG",
+        "offsetSec": 0.0,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L03_WOLF_STRAW",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L03_WOLF_STRAW:phù",
+        "offsetSec": 0.15,
+        "gainDb": -11.5,
+        "climaxImpact": true
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L04_WOLF_WOOD",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L04_WOLF_WOOD:sập",
+        "offsetSec": 0.0,
+        "gainDb": -11.5,
+        "climaxImpact": true
+      },
+      {
+        "slot": "impact-clang",
+        "at": "line_word:L05_BRICK_SHOWDOWN:nhưng",
+        "offsetSec": 0.0,
+        "gainDb": -11.5,
+        "climaxImpact": true
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_word:L06_MORAL_PUNCH:nền",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "firework-confetti",
+        "at": "line_start:L06_MORAL_PUNCH",
+        "offsetSec": 0.25,
+        "gainDb": -13.5
+      }
+    ],
+    "ambienceCues": [],
+    "hardSilenceDrops": []
+  },
+  "shotSpecs": [
+    {
+      "shotId": "PIG01_MEADOW_BUILD",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": 0,
+      "endAnchor": "line_start:L02_SMART_PIG",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "overlay": {
+        "style": "source-tag",
+        "headline": "CHUYỆN 3 CHÚ HEO CON"
+      },
+      "payload": {
+        "backdropImageKey": "bg_meadow",
+        "backdropCamera": "pan-right",
+        "backdropDim": 0.28,
+        "headline": "Ba anh em nhà heo ra ở riêng",
+        "accentWords": [
+          "nhà",
+          "heo"
+        ],
+        "actors": [
+          {
+            "id": "house_straw",
+            "role": "setpiece",
+            "xPct": 28,
+            "bottomPx": 135,
+            "heightPx": 410,
+            "zIndex": 3,
+            "enterAtSec": 1.6,
+            "enterFrom": "pop",
+            "nameTag": "NHÀ RƠM",
+            "expressions": [
+              {
+                "atSec": 1.6,
+                "mediaKey": "house_straw",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "house_wood",
+            "role": "setpiece",
+            "xPct": 76,
+            "bottomPx": 135,
+            "heightPx": 415,
+            "zIndex": 3,
+            "enterAtSec": 2.4,
+            "enterFrom": "pop",
+            "nameTag": "NHÀ GỖ",
+            "expressions": [
+              {
+                "atSec": 2.4,
+                "mediaKey": "house_wood",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_chill",
+            "role": "character",
+            "xPct": 16,
+            "bottomPx": 105,
+            "heightPx": 420,
+            "zIndex": 7,
+            "enterAtSec": 0.1,
+            "enterFrom": "left",
+            "nameTag": "HEO ANH",
+            "keyframes": [
+              {
+                "atSec": 0.1,
+                "xPct": 16
+              },
+              {
+                "atSec": 4.2,
+                "xPct": 52
+              },
+              {
+                "atSec": 8.4,
+                "xPct": 52
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.1,
+                "mediaKey": "pig_chill",
+                "motion": "walk-hop",
+                "tag": "XÂY CHO LẸ!",
+                "tagTone": "ink"
+              },
+              {
+                "atSec": 4.3,
+                "mediaKey": "pig_chill",
+                "motion": "smug-lean",
+                "tag": "ĐI TRÀ SỮA THÔI!",
+                "tagTone": "amber"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "PIG02_BRICK_WORK",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_start:L02_SMART_PIG",
+      "endAnchor": "line_start:L03_WOLF_STRAW",
+      "cameraMove": "static",
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "backdropImageKey": "bg_meadow",
+        "backdropCamera": "slow-zoom",
+        "backdropDim": 0.3,
+        "headline": "Nhà gạch có móng đàng hoàng",
+        "accentWords": [
+          "gạch",
+          "móng"
+        ],
+        "actors": [
+          {
+            "id": "house_brick",
+            "role": "setpiece",
+            "xPct": 74,
+            "bottomPx": 130,
+            "heightPx": 465,
+            "zIndex": 3,
+            "enterAtSec": 1.2,
+            "enterFrom": "bottom",
+            "nameTag": "NHÀ GẠCH ĐẶC",
+            "expressions": [
+              {
+                "atSec": 1.2,
+                "mediaKey": "house_brick",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_smart",
+            "role": "character",
+            "xPct": 49,
+            "bottomPx": 105,
+            "heightPx": 435,
+            "zIndex": 7,
+            "enterAtSec": 0.0,
+            "enterFrom": "bottom",
+            "nameTag": "HEO ÚT",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_smart",
+                "motion": "talk-nod",
+                "tag": "XÂY MÓNG CHẮC!",
+                "tagTone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "pig_mocker",
+            "role": "character",
+            "xPct": 20,
+            "bottomPx": 105,
+            "heightPx": 405,
+            "zIndex": 6,
+            "enterAtSec": 4.6,
+            "enterFrom": "left",
+            "nameTag": "HEO ANH",
+            "expressions": [
+              {
+                "atSec": 4.6,
+                "mediaKey": "pig_chill",
+                "motion": "smug-lean",
+                "tag": "RẢNH QUÁ EM ƠI!",
+                "tagTone": "ink"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "PIG03_WOLF_STRAW",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_start:L03_WOLF_STRAW",
+      "endAnchor": "line_start:L04_WOLF_WOOD",
+      "cameraMove": "static",
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "backdropImageKey": "bg_forest_dusk",
+        "backdropCamera": "slow-zoom",
+        "backdropDim": 0.25,
+        "cameraShakeAtSec": [
+          8.05
+        ],
+        "headline": "Đoàn kiểm định: Sói Già",
+        "accentWords": [
+          "Sói",
+          "Già"
+        ],
+        "storyFx": [
+          {
+            "kind": "wind-gust",
+            "atSec": 7.75,
+            "durationSec": 2.4,
+            "originXPct": 33,
+            "originYPx": 540,
+            "direction": "right"
+          },
+          {
+            "kind": "flying-straw",
+            "atSec": 8.05,
+            "durationSec": 2.6,
+            "originXPct": 66,
+            "originYPx": 530,
+            "direction": "right"
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "PHÙÙÙ!!",
+            "atSec": 7.85,
+            "durationSec": 1.6,
+            "xPct": 47,
+            "yPx": 350,
+            "tone": "amber",
+            "rotateDeg": -9
+          }
+        ],
+        "actors": [
+          {
+            "id": "house_straw",
+            "role": "setpiece",
+            "xPct": 76,
+            "bottomPx": 135,
+            "heightPx": 445,
+            "zIndex": 3,
+            "enterAtSec": 0.0,
+            "enterFrom": "pop",
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 76,
+                "bottomPx": 135,
+                "rotDeg": 0,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 8.2,
+                "xPct": 76,
+                "bottomPx": 135,
+                "rotDeg": 4,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 10.6,
+                "xPct": 128,
+                "bottomPx": 480,
+                "rotDeg": 62,
+                "opacity": 0.0
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_straw",
+                "motion": "calm-breathe"
+              },
+              {
+                "atSec": 7.8,
+                "mediaKey": "house_straw",
+                "motion": "tremble-collapse"
+              }
+            ]
+          },
+          {
+            "id": "pig_straw",
+            "role": "character",
+            "xPct": 56,
+            "bottomPx": 108,
+            "heightPx": 385,
+            "zIndex": 6,
+            "enterAtSec": 0.0,
+            "enterFrom": "bottom",
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 56
+              },
+              {
+                "atSec": 8.7,
+                "xPct": 56
+              },
+              {
+                "atSec": 11.4,
+                "xPct": 118
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_chill",
+                "motion": "calm-breathe"
+              },
+              {
+                "atSec": 7.85,
+                "mediaKey": "pig_panic",
+                "motion": "shock-jolt",
+                "tag": "Á Á CHẠY THÔI!!",
+                "tagTone": "accent"
+              },
+              {
+                "atSec": 8.8,
+                "mediaKey": "pig_panic",
+                "motion": "walk-hop",
+                "tag": "CHẠY THÔI!!",
+                "tagTone": "accent"
+              }
+            ]
+          },
+          {
+            "id": "wolf",
+            "role": "character",
+            "xPct": 6,
+            "bottomPx": 102,
+            "heightPx": 455,
+            "zIndex": 8,
+            "enterAtSec": 2.9,
+            "enterFrom": "left",
+            "nameTag": "SÓI GIÀ",
+            "keyframes": [
+              {
+                "atSec": 2.9,
+                "xPct": 6
+              },
+              {
+                "atSec": 5.5,
+                "xPct": 25
+              },
+              {
+                "atSec": 12.6,
+                "xPct": 27
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 2.9,
+                "mediaKey": "wolf_sneaky",
+                "motion": "walk-hop",
+                "tag": "KIỂM ĐỊNH ĐÂY!",
+                "tagTone": "accent"
+              },
+              {
+                "atSec": 5.8,
+                "mediaKey": "wolf_blow",
+                "motion": "huff-puff",
+                "tag": "HÍT SÂU...",
+                "tagTone": "amber"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "PIG04_WOLF_WOOD",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_start:L04_WOLF_WOOD",
+      "endAnchor": "line_start:L05_BRICK_SHOWDOWN",
+      "cameraMove": "static",
+      "transitionIn": "card-whip-slide",
+      "payload": {
+        "backdropImageKey": "bg_forest_dusk",
+        "backdropCamera": "pan-left",
+        "backdropDim": 0.25,
+        "cameraShakeAtSec": [
+          6.0
+        ],
+        "headline": "Nhà gỗ trụ đúng ba giây",
+        "accentWords": [
+          "ba",
+          "giây"
+        ],
+        "storyFx": [
+          {
+            "kind": "wind-gust",
+            "atSec": 5.2,
+            "durationSec": 1.8,
+            "originXPct": 32,
+            "originYPx": 540,
+            "direction": "right"
+          },
+          {
+            "kind": "flying-sticks",
+            "atSec": 5.95,
+            "durationSec": 1.6,
+            "originXPct": 68,
+            "originYPx": 530,
+            "direction": "right"
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "SẬP!!",
+            "atSec": 6.0,
+            "durationSec": 1.2,
+            "xPct": 68,
+            "yPx": 340,
+            "tone": "red",
+            "rotateDeg": 8
+          }
+        ],
+        "actors": [
+          {
+            "id": "house_wood",
+            "role": "setpiece",
+            "xPct": 75,
+            "bottomPx": 135,
+            "heightPx": 445,
+            "zIndex": 3,
+            "enterAtSec": 0.0,
+            "enterFrom": "pop",
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 75,
+                "bottomPx": 135,
+                "rotDeg": 0,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 5.9,
+                "xPct": 75,
+                "bottomPx": 135,
+                "rotDeg": -3,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 7.05,
+                "xPct": 122,
+                "bottomPx": 350,
+                "rotDeg": -52,
+                "opacity": 0.0
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_wood",
+                "motion": "calm-breathe"
+              },
+              {
+                "atSec": 5.2,
+                "mediaKey": "house_wood",
+                "motion": "tremble-collapse"
+              }
+            ]
+          },
+          {
+            "id": "pig_run",
+            "role": "character",
+            "xPct": 14,
+            "bottomPx": 108,
+            "heightPx": 385,
+            "zIndex": 6,
+            "enterAtSec": 0.0,
+            "enterFrom": "left",
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 14
+              },
+              {
+                "atSec": 2.1,
+                "xPct": 55
+              },
+              {
+                "atSec": 5.6,
+                "xPct": 55
+              },
+              {
+                "atSec": 7.0,
+                "xPct": 115
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_panic",
+                "motion": "walk-hop",
+                "tag": "CỨU EM ANH HAI!!",
+                "tagTone": "accent"
+              },
+              {
+                "atSec": 2.2,
+                "mediaKey": "pig_panic",
+                "motion": "shock-jolt",
+                "tag": "ĐÓNG CỬA LẠI!",
+                "tagTone": "accent"
+              },
+              {
+                "atSec": 5.7,
+                "mediaKey": "pig_panic",
+                "motion": "walk-hop",
+                "tag": "CHẠY TIẾP!!",
+                "tagTone": "accent"
+              }
+            ]
+          },
+          {
+            "id": "wolf_wood",
+            "role": "character",
+            "xPct": 24,
+            "bottomPx": 102,
+            "heightPx": 455,
+            "zIndex": 8,
+            "enterAtSec": 2.7,
+            "enterFrom": "left",
+            "expressions": [
+              {
+                "atSec": 2.7,
+                "mediaKey": "wolf_blow",
+                "motion": "huff-puff",
+                "tag": "THỔI PHÁT NỮA!",
+                "tagTone": "amber"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "PIG05_BRICK_FORTRESS",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_start:L05_BRICK_SHOWDOWN",
+      "endAnchor": "line_start:L06_MORAL_PUNCH",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "backdropImageKey": "bg_forest_dusk",
+        "backdropCamera": "slow-zoom",
+        "backdropDim": 0.25,
+        "cameraShakeAtSec": [
+          7.35
+        ],
+        "headline": "Nhà gạch đứng im bất động",
+        "accentWords": [
+          "đứng",
+          "im"
+        ],
+        "storyFx": [
+          {
+            "kind": "wind-gust",
+            "atSec": 5.85,
+            "durationSec": 1.9,
+            "originXPct": 32,
+            "originYPx": 540,
+            "direction": "right"
+          },
+          {
+            "kind": "brick-clang",
+            "atSec": 7.35,
+            "durationSec": 1.1,
+            "originXPct": 61,
+            "originYPx": 520
+          },
+          {
+            "kind": "smoke-puff",
+            "atSec": 7.6,
+            "durationSec": 1.5,
+            "originXPct": 26,
+            "originYPx": 450
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "PHÙÙÙ!!",
+            "atSec": 5.95,
+            "durationSec": 1.35,
+            "xPct": 45,
+            "yPx": 350,
+            "tone": "amber",
+            "rotateDeg": -7
+          },
+          {
+            "text": "BOONG!!",
+            "atSec": 7.35,
+            "durationSec": 1.6,
+            "xPct": 62,
+            "yPx": 340,
+            "tone": "cyan",
+            "rotateDeg": 6
+          }
+        ],
+        "actors": [
+          {
+            "id": "house_brick",
+            "role": "setpiece",
+            "xPct": 76,
+            "bottomPx": 130,
+            "heightPx": 485,
+            "zIndex": 3,
+            "enterAtSec": 0.0,
+            "enterFrom": "bottom",
+            "nameTag": "PHÁO ĐÀI GẠCH",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_brick",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_smart",
+            "role": "character",
+            "xPct": 53,
+            "bottomPx": 105,
+            "heightPx": 400,
+            "zIndex": 6,
+            "enterAtSec": 0.4,
+            "enterFrom": "bottom",
+            "nameTag": "HEO ÚT",
+            "expressions": [
+              {
+                "atSec": 0.4,
+                "mediaKey": "pig_smart",
+                "motion": "smug-lean",
+                "tag": "VÀO ĐÂY HẾT ĐI!",
+                "tagTone": "ink"
+              },
+              {
+                "atSec": 7.4,
+                "mediaKey": "pig_smart",
+                "motion": "talk-nod",
+                "tag": "XI NHÊ GÌ ĐÂU!",
+                "tagTone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "wolf_fail",
+            "role": "character",
+            "xPct": 24,
+            "bottomPx": 102,
+            "heightPx": 455,
+            "zIndex": 8,
+            "enterAtSec": 3.8,
+            "enterFrom": "left",
+            "keyframes": [
+              {
+                "atSec": 3.8,
+                "xPct": 24,
+                "rotDeg": 0
+              },
+              {
+                "atSec": 7.3,
+                "xPct": 26,
+                "rotDeg": 4
+              },
+              {
+                "atSec": 8.4,
+                "xPct": 17,
+                "rotDeg": -12
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 3.8,
+                "mediaKey": "wolf_blow",
+                "motion": "huff-puff",
+                "tag": "HẾT SỨC BÌNH SINH!!",
+                "tagTone": "accent"
+              },
+              {
+                "atSec": 7.6,
+                "mediaKey": "wolf_sneaky",
+                "motion": "shock-jolt",
+                "tag": "HỤT HƠI RỒI...",
+                "tagTone": "ink"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "PIG06_MORAL_FINALE",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_start:L06_MORAL_PUNCH",
+      "endAnchor": "end",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "backdropImageKey": "bg_meadow",
+        "backdropCamera": "slow-zoom",
+        "backdropDim": 0.28,
+        "headline": "Chỉ nền móng chắc mới cứu nổi bạn",
+        "accentWords": [
+          "nền",
+          "móng",
+          "chắc"
+        ],
+        "stamp": "NỀN MÓNG CHẮC",
+        "stampTone": "amber",
+        "stampAtSec": 7.19,
+        "stampXPct": 38,
+        "stampYPct": 40,
+        "impactFx": {
+          "kind": "firework-confetti",
+          "atSec": 7.19
+        },
+        "actors": [
+          {
+            "id": "wolf_leave",
+            "role": "character",
+            "xPct": 30,
+            "bottomPx": 102,
+            "heightPx": 430,
+            "flipX": true,
+            "zIndex": 6,
+            "enterAtSec": 0.0,
+            "enterFrom": "bottom",
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 30,
+                "flipX": true,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 4.2,
+                "xPct": -18,
+                "flipX": true,
+                "opacity": 0.9
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "wolf_sneaky",
+                "motion": "walk-hop",
+                "tag": "THÔI VỀ...",
+                "tagTone": "ink"
+              }
+            ]
+          },
+          {
+            "id": "house_brick_win",
+            "role": "setpiece",
+            "xPct": 75,
+            "bottomPx": 130,
+            "heightPx": 470,
+            "zIndex": 3,
+            "enterAtSec": 0.0,
+            "enterFrom": "pop",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_brick",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_smart_win",
+            "role": "character",
+            "xPct": 52,
+            "bottomPx": 105,
+            "heightPx": 435,
+            "zIndex": 7,
+            "enterAtSec": 0.2,
+            "enterFrom": "bottom",
+            "nameTag": "HEO ÚT",
+            "expressions": [
+              {
+                "atSec": 0.2,
+                "mediaKey": "pig_smart",
+                "motion": "smug-lean",
+                "tag": "CHUẨN BÀI CHƯA!",
+                "tagTone": "amber"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,785 @@
+{
+  "schemaVersion": "21.0.0",
+  "episodeId": "v21_paper_puppet_slice",
+  "genreProfile": "paper-cutout-puppet",
+  "nicheTrack": "track-1-tech-ai",
+  "targetLanguage": "en",
+  "title": "Why AI SaaS Bleeds Cash (Stack-3 Paper-Cutout Puppet Theater 35s)",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F6F1E7",
+    "inkMuted": "#A8A29E",
+    "accentPrimary": "#E54D2E",
+    "accentAlert": "#DC2626",
+    "paperSurface": "#E8E0D2",
+    "darkSurface": "#15171E"
+  },
+  "factLedger": [
+    {
+      "id": "F1_WSJ_COPILOT_LOSS",
+      "claim": "In October 2023, The Wall Street Journal reported that GitHub Copilot charged individual users $10 per month, lost more than $20 per user per month on average in early 2023, and some heavy users cost Microsoft as much as $80 per month.",
+      "entities": [
+        "Microsoft",
+        "GitHub Copilot",
+        "The Wall Street Journal"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2023-10",
+      "sourceUrl": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+    },
+    {
+      "id": "F2_BESSEMER_SAAS_MARGINS",
+      "claim": "Bessemer State of AI 2025 reports ~25% average gross margin for AI Supernovas and ~60% for Shooting Stars; traditional software printed ~80% gross margins while AI startup margins have compressed toward ~45%.",
+      "entities": [
+        "Bessemer Venture Partners",
+        "SaaS gross margin",
+        "AI inference COGS"
+      ],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "isClimax": true,
+      "asOfDate": "2025-08",
+      "sourceUrl": "https://www.bvp.com/atlas/the-state-of-ai-2025"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "id": "B1_POWER_USER_MOCKERY",
+      "role": "ANOMALY",
+      "viewerQuestion": "Why can your most loyal customer lose you money?",
+      "newInformation": "Copilot charged $10/month, with reported average losses above $20 and heavy users costing up to $80.",
+      "humanAnchor": "Microsoft Copilot finance team & heavy coding subscribers",
+      "callbackObject": "ten_dollar_monthly_seat"
+    },
+    {
+      "id": "B2_REDACTED_COGS_TEASE",
+      "role": "QUESTION",
+      "viewerQuestion": "Where does the money go?",
+      "newInformation": "A simple $1 margin example introduces the cost of serving AI customers."
+    },
+    {
+      "id": "B3_ONE_CLICK_TWO_PHYSICS",
+      "role": "CLIFFHANGER",
+      "viewerQuestion": "Why does each AI message cost more?",
+      "newInformation": "A photocopier reuses a flyer; a chef cooks a fresh meal for every order."
+    }
+  ],
+  "mediaAssets": {
+    "founder_happy": "assets/cutouts/founder_happy.png",
+    "founder_panic": "assets/cutouts/founder_panic.png",
+    "coder_chill": "assets/cutouts/coder_chill.png",
+    "coder_power": "assets/cutouts/coder_power.png",
+    "prop_gpu_fire": "assets/cutouts/prop_gpu_fire.png",
+    "prop_cash_grass": "assets/cutouts/prop_cash_grass.png"
+  },
+  "citations": [
+    {
+      "kind": "article",
+      "title": "WSJ (Oct 2023): GitHub Copilot subscription and reported losses",
+      "url": "https://www.wsj.com/tech/ai/ais-costly-buildup-could-make-early-products-a-hard-sell-bdd29b9f"
+    },
+    {
+      "kind": "report",
+      "title": "Bessemer State of AI 2025: AI startup gross margin benchmarks",
+      "url": "https://www.bvp.com/atlas/the-state-of-ai-2025"
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "voiceId": "Puck",
+      "modelId": "gemini-2.5-flash-preview-tts"
+    },
+    "pronunciationMap": {
+      "H100": "H one hundred"
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "L01_HOOK_BANKRUPT",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Open with a sharp, amused smirk and electric YouTube documentary energy — teasing Silicon Valley startup founders like How Money Works meets Internet Historian.",
+        "text": "Congratulations — you built an AI product so good that your favorite customers are actively bankrupting you.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "L02_COPILOT_JOKE",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Playful disbelief. Clearly separate the ten-dollar subscription, the average loss, and the expensive heavy user.",
+        "text": "In October twenty twenty-three, the Wall Street Journal leaked the bill for Microsoft's GitHub Copilot. Coders paid ten dollars a month — yet average users cost twenty, and loyal power users torched up to eighty dollars a month in GPU compute.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L03_STAY_OUTSIDE_ROAST",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Amused disbelief with a dry chuckle — roasting the absurdity of paying customers to NOT use your product.",
+        "text": "At that point, Microsoft would have saved money by mailing every power user a twenty-dollar bill and politely begging them to go touch grass.",
+        "pauseAfterSec": 0.16
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "dark-synth-pulse",
+        "mood": "high-voltage",
+        "start": 0.0,
+        "end": "line_start:L04_REDACTED_MARGIN",
+        "seekSec": 0.0,
+        "gainDb": -11.5,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.45
+      },
+      {
+        "slot": "tech-reformat",
+        "mood": "satire",
+        "start": "line_start:L04_REDACTED_MARGIN",
+        "end": "line_start:L08_H100_SILICON_TAX",
+        "seekSec": 0.0,
+        "gainDb": -12.0,
+        "jCutLeadSec": 0.4,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.45
+      },
+      {
+        "slot": "tech-live-beat",
+        "mood": "hardware",
+        "start": "line_start:L08_H100_SILICON_TAX",
+        "end": "line_start:L11_UTILITY_MIC_DROP",
+        "seekSec": 4.0,
+        "gainDb": -11.5,
+        "jCutLeadSec": 0.4,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.18
+      },
+      {
+        "slot": "epic-incredulity",
+        "mood": "cliffhanger",
+        "start": "line_start:L11_UTILITY_MIC_DROP",
+        "end": "end",
+        "seekSec": 18.0,
+        "gainDb": -11.0,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.6
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_start:L11_UTILITY_MIC_DROP",
+        "startOffsetSec": -0.72,
+        "end": "line_start:L11_UTILITY_MIC_DROP",
+        "endOffsetSec": -0.04
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "firework-confetti",
+        "at": "line_start:L01_HOOK_BANKRUPT",
+        "offsetSec": 0.05,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "glitch-zap",
+        "at": "line_word:L01_HOOK_BANKRUPT:good",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_word:L01_HOOK_BANKRUPT:actively",
+        "offsetSec": 0.0,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "camera-shutter",
+        "at": "line_start:L02_COPILOT_JOKE",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "marker-swipe",
+        "at": "line_word:L02_COPILOT_JOKE:Coders",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_word:L02_COPILOT_JOKE:yet",
+        "offsetSec": 0.05,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_word:L02_COPILOT_JOKE:yet",
+        "offsetSec": 0.55,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "impact-clang",
+        "at": "line_word:L02_COPILOT_JOKE:loyal",
+        "offsetSec": 0.1,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "whoosh-high",
+        "at": "line_start:L03_STAY_OUTSIDE_ROAST",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_word:L03_STAY_OUTSIDE_ROAST:politely",
+        "offsetSec": 0.65,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L04_REDACTED_MARGIN",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L04_REDACTED_MARGIN:Yet",
+        "offsetSec": 0.05,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L04_REDACTED_MARGIN:cratered",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_word:L04_REDACTED_MARGIN:mistake",
+        "offsetSec": 0.55,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "ui-click",
+        "at": "line_start:L05_CLASSIC_VS_AI_CLICK",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "node-tick",
+        "at": "line_word:L05_CLASSIC_VS_AI_CLICK:database",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "whoosh-high",
+        "at": "line_word:L05_CLASSIC_VS_AI_CLICK:serving",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_word:L05_CLASSIC_VS_AI_CLICK:millionth",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L06_RENTING_POWER_PLANT",
+        "offsetSec": 0.02,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "keyboard-burst",
+        "at": "line_word:L06_RENTING_POWER_PLANT:fifty",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "riser-tension",
+        "at": "line_word:L06_RENTING_POWER_PLANT:pitch",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L07_QUADRATIC_CODE_ROAST",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_word:L07_QUADRATIC_CODE_ROAST:naive",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "keyboard-burst",
+        "at": "line_word:L07_QUADRATIC_CODE_ROAST:resends",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_word:L07_QUADRATIC_CODE_ROAST:multiplying",
+        "offsetSec": 0.05,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_start:L08_H100_SILICON_TAX",
+        "offsetSec": 0.05,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "camera-shutter",
+        "at": "line_word:L08_H100_SILICON_TAX:Even",
+        "offsetSec": 0.02,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L08_H100_SILICON_TAX:generating",
+        "offsetSec": 0.65,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "impact-clang",
+        "at": "line_start:L09_SUPERCOMPUTER_IDLE",
+        "offsetSec": 0.05,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_word:L09_SUPERCOMPUTER_IDLE:running",
+        "offsetSec": 0.5,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_start:L10_HUNDRED_MILLION_BURN",
+        "offsetSec": 0.05,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L10_HUNDRED_MILLION_BURN:Nearly",
+        "offsetSec": 0.55,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "low-thump",
+        "at": "line_start:L11_UTILITY_MIC_DROP",
+        "offsetSec": 0.02,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L12_KV_CLIFFHANGER",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "firework-confetti",
+        "at": "line_word:L12_KV_CLIFFHANGER:how",
+        "offsetSec": 0.45,
+        "gainDb": -11.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_word:L12_KV_CLIFFHANGER:Not",
+        "offsetSec": 0.3,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "paper-rip",
+        "at": "line_word:L12_KV_CLIFFHANGER:trick",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_word:L12_KV_CLIFFHANGER:trick",
+        "offsetSec": 0.15,
+        "gainDb": -13.5
+      }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "P01_COLD_OPEN",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": 0,
+      "endAnchor": "line_start:L02_COPILOT_JOKE",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "overlay": {
+        "style": "source-tag",
+        "headline": "AI UNIT ECONOMICS"
+      },
+      "payload": {
+        "backdrop": "warm-craft",
+        "headline": "Congratulations — more users",
+        "accentWords": [
+          "more",
+          "users"
+        ],
+        "strikeHeadlineAtSec": 3.25,
+        "twistHeadline": "Actively bankrupting you",
+        "twistAccentWords": [
+          "bankrupting"
+        ],
+        "stamp": "BANKRUPT",
+        "stampTone": "red",
+        "stampAtSec": 5.45,
+        "impactFx": {
+          "kind": "firework-confetti",
+          "atSec": 0.15
+        },
+        "actors": [
+          {
+            "id": "founder",
+            "role": "character",
+            "xPct": 42,
+            "bottomPx": 122,
+            "heightPx": 510,
+            "restTiltDeg": -1.5,
+            "enterAtSec": 0.0,
+            "enterFrom": "bottom",
+            "nameTag": "AI FOUNDER",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "founder_happy",
+                "motion": "smug-lean",
+                "tag": "VIRAL GROWTH!",
+                "tagTone": "ink"
+              },
+              {
+                "atSec": 3.1,
+                "mediaKey": "founder_panic",
+                "motion": "shock-jolt",
+                "tag": "WAIT — MY CASH!!",
+                "tagTone": "accent"
+              }
+            ]
+          },
+          {
+            "id": "gpu_burn",
+            "role": "prop",
+            "xPct": 72,
+            "bottomPx": 185,
+            "heightPx": 330,
+            "restTiltDeg": 4.0,
+            "enterAtSec": 3.35,
+            "enterFrom": "right",
+            "expressions": [
+              {
+                "atSec": 3.35,
+                "mediaKey": "prop_gpu_fire",
+                "motion": "float-prop",
+                "tag": "GPU BILLS",
+                "tagTone": "amber"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "P02_WSJ_PROOF",
+      "shotKind": "evidence_cutout_stage",
+      "startAnchor": "line_start:L02_COPILOT_JOKE",
+      "endAnchor": "line_word:L02_COPILOT_JOKE:leaked",
+      "cameraMove": "static",
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "publication": "THE WALL STREET JOURNAL",
+        "dateLabel": "OCT 2023 · EXCLUSIVE",
+        "headline": "Microsoft's GitHub Copilot Loses Over $20 a Month Per User",
+        "bodyExcerpt": "Heavy subscribers cost Microsoft up to $80 a month in cloud GPU compute on a $10 subscription, according to people familiar with the matter.",
+        "highlightPhrase": "Loses Over $20 a Month",
+        "highlightAtSec": 0.55,
+        "theme": "paper-desk"
+      }
+    },
+    {
+      "shotId": "P03_CODER_VS_FOUNDER",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_word:L02_COPILOT_JOKE:leaked",
+      "endAnchor": "line_word:L02_COPILOT_JOKE:loyal",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "backdrop": "warm-craft",
+        "headline": "Paid $10 — cost $20+",
+        "accentWords": [
+          "$20+"
+        ],
+        "sourceLabel": "WSJ · OCT 2023",
+        "stamp": "LOSING MONEY",
+        "stampTone": "red",
+        "stampAtSec": 6.12,
+        "connector": {
+          "fromXPct": 35,
+          "toXPct": 65,
+          "yPx": 520,
+          "label": "$10 / MO PLAN",
+          "appearAtSec": 1.2
+        },
+        "actors": [
+          {
+            "id": "coder",
+            "role": "character",
+            "xPct": 27,
+            "bottomPx": 122,
+            "heightPx": 495,
+            "restTiltDeg": -1.5,
+            "enterAtSec": 0.0,
+            "enterFrom": "left",
+            "nameTag": "CODER",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "coder_chill",
+                "motion": "talk-nod",
+                "tag": "ONLY $10/MO!",
+                "tagTone": "ink"
+              }
+            ]
+          },
+          {
+            "id": "founder",
+            "role": "character",
+            "xPct": 73,
+            "bottomPx": 122,
+            "heightPx": 500,
+            "restTiltDeg": 1.5,
+            "enterAtSec": 0.45,
+            "enterFrom": "right",
+            "nameTag": "MICROSOFT BILL",
+            "expressions": [
+              {
+                "atSec": 0.45,
+                "mediaKey": "founder_happy",
+                "motion": "calm-breathe",
+                "tag": "SUBSCRIPTION IN",
+                "tagTone": "ink"
+              },
+              {
+                "atSec": 4.95,
+                "mediaKey": "founder_panic",
+                "motion": "shock-jolt",
+                "tag": "AVG COST: $20+!",
+                "tagTone": "accent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "P04_POWER_USER_FIRE",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_word:L02_COPILOT_JOKE:loyal",
+      "endAnchor": "line_start:L03_STAY_OUTSIDE_ROAST",
+      "cameraMove": "static",
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "backdrop": "velvet-theater",
+        "headline": "Power users torch $80",
+        "accentWords": [
+          "$80"
+        ],
+        "sourceLabel": "WSJ · CLOUD GPU COMPUTE",
+        "connector": {
+          "fromXPct": 38,
+          "toXPct": 64,
+          "yPx": 525,
+          "label": "8X COST BURN",
+          "appearAtSec": 0.65
+        },
+        "actors": [
+          {
+            "id": "power_coder",
+            "role": "character",
+            "xPct": 29,
+            "bottomPx": 122,
+            "heightPx": 505,
+            "restTiltDeg": -1.5,
+            "enterAtSec": 0.0,
+            "enterFrom": "bottom",
+            "nameTag": "POWER USER",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "coder_power",
+                "motion": "talk-nod",
+                "tag": "CODING 24/7!",
+                "tagTone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "gpu_fire",
+            "role": "prop",
+            "xPct": 72,
+            "bottomPx": 165,
+            "heightPx": 430,
+            "restTiltDeg": 3.0,
+            "enterAtSec": 0.35,
+            "enterFrom": "pop",
+            "nameTag": "CLOUD GPU",
+            "expressions": [
+              {
+                "atSec": 0.35,
+                "mediaKey": "prop_gpu_fire",
+                "motion": "float-prop",
+                "tag": "$80 / MONTH",
+                "tagTone": "accent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "P05A_MAIL_TWENTY",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_start:L03_STAY_OUTSIDE_ROAST",
+      "endAnchor": "line_word:L03_STAY_OUTSIDE_ROAST:politely",
+      "cameraMove": "static",
+      "transitionIn": "solid-matte-wipe",
+      "payload": {
+        "backdrop": "warm-craft",
+        "headline": "Microsoft's cheaper plan",
+        "accentWords": [
+          "cheaper"
+        ],
+        "connector": {
+          "fromXPct": 38,
+          "toXPct": 64,
+          "yPx": 515,
+          "label": "SAVES $60 / MO",
+          "appearAtSec": 2.4
+        },
+        "actors": [
+          {
+            "id": "founder",
+            "role": "character",
+            "xPct": 29,
+            "bottomPx": 122,
+            "heightPx": 505,
+            "restTiltDeg": -1.0,
+            "enterAtSec": 0.0,
+            "enterFrom": "bottom",
+            "nameTag": "FINANCE TEAM",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "founder_panic",
+                "motion": "calm-breathe",
+                "tag": "LOSING $70/MO...",
+                "tagTone": "ink"
+              },
+              {
+                "atSec": 2.8,
+                "mediaKey": "founder_happy",
+                "motion": "smug-lean",
+                "tag": "GENIUS IDEA!",
+                "tagTone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "cash_env",
+            "role": "prop",
+            "xPct": 72,
+            "bottomPx": 185,
+            "heightPx": 385,
+            "restTiltDeg": 2.5,
+            "enterAtSec": 1.4,
+            "enterFrom": "right",
+            "nameTag": "$20 BRIBE",
+            "expressions": [
+              {
+                "atSec": 1.4,
+                "mediaKey": "prop_cash_grass",
+                "motion": "float-prop",
+                "tag": "MAIL $20 CASH",
+                "tagTone": "accent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "P05B_TOUCH_GRASS",
+      "shotKind": "paper_cutout_puppet_stage",
+      "startAnchor": "line_word:L03_STAY_OUTSIDE_ROAST:politely",
+      "endAnchor": "end",
+      "cameraMove": "static",
+      "transitionIn": "cut",
+      "payload": {
+        "backdrop": "warm-craft",
+        "headline": "Please go touch grass",
+        "accentWords": [
+          "touch",
+          "grass"
+        ],
+        "stamp": "PLEASE LOG OFF",
+        "stampTone": "red",
+        "stampAtSec": 0.66,
+        "actors": [
+          {
+            "id": "cash_grass_hero",
+            "role": "prop",
+            "xPct": 50,
+            "bottomPx": 145,
+            "heightPx": 465,
+            "restTiltDeg": -1.5,
+            "enterAtSec": 0.0,
+            "enterFrom": "pop",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "prop_cash_grass",
+                "motion": "float-prop"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

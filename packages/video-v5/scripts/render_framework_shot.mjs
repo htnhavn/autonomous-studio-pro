@@ -14,17 +14,55 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler';
-import { renderFrames, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+import { openBrowser, renderFrames, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
+
+function rendererRevision() {
+  const hash = createHash('sha256');
+  const add = (file) => {
+    if (!fs.existsSync(file)) return;
+    const stat = fs.statSync(file);
+    if (stat.isDirectory()) {
+      for (const name of fs.readdirSync(file).sort()) {
+        if (name !== '.DS_Store') add(path.join(file, name));
+      }
+    } else if (stat.isFile()) {
+      hash.update(path.relative(PKG_ROOT, file));
+      hash.update('\0');
+      hash.update(fs.readFileSync(file));
+      hash.update('\0');
+    }
+  };
+  for (const file of [
+    'src', 'public', 'package.json', 'tsconfig.json', 'scripts/render_framework_shot.mjs',
+    'package-lock.json', '../../package.json', '../../package-lock.json', '../../pnpm-lock.yaml',
+    '../../yarn.lock', '../../bun.lock',
+  ]) add(path.join(PKG_ROOT, file));
+  return hash.digest('hex');
+}
+
+function latestSourceMtime() {
+  const newest = (file) => {
+    if (!fs.existsSync(file)) return 0;
+    const stat = fs.statSync(file);
+    if (!stat.isDirectory()) return stat.mtimeMs;
+    return fs.readdirSync(file).reduce(
+      (latest, name) => name === '.DS_Store' ? latest : Math.max(latest, newest(path.join(file, name))),
+      stat.mtimeMs,
+    );
+  };
+  return Math.max(...['src', 'public', 'package.json'].map((file) => newest(path.join(PKG_ROOT, file))));
+}
 
 function parseArgs(argv) {
   const args = {};
@@ -64,11 +102,15 @@ function needsNativeFfmpegPath() {
 }
 
 function findLocalChromium() {
+  // Prefer Remotion's own downloaded chrome-headless-shell (return null so @remotion/renderer uses it natively;
+  // avoids macOS < 15 full Google Chrome.app ANGLE GPU tile-drop corruption!).
+  if (fs.existsSync(path.join(PKG_ROOT, 'node_modules', '.remotion', 'chrome-headless-shell'))) {
+    return null;
+  }
   const candidates = [
     // Playwright headless shell / Chromium is rock-solid on macOS 13 with zero GUI stalls
-    // (real video footage uses the 75x faster hybrid FFmpeg compositor, so H.264 in Chromium is not needed)
-    '/Users/will/Library/Caches/ms-playwright/chromium-1148/chrome-mac/Chromium.app/Contents/MacOS/Chromium',
     '/Users/will/Library/Caches/ms-playwright/chromium_headless_shell-1148/chrome-mac/headless_shell',
+    '/Users/will/Library/Caches/ms-playwright/chromium-1148/chrome-mac/Chromium.app/Contents/MacOS/Chromium',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ];
   for (const c of candidates) {
@@ -139,14 +181,88 @@ async function startMediaServer(fileTable) {
   return { server, baseUrl: `http://127.0.0.1:${port}/media` };
 }
 
-function hydrateLocalMediaUrls(inputProps, fileTable, baseUrl) {
+function ensureChromiumWebm(absPath) {
+  const ext = path.extname(absPath).toLowerCase();
+  if (ext !== '.mp4' && ext !== '.mov') return absPath;
+  const webmPath = `${absPath}.chromium.v2.webm`;
+  const srcStat = fs.statSync(absPath);
+  if (fs.existsSync(webmPath)) {
+    const dstStat = fs.statSync(webmPath);
+    if (dstStat.size > 10_000 && dstStat.mtimeMs >= srcStat.mtimeMs) {
+      return webmPath;
+    }
+  }
+  const ffmpeg = findLocalFfmpeg();
+  const tmpWebm = `${webmPath}.tmp.webm`;
+  console.error(`[v7-shot] Transcoding all-keyframe Chromium WebM proxy -> ${path.basename(webmPath)}`);
+  execFileSync(
+    ffmpeg,
+    [
+      '-y',
+      '-v',
+      'error',
+      '-i',
+      absPath,
+      '-an',
+      '-c:v',
+      'libvpx',
+      '-crf',
+      '10',
+      '-b:v',
+      '8M',
+      '-deadline',
+      'realtime',
+      '-cpu-used',
+      '4',
+      '-g',
+      '1',
+      '-pix_fmt',
+      'yuv420p',
+      tmpWebm,
+    ],
+    { stdio: 'pipe' },
+  );
+  fs.renameSync(tmpWebm, webmPath);
+  return webmPath;
+}
+
+function ensureVideoPoster(absPath) {
+  const ext = path.extname(absPath).toLowerCase();
+  if (ext !== '.mp4' && ext !== '.mov' && ext !== '.webm') return null;
+  const posterPath = `${absPath}.poster.jpg`;
+  const srcStat = fs.statSync(absPath);
+  if (fs.existsSync(posterPath)) {
+    const dstStat = fs.statSync(posterPath);
+    if (dstStat.size > 4_000 && dstStat.mtimeMs >= srcStat.mtimeMs) {
+      return posterPath;
+    }
+  }
+  const ffmpeg = findLocalFfmpeg();
+  const tmpPoster = `${posterPath}.tmp.jpg`;
+  execFileSync(
+    ffmpeg,
+    ['-y', '-v', 'error', '-ss', '0.04', '-i', absPath, '-frames:v', '1', '-q:v', '2', tmpPoster],
+    { stdio: 'pipe' },
+  );
+  fs.renameSync(tmpPoster, posterPath);
+  return posterPath;
+}
+
+function hydrateLocalMediaUrls(inputProps, fileTable, baseUrl, useWebmProxy = false) {
   const out = structuredClone(inputProps);
   const mediaPaths = out.mediaPaths || {};
   const mediaUrls = { ...(out.mediaUrls || {}) };
   for (const [key, localPath] of Object.entries(mediaPaths)) {
     if (!localPath) continue;
-    const abs = path.resolve(String(localPath));
-    if (fs.existsSync(abs)) {
+    const origAbs = path.resolve(String(localPath));
+    if (fs.existsSync(origAbs)) {
+      const posterAbs = ensureVideoPoster(origAbs);
+      if (posterAbs && fs.existsSync(posterAbs)) {
+        const pid = `${key}__poster_${Buffer.from(posterAbs).toString('base64url').slice(-16)}.jpg`;
+        fileTable.set(pid, posterAbs);
+        mediaUrls[`${key}__poster`] = `${baseUrl}/${encodeURIComponent(pid)}`;
+      }
+      const abs = useWebmProxy ? ensureChromiumWebm(origAbs) : origAbs;
       const id = `${key}_${Buffer.from(abs).toString('base64url').slice(-16)}${path.extname(abs)}`;
       fileTable.set(id, abs);
       mediaUrls[key] = `${baseUrl}/${encodeURIComponent(id)}`;
@@ -204,6 +320,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
       frame: f,
       inputProps: rawProps,
       imageFormat: 'png',
+      scale,
       ...commonBrowserOpts,
     });
     return { ok: true, shotId, mode: 'still', frame: f, outputPath };
@@ -217,29 +334,19 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
     const framesDir = path.join(path.dirname(outputPath), `.alpha_${shotId}_${Date.now()}`);
     fs.mkdirSync(framesDir, { recursive: true });
     try {
-      await renderFrames({
+      const { assetsInfo } = await renderFrames({
         composition,
         serveUrl,
         outputDir: framesDir,
         inputProps: rawProps,
         concurrency,
         scale,
-        imageFormat: 'png',
+        imageFormat: 'jpeg',
+        jpegQuality: scale < 1 ? 88 : 94,
         ...commonBrowserOpts,
         onStart: () => {},
         onFrameUpdate: () => {},
       });
-      const files = fs
-        .readdirSync(framesDir)
-        .filter((f) => f.endsWith('.png'))
-        .sort();
-      const listFile = path.join(framesDir, 'frames.txt');
-      const frameDur = (1 / composition.fps).toFixed(6);
-      const listBody =
-        files.map((f) => `file '${path.join(framesDir, f).replace(/'/g, "'\\''")}'\nduration ${frameDur}`).join('\n') +
-        `\nfile '${path.join(framesDir, files[files.length - 1]).replace(/'/g, "'\\''")}'\n`;
-      fs.writeFileSync(listFile, listBody, 'utf-8');
-
       const ffmpeg = findLocalFfmpeg();
       execFileSync(
         ffmpeg,
@@ -248,16 +355,14 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
           '-hide_banner',
           '-loglevel',
           'error',
-          '-f',
-          'concat',
-          '-safe',
-          '0',
-          '-i',
-          listFile,
-          '-fps_mode',
-          'cfr',
-          '-r',
+          '-framerate',
           String(composition.fps),
+          '-start_number',
+          String(assetsInfo.firstFrameIndex),
+          '-i',
+          assetsInfo.imageSequenceName,
+          '-frames:v',
+          String(totalFrames),
           '-c:v',
           'qtrle',
           '-pix_fmt',
@@ -278,7 +383,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
     fs.mkdirSync(framesDir, { recursive: true });
     let lastPct = -1;
     try {
-      await renderFrames({
+      const { assetsInfo } = await renderFrames({
         composition,
         serveUrl,
         outputDir: framesDir,
@@ -286,7 +391,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
         concurrency,
         scale,
         imageFormat: 'jpeg',
-        jpegQuality: scale < 1 ? 86 : 92,
+        jpegQuality: scale < 1 ? 88 : 94,
         ...commonBrowserOpts,
         onStart: () => {},
         onFrameUpdate: (rendered) => {
@@ -298,20 +403,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
         },
       });
 
-      const files = fs
-        .readdirSync(framesDir)
-        .filter((f) => f.endsWith('.jpeg') || f.endsWith('.jpg'))
-        .sort();
-      if (files.length === 0) {
-        throw new Error(`renderFrames produced 0 frames for ${shotId}`);
-      }
-      const listFile = path.join(framesDir, 'frames.txt');
-      const frameDur = (1 / composition.fps).toFixed(6);
-      const listBody =
-        files.map((f) => `file '${path.join(framesDir, f).replace(/'/g, "'\\''")}'\nduration ${frameDur}`).join('\n') +
-        `\nfile '${path.join(framesDir, files[files.length - 1]).replace(/'/g, "'\\''")}'\n`;
-      fs.writeFileSync(listFile, listBody, 'utf-8');
-
+      // Assign timestamps at the composition frame rate before encoding the image sequence.
       const ffmpeg = findLocalFfmpeg();
       execFileSync(
         ffmpeg,
@@ -320,24 +412,26 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
           '-hide_banner',
           '-loglevel',
           'error',
-          '-f',
-          'concat',
-          '-safe',
-          '0',
-          '-i',
-          listFile,
-          '-fps_mode',
-          'cfr',
-          '-r',
+          '-framerate',
           String(composition.fps),
+          '-start_number',
+          String(assetsInfo.firstFrameIndex),
+          '-i',
+          assetsInfo.imageSequenceName,
+          '-frames:v',
+          String(totalFrames),
           '-c:v',
           'libx264',
           '-preset',
-          'veryfast',
+          scale >= 1 ? 'fast' : 'veryfast',
           '-crf',
-          String(crf),
+          String(scale >= 1 ? Math.min(15, crf) : Math.min(19, crf)),
           '-pix_fmt',
           'yuv420p',
+          '-color_range',
+          'tv',
+          '-colorspace',
+          'bt709',
           '-movflags',
           '+faststart',
           outputPath,
@@ -359,7 +453,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
       muted: true,
       concurrency,
       imageFormat: 'jpeg',
-      jpegQuality: 92,
+      jpegQuality: scale < 1 ? 88 : 94,
       ...commonBrowserOpts,
     });
   }
@@ -378,24 +472,46 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
 
 async function main() {
   const args = parseArgs(process.argv);
-  const mode = args.mode || 'render'; // 'bundle' | 'render' | 'still'
-  const bundleDir = path.resolve(args['bundle-dir'] || path.join(PKG_ROOT, '.remotion-bundle-v7'));
-  const concurrency = Number(args.concurrency || 4);
+  const mode = args.mode || 'render';
+  const revision = rendererRevision();
+  if (mode === 'revision') {
+    console.log(JSON.stringify({ rendererRevision: revision }));
+    return;
+  }
+  if (args['expected-revision'] && args['expected-revision'] !== revision) {
+    throw new Error('Renderer sources changed after shot planning. Retry with the current revision.');
+  }
+  const bundleDir = path.resolve(args['bundle-dir'] || path.join(PKG_ROOT, '.remotion-bundle-v7', revision));
+  const rawConcurrency = Number(args.concurrency || 2);
+  // Auto-cap concurrency to 2 on <= 8GB RAM hosts so headless Chromium never thrashes macOS SSD swap!
+  const isLowRamHost = os.totalmem() <= 9 * 1024 * 1024 * 1024;
+  const concurrency = isLowRamHost ? Math.min(rawConcurrency, 2) : rawConcurrency;
   const crf = Number(args.crf || 19);
   const scale = Number(args.scale || 1);
-  const glMode = args.gl || 'angle';
+  const glMode = args.gl === 'null' ? null : (args.gl || 'angle');
   const entryPoint = path.join(PKG_ROOT, 'src', 'index.ts');
 
   let serveUrl = bundleDir;
-  if (mode === 'bundle' || !fs.existsSync(path.join(bundleDir, 'index.html')) || args.rebundle) {
+  const revisionPath = path.join(bundleDir, '.renderer-revision');
+  const indexPath = path.join(bundleDir, 'index.html');
+  const currentBundle = fs.existsSync(indexPath) &&
+    fs.statSync(indexPath).mtimeMs >= latestSourceMtime() &&
+    fs.existsSync(revisionPath) && fs.readFileSync(revisionPath, 'utf8') === revision;
+  if (mode === 'bundle' || !currentBundle || args.rebundle) {
+    fs.rmSync(revisionPath, { force: true });
     console.error(`[v7-shot] Bundling Remotion Framework v7.0 -> ${bundleDir}`);
     serveUrl = await bundle({
       entryPoint,
       outDir: bundleDir,
+      publicDir: path.join(PKG_ROOT, 'public'),
       onProgress: (p) => {
         if (p % 25 === 0) console.error(`[v7-shot] bundle ${p}%`);
       },
     });
+    if (rendererRevision() !== revision) {
+      throw new Error('Renderer sources changed during bundling. Retry the render.');
+    }
+    fs.writeFileSync(revisionPath, revision);
     if (mode === 'bundle') {
       console.log(JSON.stringify({ ok: true, bundleDir: serveUrl }));
       return;
@@ -409,22 +525,34 @@ async function main() {
     timeoutInMilliseconds: 60000,
   };
 
+  const useWebmProxy = !browserExecutable || !browserExecutable.includes('Google Chrome');
+
   const fileTable = new Map();
   const { server, baseUrl } = await startMediaServer(fileTable);
+  let stillBrowser;
 
   try {
     if (args.batch) {
       const jobs = JSON.parse(fs.readFileSync(args.batch, 'utf-8'));
+      if (jobs.length && jobs.every((job) => (job.mode || mode) === 'still')) {
+        stillBrowser = await openBrowser('chrome', {
+          browserExecutable,
+          chromiumOptions: commonBrowserOpts.chromiumOptions,
+        });
+      }
+      const batchBrowserOpts = stillBrowser
+        ? { ...commonBrowserOpts, puppeteerInstance: stillBrowser }
+        : commonBrowserOpts;
       const results = [];
       for (const job of jobs) {
-        const hydrated = hydrateLocalMediaUrls(job.props, fileTable, baseUrl);
+        const hydrated = hydrateLocalMediaUrls(job.props, fileTable, baseUrl, useWebmProxy);
         const res = await renderOneShot({
           serveUrl,
           rawProps: hydrated,
           outputPath: job.output,
           crf: Number(job.crf ?? crf),
           concurrency,
-          commonBrowserOpts,
+          commonBrowserOpts: batchBrowserOpts,
           mode: job.mode || mode,
           probeFrame: job.frame,
           transparent: Boolean(job.transparent),
@@ -443,7 +571,7 @@ async function main() {
       throw new Error('Missing --output path');
     }
     const raw = JSON.parse(fs.readFileSync(args.props, 'utf-8'));
-    const hydrated = hydrateLocalMediaUrls(raw, fileTable, baseUrl);
+    const hydrated = hydrateLocalMediaUrls(raw, fileTable, baseUrl, useWebmProxy);
     const res = await renderOneShot({
       serveUrl,
       rawProps: hydrated,
@@ -456,7 +584,11 @@ async function main() {
     });
     console.log(JSON.stringify(res, null, 2));
   } finally {
-    server.close();
+    try {
+      await stillBrowser?.close({ silent: true });
+    } finally {
+      server.close();
+    }
   }
 }
 

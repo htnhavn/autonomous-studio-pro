@@ -1,0 +1,46 @@
+{
+  "genreId": "viral-svg-explainer",
+  "displayName": "Stack-2 Viral Minimal SVG Motion & Physical Metaphor Explainer (@diepykien / @tienvetuiai / @chiendatinhtrai)",
+  "empiricalSources": [
+    "@diepykien / @tienvetuiai / @chiendatinhtrai: matte #111214 drafting grid with 60%+ negative space, live animated draw-on SVGs & 60fps Lottie pops, coral-orange #FF5A1F highlight bar wipes, red strikethrough headline twists, 5x2/5x3 highlight-grid icon ratios, 1->16 icon multiplication, slanted double-bordered rubber verdict stamps, and rapid 1.5-3.8s micro-beat cadence — zero filler stock photos"
+  ],
+  "mindset": {
+    "visualPhilosophy": "Pure minimalist SVG motion & absurd physical metaphors on a matte #111214 blueprint grid. Leave 60%+ negative space, make every economic or technical relationship readable in 0.5 seconds (A -> B, 1 -> 16, highlight-grid ratio, slanted rubber stamp slam), and reserve real media strictly for primary-source evidence (leaked headline, real code, academic PDF) — NEVER generic stock-photo filler.",
+    "colorDiscipline": "Matte obsidian drafting grid #111214 + crisp white #F4F5F7 + signature coral-orange #FF5A1F highlight wipe + electric cyan #38D9F5 secondary + crimson #FF3B30 verdict stamp.",
+    "motionLaw": "STORYTELLING CLARITY FIRST (never cram too many elements into one beat; never stretch/slow down audio to compensate — instead slow down visual motion and keep 1 clean idea per beat so viewers can read and absorb effortlessly while narration stays crisp). Spring-pop entrances (150-220ms), live scrubbed SMIL/Lottie playback (never frozen playbackRate=0), marching dashed causal arrows, headline highlight bar wipes, red strikethrough twists, and physical rubber stamp slams synced to exact spoken words.",
+    "audioLaw": "Continuous punchy 155-175 WPM sarcastic/energetic narration without sluggish audiobook drops; crisp tactile pop/whoosh/stamp SFX synchronized to visual beats."
+  },
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F4F5F7",
+    "inkMuted": "#98A2B3",
+    "accentPrimary": "#FF5A1F",
+    "accentAlert": "#FF3B30",
+    "paperSurface": "#E8E3D9",
+    "darkSurface": "#111214"
+  },
+  "allowedShotKinds": [
+    "visual_explainer_stage",
+    "animated_svg_stage",
+    "data_story_chart",
+    "tilted_document_spotlight",
+    "shiki_code_diff_stage",
+    "clean_device_3d",
+    "progressive_architecture_stage",
+    "benchmark_matrix_stage",
+    "graded_footage",
+    "alpha_overlay_stage"
+  ],
+  "forbiddenShotKinds": [
+    "device_hand_stage",
+    "skeletal_rig_stage",
+    "systems_simulation_stage",
+    "three_hardware_topology_stage"
+  ],
+  "forbidOverlayOnShotKinds": [
+    "data_story_chart",
+    "benchmark_matrix_stage"
+  ]
+}

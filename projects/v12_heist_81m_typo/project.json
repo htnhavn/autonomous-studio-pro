@@ -1,0 +1,815 @@
+{
+  "schemaVersion": "12.0.0",
+  "episodeId": "v12_heist_81m_typo",
+  "genreProfile": "lemmino-cinema",
+  "nicheTrack": "cyber-crime-financial-thriller",
+  "targetLanguage": "en",
+  "title": "The $81 Million Typo: How One Letter Stopped a $1B Bank Heist",
+  "projectMode": "documentary",
+  "polishPass": true,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F8FAFC",
+    "inkMuted": "#94A3B8",
+    "accentPrimary": "#FACC15",
+    "accentAlert": "#EF4444",
+    "paperSurface": "#EAE4D7",
+    "darkSurface": "#090B10"
+  },
+  "mediaAssets": {
+    "server_room": "projects/v12_heist_81m_typo/media/server_room.jpg",
+    "bank_vault": "projects/v12_heist_81m_typo/media/bank_vault.jpg",
+    "handgun_dark": "projects/v12_heist_81m_typo/media/handgun_dark.jpg",
+    "city_night_live": "projects/v12_heist_81m_typo/media/city_night_live.webm",
+    "office_printer": "projects/v12_heist_81m_typo/media/office_printer.jpg",
+    "dhaka_bank": "projects/v12_heist_81m_typo/media/dhaka_bank.jpg",
+    "ny_fed": "projects/v12_heist_81m_typo/media/ny_fed.jpg",
+    "manhattan_live": "projects/v12_heist_81m_typo/media/manhattan_live.webm",
+    "manila_night": "projects/v12_heist_81m_typo/media/manila_night.jpg",
+    "casino_lights": "projects/v12_heist_81m_typo/media/casino_lights.jpg",
+    "trading_desk": "projects/v12_heist_81m_typo/media/trading_desk_hd.jpg",
+    "cash_stacks": "projects/v12_heist_81m_typo/media/cash_stacks.jpg",
+    "wiki_heist": "projects/v12_heist_81m_typo/media/wiki_bangladesh_heist.png"
+  },
+  "citations": [
+    {
+      "kind": "webpage",
+      "title": "Bangladesh Bank robbery - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bangladesh_Bank_robbery"
+    },
+    {
+      "kind": "photo",
+      "title": "Federal Reserve Bank of New York (Wikimedia Commons)",
+      "url": "https://commons.wikimedia.org/wiki/File:2013_Federal_Reserve_Bank_of_New_York_from_west.jpg"
+    },
+    {
+      "kind": "photo",
+      "title": "Bangladesh Bank & Shapla Chattar Dhaka (Wikimedia Commons)",
+      "url": "https://commons.wikimedia.org/wiki/File:Shapla_Chattar_night_view_with_The_BD._Bank,_Jiban_Bima_Bhaban_and_Sonali_Bank_Bhaban.jpg"
+    },
+    {
+      "kind": "music",
+      "title": "Covert Affair - Kevin MacLeod (CC BY 3.0)",
+      "url": "https://commons.wikimedia.org/wiki/File:Covert_Affair_(ISRC_USUAN1100795).mp3"
+    },
+    {
+      "kind": "music",
+      "title": "Where Stars Fall & Incredulity - Scott Buckley (CC BY 4.0)",
+      "url": "https://commons.wikimedia.org/wiki/File:Scott_Buckley_-_Where_Stars_Fall.oga"
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "elevenlabs",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "modelId": "eleven_multilingual_v2"
+    },
+    "leadInSec": 0.25,
+    "tailSec": 1.1,
+    "musicDuckDb": -13.5,
+    "masterTargetLufs": -14.5,
+    "lines": [
+      {
+        "id": "L1",
+        "text": "Imagine waking up to a bank heist for one billion dollars. No masks. No guns. No getaway cars. Just one office printer that suddenly refused to print.",
+        "pauseAfterSec": 0.3
+      },
+      {
+        "id": "L2",
+        "text": "In February 2016, hackers quietly broke into the Central Bank of Bangladesh. Their three-step plan was terrifyingly smart. First, strike on Thursday night, right as Dhaka shut down for the weekend. Second, poison the bank's receipt printer with malware so no paper alerts could ever print. Third, fire thirty-five fake transfer orders straight at the Federal Reserve in New York for nine hundred fifty-one million dollars.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L3",
+        "text": "By Saturday morning, the heist was already working. Eighty-one million dollars slipped past New York and vanished straight into Manila casinos. Another eight hundred fifty million was seconds away from clearing forever.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L4",
+        "text": "Then a routing clerk in New York stared at one transfer slip. Something looked wrong. The hackers had addressed twenty million dollars to a charity called Shalika Fandation. They spelled foundation wrong.",
+        "pauseAfterSec": 0.32
+      },
+      {
+        "id": "L5",
+        "text": "That single mistyped letter froze eight hundred seventy million dollars on the spot. Yet eighty-one million is still missing to this day. The greatest bank heist in modern history was stopped by a spelling error.",
+        "pauseAfterSec": 0.45
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "dark-synth-pulse",
+        "start": 0.0,
+        "end": "line_end:L1",
+        "endOffsetSec": 0.1,
+        "trackSeekSec": 14.0,
+        "gainDb": -12.0,
+        "fadeInSec": 0.15,
+        "fadeOutSec": 0.22
+      },
+      {
+        "slot": "detective-covert",
+        "start": "line_start:L2",
+        "startOffsetSec": -0.15,
+        "end": "line_end:L2",
+        "endOffsetSec": 0.12,
+        "trackSeekSec": 4.0,
+        "gainDb": -12.5,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.25
+      },
+      {
+        "slot": "epic-incredulity",
+        "start": "line_start:L3",
+        "startOffsetSec": -0.1,
+        "end": "line_start:L4",
+        "endOffsetSec": 4.72,
+        "trackSeekSec": 18.0,
+        "gainDb": -12.5,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.06
+      },
+      {
+        "slot": "epic-where-stars-fall",
+        "start": "line_start:L5",
+        "startOffsetSec": -0.1,
+        "end": "end",
+        "trackSeekSec": 46.0,
+        "gainDb": -11.5,
+        "fadeInSec": 0.12,
+        "fadeOutSec": 0.85
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L1",
+        "offsetSec": 1.9,
+        "gainDb": -7.5
+      },
+      {
+        "slot": "glitch-zap",
+        "at": "line_start:L1",
+        "offsetSec": 3.38,
+        "gainDb": -8.5
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L1",
+        "offsetSec": 3.42,
+        "gainDb": -7.0
+      },
+      {
+        "slot": "camera-shutter",
+        "at": "line_start:L1",
+        "offsetSec": 4.22,
+        "gainDb": -8.0
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L1",
+        "offsetSec": 4.26,
+        "gainDb": -7.5
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L1",
+        "offsetSec": 5.15,
+        "gainDb": -7.0
+      },
+      {
+        "slot": "keyboard-burst",
+        "at": "line_start:L1",
+        "offsetSec": 6.8,
+        "gainDb": -9.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_start:L1",
+        "offsetSec": 8.5,
+        "gainDb": -6.5
+      },
+      {
+        "slot": "paper-rustle",
+        "at": "line_start:L2",
+        "offsetSec": 0.0,
+        "gainDb": -8.5
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L2",
+        "offsetSec": 8.85,
+        "gainDb": -8.0
+      },
+      {
+        "slot": "ui-click",
+        "at": "line_start:L2",
+        "offsetSec": 9.05,
+        "gainDb": -8.0
+      },
+      {
+        "slot": "marker-swipe",
+        "at": "line_start:L2",
+        "offsetSec": 10.05,
+        "gainDb": -7.0
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L2",
+        "offsetSec": 13.6,
+        "gainDb": -8.0
+      },
+      {
+        "slot": "keyboard-burst",
+        "at": "line_start:L2",
+        "offsetSec": 15.1,
+        "gainDb": -10.0
+      },
+      {
+        "slot": "marker-swipe",
+        "at": "line_start:L2",
+        "offsetSec": 16.18,
+        "gainDb": -7.0
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L2",
+        "offsetSec": 19.2,
+        "gainDb": -8.0
+      },
+      {
+        "slot": "camera-shutter",
+        "at": "line_start:L2",
+        "offsetSec": 20.25,
+        "gainDb": -8.5
+      },
+      {
+        "slot": "marker-swipe",
+        "at": "line_start:L2",
+        "offsetSec": 24.82,
+        "gainDb": -7.0
+      },
+      {
+        "slot": "whoosh-high",
+        "at": "line_start:L2",
+        "offsetSec": 25.85,
+        "gainDb": -8.0
+      },
+      {
+        "slot": "marker-swipe",
+        "at": "line_start:L3",
+        "offsetSec": 3.2,
+        "gainDb": -7.0
+      },
+      {
+        "slot": "paper-rip",
+        "at": "line_start:L3",
+        "offsetSec": 5.68,
+        "gainDb": -5.5
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L3",
+        "offsetSec": 5.8,
+        "gainDb": -7.5
+      },
+      {
+        "slot": "riser-tension",
+        "at": "line_start:L4",
+        "offsetSec": 4.05,
+        "gainDb": -7.0
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L4",
+        "offsetSec": 4.78,
+        "gainDb": -5.5
+      },
+      {
+        "slot": "glitch-zap",
+        "at": "line_start:L4",
+        "offsetSec": 10.78,
+        "gainDb": -7.5
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L4",
+        "offsetSec": 10.82,
+        "gainDb": -6.0
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_start:L4",
+        "offsetSec": 12.18,
+        "gainDb": -5.8
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L5",
+        "offsetSec": 0.0,
+        "gainDb": -6.0
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_start:L5",
+        "offsetSec": 2.28,
+        "gainDb": -6.5
+      },
+      {
+        "slot": "glitch-zap",
+        "at": "line_start:L5",
+        "offsetSec": 5.55,
+        "gainDb": -8.0
+      },
+      {
+        "slot": "sub-punch",
+        "at": "line_start:L5",
+        "offsetSec": 5.62,
+        "gainDb": -6.5
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_start:L5",
+        "offsetSec": 11.2,
+        "gainDb": -6.5
+      }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "s01_cold_open_montage",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v12",
+      "endOffsetSec": 0.15,
+      "payload": {
+        "beats": [
+          {
+            "id": "b1_billion",
+            "startSec": 0.0,
+            "endSec": 3.65,
+            "mediaKey": "server_room",
+            "colorWash": "toxic-green",
+            "cameraPunch": "push-slow",
+            "textMode": "sweep-highlight-bar",
+            "headline": "ONE BILLION DOLLARS",
+            "subline": "CENTRAL BANK CYBER HEIST",
+            "accentColor": "#16A34A",
+            "barSweepDurSec": 2.4
+          },
+          {
+            "id": "b2_no_masks",
+            "startSec": 3.65,
+            "endSec": 4.5,
+            "mediaKey": "bank_vault",
+            "colorWash": "crimson-red",
+            "cameraPunch": "punch-in",
+            "transitionIn": "rgb-glitch-tear",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "headline": "NO MASKS.",
+            "accentColor": "#EF4444"
+          },
+          {
+            "id": "b3_no_guns",
+            "startSec": 4.5,
+            "endSec": 5.4,
+            "mediaKey": "handgun_dark",
+            "colorWash": "electric-blue",
+            "cameraPunch": "punch-in",
+            "transitionIn": "whip-pan-blur",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "headline": "NO GUNS.",
+            "accentColor": "#38BDF8"
+          },
+          {
+            "id": "b4_no_cars",
+            "startSec": 5.4,
+            "endSec": 6.95,
+            "mediaKey": "city_night_live",
+            "isVideo": true,
+            "sourceStartSec": 1.0,
+            "colorWash": "cyber-purple",
+            "cameraPunch": "push-slow",
+            "transitionIn": "film-burn-flash",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "headline": "NO GETAWAY CARS.",
+            "accentColor": "#C084FC"
+          },
+          {
+            "id": "b5_printer",
+            "startSec": 6.95,
+            "endSec": 11.2,
+            "mediaKey": "office_printer",
+            "colorWash": "amber-gold",
+            "cameraPunch": "punch-in",
+            "transitionIn": "rgb-glitch-tear",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "ALL IT TOOK WAS",
+            "headline": "ONE OFFICE PRINTER",
+            "subline": "THAT REFUSED TO PRINT.",
+            "sublineDelaySec": 1.75,
+            "accentColor": "#FACC15"
+          }
+        ]
+      },
+      "startAnchor": 0.0,
+      "endAnchor": "line_end:L1"
+    },
+    {
+      "shotId": "s02_corkboard_heist_plan",
+      "shotKind": "corkboard_canvas_stage",
+      "renderer": "remotion-v12",
+      "startOffsetSec": 0.15,
+      "endOffsetSec": 0.14,
+      "transitionIn": "solid-matte-wipe",
+      "payload": {
+        "surface": "corkboard",
+        "topicBadge": "THE $81 MILLION TYPO",
+        "transitionFx": "solid-matte-wipe",
+        "headerNote": {
+          "text": "THE $951 MILLION HEIST PLAN",
+          "highlightPhrase": "$951 MILLION",
+          "x": 960,
+          "y": 148,
+          "widthPx": 760,
+          "revealAtSec": 0.3,
+          "highlightAtSec": 5.8
+        },
+        "cameraPath": [
+          {
+            "atSec": 0.0,
+            "x": 960,
+            "y": 520,
+            "zoom": 1.02,
+            "rotateDeg": 0.0
+          },
+          {
+            "atSec": 5.6,
+            "x": 960,
+            "y": 260,
+            "zoom": 1.32,
+            "rotateDeg": -0.5
+          },
+          {
+            "atSec": 8.3,
+            "x": 960,
+            "y": 260,
+            "zoom": 1.35,
+            "rotateDeg": -0.5
+          },
+          {
+            "atSec": 9.1,
+            "x": 375,
+            "y": 595,
+            "zoom": 1.72,
+            "rotateDeg": -1.2
+          },
+          {
+            "atSec": 13.3,
+            "x": 375,
+            "y": 605,
+            "zoom": 1.76,
+            "rotateDeg": -1.0
+          },
+          {
+            "atSec": 14.0,
+            "x": 960,
+            "y": 595,
+            "zoom": 1.72,
+            "rotateDeg": 0.9
+          },
+          {
+            "atSec": 18.8,
+            "x": 960,
+            "y": 605,
+            "zoom": 1.76,
+            "rotateDeg": 0.7
+          },
+          {
+            "atSec": 19.6,
+            "x": 1545,
+            "y": 595,
+            "zoom": 1.72,
+            "rotateDeg": -1.1
+          },
+          {
+            "atSec": 25.3,
+            "x": 1545,
+            "y": 605,
+            "zoom": 1.76,
+            "rotateDeg": -0.9
+          },
+          {
+            "atSec": 26.2,
+            "x": 960,
+            "y": 545,
+            "zoom": 1.0,
+            "rotateDeg": 0.0
+          },
+          {
+            "atSec": 28.0,
+            "x": 960,
+            "y": 545,
+            "zoom": 0.98,
+            "rotateDeg": 0.0
+          }
+        ],
+        "items": [
+          {
+            "id": "pin1_dhaka",
+            "x": 375,
+            "y": 590,
+            "widthPx": 490,
+            "mediaHeightPx": 285,
+            "rotateDeg": -2.2,
+            "mediaKey": "dhaka_bank",
+            "appearAtSec": 0.4,
+            "noteTag": "#1 \u2022 THE TIMING",
+            "noteText": "Strike on Thursday night as Dhaka shuts down for the weekend",
+            "noteRevealAtSec": 9.0,
+            "noteRevealDurSec": 3.2,
+            "highlightPhrase": "Thursday night",
+            "highlightAtSec": 10.1,
+            "highlightColor": "#FACC15"
+          },
+          {
+            "id": "pin2_printer",
+            "x": 960,
+            "y": 590,
+            "widthPx": 490,
+            "mediaHeightPx": 285,
+            "rotateDeg": 1.4,
+            "mediaKey": "office_printer",
+            "appearAtSec": 1.2,
+            "noteTag": "#2 \u2022 THE TRAP",
+            "noteText": "Poison the receipt printer with malware so zero alerts print",
+            "noteRevealAtSec": 13.9,
+            "noteRevealDurSec": 3.6,
+            "highlightPhrase": "with malware",
+            "highlightAtSec": 16.1,
+            "highlightColor": "#FACC15"
+          },
+          {
+            "id": "pin3_nyfed",
+            "x": 1545,
+            "y": 590,
+            "widthPx": 490,
+            "mediaHeightPx": 285,
+            "rotateDeg": -1.8,
+            "mediaKey": "manhattan_live",
+            "isVideo": true,
+            "videoStartFromSec": 0.5,
+            "appearAtSec": 2.0,
+            "noteTag": "#3 \u2022 THE TARGET",
+            "noteText": "Fire 35 fake orders at the NY Fed for $951,000,000",
+            "noteRevealAtSec": 19.5,
+            "noteRevealDurSec": 5.2,
+            "highlightPhrase": "$951,000,000",
+            "highlightAtSec": 24.8,
+            "highlightColor": "#FACC15"
+          }
+        ],
+        "strings": [
+          {
+            "fromId": "pin1_dhaka",
+            "toId": "pin2_printer",
+            "appearAtSec": 25.8
+          },
+          {
+            "fromId": "pin2_printer",
+            "toId": "pin3_nyfed",
+            "appearAtSec": 26.2
+          }
+        ]
+      },
+      "startAnchor": "line_end:L1",
+      "endAnchor": "line_end:L2"
+    },
+    {
+      "shotId": "s03_dodford_evidence",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v12",
+      "startOffsetSec": 0.14,
+      "endOffsetSec": 5.78,
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "transitionFx": "film-burn-flash",
+        "beats": [
+          {
+            "id": "b_dodford_news",
+            "startSec": 0.0,
+            "endSec": 6.5,
+            "mediaKey": "manila_night",
+            "colorWash": "noir-bw",
+            "cameraPunch": "push-slow",
+            "textMode": "floating-headline-rack",
+            "kicker": "SATURDAY MORNING \u2022 FEBRUARY 2016",
+            "headline": "Eighty-one million dollars slipped past New York and vanished into Manila casinos.",
+            "highlightPhrase": "Eighty-one million dollars",
+            "highlightDelaySec": 3.25,
+            "subline": "SOURCE: FEDERAL RESERVE / REUTERS / SWIFT INVESTIGATION",
+            "accentColor": "#FACC15"
+          }
+        ]
+      },
+      "startAnchor": "line_end:L2",
+      "endAnchor": "line_start:L3"
+    },
+    {
+      "shotId": "s04_money_trail_map",
+      "shotKind": "animated_map_stage",
+      "renderer": "remotion-v12",
+      "startOffsetSec": 5.78,
+      "endOffsetSec": 0.14,
+      "transitionIn": "torn-paper-rip",
+      "payload": {
+        "theme": "dark-telemetry",
+        "transitionFx": "torn-paper-rip",
+        "title": "$81M VANISHED \u2022 $850M IN FLIGHT",
+        "subtitle": "SWIFT WIRE TRAIL \u2022 DHAKA \u2192 NEW YORK \u2192 MANILA",
+        "focusLon": 22.0,
+        "focusLat": 28.0,
+        "startZoom": 1.02,
+        "endZoom": 1.18,
+        "pins": [
+          {
+            "id": "dhaka",
+            "label": "DHAKA (HACKED)",
+            "lon": 90.41,
+            "lat": 23.81,
+            "tone": "primary",
+            "appearAtSec": 0.3
+          },
+          {
+            "id": "ny",
+            "label": "NEW YORK FED",
+            "lon": -74.01,
+            "lat": 40.71,
+            "tone": "cyan",
+            "appearAtSec": 0.8
+          },
+          {
+            "id": "manila",
+            "label": "MANILA CASINOS ($81M)",
+            "lon": 120.98,
+            "lat": 14.6,
+            "tone": "alert",
+            "appearAtSec": 1.4
+          }
+        ],
+        "routes": [
+          {
+            "fromLon": 90.41,
+            "fromLat": 23.81,
+            "toLon": -74.01,
+            "toLat": 40.71,
+            "appearAtSec": 0.5,
+            "drawDurSec": 1.6,
+            "color": "#FACC15"
+          },
+          {
+            "fromLon": -74.01,
+            "fromLat": 40.71,
+            "toLon": 120.98,
+            "toLat": 14.6,
+            "appearAtSec": 1.5,
+            "drawDurSec": 2.0,
+            "color": "#EF4444"
+          }
+        ]
+      },
+      "startAnchor": "line_start:L3",
+      "endAnchor": "line_end:L3"
+    },
+    {
+      "shotId": "s05_clerk_terminal",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v12",
+      "startOffsetSec": 0.14,
+      "endOffsetSec": 4.78,
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "transitionFx": "whip-pan-blur",
+        "beats": [
+          {
+            "id": "b_terminal",
+            "startSec": 0.0,
+            "endSec": 5.5,
+            "mediaKey": "trading_desk",
+            "colorWash": "electric-blue",
+            "cameraPunch": "push-slow",
+            "textMode": "floating-headline-rack",
+            "kicker": "NEW YORK ROUTING DESK \u2022 WIRE #204",
+            "headline": "A routing clerk stared at one $20,000,000 transfer slip.",
+            "highlightPhrase": "$20,000,000 transfer slip",
+            "highlightDelaySec": 2.4,
+            "accentColor": "#38BDF8"
+          }
+        ]
+      },
+      "startAnchor": "line_end:L3",
+      "endAnchor": "line_start:L4"
+    },
+    {
+      "shotId": "s06_false_summit_typo",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v12",
+      "startOffsetSec": 4.78,
+      "endOffsetSec": 0.16,
+      "payload": {
+        "beats": [
+          {
+            "id": "b_blackout_wrong",
+            "startSec": 0.0,
+            "endSec": 1.8,
+            "textMode": "typo-spotlight",
+            "headline": "SOMETHING LOOKED WRONG."
+          },
+          {
+            "id": "b_fandation_reveal",
+            "startSec": 1.8,
+            "endSec": 10.6,
+            "impactShake": true,
+            "textMode": "typo-spotlight",
+            "kicker": "BENEFICIARY ADDRESS \u2022 $20,000,000 WIRE",
+            "headline": "SHALIKA FANDATION",
+            "highlightPhrase": "FAN",
+            "highlightDelaySec": 4.2,
+            "subline": "THEY SPELLED \"FOUNDATION\" WRONG.",
+            "sublineDelaySec": 5.6
+          }
+        ]
+      },
+      "startAnchor": "line_start:L4",
+      "endAnchor": "line_end:L4"
+    },
+    {
+      "shotId": "s07_electric_payoff",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v12",
+      "startOffsetSec": 0.16,
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "transitionFx": "film-burn-flash",
+        "beats": [
+          {
+            "id": "b_frozen",
+            "startSec": 0.0,
+            "endSec": 5.55,
+            "mediaKey": "ny_fed",
+            "colorWash": "electric-blue",
+            "cameraPunch": "punch-in",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "ONE MISTYPED LETTER",
+            "headline": "$870,000,000",
+            "subline": "FROZEN ON THE SPOT",
+            "sublineDelaySec": 1.9,
+            "accentColor": "#38BDF8"
+          },
+          {
+            "id": "b_missing",
+            "startSec": 5.55,
+            "endSec": 8.95,
+            "mediaKey": "casino_lights",
+            "colorWash": "crimson-red",
+            "cameraPunch": "punch-in",
+            "transitionIn": "rgb-glitch-tear",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "VANISHED INTO MANILA",
+            "headline": "$81,000,000",
+            "subline": "STILL MISSING TODAY",
+            "sublineDelaySec": 0.5,
+            "accentColor": "#EF4444"
+          },
+          {
+            "id": "b_bookend",
+            "startSec": 8.95,
+            "endSec": 15.5,
+            "mediaKey": "cash_stacks",
+            "colorWash": "amber-gold",
+            "cameraPunch": "push-slow",
+            "transitionIn": "film-burn-flash",
+            "impactShake": true,
+            "textMode": "giant-backdrop-word",
+            "kicker": "THE GREATEST HEIST IN HISTORY",
+            "headline": "STOPPED BY A TYPO",
+            "subline": "BANGLADESH BANK \u2022 2016",
+            "sublineDelaySec": 2.2,
+            "accentColor": "#FACC15"
+          }
+        ]
+      },
+      "startAnchor": "line_end:L4",
+      "endAnchor": "end"
+    }
+  ]
+}

@@ -1,0 +1,722 @@
+{
+  "schemaVersion": "2.0.0",
+  "meta": {
+    "title": "Nghịch Lý Hạt Cát: Tại Sao Dubai Phải Nhập Khẩu Cát Giữa Sa Mạc?",
+    "topic": "Why desert sand cannot make concrete, the global 50-billion-ton sand crisis, sand mafia, Mekong erosion, and manufactured sand solutions",
+    "genreKit": "editorial-documentary",
+    "language": "vi",
+    "toneKeywords": [
+      "kịch tính",
+      "khoa học",
+      "kinh tế",
+      "tài liệu"
+    ],
+    "widthPx": 1280,
+    "heightPx": 720,
+    "fps": 30,
+    "targetDurationSec": 105
+  },
+  "narrator": {
+    "imagePath": "cache/characters/science_narrator_host.png",
+    "side": "right",
+    "scale": 0.4,
+    "show": false
+  },
+  "audio": {
+    "voice": {
+      "provider": "elevenlabs",
+      "apiKeyEnvVar": "ELEVENLABS_API_KEY",
+      "voiceId": "FTYCiQT21H9XQvhRu0ch",
+      "fallbackVoiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "allowPremadeFallbackOn402": true,
+      "modelId": "eleven_flash_v2_5",
+      "language": "vi",
+      "stability": 0.42,
+      "similarityBoost": 0.8,
+      "style": 0.3,
+      "speed": 1.04
+    },
+    "music": {
+      "sourcePath": "",
+      "gainDb": -16,
+      "duckAmountDb": -14
+    },
+    "autoSfx": "restrained",
+    "syncDurationToVoice": true,
+    "scenePauseSec": 0.2,
+    "loudnessTargetLufs": -14.0,
+    "truePeakDb": -1.5
+  },
+  "colorGrade": {
+    "enabled": false
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "audioGroup": "act1-hook",
+      "pacingMode": "hook-punch",
+      "narrator": {
+        "show": true,
+        "side": "right",
+        "scale": 0.38,
+        "moveSet": "excited-hook",
+        "emote": "!"
+      },
+      "docScene": {
+        "layout": "chapter-rehook",
+        "theme": "obsidian",
+        "openLoop": "TẠI SAO CÁT SA MẠC VÔ DỤNG?",
+        "chapter": "NGHỊCH LÝ ĐỊA CẦU",
+        "title": "GIỮA SA MẠC NHƯNG PHẢI NHẬP CÁT",
+        "subtitle": "Dubai sở hữu biển cát khổng lồ vẫn phải mua cát từ Úc",
+        "statBadge": "828 MÉT",
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "video",
+          "query": "sand dune",
+          "path": "cache/videos/vid_sand_dune_83e89085e6295129.mp4",
+          "citation": "Video: Wikimedia Commons (BLM Oregon & Washington)",
+          "resolvedProvider": "wikimedia-video"
+        }
+      },
+      "narration": "Dubai nằm ngay giữa biển cát mênh mông, nhưng để dựng tòa tháp cao nhất thế giới Burj Khalifa..."
+    },
+    {
+      "id": "S02",
+      "audioGroup": "act1-hook",
+      "pacingMode": "hook-punch",
+      "pauseAfterSec": 0.35,
+      "docScene": {
+        "layout": "hero-hook",
+        "theme": "navy",
+        "openLoop": "TẠI SAO CÁT SA MẠC VÔ DỤNG?",
+        "chapter": "BURJ KHALIFA",
+        "title": "SIÊU THÁP XÂY BẰNG CÁT NHẬP KHẨU",
+        "subtitle": "Hàng triệu tấn cát vượt đại dương từ Australia đến Trung Đông",
+        "statBadge": "163 TẦNG",
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "web",
+          "entity": "Burj_Khalifa",
+          "query": "Burj Khalifa Dubai skyline",
+          "pickIndex": 0,
+          "path": "cache/assets/web_burj_khalifa_f2f6768240d5375f.jpg",
+          "citation": "Ảnh: Wikimedia Commons (imran shahabuddin)",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "...họ lại phải chở hàng triệu tấn cát vượt đại dương từ tận nước Úc. Tại sao cát sa mạc lại vô dụng?"
+    },
+    {
+      "id": "S03",
+      "audioGroup": "act1-physics",
+      "pacingMode": "deep-explain",
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.25
+      },
+      "narrator": {
+        "show": true,
+        "side": "left",
+        "scale": 0.54,
+        "moveSet": "shrug-confused",
+        "emote": "?"
+      },
+      "docScene": {
+        "layout": "narrator-stage",
+        "theme": "paper",
+        "narratorSide": "left",
+        "eyebrow": "BÍ MẬT DƯỚI KÍNH HIỂN VI",
+        "title": "SA MẠC CHỨA TOÀN HẠT CÁT TRÒN VO",
+        "stat": "0% ĐỘ BÁM",
+        "bullets": [
+          "Gió bão thổi mài mòn mọi cạnh sắc suốt triệu năm",
+          "Hạt cát tròn nhẵn như bi ve, không thể khóa chặt",
+          "Trộn xi măng bằng cát sa mạc sẽ trượt vỡ ngay"
+        ],
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "web",
+          "entity": "Sand",
+          "query": "sand grains desert",
+          "pickIndex": 1,
+          "path": "cache/assets/web_sand_2957852a3d5135e5.jpg",
+          "citation": "Ảnh: Wikimedia Commons (Wilson44691)",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "Câu trả lời nằm dưới kính hiển vi. Gió sa mạc suốt triệu năm đã mài hạt cát thành những viên bi tròn nhẵn."
+    },
+    {
+      "id": "S04",
+      "audioGroup": "act1-physics",
+      "pacingMode": "deep-explain",
+      "docScene": {
+        "layout": "model3d-showcase",
+        "theme": "navy",
+        "eyebrow": "SO SÁNH HÌNH HỌC 3D",
+        "title": "HẠT SẮC CẠNH KHÓA CHẶT VS VIÊN BI TRƠN",
+        "yawStartDeg": -28,
+        "turntableDeg": 84,
+        "tiltDeg": 20,
+        "callouts": [
+          {
+            "label": "Cát sông / biển (trái)",
+            "value": "Đa diện sắc cạnh, khóa khung bê tông"
+          },
+          {
+            "label": "Cát sa mạc (phải)",
+            "value": "Tròn nhẵn do gió bào, trượt rời rạc"
+          },
+          {
+            "label": "Hệ quả kỹ thuật",
+            "value": "Chỉ cát nước mới chịu được nén cao"
+          }
+        ],
+        "geometry": [
+          {
+            "shape": "box",
+            "pos": [
+              -0.68,
+              -0.18,
+              0.0
+            ],
+            "rot": [
+              18,
+              32,
+              12
+            ],
+            "extents": [
+              0.42,
+              0.36,
+              0.38
+            ],
+            "color": "#F59E0B"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.4,
+              0.08,
+              0.14
+            ],
+            "rot": [
+              42,
+              -24,
+              30
+            ],
+            "extents": [
+              0.38,
+              0.34,
+              0.36
+            ],
+            "color": "#D97706"
+          },
+          {
+            "shape": "cone",
+            "pos": [
+              -0.62,
+              0.22,
+              -0.12
+            ],
+            "rot": [
+              -25,
+              40,
+              15
+            ],
+            "radius": 0.26,
+            "height": 0.44,
+            "sections": 5,
+            "color": "#FBBF24"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.36,
+              -0.22,
+              -0.16
+            ],
+            "rot": [
+              12,
+              55,
+              -20
+            ],
+            "extents": [
+              0.36,
+              0.32,
+              0.34
+            ],
+            "color": "#B45309"
+          },
+          {
+            "shape": "cylinder",
+            "pos": [
+              0.0,
+              0.0,
+              -0.35
+            ],
+            "rot": [
+              0,
+              0,
+              0
+            ],
+            "radius": 0.025,
+            "height": 0.95,
+            "sections": 16,
+            "color": "#475569"
+          },
+          {
+            "shape": "sphere",
+            "pos": [
+              0.44,
+              -0.22,
+              0.1
+            ],
+            "radius": 0.22,
+            "subdivisions": 2,
+            "color": "#38BDF8"
+          },
+          {
+            "shape": "sphere",
+            "pos": [
+              0.78,
+              0.1,
+              -0.08
+            ],
+            "radius": 0.21,
+            "subdivisions": 2,
+            "color": "#7DD3FC"
+          },
+          {
+            "shape": "sphere",
+            "pos": [
+              0.48,
+              0.26,
+              -0.14
+            ],
+            "radius": 0.2,
+            "subdivisions": 2,
+            "color": "#0EA5E9"
+          },
+          {
+            "shape": "sphere",
+            "pos": [
+              0.76,
+              -0.26,
+              -0.18
+            ],
+            "radius": 0.19,
+            "subdivisions": 2,
+            "color": "#BAE6FD"
+          }
+        ]
+      },
+      "narration": "Trong bê tông, cát sông sắc cạnh sẽ khóa chặt vào nhau, còn cát sa mạc tròn trơn chỉ trượt rời rạc."
+    },
+    {
+      "id": "S05",
+      "audioGroup": "act1-physics",
+      "pacingMode": "fast-escalate",
+      "pauseAfterSec": 0.35,
+      "docScene": {
+        "layout": "split-evidence",
+        "theme": "obsidian",
+        "openLoop": "CHÚNG TA ĐANG ĐỐT BAO NHIÊU CÁT?",
+        "eyebrow": "ĐỐI CHIẾU THỰC TẾ",
+        "title": "HAI LOẠI CÁT — HAI SỐ PHẬN",
+        "left": {
+          "title": "Cát Sông & Biển",
+          "color": "cyan",
+          "stat": "CHỊU LỰC CAO",
+          "bullets": [
+            "Góc cạnh bám chặt vữa xi măng",
+            "Đang bị hút cạn trên toàn cầu"
+          ],
+          "asset": {
+            "source": "web",
+            "entity": "River_sand",
+            "query": "river sand gravel bank",
+            "pickIndex": 0,
+            "path": "cache/assets/web_river_sand_b2c2ef61774d38d5.jpg",
+            "citation": "Ảnh: Wikimedia Commons (Trevor Littlewood)",
+            "resolvedProvider": "wikimedia-commons"
+          }
+        },
+        "right": {
+          "title": "Cát Sa Mạc",
+          "color": "amber",
+          "stat": "TRƯỢT NHƯ BI",
+          "stamp": "VÔ DỤNG",
+          "bullets": [
+            "Bào nhẵn bởi gió khô hàng triệu năm",
+            "Không đạt chuẩn đúc bê tông"
+          ],
+          "asset": {
+            "source": "web",
+            "entity": "Sahara",
+            "query": "sahara desert sand dunes",
+            "pickIndex": 0,
+            "path": "cache/assets/web_sahara_1ef77d750917e09e.jpg",
+            "citation": "Ảnh: Wikimedia Commons (Vyacheslav Argenberg)",
+            "resolvedProvider": "wikimedia-commons"
+          }
+        }
+      },
+      "narration": "Xây nhà bằng cát sa mạc chẳng khác nào xếp gạch trên đống bi ve — kết cấu sẽ nứt gãy ngay lập tức."
+    },
+    {
+      "id": "S06",
+      "audioGroup": "act2-scale",
+      "pacingMode": "fast-escalate",
+      "narrator": {
+        "show": true,
+        "side": "right",
+        "scale": 0.38,
+        "moveSet": "point-at-chart-high",
+        "emote": "📈"
+      },
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "navy",
+        "chartType": "bar",
+        "eyebrow": "QUY MÔ KHAI THÁC",
+        "title": "TÀI NGUYÊN BỊ RÚT RUỘT NHIỀU THỨ HAI TRÁI ĐẤT",
+        "unit": "tỷ tấn / năm",
+        "bars": [
+          {
+            "label": "Cát & Sỏi",
+            "value": 50,
+            "valueLabel": "50 tỷ tấn",
+            "color": "amber"
+          },
+          {
+            "label": "Than đá",
+            "value": 8.8,
+            "valueLabel": "8,8 tỷ",
+            "color": "cyan"
+          },
+          {
+            "label": "Dầu mỏ",
+            "value": 4.4,
+            "valueLabel": "4,4 tỷ",
+            "color": "crimson"
+          }
+        ],
+        "asset": {
+          "source": "web",
+          "entity": "Sand_mining",
+          "query": "sand quarry mining pit",
+          "pickIndex": 0,
+          "path": "cache/assets/web_sand_mining_2028578a5a356896.jpg",
+          "citation": "Ảnh: Wikimedia Commons (David Kemp)",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "Vì thế nhân loại phải săn lùng cát sông và cát biển, khai thác tới năm mươi tỷ tấn mỗi năm — chỉ xếp sau nước ngọt."
+    },
+    {
+      "id": "S07",
+      "audioGroup": "act2-scale",
+      "pacingMode": "fast-escalate",
+      "pauseAfterSec": 0.35,
+      "docScene": {
+        "layout": "full-broll-overlay",
+        "theme": "obsidian",
+        "title": "18 KG CÁT MỖI NGƯỜI MỖI NGÀY",
+        "subtitle": "Đủ dựng bức tường bê tông cao 27 mét vòng quanh xích đạo mỗi năm",
+        "statBadge": "50 TỶ TẤN/NĂM",
+        "kenBurns": "pan-right",
+        "asset": {
+          "source": "video",
+          "query": "excavator",
+          "pickIndex": 0,
+          "path": "cache/videos/vid_excavator_adee24a607f2e1ac.mp4",
+          "citation": "Video: Wikimedia Commons (KEmel49)",
+          "resolvedProvider": "wikimedia-video"
+        }
+      },
+      "narration": "Trung bình mỗi người tiêu thụ mười tám kilôgam cát mỗi ngày cho nhà cửa, cầu đường và hạ tầng."
+    },
+    {
+      "id": "S08",
+      "audioGroup": "act2-tech",
+      "pacingMode": "deep-explain",
+      "narrator": {
+        "show": true,
+        "side": "right",
+        "scale": 0.54,
+        "moveSet": "point-at-board-side"
+      },
+      "docScene": {
+        "layout": "narrator-stage",
+        "theme": "paper",
+        "narratorSide": "right",
+        "openLoop": "AI ĐANG ĐIỀU KHIỂN CƠN KHÁT CÁT?",
+        "eyebrow": "KHÔNG CHỈ LÀ BÊ TÔNG",
+        "title": "ĐIỆN THOẠI TRONG TÚI BẠN CŨNG LÀM TỪ CÁT",
+        "stat": "99,9999999% SILICON",
+        "bullets": [
+          "Mặt kính cường lực nấu chảy từ cát thạch anh",
+          "Lõi chip bán dẫn khắc trên wafer silic tinh khiết",
+          "Pin mặt trời và sợi cáp quang đều cần cát sạch"
+        ],
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "web",
+          "entity": "Silicon",
+          "query": "silicon wafer microchip",
+          "pickIndex": 0,
+          "path": "cache/assets/web_silicon_4456200c452ed120.jpg",
+          "citation": "Ảnh: Wikipedia · Apple silicon",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Không chỉ bê tông, chiếc điện thoại bạn đang cầm cũng làm từ cát thạch anh: từ màn hình kính tới lõi chip silicon."
+    },
+    {
+      "id": "S09",
+      "audioGroup": "act2-tech",
+      "pacingMode": "deep-explain",
+      "pauseAfterSec": 0.35,
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "navy",
+        "photoSide": "left",
+        "eyebrow": "CHÊNH LỆCH THỜI GIAN",
+        "title": "TỰ NHIÊN TẠO CÁT CHẬM HƠN CHÚNG TA HÚT",
+        "badge": "CHU KỲ ĐỊA CHẤT",
+        "stat": "100x CHẬM HƠN",
+        "bullets": [
+          "Dòng sông mất hàng thiên niên kỷ để bào đá thành cát",
+          "Tốc độ đô thị hóa đang rút cạn mỏ cát tự nhiên chỉ trong vài thập kỷ"
+        ],
+        "kenBurns": "zoom-out",
+        "asset": {
+          "source": "web",
+          "entity": "Concrete",
+          "query": "city concrete skyscrapers urban",
+          "pickIndex": 0,
+          "path": "cache/assets/web_concrete_96fa0e985309ff6e.jpg",
+          "citation": "Ảnh: Wikimedia Commons (Guja Bergel)",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "Bi kịch nằm ở tốc độ: sông mất hàng triệu năm để tạo cát, còn con người hút cạn trong vài thập kỷ."
+    },
+    {
+      "id": "S10",
+      "audioGroup": "act3-twist",
+      "pacingMode": "twist-drop",
+      "musicDrop": true,
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.25
+      },
+      "narrator": {
+        "show": true,
+        "side": "left",
+        "scale": 0.38,
+        "moveSet": "panic-head-grab",
+        "emote": "⚡"
+      },
+      "docScene": {
+        "layout": "chapter-rehook",
+        "theme": "obsidian",
+        "openLoop": "MAFIA CÁT ĐANG XÓA SỔ BẢN ĐỒ",
+        "chapter": "CÚ LẬT ĐEN TỐI",
+        "title": "MAFIA CÁT & NHỮNG HÒN ĐẢO BIẾN MẤT",
+        "subtitle": "Khi từng xà lan cát trở thành vàng lỏng của thế giới ngầm",
+        "statBadge": "24+ HÒN ĐẢO",
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "web",
+          "entity": "Coastal_erosion",
+          "query": "coastal cliff erosion ocean",
+          "pickIndex": 0,
+          "path": "cache/assets/web_coastal_erosion_5b831bc7ccb8d943.jpg",
+          "citation": "Ảnh: Wikimedia Commons (Martin Speck)",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "Cơn khát cát đẩy lợi nhuận lên cao ngất, đẻ ra những băng đảng mafia cát sẵn sàng xóa sổ bờ biển chỉ sau một đêm."
+    },
+    {
+      "id": "S11",
+      "audioGroup": "act3-twist",
+      "pacingMode": "twist-drop",
+      "docScene": {
+        "layout": "photo-cutin",
+        "theme": "paper",
+        "photoSide": "right",
+        "eyebrow": "XÓA SỔ TRÊN BẢN ĐỒ",
+        "title": "INDONESIA MẤT HƠN 20 HÒN ĐẢO",
+        "badge": "2005–2017",
+        "stat": "24 ĐẢO CHÌM",
+        "stamp": "BIẾN MẤT",
+        "bullets": [
+          "Cát biển bị hút lậu bán cho các dự án lấn biển khổng lồ",
+          "Đường biên giới hàng hải thay đổi khi đảo nhỏ tan rã"
+        ],
+        "kenBurns": "pan-right",
+        "asset": {
+          "source": "web",
+          "entity": "Dredging",
+          "query": "sand dredger ship sea",
+          "pickIndex": 0,
+          "path": "cache/assets/web_dredging_2122ac5106944dc2.jpg",
+          "citation": "Ảnh: Wikimedia Commons (David Martin)",
+          "resolvedProvider": "wikimedia-commons"
+        }
+      },
+      "narration": "Từ năm hai nghìn lẻ năm, hơn hai mươi hòn đảo tại Indonesia đã biến mất khỏi bản đồ vì nạn hút cát lậu cho các dự án lấn biển."
+    },
+    {
+      "id": "S12",
+      "audioGroup": "act3-twist",
+      "pacingMode": "twist-drop",
+      "pauseAfterSec": 0.35,
+      "narrator": {
+        "show": true,
+        "side": "left",
+        "scale": 0.54,
+        "moveSet": "talk-explain-gestures"
+      },
+      "docScene": {
+        "layout": "narrator-stage",
+        "theme": "obsidian",
+        "narratorSide": "left",
+        "eyebrow": "HIỂM HỌA SÁT SƯỜN",
+        "title": "ĐÁY SÔNG MÊ KÔNG ĐANG SỤT LÚN VÌ HÚT CÁT",
+        "stat": "-34 TRIỆU TẤN/NĂM",
+        "bullets": [
+          "Lòng sông hạ thấp kéo nước mặn tràn sâu vào ruộng đồng",
+          "Bờ sông sạt lở nuốt chửng nhà cửa ven đồng bằng"
+        ],
+        "kenBurns": "zoom-in",
+        "asset": {
+          "source": "web",
+          "entity": "Mekong",
+          "query": "mekong river delta aerial",
+          "pickIndex": 0,
+          "path": "cache/assets/web_mekong_392f7df5485acfe6.jpg",
+          "citation": "Ảnh: Wikipedia · Mekong Delta",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Tại Đông Nam Á, đáy sông Mê Kông đang sụt sâu từng mét, gây sạt lở bờ sông và đẩy nước mặn tràn vào đất liền."
+    },
+    {
+      "id": "S13",
+      "audioGroup": "act4-solve",
+      "pacingMode": "deep-explain",
+      "docScene": {
+        "layout": "story-flow",
+        "theme": "navy",
+        "eyebrow": "LỐI THOÁT KHOA HỌC",
+        "title": "CHÚNG TA CÓ THỂ TỰ CHẾ TẠO CÁT?",
+        "steps": [
+          {
+            "tag": "01",
+            "label": "Nghiền đá thải",
+            "detail": "Tạo cát nhân tạo góc cạnh từ phế thải mỏ đá"
+          },
+          {
+            "tag": "02",
+            "label": "Tái chế thủy tinh",
+            "detail": "Nghiền chai lọ cũ làm cốt liệu bê tông sạch"
+          },
+          {
+            "tag": "03",
+            "label": "Bê tông ít cát",
+            "detail": "Thay một phần bằng xỉ luyện kim và tro bay"
+          },
+          {
+            "tag": "04",
+            "label": "Giám sát vệ tinh",
+            "detail": "Theo dõi mỏ cát toàn cầu qua dữ liệu UNEP"
+          }
+        ],
+        "takeaway": "Cát nhân tạo nghiền từ đá đang là phao cứu sinh thực tế nhất"
+      },
+      "narration": "Để cứu những dòng sông, các kỹ sư đang nghiền đá thải và tái chế thủy tinh cũ thành cát nhân tạo có độ nhám chuẩn xác."
+    },
+    {
+      "id": "S14",
+      "audioGroup": "act4-solve",
+      "pacingMode": "deep-explain",
+      "pauseAfterSec": 0.42,
+      "docScene": {
+        "layout": "data-chart",
+        "theme": "paper",
+        "chartType": "kpi-cards",
+        "eyebrow": "BÀI TOÁN THẾ KỶ 21",
+        "title": "VÒNG TUẦN HOÀN VẬT LIỆU MỚI",
+        "cards": [
+          {
+            "value": "68%",
+            "label": "Dân số sống ở đô thị",
+            "sublabel": "Nhu cầu xây dựng vẫn tiếp tục tăng",
+            "color": "amber"
+          },
+          {
+            "value": "30%",
+            "label": "Cát nhân tạo thay thế",
+            "sublabel": "Nghiền từ đá thải tại nhiều quốc gia",
+            "color": "cyan"
+          },
+          {
+            "value": "100%",
+            "label": "Vật liệu tái sinh",
+            "sublabel": "Tái chế bê tông và thủy tinh cũ",
+            "color": "teal"
+          }
+        ]
+      },
+      "narration": "Khi hai phần ba nhân loại sống ở đô thị, thế giới buộc phải chuyển từ khai thác tự nhiên sang kinh tế tuần hoàn vật liệu."
+    },
+    {
+      "id": "S15",
+      "audioGroup": "act4-payoff",
+      "pacingMode": "twist-drop",
+      "musicDrop": true,
+      "transitionIn": {
+        "type": "dip-to-black",
+        "durationSec": 0.35
+      },
+      "narrator": {
+        "show": true,
+        "side": "left",
+        "scale": 0.36,
+        "moveSet": "eureka-lightbulb",
+        "emote": "💡"
+      },
+      "docScene": {
+        "layout": "quote-thesis",
+        "theme": "obsidian",
+        "eyebrow": "MỞ HƯỚNG TƯƠNG LAI",
+        "quote": "Mọi tòa tháp chọc trời đều đứng trên những hạt cát góc cạnh — thành phố tương lai sẽ được xây bằng cát tái sinh.",
+        "highlightWord": "cát tái sinh",
+        "attribution": "Nghịch Lý Vật Liệu Thế Kỷ 21",
+        "asset": {
+          "source": "web",
+          "entity": "Green_building",
+          "query": "modern sustainable green architecture city",
+          "pickIndex": 0,
+          "path": "cache/assets/web_green_building_dc7c8c33d1d62fa9.jpg",
+          "citation": "Ảnh: Wikipedia · Green building",
+          "resolvedProvider": "wikipedia"
+        }
+      },
+      "narration": "Nền văn minh được dựng từ cát — liệu chúng ta có kịp tái sinh từng hạt cát trước khi dòng sông cuối cùng cạn đáy?"
+    }
+  ],
+  "qa": {
+    "probeFramesPerScene": 1,
+    "checks": [
+      "framing",
+      "asset-match"
+    ],
+    "minScore": 0.85,
+    "autoFix": true
+  }
+}

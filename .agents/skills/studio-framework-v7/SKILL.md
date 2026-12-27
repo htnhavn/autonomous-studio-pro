@@ -18,24 +18,42 @@ services/ai-sidecar/.venv/bin/python scripts/free_asset_hunter.py fetch-svg --ic
 # Fetch 60fps Apache-2.0 Google Noto Animated Emoji Lottie JSONs (or any commercial-safe Lottie URL)
 services/ai-sidecar/.venv/bin/python scripts/free_asset_hunter.py fetch-lottie --source snowflake
 
-# Fetch CC0 modular multi-expression vector character pack (Open Peeps / Notionists / Micah)
-services/ai-sidecar/.venv/bin/python scripts/free_asset_hunter.py fetch-character --seed alex2036 --style open-peeps --expressions calm,concerned,awe
+# Fetch CC0/MIT/Apache-2.0 multi-expression vector character packs across 3 species:
+#   - Human: open-peeps / notionists / micah (calm, smile, laugh, concerned, stressed, crying, shocked, angry)
+#   - Robot: bottts / robot (calm, happy, amnesia, panic, overheated, sleeping, crying)
+#   - Animal: animal-cat / animal-monkey / animal-fox / animal-fish / animal-dog
+services/ai-sidecar/.venv/bin/python scripts/free_asset_hunter.py fetch-character --seed alex2036 --style open-peeps --expressions calm,laugh,stressed,crying
+services/ai-sidecar/.venv/bin/python scripts/free_asset_hunter.py fetch-character --seed bot01 --style bottts --expressions calm,amnesia,overheated,sleeping
+services/ai-sidecar/.venv/bin/python scripts/free_asset_hunter.py fetch-character --seed cat01 --style animal-cat --expressions happy,laugh,crying,shocked
 
 # Search commercial-safe 16:9 video footage (Pexels / Pixabay if keys in .env, Wikimedia keyless fallback)
 services/ai-sidecar/.venv/bin/python scripts/free_asset_hunter.py search-footage --query "rain city street" --limit 5
 ```
 
-## 2. Author Pure-Data `projects/<slug>/project.json`
-- Declare `svgAutoHydrate[]`, `lottieAutoHydrate[]`, `characterRigAutoHydrate[]`, and `pdfAutoHydrate[]` — `studio_framework_cli.py` fetches & caches everything automatically!
-- Compose `shotSpecs[]` from the generic v8.0 `FrameworkShotKind` primitives:
-  - `graded_footage`: Real commercial-safe video + 75x faster Hybrid Remotion Alpha-PNG + FFmpeg compositor
-  - `clean_device_3d`: Zero-misalignment 3D vector phone/laptop/browser + Remotion touch-ripple scroll + inline animated SVGs/Lottie
-  - `skeletal_rig_stage`: Hierarchical 2D bone rig mounting CC0 modular vector parts or separated PNG limbs (`poseTrack[]`)
-  - `animated_map_stage`: Real `world-atlas` `d3-geo` vector world map + geodesic routes + pulsing city pins
-  - `data_story_chart`: Smooth D3 spring bar/metric chart with automatic inflection-point spotlight & surround dim
+## 2. Choose the Right Stack & Pure-Data `project.json` (v20.0 Two-Stack Architecture)
+**NEVER mix these two stacks together:**
+- **Stack 1 — Investigative Documentary (`vox-investigative` / `tech-teardown`, reference: `v16_pepsi_navy_act1`):** Archival photos, real footage, corkboards, red-string evidence, maps, primary-source filings (`GATE_EDITORIAL_HUMAN_PRESENCE` + `GATE_REAL_PHOTO_CUTS`).
+- **Stack 2 — Viral Minimal SVG Explainer (`viral-svg-explainer`, `@diepykien` / `@tienvetuiai` / `@chiendatinhtrai`, reference: `v20_svg_explainer_slice`):** Matte `#111214` drafting grid, `60%+` negative space, live SMIL draw-on SVGs (`line-md:*`, `playbackRate=1.0`) + 60fps Lottie pops, coral-orange `#FF5A1F` highlight wipes, red strikethrough headline twists (`strikeHeadlineAtSec` + `twistHeadline`), `highlight-grid` ratio grids, `multiply-compare` icon multiplication (`1 → 15`), flowing dashed arrows, and slanted double-border rubber verdict stamps (`stampTone: "red" | "amber"`). **Zero stock-photo filler** — reserve real media strictly for primary-source evidence (`evidence_cutout_stage`, `shiki_code_diff_stage`, `tilted_document_spotlight`). Governed by `GATE_VIRAL_SVG_MICROBEAT` (no `GATE_REAL_PHOTO_CUTS` or `GATE_EXPLAINER_MONOTONY_CAP`).
+  - **⚠️ Stack-2 Storytelling Lesson (CRITICAL):** Do NOT cram too many animations/icons/badges into a single beat so the visuals race ahead of comprehension. **NEVER stretch or slow down audio** — instead, **slow down the visual storytelling** (fewer moving parts per shot, calmer visual reveals, 1 crystal-clear metaphor per hold so the viewer reads and understands without effort).
+- **Stack 3 — Blended Storybook Puppet Theater (`paper-cutout-puppet`, v24.0):** Free Perchance AI gouache illustrations cut via `make_paper_cutout(..., rim_style="integrated")` (zero thick white sticker halo!) + subtle ambient lighting & grounded contact shadows on `paper_cutout_puppet_stage` (`remotion-v24`). Enforces 3-layer 2.5D outward-lens parallax (`foregroundLayers`), multi-angle `cameraKeyframes`, dynamic weather/lightning, `buildAtSec` progressive setpieces, `speakSync` nodding, **intro-only auto-dismiss labels** (`2.2–2.6s`, `GATE_PUPPET_LABEL_CLUTTER`), **Pure Allegory Cold-Open** (`GATE_ALLEGORY_PURE_OPEN` — zero economic jargon before the Reveal Pivot), **`Charon` male sardonic default voice** with **`_insert_beat_breaths` punch-and-breathe pauses** (`GATE_HOOK_ADRENALINE`, `GATE_PUNCH_AND_BREATHE`), and **audible 4-bus real foley/ambience/music** (`GATE_PUPPET_AUDIO_WORLD`, `GATE_AUDIO_ME_STEM_AUDIBLE`).
+
+- Declare `svgAutoHydrate[]`, `lottieAutoHydrate[]`, `entityAutoHydrate[]` (for Stack 1 only), and `pdfAutoHydrate[]` — `studio_framework_cli.py` fetches & caches everything automatically!
+- **Permanently BANNED in both documentary & viral-svg-explainer presets (`GATE_STYLE_COHESION`):**
+  - ❌ `skeletal_rig_stage` (cartoon SVG bobbing heads/robots — reserve strictly for stickman niches).
+  - ❌ `systems_simulation_stage` (flying Canvas2D particles).
+  - ❌ `three_hardware_topology_stage` (pumping 3D box clusters).
+  - ❌ Opaque dark rectangular boxes over imagery or icons.
+- **Mandatory Self-Watch Gate:** NEVER deliver a video after inspecting only a static contact sheet — ALWAYS watch & listen to `exports/<slug>/watchback_proxy_draft.mp4` (`frames` + `audio`) via `read_file` before reporting done!
+- Compose `shotSpecs[]` from the v19 high-end documentary `FrameworkShotKind` primitives:
+  - `kinetic_beat_montage`, `smooth_still_stage`, `graded_footage`: Real commercial-safe documentary & expressive human reaction photography/footage (always visually inspect downloaded photos before render — zero clipart or old cartoons!)
+  - `data_story_chart`: Smooth D3 spring horizontal bars OR NYT/Vox **`chartStyle: "waffle-grid"`** (100 crisp flat matrix tiles with progressive dim-out at `dimAtSec`, e.g., 12 active vs 88 dark cores)
+  - `flow_ledger_stage`: Clean financial/money split trees and unit ledgers
   - `evidence_cutout_stage`: 3D floating newspaper/filing cutout with 12fps marker sweep
   - `tilted_document_spotlight`: Real 300-DPI `pypdfium2` PDF in CSS 3D + 220ms snap-zoom + `>=15px` surround optical blur
-  - `animated_svg_stage`: Dedicated showcase for frame-scrubbed pre-animated SMIL SVGs & 60fps Lottie JSONs
+  - `clean_device_3d`: Zero-misalignment 3D vector phone/laptop/browser + Remotion touch-ripple scroll + inline animated SVGs/Lottie
+  - `shiki_code_diff_stage`: Focused syntax-highlighted real code diffs (keep `<= 7` lines on short `< 4.5s` beats)
+  - `visual_explainer_stage`: Minimalist diagrammatic explainers supporting `backdropPhotoKey`, `surfaceVariant`, and `impactFx`
+  - `animated_map_stage`: Real `world-atlas` `d3-geo` vector world map + geodesic routes + pulsing city pins
   - `hero_video_slot`: Windows PC GPU `.mp4` drop-in slot with automatic fallback
 
 ## 3. Validate, Fast Draft Preview, Self-Watch & Master Render
@@ -58,5 +76,6 @@ services/ai-sidecar/.venv/bin/python scripts/studio_framework_cli.py render --pr
 
 ## 4. Platform & Technical Gotchas (Solved in v8.0)
 - **Deterministic SMIL SVG scrubbing in Remotion:** `AnimatedSvgIcon.tsx` calls native `svgEl.pauseAnimations(); svgEl.setCurrentTime(localSec)` every frame so pre-animated Iconify SVGs (`line-md`, `meteocons`) never drift in headless Chromium!
-- **macOS < 15 (`Darwin < 24`):** Automatically uses `renderFrames()` + Playwright `chromium-1148` (`--concurrency 3`) + local FFmpeg (`-fps_mode cfr`).
+- **macOS < 15 (`Darwin < 24`) Live Video & Zero Frame-0 Stutter:** Do NOT use `<OffthreadVideo>` on macOS < 15 (`@remotion/compositor-darwin-x64` aborts with `SIGABRT`). Use `<Video>` paired with `render_framework_shot.mjs`, which auto-transcodes H.264 `.mp4`/`.mov` inputs into all-keyframe VP8 (`-g 1` `.chromium.v2.webm`) + extracts `<key>__poster.jpg` as an `<Img>` underlay behind `<Video startFrom={>=1}>` so frame 0 never flashes black or duplicates.
+- **Single-Shot Frame-0 & Timing Verification:** After editing stages or the renderer, re-render a single representative shot (`--rerender-shot <shotId>`) and inspect frame 0–3 `signalstats` `YAVG` before running any full master render.
 - **Zero A/V drift across `xfade`:** Every shot renders `renderDurationSec = durationSec + nextShotTransitionDurSec`, normalized with `fps=N,settb=1/N,setpts=PTS-STARTPTS`.

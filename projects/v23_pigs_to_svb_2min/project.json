@@ -1,0 +1,1901 @@
+{
+  "schemaVersion": "23.0.0",
+  "episodeId": "v23_pigs_to_svb_2min",
+  "genreProfile": "paper-cutout-puppet",
+  "nicheTrack": "track-2-storytelling",
+  "targetLanguage": "en",
+  "title": "The Three Little Pigs Were Right About Wall Street (SVB 2023)",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#FAF6EE",
+    "inkMuted": "#CBD5E1",
+    "accentPrimary": "#E54D2E",
+    "accentAlert": "#EF4444",
+    "paperSurface": "#E8E0D2",
+    "darkSurface": "#15171E"
+  },
+  "factLedger": [
+    {
+      "claimId": "F01",
+      "claim": "Silicon Valley Bank deposits surged from $62B in 2019 to $189B at end-2021 and stood near $173B at end-2022.",
+      "sourceUrl": "https://www.federalreserve.gov/publications/files/svb-review-20230428.pdf",
+      "locator": "Federal Reserve Board Review of Supervision of Silicon Valley Bank, Apr 2023",
+      "asOfDate": "2023-04",
+      "confidence": "verified"
+    },
+    {
+      "claimId": "F02",
+      "claim": "SVB locked $91B into long-dated held-to-maturity mortgage securities yielding roughly 1.6%, accumulating over $15.1B in unrealized losses as the Federal Reserve raised rates from 0.08% to 4.75%.",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/719739/000071973923000021/sivb-20221231.htm",
+      "locator": "SVB Financial Group FY2022 Form 10-K, Investment Securities Note",
+      "asOfDate": "2023-02",
+      "confidence": "verified"
+    },
+    {
+      "claimId": "F03",
+      "claim": "Depositors attempted to withdraw $42 billion from Silicon Valley Bank in a single day on March 9, 2023, triggering FDIC receivership the next morning.",
+      "sourceUrl": "https://www.federalreserve.gov/publications/files/svb-review-20230428.pdf",
+      "locator": "Federal Reserve SVB Post-Mortem, Executive Summary",
+      "asOfDate": "2023-04",
+      "confidence": "verified"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "beatId": "B1",
+      "role": "ANOMALY",
+      "newInformation": "The Three Little Pigs is actually a Wall Street balance-sheet stress test: straw is zero-percent leverage, sticks are duration mismatch, bricks are fortress liquidity.",
+      "humanAnchor": "Three little pigs building in a 0% interest-rate boom"
+    },
+    {
+      "beatId": "B2",
+      "role": "COMPLICATION",
+      "newInformation": "When the Big Bad Wolf (Fed +5.25% rate hikes) arrives, straw and sticks evaporate in seconds — the exact blueprint of Silicon Valley Bank's $42B single-day collapse in March 2023."
+    },
+    {
+      "beatId": "B3",
+      "role": "CLIFFHANGER",
+      "newInformation": "Only boring brick-house liquidity survives the storm — and gets to buy the fallen competitors for pennies on the dollar."
+    }
+  ],
+  "mediaAssets": {
+    "bg_meadow": "assets/backgrounds/bg_meadow.jpg",
+    "bg_forest_dusk": "assets/backgrounds/bg_forest_dusk.jpg",
+    "bg_sf_hq": "assets/docs/corporate_hq_real.jpg",
+    "bg_nyse": "assets/docs/trading_floor_real.jpg",
+    "bg_usd_bill": "assets/docs/us_100_bill_2009.jpg",
+    "pig_chill": "assets/cutouts/pig_chill.png",
+    "pig_panic": "assets/cutouts/pig_panic.png",
+    "pig_smart": "assets/cutouts/pig_smart.png",
+    "pig_smart_coffee": "assets/cutouts/pig_smart_coffee.png",
+    "wolf_sneaky": "assets/cutouts/wolf_sneaky.png",
+    "wolf_blow": "assets/cutouts/wolf_blow.png",
+    "wolf_exhausted": "assets/cutouts/wolf_exhausted.png",
+    "house_straw": "assets/cutouts/house_straw.png",
+    "house_wood": "assets/cutouts/house_wood.png",
+    "house_brick": "assets/cutouts/house_brick.png",
+    "fg_grass_fence": "assets/cutouts/fg_grass_fence.png",
+    "prop_money_stack": "assets/cutouts/prop_money_stack.png"
+  },
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "voiceId": "Puck",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "requestMode": "single_request",
+      "emotionPrompt": "Speak as a sharp, charismatic American YouTube documentary storyteller (like Vox meets Plain Bagel): crisp, brisk conversational pace (~160 WPM), playful dry wit in the fable opening, shifting smoothly into urgent investigative authority for the Silicon Valley Bank crash."
+    },
+    "pronunciationMap": {
+      "SVB": "S V B",
+      "FDIC": "F D I C",
+      "10-K": "ten K"
+    },
+    "leadInSec": 0.12,
+    "tailSec": 0.4,
+    "musicDuckDb": -11.5,
+    "masterTargetLufs": -15.0,
+    "masterTargetLra": 9.0,
+    "allowDenseSfx": true,
+    "hardSilenceDrops": [
+      {"start": "line_start:L04_WOLF_ARRIVES", "durationSec": 1.35},
+      {"start": "line_start:L08_SVB_PIVOT", "durationSec": 1.5},
+      {"start": "line_start:L12_FORTRESS_LESSON", "durationSec": 1.2}
+    ],
+    "lines": [
+      {
+        "id": "L01_HOOK",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Crisp, witty opening hook with a subtle smirk — hook the viewer immediately.",
+        "text": "Every kid thinks the Three Little Pigs is a bedtime story. It isn't. It's the sharpest Wall Street risk report ever written.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L02_STRAW_BUILD",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Playful, amused storytelling energy as Pig One throws together a cheap straw house during a 0% boom.",
+        "text": "In a zero-percent interest boom, Pig One piles up a house of straw in five minutes flat. Zero overhead, infinite leverage, and already bragging before lunch.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L03_WOOD_BRICK",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Contrasting rhythm: brisk for Pig Two's timber shortcut, steady and wry for Pig Three hauling heavy bricks.",
+        "text": "Pig Two upgrades to cheap timber because it looks respectable to the neighbors. Yet Pig Three spends all summer hauling boring red bricks while his brothers mock his terrible quarterly returns.",
+        "pauseAfterSec": 0.2
+      },
+      {
+        "id": "L04_WOLF_ARRIVES",
+        "deliveryMode": "dramatic-turn",
+        "emotionPrompt": "Lower pitch slightly, ominous theatrical suspense as the storm rolls in and the Wolf knocks.",
+        "text": "Then the weather turns. Because every credit boom eventually meets the Big Bad Wolf: a five-percent interest rate hike.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L05_STRAW_BLOW",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Energetic comedic punch — dramatic pause on inhale, then crisp explosive delivery as the straw house vanishes.",
+        "text": "The Wolf takes one deep breath, blows once, and Pig One's entire leverage empire evaporates into thin air. Terrified, he sprints straight for his brother's wooden shack.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L06_WOOD_SHATTER",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Fast, punchy escalation — slammed door, splintered timber, panicked sprint.",
+        "text": "They slam the oak bolt shut, thinking timber will hold. But cheap framing snaps in three seconds flat, leaving both brothers running for their lives.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L07_BRICK_HOLDS",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Deadpan comedic triumph — the Wolf huffs until exhausted while Pig Three calmly sips coffee.",
+        "text": "Inside the brick fortress, the Wolf huffs until his lungs give out, yet not a single mortar joint cracks. Pig Three just sips his coffee.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L08_SVB_PIVOT",
+        "deliveryMode": "dramatic-turn",
+        "emotionPrompt": "Sharp documentary pivot — drop the fairytale humor into crisp, urgent investigative journalism.",
+        "text": "Now stop laughing, because that wasn't a nursery rhyme. In March twenty twenty-three, that was Silicon Valley Bank.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L09_SVB_DEPOSITS",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Clear, punchy financial explanation — make the $173B deposit flood feel tangible and absurd.",
+        "text": "During the zero-percent tech boom, startups flooded S V B with one hundred seventy-three billion dollars in overnight cash. Instead of keeping liquid reserves, executives built a gleaming house of sticks.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L10_RATE_SHOCK",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Escalating financial tension — emphasize the Federal Reserve rate surge and $15 billion hidden loss.",
+        "text": "They locked ninety-one billion dollars into ten-year bonds paying a tiny one-point-six percent. Therefore, when the Federal Reserve jacked rates past four-point-seven percent, those safe bonds silently bled fifteen billion dollars.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L11_BANK_RUN",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Urgent breaking-news energy — convey the terrifying speed of a $42 billion smartphone bank run.",
+        "text": "The moment depositors smelled smoke, the Wolf didn't even need a second breath. Forty-two billion dollars vanished by wire transfer in a single afternoon, and by Friday morning the bank was dead.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L12_FORTRESS_LESSON",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Crisp, resonant analytical insight — connect the fairytale back to Wall Street reality.",
+        "text": "Cheap leverage always looks like genius in the sunshine. Yet boring balance sheets are built for the storm.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L13_FORTRESS_WIN",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Confident, unforgettable closing cliffhanger — leave the viewer wanting the next chapter.",
+        "text": "Because when the wind starts howling, the brick-house banks don't just survive. They walk outside with cash and buy the wreckage for pennies on the dollar.",
+        "pauseAfterSec": 0.35
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "meadow-birds-ambience",
+        "start": 0.0,
+        "end": "line_start:L04_WOLF_ARRIVES",
+        "gainDb": -21.0,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.7,
+        "keepThroughSilence": true
+      },
+      {
+        "slot": "storm-wind-ambience",
+        "start": "line_start:L04_WOLF_ARRIVES",
+        "end": "line_start:L08_SVB_PIVOT",
+        "gainDb": -19.0,
+        "fadeInSec": 0.5,
+        "fadeOutSec": 0.65,
+        "keepThroughSilence": true
+      },
+      {
+        "slot": "storm-wind-ambience",
+        "start": "line_start:L11_BANK_RUN",
+        "end": "line_start:L12_FORTRESS_LESSON",
+        "gainDb": -21.0,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.6,
+        "keepThroughSilence": true
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "satire-scheme",
+        "start": 0.0,
+        "end": "line_start:L04_WOLF_ARRIVES",
+        "gainDb": -13.0,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.55
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "start": "line_start:L04_WOLF_ARRIVES",
+        "end": "line_start:L08_SVB_PIVOT",
+        "gainDb": -8.5,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.45
+      },
+      {
+        "slot": "dark-synth-pulse",
+        "start": "line_start:L08_SVB_PIVOT",
+        "end": "end",
+        "gainDb": -9.5,
+        "fadeInSec": 0.35,
+        "fadeOutSec": 0.85
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "paper-rustle",
+        "at": 0.22,
+        "gainDb": -15.0
+      },
+      {
+        "slot": "straw-rustle",
+        "at": "line_start:L02_STRAW_BUILD",
+        "offsetSec": 2.7,
+        "gainDb": -14.5
+      },
+      {
+        "slot": "coins-jingle",
+        "at": "line_start:L02_STRAW_BUILD",
+        "offsetSec": 4.0,
+        "gainDb": -15.5
+      },
+      {
+        "slot": "whoosh-high",
+        "at": "line_start:L03_WOOD_BRICK",
+        "offsetSec": 0.0,
+        "gainDb": -15.5
+      },
+      {
+        "slot": "wood-hammer",
+        "at": "line_start:L03_WOOD_BRICK",
+        "offsetSec": 1.1,
+        "gainDb": -14.2
+      },
+      {
+        "slot": "brick-trowel",
+        "at": "line_start:L03_WOOD_BRICK",
+        "offsetSec": 6.5,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "distant-thunder",
+        "at": "line_start:L04_WOLF_ARRIVES",
+        "offsetSec": 0.4,
+        "gainDb": -13.8
+      },
+      {
+        "slot": "door-knock",
+        "at": "line_start:L04_WOLF_ARRIVES",
+        "offsetSec": 4.2,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "deep-inhale",
+        "at": "line_start:L05_STRAW_BLOW",
+        "offsetSec": 0.9,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "wind-howl-gust",
+        "at": "line_start:L05_STRAW_BLOW",
+        "offsetSec": 1.75,
+        "gainDb": -11.8,
+        "climaxImpact": true
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_start:L05_STRAW_BLOW",
+        "offsetSec": 4.4,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "footsteps-run",
+        "at": "line_start:L05_STRAW_BLOW",
+        "offsetSec": 6.6,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "door-slam",
+        "at": "line_start:L06_WOOD_SHATTER",
+        "offsetSec": 0.25,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "wood-collapse",
+        "at": "line_start:L06_WOOD_SHATTER",
+        "offsetSec": 4.15,
+        "gainDb": -11.8,
+        "climaxImpact": true
+      },
+      {
+        "slot": "stone-thud",
+        "at": "line_start:L07_BRICK_HOLDS",
+        "offsetSec": 3.1,
+        "gainDb": -12.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "exhausted-pant",
+        "at": "line_start:L07_BRICK_HOLDS",
+        "offsetSec": 4.8,
+        "gainDb": -14.5
+      },
+      {
+        "slot": "stone-thud",
+        "at": "line_start:L07_BRICK_HOLDS",
+        "offsetSec": 5.4,
+        "gainDb": -14.2
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L08_SVB_PIVOT",
+        "offsetSec": 0.0,
+        "gainDb": -14.5
+      },
+      {
+        "slot": "marker-swipe",
+        "at": "line_start:L10_RATE_SHOCK",
+        "offsetSec": 1.2,
+        "gainDb": -15.0
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_start:L10_RATE_SHOCK",
+        "offsetSec": 11.4,
+        "gainDb": -12.0,
+        "climaxImpact": true
+      },
+      {
+        "slot": "film-splice",
+        "at": "line_start:L11_BANK_RUN",
+        "offsetSec": 0.0,
+        "gainDb": -14.5
+      },
+      {
+        "slot": "shatter-break",
+        "at": "line_start:L11_BANK_RUN",
+        "offsetSec": 4.55,
+        "gainDb": -11.8,
+        "climaxImpact": true
+      },
+      {
+        "slot": "drop-slam",
+        "at": "line_start:L11_BANK_RUN",
+        "offsetSec": 9.8,
+        "gainDb": -13.5
+      },
+      {
+        "slot": "cash-register",
+        "at": "line_start:L13_FORTRESS_WIN",
+        "offsetSec": 4.2,
+        "gainDb": -14.5
+      }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "S01_STRAW_BOOM",
+      "shotKind": "paper_cutout_puppet_stage",
+      "renderer": "remotion-v23",
+      "startAnchor": 0.0,
+      "endAnchor": "line_start:L03_WOOD_BRICK",
+      "transitionIn": "cut",
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "WALL STREET'S BEDTIME STORY",
+        "appearAtSec": 0.25,
+        "durationSec": 2.9
+      },
+      "payload": {
+        "backdropImageKey": "bg_meadow",
+        "backdropCamera": "pan-right",
+        "backdropDim": 0.22,
+        "weather": "sunny-clouds",
+        "foregroundLayers": [
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 11,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.65
+          },
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 90,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.75,
+            "flipX": true
+          }
+        ],
+        "cameraKeyframes": [
+          {
+            "atSec": 0.0,
+            "zoom": 1.0,
+            "focusXPct": 50,
+            "focusYPct": 52
+          },
+          {
+            "atSec": 7.2,
+            "zoom": 1.24,
+            "focusXPct": 40,
+            "focusYPct": 56,
+            "transition": "glide"
+          },
+          {
+            "atSec": 12.6,
+            "zoom": 1.04,
+            "focusXPct": 54,
+            "focusYPct": 52,
+            "transition": "glide"
+          }
+        ],
+        "headline": "0% RATES = HOUSE OF STRAW",
+        "accentWords": [
+          "0%",
+          "STRAW"
+        ],
+        "storyFx": [
+          {
+            "kind": "money-rain",
+            "atSec": 8.0,
+            "durationSec": 4.5,
+            "originXPct": 50,
+            "originYPx": 80
+          },
+          {
+            "kind": "smoke-puff",
+            "atSec": 10.2,
+            "durationSec": 1.3,
+            "originXPct": 70,
+            "originYPx": 640
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "EASY $$!",
+            "atSec": 11.2,
+            "durationSec": 1.4,
+            "xPct": 30,
+            "yPx": 370,
+            "tone": "amber",
+            "rotateDeg": -9
+          }
+        ],
+        "actors": [
+          {
+            "id": "house_straw_s1",
+            "role": "setpiece",
+            "xPct": 70,
+            "bottomPx": 138,
+            "heightPx": 490,
+            "zIndex": 4,
+            "buildAtSec": 9.8,
+            "buildDurSec": 1.45,
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_straw",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_one_s1",
+            "role": "character",
+            "xPct": 18,
+            "bottomPx": 138,
+            "heightPx": 415,
+            "zIndex": 7,
+            "enterAtSec": 0.3,
+            "enterFrom": "left",
+            "nameTag": "PIG 1 · 10X LEVERAGE",
+            "attachedProp": {
+              "placardText": "0% RATES",
+              "placardTone": "amber",
+              "xOffsetPx": -115,
+              "yOffsetPx": 285,
+              "swingDeg": 8,
+              "swingSpeed": 7.5,
+              "activeFromSec": 7.4
+            },
+            "keyframes": [
+              {
+                "atSec": 0.3,
+                "xPct": 18
+              },
+              {
+                "atSec": 2.4,
+                "xPct": 34
+              },
+              {
+                "atSec": 9.5,
+                "xPct": 44
+              },
+              {
+                "atSec": 13.5,
+                "xPct": 38
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_chill",
+                "motion": "talk-nod",
+                "speakSync": true,
+                "tag": "FREE MONEY!",
+                "tagTone": "amber"
+              },
+              {
+                "atSec": 11.1,
+                "mediaKey": "pig_chill",
+                "motion": "smug-lean",
+                "tag": "DONE IN 5 MIN!",
+                "tagTone": "ink"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S02_WOOD_VS_BRICK",
+      "shotKind": "paper_cutout_puppet_stage",
+      "renderer": "remotion-v23",
+      "startAnchor": "line_start:L03_WOOD_BRICK",
+      "endAnchor": "line_start:L04_WOLF_ARRIVES",
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "backdropImageKey": "bg_meadow",
+        "backdropCamera": "pan-left",
+        "backdropDim": 0.24,
+        "weather": "sunny-clouds",
+        "foregroundLayers": [
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 12,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.6
+          },
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 88,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.7,
+            "flipX": true
+          }
+        ],
+        "cameraKeyframes": [
+          {
+            "atSec": 0.0,
+            "zoom": 1.28,
+            "focusXPct": 28,
+            "focusYPct": 55
+          },
+          {
+            "atSec": 5.2,
+            "zoom": 1.28,
+            "focusXPct": 72,
+            "focusYPct": 55,
+            "transition": "glide"
+          },
+          {
+            "atSec": 9.2,
+            "zoom": 1.0,
+            "focusXPct": 50,
+            "focusYPct": 52,
+            "transition": "glide"
+          }
+        ],
+        "headline": "FAST GROWTH VS BORING BRICKS",
+        "accentWords": [
+          "FAST",
+          "BRICKS"
+        ],
+        "storyFx": [
+          {
+            "kind": "spark-burst",
+            "atSec": 1.2,
+            "durationSec": 0.9,
+            "originXPct": 26,
+            "originYPx": 540
+          },
+          {
+            "kind": "spark-burst",
+            "atSec": 6.6,
+            "durationSec": 0.9,
+            "originXPct": 75,
+            "originYPx": 540
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "BANG!",
+            "atSec": 1.15,
+            "durationSec": 0.9,
+            "xPct": 25,
+            "yPx": 350,
+            "tone": "amber",
+            "rotateDeg": -10
+          },
+          {
+            "text": "CLINK!",
+            "atSec": 6.7,
+            "durationSec": 0.9,
+            "xPct": 76,
+            "yPx": 340,
+            "tone": "cyan",
+            "rotateDeg": 8
+          }
+        ],
+        "actors": [
+          {
+            "id": "house_wood_s2",
+            "role": "setpiece",
+            "xPct": 24,
+            "bottomPx": 138,
+            "heightPx": 455,
+            "zIndex": 4,
+            "buildAtSec": 0.7,
+            "buildDurSec": 1.3,
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_wood",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_two_s2",
+            "role": "character",
+            "xPct": 37,
+            "bottomPx": 138,
+            "heightPx": 370,
+            "zIndex": 7,
+            "nameTag": "PIG 2 · SHORT-TERM DEBT",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_chill",
+                "motion": "talk-nod",
+                "speakSync": true,
+                "tag": "GOOD ENOUGH!",
+                "tagTone": "ink"
+              },
+              {
+                "atSec": 8.0,
+                "mediaKey": "pig_chill",
+                "motion": "smug-lean",
+                "tag": "TOO SLOW LOL",
+                "tagTone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "house_brick_s2",
+            "role": "setpiece",
+            "xPct": 78,
+            "bottomPx": 138,
+            "heightPx": 470,
+            "zIndex": 4,
+            "buildAtSec": 5.8,
+            "buildDurSec": 2.0,
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_brick",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_three_s2",
+            "role": "character",
+            "xPct": 63,
+            "bottomPx": 138,
+            "heightPx": 385,
+            "zIndex": 7,
+            "nameTag": "PIG 3 · CASH RESERVES",
+            "attachedProp": {
+              "mediaKey": "prop_money_stack",
+              "xOffsetPx": 98,
+              "yOffsetPx": 110,
+              "sizePx": 125,
+              "swingDeg": 6,
+              "swingSpeed": 6.0,
+              "activeFromSec": 6.0
+            },
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_smart",
+                "motion": "calm-breathe"
+              },
+              {
+                "atSec": 5.5,
+                "mediaKey": "pig_smart",
+                "motion": "talk-nod",
+                "speakSync": true,
+                "tag": "SOLID FOOTING",
+                "tagTone": "ink"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S03_HERO_STRAW_BLOW",
+      "shotKind": "paper_cutout_puppet_stage",
+      "renderer": "remotion-v23",
+      "startAnchor": "line_start:L04_WOLF_ARRIVES",
+      "endAnchor": "line_start:L06_WOOD_SHATTER",
+      "transitionIn": "cut",
+      "payload": {
+        "backdropImageKey": "bg_forest_dusk",
+        "backdropCamera": "slow-zoom",
+        "backdropDim": 0.28,
+        "weather": "rain-storm",
+        "stormDarkenAtSec": 0.35,
+        "lightningAtSec": [
+          0.55,
+          8.55
+        ],
+        "cameraShakeAtSec": [
+          8.6,
+          9.45
+        ],
+        "foregroundLayers": [
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 10,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.65
+          },
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 91,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.75,
+            "flipX": true
+          }
+        ],
+        "cameraKeyframes": [
+          {
+            "atSec": 0.0,
+            "zoom": 1.0,
+            "focusXPct": 50,
+            "focusYPct": 52
+          },
+          {
+            "atSec": 7.0,
+            "zoom": 1.54,
+            "focusXPct": 26,
+            "focusYPct": 58,
+            "tiltDeg": 1.6,
+            "transition": "cut"
+          },
+          {
+            "atSec": 8.55,
+            "zoom": 1.05,
+            "focusXPct": 52,
+            "focusYPct": 52,
+            "tiltDeg": -2.4,
+            "transition": "cut"
+          },
+          {
+            "atSec": 12.6,
+            "zoom": 1.2,
+            "focusXPct": 68,
+            "focusYPct": 54,
+            "tiltDeg": 0.0,
+            "transition": "glide"
+          }
+        ],
+        "headline": "THE BIG BAD WOLF: +5.25% RATES",
+        "accentWords": [
+          "WOLF:",
+          "+5.25%"
+        ],
+        "stamp": "WIPED OUT",
+        "stampAtSec": 11.2,
+        "stampTone": "red",
+        "stampXPct": 72,
+        "stampYPct": 35,
+        "storyFx": [
+          {
+            "kind": "wind-gust",
+            "atSec": 8.55,
+            "durationSec": 2.3,
+            "originXPct": 32,
+            "originYPx": 580,
+            "direction": "right"
+          },
+          {
+            "kind": "flying-straw",
+            "atSec": 8.7,
+            "durationSec": 2.3,
+            "originXPct": 66,
+            "originYPx": 540,
+            "direction": "right"
+          },
+          {
+            "kind": "smoke-puff",
+            "atSec": 8.9,
+            "durationSec": 1.5,
+            "originXPct": 70,
+            "originYPx": 620
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "KNOCK!",
+            "atSec": 4.2,
+            "durationSec": 0.9,
+            "xPct": 46,
+            "yPx": 370,
+            "tone": "amber",
+            "rotateDeg": -6
+          },
+          {
+            "text": "HUFF!!",
+            "atSec": 7.6,
+            "durationSec": 1.0,
+            "xPct": 44,
+            "yPx": 435,
+            "tone": "red",
+            "rotateDeg": -10
+          },
+          {
+            "text": "WHOOOSH!!",
+            "atSec": 8.7,
+            "durationSec": 1.45,
+            "xPct": 58,
+            "yPx": 395,
+            "tone": "cyan",
+            "rotateDeg": -7
+          }
+        ],
+        "actors": [
+          {
+            "id": "wolf_s3",
+            "role": "character",
+            "xPct": 12,
+            "bottomPx": 138,
+            "heightPx": 510,
+            "zIndex": 8,
+            "enterAtSec": 0.35,
+            "enterFrom": "left",
+            "nameTag": "BIG BAD WOLF · RATE HIKE",
+            "attachedProp": {
+              "placardText": "FED +5.25%",
+              "placardTone": "red",
+              "xOffsetPx": -120,
+              "yOffsetPx": 350,
+              "swingDeg": 10,
+              "swingSpeed": 9.5,
+              "activeFromSec": 4.4
+            },
+            "keyframes": [
+              {
+                "atSec": 0.35,
+                "xPct": 12
+              },
+              {
+                "atSec": 3.5,
+                "xPct": 25
+              },
+              {
+                "atSec": 7.2,
+                "xPct": 27,
+                "scale": 1.06
+              },
+              {
+                "atSec": 8.55,
+                "xPct": 30,
+                "rotDeg": 8,
+                "scale": 1.1
+              },
+              {
+                "atSec": 12.2,
+                "xPct": 26,
+                "rotDeg": 0,
+                "scale": 1.0
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "wolf_sneaky",
+                "motion": "walk-hop",
+                "tag": "RATE CYCLE!",
+                "tagTone": "accent"
+              },
+              {
+                "atSec": 7.0,
+                "mediaKey": "wolf_blow",
+                "motion": "huff-puff",
+                "tag": "DEEP BREATH...",
+                "tagTone": "accent"
+              }
+            ]
+          },
+          {
+            "id": "house_straw_s3",
+            "role": "setpiece",
+            "xPct": 70,
+            "bottomPx": 138,
+            "heightPx": 485,
+            "zIndex": 4,
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 70,
+                "bottomPx": 118,
+                "rotDeg": 0,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 8.55,
+                "xPct": 70,
+                "bottomPx": 118,
+                "rotDeg": 0,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 9.3,
+                "xPct": 76,
+                "bottomPx": 152,
+                "rotDeg": 18,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 11.4,
+                "xPct": 126,
+                "bottomPx": 430,
+                "rotDeg": 66,
+                "opacity": 0.0
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_straw",
+                "motion": "calm-breathe"
+              },
+              {
+                "atSec": 8.6,
+                "mediaKey": "house_straw",
+                "motion": "tremble-collapse"
+              }
+            ]
+          },
+          {
+            "id": "pig_one_s3",
+            "role": "character",
+            "xPct": 58,
+            "bottomPx": 138,
+            "heightPx": 385,
+            "zIndex": 7,
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 58
+              },
+              {
+                "atSec": 8.55,
+                "xPct": 58
+              },
+              {
+                "atSec": 12.6,
+                "xPct": 62
+              },
+              {
+                "atSec": 15.8,
+                "xPct": 118,
+                "flipX": false
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_chill",
+                "motion": "calm-breathe"
+              },
+              {
+                "atSec": 8.5,
+                "mediaKey": "pig_panic",
+                "motion": "shock-jolt",
+                "tag": "MARGIN CALL!!",
+                "tagTone": "accent"
+              },
+              {
+                "atSec": 12.6,
+                "mediaKey": "pig_panic",
+                "motion": "walk-hop",
+                "tag": "RUN!!",
+                "tagTone": "accent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S04_WOOD_SHATTER",
+      "shotKind": "paper_cutout_puppet_stage",
+      "renderer": "remotion-v23",
+      "startAnchor": "line_start:L06_WOOD_SHATTER",
+      "endAnchor": "line_start:L07_BRICK_HOLDS",
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "backdropImageKey": "bg_forest_dusk",
+        "backdropCamera": "pan-right",
+        "backdropDim": 0.3,
+        "weather": "rain-storm",
+        "stormDarkenAtSec": 0.1,
+        "lightningAtSec": [
+          4.15
+        ],
+        "cameraShakeAtSec": [
+          4.2,
+          4.8
+        ],
+        "foregroundLayers": [
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 12,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.65
+          },
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 89,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.7,
+            "flipX": true
+          }
+        ],
+        "cameraKeyframes": [
+          {
+            "atSec": 0.0,
+            "zoom": 1.15,
+            "focusXPct": 62,
+            "focusYPct": 54
+          },
+          {
+            "atSec": 4.15,
+            "zoom": 1.03,
+            "focusXPct": 50,
+            "focusYPct": 52,
+            "tiltDeg": -2.5,
+            "transition": "cut"
+          },
+          {
+            "atSec": 6.4,
+            "zoom": 1.12,
+            "focusXPct": 68,
+            "focusYPct": 54,
+            "tiltDeg": 0.0,
+            "transition": "glide"
+          }
+        ],
+        "headline": "TIMBER SNAPS IN 3 SECONDS",
+        "accentWords": [
+          "SNAPS",
+          "3",
+          "SECONDS"
+        ],
+        "storyFx": [
+          {
+            "kind": "wind-gust",
+            "atSec": 4.05,
+            "durationSec": 1.8,
+            "originXPct": 30,
+            "originYPx": 570,
+            "direction": "right"
+          },
+          {
+            "kind": "flying-sticks",
+            "atSec": 4.2,
+            "durationSec": 1.9,
+            "originXPct": 68,
+            "originYPx": 540,
+            "direction": "right"
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "SLAM!",
+            "atSec": 0.3,
+            "durationSec": 0.85,
+            "xPct": 68,
+            "yPx": 350,
+            "tone": "amber",
+            "rotateDeg": 7
+          },
+          {
+            "text": "CRACK!!",
+            "atSec": 4.2,
+            "durationSec": 1.2,
+            "xPct": 65,
+            "yPx": 385,
+            "tone": "red",
+            "rotateDeg": -9
+          }
+        ],
+        "actors": [
+          {
+            "id": "wolf_s4",
+            "role": "character",
+            "xPct": 22,
+            "bottomPx": 138,
+            "heightPx": 500,
+            "zIndex": 8,
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 16
+              },
+              {
+                "atSec": 3.8,
+                "xPct": 26,
+                "rotDeg": 7,
+                "scale": 1.06
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "wolf_sneaky",
+                "motion": "walk-hop"
+              },
+              {
+                "atSec": 3.5,
+                "mediaKey": "wolf_blow",
+                "motion": "huff-puff",
+                "tag": "NEXT!!",
+                "tagTone": "accent"
+              }
+            ]
+          },
+          {
+            "id": "house_wood_s4",
+            "role": "setpiece",
+            "xPct": 70,
+            "bottomPx": 138,
+            "heightPx": 485,
+            "zIndex": 4,
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 70,
+                "bottomPx": 118,
+                "rotDeg": 0,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 4.15,
+                "xPct": 70,
+                "bottomPx": 118,
+                "rotDeg": 0,
+                "opacity": 1.0
+              },
+              {
+                "atSec": 4.9,
+                "xPct": 82,
+                "bottomPx": 160,
+                "rotDeg": 24,
+                "opacity": 0.9
+              },
+              {
+                "atSec": 6.1,
+                "xPct": 124,
+                "bottomPx": 410,
+                "rotDeg": 72,
+                "opacity": 0.0
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_wood",
+                "motion": "calm-breathe"
+              },
+              {
+                "atSec": 4.15,
+                "mediaKey": "house_wood",
+                "motion": "tremble-collapse"
+              }
+            ]
+          },
+          {
+            "id": "pigs_flee_s4",
+            "role": "character",
+            "xPct": 58,
+            "bottomPx": 138,
+            "heightPx": 380,
+            "zIndex": 7,
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 46
+              },
+              {
+                "atSec": 0.9,
+                "xPct": 60
+              },
+              {
+                "atSec": 4.7,
+                "xPct": 62
+              },
+              {
+                "atSec": 8.1,
+                "xPct": 116
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_panic",
+                "motion": "shock-jolt",
+                "tag": "LOCK THE DOOR!",
+                "tagTone": "amber"
+              },
+              {
+                "atSec": 4.7,
+                "mediaKey": "pig_panic",
+                "motion": "walk-hop",
+                "tag": "TO BROTHER 3!!",
+                "tagTone": "accent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S05_BRICK_FORTRESS",
+      "shotKind": "paper_cutout_puppet_stage",
+      "renderer": "remotion-v23",
+      "startAnchor": "line_start:L07_BRICK_HOLDS",
+      "endAnchor": "line_start:L08_SVB_PIVOT",
+      "transitionIn": "cut",
+      "payload": {
+        "backdropImageKey": "bg_meadow",
+        "backdropCamera": "slow-zoom",
+        "backdropDim": 0.24,
+        "weather": "storm-clouds",
+        "cameraShakeAtSec": [
+          3.1
+        ],
+        "foregroundLayers": [
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 11,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.65
+          },
+          {
+            "mediaKey": "fg_grass_fence",
+            "xPct": 90,
+            "bottomPx": -44,
+            "heightPx": 195,
+            "parallaxFactor": 1.7,
+            "flipX": true
+          }
+        ],
+        "cameraKeyframes": [
+          {
+            "atSec": 0.0,
+            "zoom": 1.0,
+            "focusXPct": 50,
+            "focusYPct": 52
+          },
+          {
+            "atSec": 5.6,
+            "zoom": 1.38,
+            "focusXPct": 76,
+            "focusYPct": 56,
+            "transition": "cut"
+          }
+        ],
+        "headline": "NOT ONE BRICK BUDGED",
+        "accentWords": [
+          "BRICK"
+        ],
+        "stamp": "FORTRESS",
+        "stampAtSec": 5.4,
+        "stampTone": "amber",
+        "stampXPct": 52,
+        "stampYPct": 34,
+        "storyFx": [
+          {
+            "kind": "wind-gust",
+            "atSec": 2.0,
+            "durationSec": 1.7,
+            "originXPct": 30,
+            "originYPx": 580,
+            "direction": "right"
+          },
+          {
+            "kind": "brick-clang",
+            "atSec": 3.05,
+            "durationSec": 1.2,
+            "originXPct": 62,
+            "originYPx": 540
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "THUD!!",
+            "atSec": 3.1,
+            "durationSec": 1.0,
+            "xPct": 58,
+            "yPx": 380,
+            "tone": "amber",
+            "rotateDeg": -6
+          },
+          {
+            "text": "*PANT*",
+            "atSec": 4.8,
+            "durationSec": 1.3,
+            "xPct": 25,
+            "yPx": 460,
+            "tone": "cyan",
+            "rotateDeg": 8
+          }
+        ],
+        "actors": [
+          {
+            "id": "wolf_s5",
+            "role": "character",
+            "xPct": 25,
+            "bottomPx": 138,
+            "heightPx": 495,
+            "zIndex": 8,
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 25,
+                "rotDeg": 6
+              },
+              {
+                "atSec": 4.2,
+                "xPct": 25,
+                "rotDeg": 0
+              },
+              {
+                "atSec": 4.8,
+                "xPct": 23,
+                "bottomPx": 98,
+                "rotDeg": -6,
+                "scale": 0.92
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "wolf_blow",
+                "motion": "huff-puff",
+                "tag": "BLOW HARDER!",
+                "tagTone": "accent"
+              },
+              {
+                "atSec": 4.6,
+                "mediaKey": "wolf_exhausted",
+                "motion": "calm-breathe",
+                "tag": "OUT OF BREATH...",
+                "tagTone": "ink"
+              }
+            ]
+          },
+          {
+            "id": "house_brick_s5",
+            "role": "setpiece",
+            "xPct": 68,
+            "bottomPx": 138,
+            "heightPx": 495,
+            "zIndex": 4,
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_brick",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_coffee_s5",
+            "role": "character",
+            "xPct": 83,
+            "bottomPx": 138,
+            "heightPx": 395,
+            "zIndex": 7,
+            "nameTag": "PIG 3 · LIQUIDITY KING",
+            "attachedProp": {
+              "placardText": "ZERO PANIC",
+              "placardTone": "cream",
+              "xOffsetPx": 45,
+              "yOffsetPx": 330,
+              "swingDeg": 4,
+              "swingSpeed": 4.5,
+              "activeFromSec": 5.5
+            },
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_smart",
+                "motion": "calm-breathe"
+              },
+              {
+                "atSec": 5.4,
+                "mediaKey": "pig_smart_coffee",
+                "motion": "smug-lean",
+                "speakSync": true,
+                "tag": "SIPPING COFFEE",
+                "tagTone": "amber"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S06_SVB_REAL_PIVOT",
+      "shotKind": "paper_cutout_puppet_stage",
+      "renderer": "remotion-v23",
+      "startAnchor": "line_start:L08_SVB_PIVOT",
+      "endAnchor": "line_start:L10_RATE_SHOCK",
+      "transitionIn": "film-burn-flash",
+      "payload": {
+        "backdropImageKey": "bg_sf_hq",
+        "backdropCamera": "slow-zoom",
+        "backdropDim": 0.44,
+        "weather": "sunny-clouds",
+        "cameraKeyframes": [
+          {
+            "atSec": 0.0,
+            "zoom": 1.0,
+            "focusXPct": 50,
+            "focusYPct": 52
+          },
+          {
+            "atSec": 5.5,
+            "zoom": 1.26,
+            "focusXPct": 35,
+            "focusYPct": 55,
+            "transition": "glide"
+          },
+          {
+            "atSec": 12.0,
+            "zoom": 1.05,
+            "focusXPct": 56,
+            "focusYPct": 52,
+            "transition": "glide"
+          }
+        ],
+        "headline": "SILICON VALLEY BANK · MARCH 2023",
+        "accentWords": [
+          "SILICON",
+          "VALLEY",
+          "BANK"
+        ],
+        "sourceLabel": "FEDERAL RESERVE SVB REVIEW (APRIL 2023) · SAN FRANCISCO",
+        "storyFx": [
+          {
+            "kind": "money-rain",
+            "atSec": 9.5,
+            "durationSec": 5.2,
+            "originXPct": 66,
+            "originYPx": 60
+          }
+        ],
+        "actors": [
+          {
+            "id": "pig_host_s6",
+            "role": "character",
+            "xPct": 28,
+            "bottomPx": 138,
+            "heightPx": 455,
+            "zIndex": 8,
+            "enterAtSec": 0.25,
+            "enterFrom": "left",
+            "nameTag": "BALANCE SHEET AUDIT",
+            "attachedProp": {
+              "placardText": "$173B DEPOSITS",
+              "placardTone": "amber",
+              "xOffsetPx": 115,
+              "yOffsetPx": 330,
+              "swingDeg": 5,
+              "swingSpeed": 5.0,
+              "activeFromSec": 10.2
+            },
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_smart",
+                "motion": "talk-nod",
+                "speakSync": true,
+                "tag": "NOT A FAIRY TALE",
+                "tagTone": "accent"
+              }
+            ]
+          },
+          {
+            "id": "svb_wood_s6",
+            "role": "setpiece",
+            "xPct": 72,
+            "bottomPx": 138,
+            "heightPx": 445,
+            "zIndex": 5,
+            "buildAtSec": 14.5,
+            "buildDurSec": 1.6,
+            "nameTag": "$91B LONG-TERM BONDS",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_wood",
+                "motion": "calm-breathe"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S07_FED_RATE_CHART",
+      "shotKind": "data_story_chart",
+      "renderer": "remotion-v23",
+      "startAnchor": "line_start:L10_RATE_SHOCK",
+      "endAnchor": "line_start:L11_BANK_RUN",
+      "transitionIn": "cut",
+      "payload": {
+        "chartStyle": "bars",
+        "theme": "dark-editorial",
+        "eyebrow": "THE DURATION TRAP · SVB FY2022 10-K",
+        "title": "FED FUNDS RATE VS SVB BOND YIELD",
+        "subtitle": "Locked $91B at 1.6% while rates jumped to 4.75% -> -$15.1B unrealized losses",
+        "sourceLabel": "FEDERAL RESERVE FRED · SVB FINANCIAL 10-K (2023)",
+        "unit": "%",
+        "highlightIndex": 3,
+        "points": [
+          {
+            "label": "2021 BOOM",
+            "value": 0.08,
+            "callout": "0.08%"
+          },
+          {
+            "label": "SVB BONDS",
+            "value": 1.6,
+            "callout": "1.6% LOCKED"
+          },
+          {
+            "label": "SEP 2022",
+            "value": 3.08,
+            "callout": "3.08%"
+          },
+          {
+            "label": "MAR 2023",
+            "value": 4.75,
+            "callout": "-$15.1B LOSS"
+          }
+        ],
+        "impactFx": {
+          "kind": "shatter-crack",
+          "atSec": 11.4
+        }
+      }
+    },
+    {
+      "shotId": "S08_BANK_RUN_CHAOS",
+      "shotKind": "paper_cutout_puppet_stage",
+      "renderer": "remotion-v23",
+      "startAnchor": "line_start:L11_BANK_RUN",
+      "endAnchor": "line_start:L12_FORTRESS_LESSON",
+      "transitionIn": "rgb-glitch-tear",
+      "payload": {
+        "backdropImageKey": "bg_nyse",
+        "backdropCamera": "pan-left",
+        "backdropDim": 0.48,
+        "weather": "rain-storm",
+        "stormDarkenAtSec": 0.2,
+        "lightningAtSec": [
+          4.55
+        ],
+        "cameraShakeAtSec": [
+          4.6,
+          5.25
+        ],
+        "cameraKeyframes": [
+          {
+            "atSec": 0.0,
+            "zoom": 1.0,
+            "focusXPct": 50,
+            "focusYPct": 52
+          },
+          {
+            "atSec": 4.55,
+            "zoom": 1.18,
+            "focusXPct": 58,
+            "focusYPct": 54,
+            "tiltDeg": -2.2,
+            "transition": "cut"
+          },
+          {
+            "atSec": 8.2,
+            "zoom": 1.04,
+            "focusXPct": 50,
+            "focusYPct": 52,
+            "tiltDeg": 0.0,
+            "transition": "glide"
+          }
+        ],
+        "headline": "$42 BILLION PULLED IN ONE DAY",
+        "accentWords": [
+          "$42",
+          "BILLION",
+          "ONE",
+          "DAY"
+        ],
+        "stamp": "FDIC SEIZED",
+        "stampAtSec": 9.8,
+        "stampTone": "red",
+        "stampXPct": 52,
+        "stampYPct": 40,
+        "sourceLabel": "FEDERAL RESERVE POST-MORTEM · MARCH 9–10, 2023",
+        "storyFx": [
+          {
+            "kind": "wind-gust",
+            "atSec": 4.5,
+            "durationSec": 2.2,
+            "originXPct": 26,
+            "originYPx": 580,
+            "direction": "right"
+          },
+          {
+            "kind": "flying-sticks",
+            "atSec": 4.7,
+            "durationSec": 2.0,
+            "originXPct": 62,
+            "originYPx": 540,
+            "direction": "right"
+          }
+        ],
+        "sfxPops": [
+          {
+            "text": "-$42B!!",
+            "atSec": 4.6,
+            "durationSec": 1.6,
+            "xPct": 58,
+            "yPx": 370,
+            "tone": "red",
+            "rotateDeg": -8
+          }
+        ],
+        "actors": [
+          {
+            "id": "wolf_fed_s8",
+            "role": "character",
+            "xPct": 22,
+            "bottomPx": 138,
+            "heightPx": 485,
+            "zIndex": 8,
+            "nameTag": "THE RATE SHOCK",
+            "attachedProp": {
+              "placardText": "FED 4.75%+",
+              "placardTone": "red",
+              "xOffsetPx": -105,
+              "yOffsetPx": 340,
+              "swingDeg": 8,
+              "swingSpeed": 9.0
+            },
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "wolf_blow",
+                "motion": "huff-puff",
+                "tag": "ONE BREATH",
+                "tagTone": "accent"
+              }
+            ]
+          },
+          {
+            "id": "depositor_run_s8",
+            "role": "character",
+            "xPct": 58,
+            "bottomPx": 138,
+            "heightPx": 395,
+            "zIndex": 7,
+            "nameTag": "STARTUPS & VCs",
+            "keyframes": [
+              {
+                "atSec": 0.0,
+                "xPct": 55
+              },
+              {
+                "atSec": 4.5,
+                "xPct": 60
+              },
+              {
+                "atSec": 8.6,
+                "xPct": 116
+              }
+            ],
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_panic",
+                "motion": "shock-jolt",
+                "tag": "WIRE IT OUT!",
+                "tagTone": "amber"
+              },
+              {
+                "atSec": 4.55,
+                "mediaKey": "pig_panic",
+                "motion": "walk-hop",
+                "tag": "BANK RUN!!",
+                "tagTone": "accent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S09_FORTRESS_PAYOFF",
+      "shotKind": "paper_cutout_puppet_stage",
+      "renderer": "remotion-v23",
+      "startAnchor": "line_start:L12_FORTRESS_LESSON",
+      "endAnchor": "end",
+      "transitionIn": "cut",
+      "payload": {
+        "backdropImageKey": "bg_usd_bill",
+        "backdropCamera": "slow-zoom",
+        "backdropDim": 0.46,
+        "weather": "sunny-clouds",
+        "cameraKeyframes": [
+          {
+            "atSec": 0.0,
+            "zoom": 1.0,
+            "focusXPct": 50,
+            "focusYPct": 52
+          },
+          {
+            "atSec": 5.5,
+            "zoom": 1.24,
+            "focusXPct": 66,
+            "focusYPct": 55,
+            "transition": "glide"
+          }
+        ],
+        "headline": "CHEAP LEVERAGE WINS THE BOOM",
+        "accentWords": [
+          "CHEAP",
+          "LEVERAGE"
+        ],
+        "strikeHeadlineAtSec": 6.2,
+        "twistHeadline": "LIQUIDITY BUYS THE WRECKAGE",
+        "twistAccentWords": [
+          "LIQUIDITY",
+          "WRECKAGE"
+        ],
+        "sourceLabel": "AUTONOMOUS STUDIO ECONOMICS · V23 PROOF",
+        "storyFx": [
+          {
+            "kind": "money-rain",
+            "atSec": 10.6,
+            "durationSec": 4.4,
+            "originXPct": 65,
+            "originYPx": 60
+          }
+        ],
+        "actors": [
+          {
+            "id": "wolf_down_s9",
+            "role": "character",
+            "xPct": 22,
+            "bottomPx": 138,
+            "heightPx": 405,
+            "zIndex": 6,
+            "nameTag": "LEVERAGE BUST",
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "wolf_exhausted",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "brick_bank_s9",
+            "role": "setpiece",
+            "xPct": 58,
+            "bottomPx": 138,
+            "heightPx": 465,
+            "zIndex": 4,
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "house_brick",
+                "motion": "calm-breathe"
+              }
+            ]
+          },
+          {
+            "id": "pig_winner_s9",
+            "role": "character",
+            "xPct": 78,
+            "bottomPx": 138,
+            "heightPx": 430,
+            "zIndex": 8,
+            "nameTag": "FORTRESS BALANCE SHEET",
+            "attachedProp": {
+              "mediaKey": "prop_money_stack",
+              "xOffsetPx": -96,
+              "yOffsetPx": 115,
+              "sizePx": 135,
+              "swingDeg": 6,
+              "swingSpeed": 5.0,
+              "activeFromSec": 5.4
+            },
+            "expressions": [
+              {
+                "atSec": 0.0,
+                "mediaKey": "pig_smart_coffee",
+                "motion": "talk-nod",
+                "speakSync": true,
+                "tag": "PENNIES ON THE $",
+                "tagTone": "amber"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

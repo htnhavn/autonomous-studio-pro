@@ -1,120 +1,98 @@
-# Hydrogen Director Spec — `editorial-documentary` (Autonomous Studio Pro v3)
+# Hydrogen Director Spec — `editorial-documentary` (Autonomous Studio Pro v4.5)
 
-Compact, token-efficient contract for **Hydrogen (`flash_lite`)** to direct **original, broadcast-grade multimedia documentary & explainer videos** for **ANY topic** inside Autonomous Studio Pro — combining:
-1. **Real Web & Archival Photos** (Wikipedia PageImages + Openverse 700M+ CC + Wikimedia Commons, auto-verified & cited!)
-2. **Free AI-Generated Illustrations** (Pollinations Flux / Perchance bridge / AI Horde)
-3. **Real 3D `.glb` / Procedural 3D Models** (Khronos glTF-Sample-Assets + Poly Haven CC0 3D + 3-point rim-lit turntable renderer!)
-4. **Broadcast Data Charts, Timelines & Thesis Cards**
-5. **Real Vietnamese ElevenLabs Voiceover** (`eleven_flash_v2_5`, voice `FTYCiQT21H9XQvhRu0ch` *Trung - Soft, Smooth and Narrative*, with exact `/with-timestamps` word-level caption alignment & permanent cache!)
+Compact contract for **Hydrogen (`flash` / `flash_lite`)** to direct **high-retention, multi-pose animated documentaries** with **true kinetic montage hooks**, **layered annotations**, **cinematic directional transitions**, **real video B-roll**, **web/archival photos**, **AI art**, and **2× SSAA 3D models** — 100% topic-agnostic (zero hardcoding).
+
+> **MANDATORY PRE-READ**: Read [`docs/VIRAL_RETENTION_PLAYBOOK.md`](./VIRAL_RETENTION_PLAYBOOK.md) before authoring any brief!
 
 ---
 
-## 1. Strict 5-Step Workflow (Credit-Saving Rule!)
+## 1. Non-Negotiable Viral Storytelling, Animation & Voice Rules
 
-**CRITICAL ELEVENLABS CREDIT RULE**: ElevenLabs is a free-tier account!
-- NEVER run `render-brief` until AFTER `hunt-assets` + `probe-brief` + Contact Sheet visual QA have 100% PASSED!
-- Keep total narration concise & punchy (**~1,650 to 1,950 characters** / **~330–380 Vietnamese words** across **20–22 scenes** → renders to **~120–140 seconds** = 2 minutes cleanly while using <25% of free ElevenLabs quota!).
-- Always use `.\.venv\Scripts\python.exe`.
-
-1. **Author** declarative `DirectorBrief` JSON at `examples/briefs/<name>.json`.
-2. **Validate** schema & character budget (`totalNarrationChars` should be `1550–2050`):
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/studio_agent_cli.py validate-brief --brief examples/briefs/<name>.json --agent-name "Hydrogen Director"
-   ```
-3. **Hunt Real Web Photos + Generate Free AI Art + Fetch 3D Models** (0 ElevenLabs credits!):
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/studio_agent_cli.py hunt-assets --brief examples/briefs/<name>.json --agent-name "Hydrogen Director"
-   ```
-4. **Probe & Visual QA (1 single vision call!)**:
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/studio_agent_cli.py probe-brief --brief examples/briefs/<name>.json --out-dir exports/probe_<name> --agent-name "Hydrogen Director"
-   ```
-   Read `exports/probe_<name>/contact_sheet.jpg` with ONE `read_file` call.
-   - Check EVERY real web photo, AI illustration, and 3D render!
-   - If ANY hunted web photo looks irrelevant/off-topic/blurry, change its `query`/`entity` (or switch to `source: "ai-image"` with a clear English prompt), clear its `path`, and re-run `hunt-assets` + `probe-brief`!
-5. **Render Final Master MP4 ONCE** (with ElevenLabs Vietnamese narration + exact timestamps + SFX + auto-ducked cinematic BGM + `-14 LUFS`):
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/studio_agent_cli.py render-brief --brief examples/briefs/<name>.json --output exports/<name>.mp4 --agent-name "Hydrogen Director"
-   ```
+1. **Cold Open Kinetic Montage Hook (`0:00–0:08`)**:
+   - Open with **`layout: "hook-montage"`** + **`montageAssets`** (3–4 contrasting photos/videos cutting every `0.9–1.3s` with snap-zoom & flash!) + `pacingMode: "hook-punch"` + `openLoop` + `annotations`.
+   - **FORBIDDEN**: Static centered title text over a single dimmed image, or generic textbook intros (*"Đây là..."*, *"Trong thế giới hiện đại..."*).
+2. **Multi-Pose Character State Machine (Zero Arm-Flapping!)**:
+   - Declare **`narrator.poses`** with distinct pose sprites (`{"idle": "...", "explain": "...", "point": "...", "think": "...", "shock": "..."}`) and `"defaultPose": "explain"`, `"cartoonFps": 12`.
+   - Use **1–2 decisive `poseBeats` per scene** synced with visual callouts — e.g.:
+     `"poseBeats": [{"atProgress": 0.0, "pose": "think"}, {"atProgress": 0.42, "pose": "point"}]`
+   - Never rely on 1 static A-pose image flapping arms continuously; use distinct poses (`explain`, `point`, `think`, `shock`) across **35–50% of scenes** (`narrator-stage` + corner overlay).
+3. **Layered Visual Annotations (`docScene.annotations`)**:
+   - Whenever the narrator explains or proves a detail on a photo/chart/comparison, draw **animated annotations** synced to `atProgress`:
+     - `circle`: `{"type": "circle", "x": 0.52, "y": 0.45, "rx": 0.14, "ry": 0.12, "label": "...", "atProgress": 0.25}`
+     - `arrow`: `{"type": "arrow", "from": [0.28, 0.72], "to": [0.48, 0.46], "label": "...", "atProgress": 0.30}`
+     - `callout`: `{"type": "callout", "x": 0.65, "y": 0.32, "text": "...", "atProgress": 0.40}`
+     - `crossout`: `{"type": "crossout", "x": 0.50, "y": 0.50, "w": 0.28, "label": "...", "atProgress": 0.48}`
+     - `highlight`: `{"type": "highlight", "x": 0.50, "y": 0.50, "w": 0.25, "h": 0.08, "atProgress": 0.35}`
+4. **Cinematic Transitions (Zero Monotonous Crossfades)**:
+   - Engine v4.5 automatically schedules non-repeating transitions (`whip-pan-left`, `whip-pan-right`, `whip-pan-up`, `iris-circle`, `split-shutter`, `zoom-punch-cut`, `glitch-flash`, `dip-to-black`) — you can also pin specific transitions per beat (`"transitionIn": {"type": "whip-pan-left", "durationSec": 0.26}`).
+5. **Native Language Voice Policy (No Foreign-Accented Dubbing!)**:
+   - **For Vietnamese (`language: "vi"`)**: On ElevenLabs Free Tier, all native Vietnamese library voices (`Trung`, `Lam Vy`, `Max`, `Tran Hieu`, `Thảo`) return `HTTP 402` and Voice Design returns `HTTP 403`, leaving only English-accented premade voices. Therefore:
+     - Use **`"provider": "edge-tts"`**, **`"edgeVoice": "vi-VN-NamMinhNeural"`** (or `"vi-VN-HoaiMyNeural"`), `"rate": "+6%"` for **100% native Vietnamese pronunciation with native `WordBoundary` sync at 0 credits**!
+     - Use `"provider": "elevenlabs"` ONLY when targeting English (`en`) OR when using a paid ElevenLabs account that unlocks Vietnamese library voices.
 
 ---
 
-## 2. Top-Level `DirectorBrief` JSON Structure
+## 2. Top-Level `DirectorBrief` v4.5 Structure
 
 ```json
 {
   "schemaVersion": "2.0.0",
   "meta": {
-    "title": "Vietnamese Documentary Title",
-    "topic": "Short topic description",
+    "title": "Documentary Title",
+    "topic": "Topic summary",
     "genreKit": "editorial-documentary",
     "language": "vi",
-    "toneKeywords": ["tài liệu", "kể chuyện", "phân tích"],
+    "toneKeywords": ["kịch tính", "khoa học", "tài liệu"],
     "widthPx": 1280,
     "heightPx": 720,
     "fps": 30,
-    "targetDurationSec": 125
+    "targetDurationSec": 100
+  },
+  "narrator": {
+    "defaultPose": "explain",
+    "cartoonFps": 12,
+    "side": "right",
+    "scale": 0.40,
+    "show": false,
+    "poses": {
+      "idle": "cache/characters/science_narrator_host.png",
+      "explain": "cache/characters/science_narrator_explain.png",
+      "point": "cache/characters/science_narrator_point.png",
+      "think": "cache/characters/science_narrator_think.png",
+      "shock": "cache/characters/science_narrator_shock.png"
+    }
   },
   "audio": {
     "voice": {
-      "provider": "elevenlabs",
-      "apiKeyEnvVar": "ELEVENLABS_API_KEY",
-      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
-      "modelId": "eleven_flash_v2_5",
+      "provider": "edge-tts",
+      "edgeVoice": "vi-VN-NamMinhNeural",
       "language": "vi",
-      "stability": 0.48,
-      "similarityBoost": 0.78,
-      "style": 0.22,
-      "speed": 1.0
+      "rate": "+6%"
     },
-    "music": { "gainDb": -17, "duckAmountDb": -14 },
+    "music": { "sourcePath": "", "gainDb": -16, "duckAmountDb": -14 },
+    "autoSfx": "restrained",
     "syncDurationToVoice": true,
-    "scenePauseSec": 0.45,
+    "scenePauseSec": 0.18,
     "loudnessTargetLufs": -14.0,
     "truePeakDb": -1.5
   },
-  "colorGrade": { "enabled": false },
   "scenes": [ ... ],
-  "qa": { "probeFramesPerScene": 1, "checks": ["framing", "asset-match"], "minScore": 0.8, "autoFix": true }
+  "qa": { "probeFramesPerScene": 1, "checks": ["framing", "asset-match"], "minScore": 0.85, "autoFix": true }
 }
 ```
 
 ---
 
-## 3. Declarative Asset Slots (`web`, `ai-image`, `3d-model`)
+## 3. All 11 Documentary & Retention Layouts (`docScene`)
 
-Always write **English** `query` / `entity` / `prompt` strings for maximum accuracy on Wikipedia, Openverse, Wikimedia Commons, Pollinations Flux, and Khronos/Poly Haven 3D!
-
-- **Real Web / Archival Photo**:
-  `{"source": "web", "entity": "ASML_Holding", "query": "ASML EUV lithography cleanroom", "pickIndex": 0}`
-  *(Use `entity` when targeting a real person, company, landmark, or invention on Wikipedia; omit `entity` for general documentary photography via Openverse/Wikimedia!)*
-- **Free AI-Generated Editorial Illustration** (for invisible/microscopic/conceptual scenes that no real camera can photograph!):
-  `{"source": "ai-image", "prompt": "dramatic scientific editorial illustration of golden laser beam vaporizing molten tin droplet into glowing extreme ultraviolet plasma inside dark vacuum chamber, cinematic lighting", "provider": "auto"}`
-- **Real Rotating 3D `.glb` / Procedural 3D Model**:
-  `{"source": "3d-model", "query": "optics lens camera", "preset": "optics"}`
-  *(Available Khronos real `.glb` tags: `camera/lens/optics`, `helmet/scifi/ai`, `watch/precision/nano`, `lantern/light/energy`, `car/industry/transport`, `boombox/audio`; Poly Haven 522+ CC0 objects; procedural presets: `wafer`, `optics`, `globe`.)*
-
----
-
-## 4. All 8 Generalized Documentary Layouts (`docScene`)
-
-Themes (`theme`): `"obsidian"` (dark tech/cinema), `"navy"` (deep investigative/3D), `"paper"` (warm magazine analysis), `"sepia"` (archival history). Shift theme across acts!
-
-1. **`hero-hook`** (Full-bleed real photo or AI art + gradient scrim + chapter pill + bold title + optional `statBadge`):
-   `{"layout": "hero-hook", "theme": "obsidian", "chapter": "CHƯƠNG 01", "title": "...", "subtitle": "...", "statBadge": "380 TRIỆU USD", "kenBurns": "zoom-in"}`
-2. **`photo-cutin`** (Framed real photo on `left` or `right` with `tone: "normal"|"sepia"|"bw"` + year/badge + big `stat` + 2–3 fact cards + optional `stamp`):
-   `{"layout": "photo-cutin", "theme": "paper", "photoSide": "left", "eyebrow": "BỐI CẢNH", "title": "...", "badge": "1984", "stat": "100%", "bullets": ["...", "..."], "stamp": "ĐỘC QUYỀN", "tone": "sepia"}`
-3. **`split-evidence`** (50/50 dual real photo / AI art comparison — put `asset` inside BOTH `left` and `right`!):
-   `{"layout": "split-evidence", "theme": "obsidian", "eyebrow": "SO SÁNH", "title": "...", "left": {"title": "...", "color": "cyan", "stat": "...", "bullets": ["..."], "asset": {"source": "web", "query": "..."}}, "right": {"title": "...", "color": "amber", "stat": "...", "bullets": ["..."], "stamp": "BƯỚC NGOẶT", "asset": {"source": "ai-image", "prompt": "..."}}}`
-4. **`model3d-showcase`** (Live rotating real 3D `.glb` / procedural 3D model + 3-point studio rim light + technical leader-line callouts!):
-   `{"layout": "model3d-showcase", "theme": "navy", "eyebrow": "MÔ HÌNH 3D", "title": "...", "turntableDeg": 85, "tiltDeg": 18, "callouts": [{"label": "TẦN SỐ", "value": "50.000 lần/giây"}, {"label": "BƯỚC SÓNG", "value": "13.5 nanomet"}]}`
-5. **`data-chart`** (`chartType: "bar" | "stacked" | "kpi-cards"` — optional inset real photo on right for `bar`!):
-   - `bar`: `{"layout": "data-chart", "theme": "paper", "chartType": "bar", "eyebrow": "DỮ LIỆU", "title": "...", "bars": [{"label": "...", "value": 95, "valueLabel": "95%", "color": "cyan"}, ...]}`
-   - `stacked`: `{"layout": "data-chart", "theme": "obsidian", "chartType": "stacked", "title": "...", "series": [{"name": "...", "color": "cyan"}, ...], "columns": [{"label": "2018", "values": [10,20]}, ...]}`
-   - `kpi-cards`: `{"layout": "data-chart", "theme": "navy", "chartType": "kpi-cards", "title": "...", "cards": [{"value": "180 Tấn", "label": "Trọng lượng", "sublabel": "3 máy bay Boeing 747", "color": "gold"}, ...]}`
-6. **`story-flow`** (Chronological timeline or step-by-step chain with animated rail + bottom `takeaway`):
-   `{"layout": "story-flow", "theme": "paper", "eyebrow": "TIẾN TRÌNH", "title": "...", "steps": [{"year": "1984", "label": "...", "detail": "...", "color": "blue"}, ...], "takeaway": "..."}`
-7. **`full-broll-overlay`** (Full-bleed real photo or AI art with sleek documentary lower-third + upper-right `statBadge`):
-   `{"layout": "full-broll-overlay", "theme": "obsidian", "title": "...", "subtitle": "...", "statBadge": "50.000 Hz", "kenBurns": "pan-right"}`
-8. **`quote-thesis`** (Cinematic closing thesis / quote over blurred photo or paper with highlighter sweep behind `highlightWord`):
-   `{"layout": "quote-thesis", "theme": "obsidian", "eyebrow": "GÓC NHÌN ĐỊA CHÍNH TRỊ", "quote": "...", "highlightWord": "...", "attribution": "..."}`
+1. **`hook-montage`** — Multi-asset rapid flash-cut Cold Open (`montageAssets: [...]`, `cutDurationSec: 1.1`, spotlight vignette, kinetic headline slam, annotations).
+2. **`hero-hook`** — Full-bleed video/photo/AI art + kinetic headline + statBadge.
+3. **`chapter-rehook`** — High-impact pattern interrupt with tilted evidence frame + radial rings + question slam.
+4. **`narrator-stage`** — Prominent multi-pose AI narrator (`narratorSide: "left"|"right"`) gesturing at evidence + `poseBeats` + `annotations`.
+5. **`photo-cutin`** — Slide-in tilted photo settle + stat + bullets + optional corner `stamp` + `annotations`.
+6. **`split-evidence`** — Symmetric slide-in 50/50 comparison + central `VS` divider badge (`dividerLabel`) + `annotations`.
+7. **`model3d-showcase`** — 2× SSAA rotating `.glb` or custom declarative `geometry` 3D primitives + callouts.
+8. **`data-chart`** — `"bar"` / `"stacked"` (with required `"unit"`) or `"kpi-cards"` with count-up & active focus halo.
+9. **`story-flow`** — Animated 4-step chain with active card `1.045x` pop & future-step dimming.
+10. **`full-broll-overlay`** — Full-bleed real video/photo/AI art + elevated lower-third + statBadge + `annotations`.
+11. **`quote-thesis`** — Forward-looking closing thesis over blurred video/photo with highlighter sweep.

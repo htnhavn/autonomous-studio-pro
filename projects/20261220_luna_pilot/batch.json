@@ -1,0 +1,18 @@
+{
+  "batchId": "20261220_luna_pilot",
+  "projects": [
+    "projects/20261220_luna_pilot/en_airplane_windows",
+    "projects/20261220_luna_pilot/en_gps_clocks",
+    "projects/20261220_luna_pilot/en_penny",
+    "projects/20261220_luna_pilot/vn_qr",
+    "projects/20261220_luna_pilot/vn_heatpump",
+    "projects/20261220_luna_pilot/vn_regen",
+    "projects/20261220_luna_pilot/vn_gb_gib"
+  ],
+  "sampleProject": "projects/20261220_luna_pilot/en_airplane_windows",
+  "maxTtsRequests": 7,
+  "maxRenderAttempts": 2,
+  "targetDurationSec": 180,
+  "durationToleranceSec": 35,
+  "concurrency": 2
+}

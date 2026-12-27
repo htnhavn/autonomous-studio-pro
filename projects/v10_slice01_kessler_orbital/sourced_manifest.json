@@ -1,0 +1,490 @@
+{
+  "earth_orbit": {
+    "ok": true,
+    "query": "earth orbit",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/earth_orbit_f2a649dc70.mp4",
+    "relPath": "cache/media_v10/entities/earth_orbit_f2a649dc70.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "Earth from Orbit 2014",
+    "pageUrl": "https://images.nasa.gov/details/GSFC_20150420_Orbit_m11858_2014",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "aspect": 1.778,
+      "durationSec": 16.0,
+      "isVideo": true
+    }
+  },
+  "orbital_debris": {
+    "ok": true,
+    "query": "orbital debris",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/orbital_debris_350c170962.mp4",
+    "relPath": "cache/media_v10/entities/orbital_debris_350c170962.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "White Sands Test Facility (WSTF) Hypervelocity Impact Testing Capabilities",
+    "pageUrl": "https://images.nasa.gov/details/jsc2021m000811_WSTF-Hypervelocity_Impact_Testing",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "aspect": 1.778,
+      "durationSec": 16.0,
+      "isVideo": true
+    }
+  },
+  "satellite_earth": {
+    "ok": true,
+    "query": "satellite earth",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/satellite_earth_daf4dfd9fd.mp4",
+    "relPath": "cache/media_v10/entities/satellite_earth_daf4dfd9fd.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "LDCM Spacecraft Beauty Pass 2",
+    "pageUrl": "https://images.nasa.gov/details/GSFC_20111005_LDCM_m10812_Beauty2",
+    "probe": {
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "aspect": 1.778,
+      "durationSec": 6.44,
+      "isVideo": true
+    }
+  },
+  "spacewalk_iss": {
+    "ok": true,
+    "query": "spacewalk",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/spacewalk_iss_e18fe36ea1.mp4",
+    "relPath": "cache/media_v10/entities/spacewalk_iss_e18fe36ea1.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "Spacewalk 101",
+    "pageUrl": "https://images.nasa.gov/details/jsc2026m000932_Spacewalk_101_AVAIL1080p",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "aspect": 1.778,
+      "durationSec": 16.0,
+      "isVideo": true
+    }
+  },
+  "mission_control": {
+    "ok": true,
+    "query": "mission control",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/mission_control_6574065c9e.mp4",
+    "relPath": "cache/media_v10/entities/mission_control_6574065c9e.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "Apollo Mission Control Media B-roll_ jsc2019m000563",
+    "pageUrl": "https://images.nasa.gov/details/jsc2019m000563_Apollo_MissionControl_Media_B_roll",
+    "probe": {
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "aspect": 1.778,
+      "durationSec": 16.02,
+      "isVideo": true
+    }
+  },
+  "rocket_launch": {
+    "ok": true,
+    "query": "rocket launch",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/rocket_launch_b4c22653b0.mp4",
+    "relPath": "cache/media_v10/entities/rocket_launch_b4c22653b0.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "TROPICS Rocket Launch",
+    "pageUrl": "https://images.nasa.gov/details/KSC-20230507-MH-RLS01-TROPICS_Rocket_Launch-Rocket_Lab-WON_3330130",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "aspect": 1.778,
+      "durationSec": 16.0,
+      "isVideo": true
+    }
+  },
+  "aurora_earth": {
+    "ok": true,
+    "query": "aurora earth",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/aurora_earth_394db1cd51.mp4",
+    "relPath": "cache/media_v10/entities/aurora_earth_394db1cd51.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "The Top 5 Solar Discoveries Number 1",
+    "pageUrl": "https://images.nasa.gov/details/GSFC_20090318_SED_m10411_Top_5_No_1",
+    "probe": {
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "aspect": 1.778,
+      "durationSec": 12.68,
+      "isVideo": true
+    }
+  },
+  "wiki_kessler": {
+    "ok": true,
+    "kind": "real_webpage_capture",
+    "imagePath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/web_captures/wiki_kessler_evidence_f60dc5f5cd95.png",
+    "relPath": "cache/media_v10/web_captures/wiki_kessler_evidence_f60dc5f5cd95.png",
+    "width": 2880,
+    "height": 1920,
+    "aspectRatio": 1.5,
+    "title": "Kessler syndrome - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kessler_syndrome",
+    "highlightBoxes": [
+      {
+        "phrase": "density of objects in low Earth orbit",
+        "boxes": [
+          {
+            "x": 0.1833,
+            "y": 0.2181,
+            "w": 0.6333,
+            "h": 0.3521
+          }
+        ]
+      },
+      {
+        "phrase": "cascade",
+        "boxes": [
+          {
+            "x": 0.3025,
+            "y": 0.2488,
+            "w": 0.0439,
+            "h": 0.0193
+          }
+        ]
+      }
+    ],
+    "capturedAt": "2026-12-14T03:51:35.401636+00:00",
+    "citation": {
+      "kind": "webpage",
+      "title": "Kessler syndrome - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Kessler_syndrome"
+    }
+  },
+  "satellite_orbit": {
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/satellite_orbit_482ef8b184.mp4",
+    "source": "nasa",
+    "title": "Satellite Orbit"
+  },
+  "earth_night_lights": {
+    "ok": true,
+    "query": "earth night lights",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/earth_night_lights_dc4bc52326.mp4",
+    "relPath": "cache/media_v10/entities/earth_night_lights_dc4bc52326.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "Lights of Human Activity Shine in NASA's Image of Earth at Night",
+    "pageUrl": "https://images.nasa.gov/details/GSFC_20170412_Lights_m12573_EarthAtNight",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "aspect": 1.778,
+      "durationSec": 16.0,
+      "isVideo": true
+    }
+  },
+  "debris_sim": {
+    "ok": true,
+    "query": "space debris animation",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/debris_sim_bb4e426819.mp4",
+    "relPath": "cache/media_v10/entities/debris_sim_bb4e426819.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "Mission Animation: NASA\u2019s Lunar Crater Observation and Sensing Satellite, or LCROSS",
+    "pageUrl": "https://images.nasa.gov/details/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb",
+    "probe": {
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "aspect": 1.778,
+      "durationSec": 16.02,
+      "isVideo": true
+    }
+  },
+  "sls_liftoff": {
+    "ok": true,
+    "query": "Artemis launch liftoff",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/sls_liftoff_0721f69f4e.mp4",
+    "relPath": "cache/media_v10/entities/sls_liftoff_0721f69f4e.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "Artemis III Launch Simulation, Cryo Sim",
+    "pageUrl": "https://images.nasa.gov/details/KSC-20260805-MH-JBS01-0002-Artemis_III_Launch_Simulation_Cryo_Sim_4_Firing_Room_1&2_LCC-M26396",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "aspect": 1.778,
+      "durationSec": 16.0,
+      "isVideo": true
+    }
+  },
+  "satellite_deploy": {
+    "ok": true,
+    "query": "satellite deployment orbit",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/satellite_deploy_da8fc95221.mp4",
+    "relPath": "cache/media_v10/entities/satellite_deploy_da8fc95221.mp4",
+    "mediaType": "video",
+    "source": "nasa",
+    "license": "NASA Public Domain (Commercial OK)",
+    "title": "MMS Launch and Deploy - Narrated",
+    "pageUrl": "https://images.nasa.gov/details/GSFC_20141121_MMS_m11702_launch",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "aspect": 1.778,
+      "durationSec": 16.0,
+      "isVideo": true
+    }
+  },
+  "wiki_iridium": {
+    "ok": true,
+    "kind": "real_webpage_capture",
+    "imagePath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/web_captures/wiki_iridium_collision_676dd73e75cb.png",
+    "relPath": "cache/media_v10/web_captures/wiki_iridium_collision_676dd73e75cb.png",
+    "width": 2880,
+    "height": 1920,
+    "aspectRatio": 1.5,
+    "title": "2009 satellite collision - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/2009_satellite_collision",
+    "highlightBoxes": [],
+    "capturedAt": "2026-12-14T03:56:56.284618+00:00",
+    "citation": {
+      "kind": "webpage",
+      "title": "2009 satellite collision - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/2009_satellite_collision"
+    }
+  },
+  "nasa_earth_night_photo": {
+    "ok": true,
+    "query": "ISS Earth night city lights",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/nasa_earth_night_photo_12456f5b59.jpg",
+    "relPath": "cache/media_v10/entities/nasa_earth_night_photo_12456f5b59.jpg",
+    "mediaType": "image",
+    "source": "wikimedia-commons",
+    "license": "Public domain",
+    "title": "File:ISS-49 Europe city lights illuminate the ISS.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:ISS-49_Europe_city_lights_illuminate_the_ISS.jpg",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1278,
+      "aspect": 1.502,
+      "durationSec": 0.04,
+      "isVideo": false
+    }
+  },
+  "nasa_debris_cloud_photo": {
+    "ok": true,
+    "query": "orbital debris earth cloud",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/nasa_debris_cloud_photo_4e3889e514.jpg",
+    "relPath": "cache/media_v10/entities/nasa_debris_cloud_photo_4e3889e514.jpg",
+    "mediaType": "image",
+    "source": "wikimedia-commons",
+    "license": "Public domain",
+    "title": "File:Debris Disk Around Vega.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Debris_Disk_Around_Vega.jpg",
+    "probe": {
+      "ok": true,
+      "width": 1500,
+      "height": 900,
+      "aspect": 1.667,
+      "durationSec": 0.04,
+      "isVideo": false
+    }
+  },
+  "nasa_satellite_photo": {
+    "ok": true,
+    "query": "satellite space earth orbit",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/nasa_satellite_photo_3d79173621.jpg",
+    "relPath": "cache/media_v10/entities/nasa_satellite_photo_3d79173621.jpg",
+    "mediaType": "image",
+    "source": "wikimedia-commons",
+    "license": "Public domain",
+    "title": "File:A trio of CubeSats is ejected into Earth orbit from a small satellite orbital deployer (iss072e352045).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:A_trio_of_CubeSats_is_ejected_into_Earth_orbit_from_a_small_satellite_orbital_deployer_(iss072e352045).jpg",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1280,
+      "aspect": 1.5,
+      "durationSec": 0.04,
+      "isVideo": false
+    }
+  },
+  "wiki_iridium_excerpt": {
+    "ok": true,
+    "kind": "real_webpage_capture",
+    "imagePath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/web_captures/wiki_iridium_excerpt_ac40d5489890.png",
+    "relPath": "cache/media_v10/web_captures/wiki_iridium_excerpt_ac40d5489890.png",
+    "width": 2080,
+    "height": 1080,
+    "aspectRatio": 1.9259,
+    "title": "2009 satellite collision - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/2009_satellite_collision",
+    "highlightBoxes": [
+      {
+        "phrase": "11.7",
+        "boxes": [
+          {
+            "x": 0.4309,
+            "y": 0.349,
+            "w": 0.0424,
+            "h": 0.0574
+          }
+        ]
+      },
+      {
+        "phrase": "Iridium 33",
+        "boxes": [
+          {
+            "x": 0.7636,
+            "y": 0.5484,
+            "w": 0.1092,
+            "h": 0.05
+          }
+        ]
+      },
+      {
+        "phrase": "Kosmos 2251",
+        "boxes": [
+          {
+            "x": 0.7584,
+            "y": 0.6721,
+            "w": 0.1338,
+            "h": 0.05
+          }
+        ]
+      }
+    ],
+    "capturedAt": "2026-12-14T04:12:20.975447+00:00",
+    "citation": {
+      "kind": "webpage",
+      "title": "2009 satellite collision - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/2009_satellite_collision"
+    }
+  },
+  "wiki_kessler_excerpt": {
+    "ok": true,
+    "kind": "real_webpage_capture",
+    "imagePath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/web_captures/wiki_kessler_excerpt_f1f27cb5a77f.png",
+    "relPath": "cache/media_v10/web_captures/wiki_kessler_excerpt_f1f27cb5a77f.png",
+    "width": 2080,
+    "height": 1080,
+    "aspectRatio": 1.9259,
+    "title": "Kessler syndrome - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kessler_syndrome",
+    "highlightBoxes": [
+      {
+        "phrase": "cascade",
+        "boxes": [
+          {
+            "x": 0.1594,
+            "y": 0.272,
+            "w": 0.1039,
+            "h": 0.0574
+          }
+        ]
+      }
+    ],
+    "capturedAt": "2026-12-14T04:12:41.087164+00:00",
+    "citation": {
+      "kind": "webpage",
+      "title": "Kessler syndrome - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Kessler_syndrome"
+    }
+  },
+  "nasa_odpo_debris": {
+    "ok": true,
+    "query": "NASA orbital debris low Earth orbit visualization",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/nasa_odpo_debris_d2a19456e4.jpg",
+    "relPath": "cache/media_v10/entities/nasa_odpo_debris_d2a19456e4.jpg",
+    "mediaType": "image",
+    "source": "wikimedia-commons",
+    "license": "Public domain",
+    "title": "File:Debris-GEO1280.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Debris-GEO1280.jpg",
+    "probe": {
+      "ok": true,
+      "width": 1280,
+      "height": 1024,
+      "aspect": 1.25,
+      "durationSec": 0.04,
+      "isVideo": false
+    }
+  },
+  "gps_satellite_orbit": {
+    "ok": true,
+    "query": "GPS Block IIF satellite orbit",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/gps_satellite_orbit_a19108d13a.jpg",
+    "relPath": "cache/media_v10/entities/gps_satellite_orbit_a19108d13a.jpg",
+    "mediaType": "image",
+    "source": "wikimedia-commons",
+    "license": "Public domain",
+    "title": "File:GPS Satellite NASA art-iif.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:GPS_Satellite_NASA_art-iif.jpg",
+    "probe": {
+      "ok": true,
+      "width": 1006,
+      "height": 806,
+      "aspect": 1.248,
+      "durationSec": 0.04,
+      "isVideo": false
+    }
+  },
+  "iss_cupola_earth": {
+    "ok": true,
+    "query": "ISS cupola looking down at Earth",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/iss_cupola_earth_ea22c1e761.jpg",
+    "relPath": "cache/media_v10/entities/iss_cupola_earth_ea22c1e761.jpg",
+    "mediaType": "image",
+    "source": "wikimedia-commons",
+    "license": "Public domain",
+    "title": "File:ISS-42 Samantha Cristoforetti in the Cupola.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:ISS-42_Samantha_Cristoforetti_in_the_Cupola.jpg",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 1279,
+      "aspect": 1.501,
+      "durationSec": 0.04,
+      "isVideo": false
+    }
+  },
+  "night_grid_earth": {
+    "ok": true,
+    "query": "Earth at night city lights NASA",
+    "localPath": "/Users/will/Documents/Codes/AI Video Editor/cache/media_v10/entities/night_grid_earth_7576bc8fb6.jpg",
+    "relPath": "cache/media_v10/entities/night_grid_earth_7576bc8fb6.jpg",
+    "mediaType": "image",
+    "source": "wikimedia-commons",
+    "license": "Public domain",
+    "title": "File:BlackMarble20161km.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:BlackMarble20161km.jpg",
+    "probe": {
+      "ok": true,
+      "width": 1920,
+      "height": 960,
+      "aspect": 2.0,
+      "durationSec": 0.04,
+      "isVideo": false
+    }
+  }
+}

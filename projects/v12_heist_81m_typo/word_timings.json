@@ -1,0 +1,992 @@
+{
+  "b01_cold_open": {
+    "mp3": "/Users/will/Documents/Codes/AI Video Editor/cache/tts_v5/el_v10_d08be7bb71d2e6d1.mp3",
+    "duration": 10.31,
+    "words": [
+      {
+        "word": "Imagine",
+        "start_sec": 0.0,
+        "end_sec": 0.441
+      },
+      {
+        "word": "waking",
+        "start_sec": 0.488,
+        "end_sec": 0.755
+      },
+      {
+        "word": "up",
+        "start_sec": 0.801,
+        "end_sec": 0.882
+      },
+      {
+        "word": "to",
+        "start_sec": 0.929,
+        "end_sec": 0.987
+      },
+      {
+        "word": "a",
+        "start_sec": 1.057,
+        "end_sec": 1.091
+      },
+      {
+        "word": "bank",
+        "start_sec": 1.149,
+        "end_sec": 1.382
+      },
+      {
+        "word": "heist",
+        "start_sec": 1.451,
+        "end_sec": 1.718
+      },
+      {
+        "word": "for",
+        "start_sec": 1.765,
+        "end_sec": 1.881
+      },
+      {
+        "word": "one",
+        "start_sec": 1.939,
+        "end_sec": 2.125
+      },
+      {
+        "word": "billion",
+        "start_sec": 2.159,
+        "end_sec": 2.45
+      },
+      {
+        "word": "dollars.",
+        "start_sec": 2.496,
+        "end_sec": 3.053
+      },
+      {
+        "word": "No",
+        "start_sec": 3.437,
+        "end_sec": 3.587
+      },
+      {
+        "word": "masks.",
+        "start_sec": 3.657,
+        "end_sec": 4.18
+      },
+      {
+        "word": "No",
+        "start_sec": 4.261,
+        "end_sec": 4.412
+      },
+      {
+        "word": "guns.",
+        "start_sec": 4.481,
+        "end_sec": 5.039
+      },
+      {
+        "word": "No",
+        "start_sec": 5.19,
+        "end_sec": 5.341
+      },
+      {
+        "word": "getaway",
+        "start_sec": 5.41,
+        "end_sec": 5.793
+      },
+      {
+        "word": "cars.",
+        "start_sec": 5.851,
+        "end_sec": 6.327
+      },
+      {
+        "word": "Just",
+        "start_sec": 6.769,
+        "end_sec": 6.978
+      },
+      {
+        "word": "one",
+        "start_sec": 7.047,
+        "end_sec": 7.21
+      },
+      {
+        "word": "office",
+        "start_sec": 7.245,
+        "end_sec": 7.512
+      },
+      {
+        "word": "printer",
+        "start_sec": 7.546,
+        "end_sec": 7.848
+      },
+      {
+        "word": "that",
+        "start_sec": 7.906,
+        "end_sec": 8.046
+      },
+      {
+        "word": "suddenly",
+        "start_sec": 8.081,
+        "end_sec": 8.429
+      },
+      {
+        "word": "refused",
+        "start_sec": 8.51,
+        "end_sec": 8.916
+      },
+      {
+        "word": "to",
+        "start_sec": 8.94,
+        "end_sec": 8.998
+      },
+      {
+        "word": "print.",
+        "start_sec": 9.056,
+        "end_sec": 10.31
+      }
+    ]
+  },
+  "b02_corkboard_plan": {
+    "mp3": "/Users/will/Documents/Codes/AI Video Editor/cache/tts_v5/el_v10_bad52b525585cf1a.mp3",
+    "duration": 27.446,
+    "words": [
+      {
+        "word": "In",
+        "start_sec": 0.0,
+        "end_sec": 0.186
+      },
+      {
+        "word": "February",
+        "start_sec": 0.255,
+        "end_sec": 0.615
+      },
+      {
+        "word": "2016,",
+        "start_sec": 0.673,
+        "end_sec": 1.927
+      },
+      {
+        "word": "hackers",
+        "start_sec": 2.043,
+        "end_sec": 2.426
+      },
+      {
+        "word": "quietly",
+        "start_sec": 2.496,
+        "end_sec": 2.926
+      },
+      {
+        "word": "broke",
+        "start_sec": 2.984,
+        "end_sec": 3.262
+      },
+      {
+        "word": "into",
+        "start_sec": 3.297,
+        "end_sec": 3.437
+      },
+      {
+        "word": "the",
+        "start_sec": 3.495,
+        "end_sec": 3.564
+      },
+      {
+        "word": "Central",
+        "start_sec": 3.611,
+        "end_sec": 3.947
+      },
+      {
+        "word": "Bank",
+        "start_sec": 4.005,
+        "end_sec": 4.249
+      },
+      {
+        "word": "of",
+        "start_sec": 4.296,
+        "end_sec": 4.342
+      },
+      {
+        "word": "Bangladesh.",
+        "start_sec": 4.4,
+        "end_sec": 5.306
+      },
+      {
+        "word": "Their",
+        "start_sec": 5.747,
+        "end_sec": 5.956
+      },
+      {
+        "word": "three-step",
+        "start_sec": 5.991,
+        "end_sec": 6.49
+      },
+      {
+        "word": "plan",
+        "start_sec": 6.548,
+        "end_sec": 6.815
+      },
+      {
+        "word": "was",
+        "start_sec": 6.885,
+        "end_sec": 6.989
+      },
+      {
+        "word": "terrifyingly",
+        "start_sec": 7.047,
+        "end_sec": 7.697
+      },
+      {
+        "word": "smart.",
+        "start_sec": 7.744,
+        "end_sec": 8.29
+      },
+      {
+        "word": "First,",
+        "start_sec": 8.986,
+        "end_sec": 9.404
+      },
+      {
+        "word": "strike",
+        "start_sec": 9.497,
+        "end_sec": 9.845
+      },
+      {
+        "word": "on",
+        "start_sec": 9.88,
+        "end_sec": 9.961
+      },
+      {
+        "word": "Thursday",
+        "start_sec": 10.019,
+        "end_sec": 10.414
+      },
+      {
+        "word": "night,",
+        "start_sec": 10.484,
+        "end_sec": 10.913
+      },
+      {
+        "word": "right",
+        "start_sec": 11.088,
+        "end_sec": 11.308
+      },
+      {
+        "word": "as",
+        "start_sec": 11.355,
+        "end_sec": 11.436
+      },
+      {
+        "word": "Dhaka",
+        "start_sec": 11.517,
+        "end_sec": 11.831
+      },
+      {
+        "word": "shut",
+        "start_sec": 11.877,
+        "end_sec": 12.074
+      },
+      {
+        "word": "down",
+        "start_sec": 12.121,
+        "end_sec": 12.33
+      },
+      {
+        "word": "for",
+        "start_sec": 12.388,
+        "end_sec": 12.469
+      },
+      {
+        "word": "the",
+        "start_sec": 12.504,
+        "end_sec": 12.573
+      },
+      {
+        "word": "weekend.",
+        "start_sec": 12.62,
+        "end_sec": 13.224
+      },
+      {
+        "word": "Second,",
+        "start_sec": 13.734,
+        "end_sec": 14.315
+      },
+      {
+        "word": "poison",
+        "start_sec": 14.431,
+        "end_sec": 14.803
+      },
+      {
+        "word": "the",
+        "start_sec": 14.861,
+        "end_sec": 14.93
+      },
+      {
+        "word": "bank's",
+        "start_sec": 14.965,
+        "end_sec": 15.232
+      },
+      {
+        "word": "receipt",
+        "start_sec": 15.29,
+        "end_sec": 15.615
+      },
+      {
+        "word": "printer",
+        "start_sec": 15.673,
+        "end_sec": 15.975
+      },
+      {
+        "word": "with",
+        "start_sec": 16.022,
+        "end_sec": 16.149
+      },
+      {
+        "word": "malware",
+        "start_sec": 16.207,
+        "end_sec": 16.672
+      },
+      {
+        "word": "so",
+        "start_sec": 16.718,
+        "end_sec": 16.846
+      },
+      {
+        "word": "no",
+        "start_sec": 16.916,
+        "end_sec": 17.032
+      },
+      {
+        "word": "paper",
+        "start_sec": 17.113,
+        "end_sec": 17.38
+      },
+      {
+        "word": "alerts",
+        "start_sec": 17.438,
+        "end_sec": 17.775
+      },
+      {
+        "word": "could",
+        "start_sec": 17.81,
+        "end_sec": 17.949
+      },
+      {
+        "word": "ever",
+        "start_sec": 17.995,
+        "end_sec": 18.169
+      },
+      {
+        "word": "print.",
+        "start_sec": 18.227,
+        "end_sec": 18.738
+      },
+      {
+        "word": "Third,",
+        "start_sec": 19.342,
+        "end_sec": 19.853
+      },
+      {
+        "word": "fire",
+        "start_sec": 19.969,
+        "end_sec": 20.259
+      },
+      {
+        "word": "thirty-five",
+        "start_sec": 20.294,
+        "end_sec": 20.886
+      },
+      {
+        "word": "fake",
+        "start_sec": 20.944,
+        "end_sec": 21.211
+      },
+      {
+        "word": "transfer",
+        "start_sec": 21.246,
+        "end_sec": 21.687
+      },
+      {
+        "word": "orders",
+        "start_sec": 21.769,
+        "end_sec": 22.14
+      },
+      {
+        "word": "straight",
+        "start_sec": 22.384,
+        "end_sec": 22.721
+      },
+      {
+        "word": "at",
+        "start_sec": 22.755,
+        "end_sec": 22.813
+      },
+      {
+        "word": "the",
+        "start_sec": 22.848,
+        "end_sec": 22.918
+      },
+      {
+        "word": "Federal",
+        "start_sec": 22.964,
+        "end_sec": 23.278
+      },
+      {
+        "word": "Reserve",
+        "start_sec": 23.336,
+        "end_sec": 23.742
+      },
+      {
+        "word": "in",
+        "start_sec": 23.777,
+        "end_sec": 23.835
+      },
+      {
+        "word": "New",
+        "start_sec": 23.893,
+        "end_sec": 24.021
+      },
+      {
+        "word": "York",
+        "start_sec": 24.079,
+        "end_sec": 24.392
+      },
+      {
+        "word": "for",
+        "start_sec": 24.671,
+        "end_sec": 24.81
+      },
+      {
+        "word": "nine",
+        "start_sec": 24.868,
+        "end_sec": 25.077
+      },
+      {
+        "word": "hundred",
+        "start_sec": 25.101,
+        "end_sec": 25.344
+      },
+      {
+        "word": "fifty-one",
+        "start_sec": 25.391,
+        "end_sec": 25.867
+      },
+      {
+        "word": "million",
+        "start_sec": 25.902,
+        "end_sec": 26.18
+      },
+      {
+        "word": "dollars.",
+        "start_sec": 26.238,
+        "end_sec": 27.446
+      }
+    ]
+  },
+  "b03_evidence_map": {
+    "mp3": "/Users/will/Documents/Codes/AI Video Editor/cache/tts_v5/el_v10_08b04756cceaa383.mp3",
+    "duration": 12.957,
+    "words": [
+      {
+        "word": "By",
+        "start_sec": 0.0,
+        "end_sec": 0.197
+      },
+      {
+        "word": "Saturday",
+        "start_sec": 0.267,
+        "end_sec": 0.697
+      },
+      {
+        "word": "morning,",
+        "start_sec": 0.755,
+        "end_sec": 1.184
+      },
+      {
+        "word": "the",
+        "start_sec": 1.242,
+        "end_sec": 1.335
+      },
+      {
+        "word": "heist",
+        "start_sec": 1.405,
+        "end_sec": 1.672
+      },
+      {
+        "word": "was",
+        "start_sec": 1.718,
+        "end_sec": 1.834
+      },
+      {
+        "word": "already",
+        "start_sec": 1.881,
+        "end_sec": 2.218
+      },
+      {
+        "word": "working.",
+        "start_sec": 2.264,
+        "end_sec": 2.868
+      },
+      {
+        "word": "Eighty-one",
+        "start_sec": 3.193,
+        "end_sec": 3.75
+      },
+      {
+        "word": "million",
+        "start_sec": 3.796,
+        "end_sec": 4.098
+      },
+      {
+        "word": "dollars",
+        "start_sec": 4.156,
+        "end_sec": 4.493
+      },
+      {
+        "word": "slipped",
+        "start_sec": 4.54,
+        "end_sec": 4.853
+      },
+      {
+        "word": "past",
+        "start_sec": 4.911,
+        "end_sec": 5.213
+      },
+      {
+        "word": "New",
+        "start_sec": 5.283,
+        "end_sec": 5.387
+      },
+      {
+        "word": "York",
+        "start_sec": 5.433,
+        "end_sec": 5.724
+      },
+      {
+        "word": "and",
+        "start_sec": 5.805,
+        "end_sec": 5.956
+      },
+      {
+        "word": "vanished",
+        "start_sec": 6.026,
+        "end_sec": 6.351
+      },
+      {
+        "word": "straight",
+        "start_sec": 6.374,
+        "end_sec": 6.664
+      },
+      {
+        "word": "into",
+        "start_sec": 6.699,
+        "end_sec": 6.85
+      },
+      {
+        "word": "Manila",
+        "start_sec": 6.92,
+        "end_sec": 7.21
+      },
+      {
+        "word": "casinos.",
+        "start_sec": 7.256,
+        "end_sec": 8.081
+      },
+      {
+        "word": "Another",
+        "start_sec": 8.684,
+        "end_sec": 9.079
+      },
+      {
+        "word": "eight",
+        "start_sec": 9.149,
+        "end_sec": 9.346
+      },
+      {
+        "word": "hundred",
+        "start_sec": 9.381,
+        "end_sec": 9.636
+      },
+      {
+        "word": "fifty",
+        "start_sec": 9.683,
+        "end_sec": 9.961
+      },
+      {
+        "word": "million",
+        "start_sec": 10.019,
+        "end_sec": 10.356
+      },
+      {
+        "word": "was",
+        "start_sec": 10.426,
+        "end_sec": 10.577
+      },
+      {
+        "word": "seconds",
+        "start_sec": 10.635,
+        "end_sec": 10.983
+      },
+      {
+        "word": "away",
+        "start_sec": 11.018,
+        "end_sec": 11.25
+      },
+      {
+        "word": "from",
+        "start_sec": 11.297,
+        "end_sec": 11.436
+      },
+      {
+        "word": "clearing",
+        "start_sec": 11.506,
+        "end_sec": 11.877
+      },
+      {
+        "word": "forever.",
+        "start_sec": 11.935,
+        "end_sec": 12.957
+      }
+    ]
+  },
+  "b04_false_summit": {
+    "mp3": "/Users/will/Documents/Codes/AI Video Editor/cache/tts_v5/el_v10_edc9b79e291201d0.mp3",
+    "duration": 14.582,
+    "words": [
+      {
+        "word": "Then",
+        "start_sec": 0.0,
+        "end_sec": 0.313
+      },
+      {
+        "word": "a",
+        "start_sec": 0.372,
+        "end_sec": 0.43
+      },
+      {
+        "word": "routing",
+        "start_sec": 0.511,
+        "end_sec": 0.871
+      },
+      {
+        "word": "clerk",
+        "start_sec": 0.94,
+        "end_sec": 1.3
+      },
+      {
+        "word": "in",
+        "start_sec": 1.382,
+        "end_sec": 1.486
+      },
+      {
+        "word": "New",
+        "start_sec": 1.579,
+        "end_sec": 1.753
+      },
+      {
+        "word": "York",
+        "start_sec": 1.823,
+        "end_sec": 2.171
+      },
+      {
+        "word": "stared",
+        "start_sec": 2.345,
+        "end_sec": 2.752
+      },
+      {
+        "word": "at",
+        "start_sec": 2.786,
+        "end_sec": 2.856
+      },
+      {
+        "word": "one",
+        "start_sec": 2.937,
+        "end_sec": 3.181
+      },
+      {
+        "word": "transfer",
+        "start_sec": 3.216,
+        "end_sec": 3.68
+      },
+      {
+        "word": "slip.",
+        "start_sec": 3.762,
+        "end_sec": 4.342
+      },
+      {
+        "word": "Something",
+        "start_sec": 4.946,
+        "end_sec": 5.364
+      },
+      {
+        "word": "looked",
+        "start_sec": 5.433,
+        "end_sec": 5.666
+      },
+      {
+        "word": "wrong.",
+        "start_sec": 5.7,
+        "end_sec": 6.223
+      },
+      {
+        "word": "The",
+        "start_sec": 6.664,
+        "end_sec": 6.769
+      },
+      {
+        "word": "hackers",
+        "start_sec": 6.838,
+        "end_sec": 7.163
+      },
+      {
+        "word": "had",
+        "start_sec": 7.198,
+        "end_sec": 7.291
+      },
+      {
+        "word": "addressed",
+        "start_sec": 7.326,
+        "end_sec": 7.767
+      },
+      {
+        "word": "twenty",
+        "start_sec": 7.848,
+        "end_sec": 8.185
+      },
+      {
+        "word": "million",
+        "start_sec": 8.255,
+        "end_sec": 8.568
+      },
+      {
+        "word": "dollars",
+        "start_sec": 8.626,
+        "end_sec": 9.044
+      },
+      {
+        "word": "to",
+        "start_sec": 9.218,
+        "end_sec": 9.323
+      },
+      {
+        "word": "a",
+        "start_sec": 9.404,
+        "end_sec": 9.427
+      },
+      {
+        "word": "charity",
+        "start_sec": 9.485,
+        "end_sec": 9.927
+      },
+      {
+        "word": "called",
+        "start_sec": 9.996,
+        "end_sec": 10.24
+      },
+      {
+        "word": "Shalika",
+        "start_sec": 10.286,
+        "end_sec": 10.762
+      },
+      {
+        "word": "Fandation.",
+        "start_sec": 10.832,
+        "end_sec": 11.691
+      },
+      {
+        "word": "They",
+        "start_sec": 12.202,
+        "end_sec": 12.411
+      },
+      {
+        "word": "spelled",
+        "start_sec": 12.492,
+        "end_sec": 12.887
+      },
+      {
+        "word": "foundation",
+        "start_sec": 12.945,
+        "end_sec": 13.549
+      },
+      {
+        "word": "wrong.",
+        "start_sec": 13.595,
+        "end_sec": 14.582
+      }
+    ]
+  },
+  "b05_payoff": {
+    "mp3": "/Users/will/Documents/Codes/AI Video Editor/cache/tts_v5/el_v10_6a8c0bb1cfdd0131.mp3",
+    "duration": 13.003,
+    "words": [
+      {
+        "word": "That",
+        "start_sec": 0.0,
+        "end_sec": 0.232
+      },
+      {
+        "word": "single",
+        "start_sec": 0.325,
+        "end_sec": 0.708
+      },
+      {
+        "word": "mistyped",
+        "start_sec": 0.766,
+        "end_sec": 1.3
+      },
+      {
+        "word": "letter",
+        "start_sec": 1.347,
+        "end_sec": 1.683
+      },
+      {
+        "word": "froze",
+        "start_sec": 1.892,
+        "end_sec": 2.252
+      },
+      {
+        "word": "eight",
+        "start_sec": 2.31,
+        "end_sec": 2.508
+      },
+      {
+        "word": "hundred",
+        "start_sec": 2.554,
+        "end_sec": 2.821
+      },
+      {
+        "word": "seventy",
+        "start_sec": 2.868,
+        "end_sec": 3.228
+      },
+      {
+        "word": "million",
+        "start_sec": 3.309,
+        "end_sec": 3.634
+      },
+      {
+        "word": "dollars",
+        "start_sec": 3.692,
+        "end_sec": 4.04
+      },
+      {
+        "word": "on",
+        "start_sec": 4.11,
+        "end_sec": 4.238
+      },
+      {
+        "word": "the",
+        "start_sec": 4.272,
+        "end_sec": 4.342
+      },
+      {
+        "word": "spot.",
+        "start_sec": 4.4,
+        "end_sec": 4.946
+      },
+      {
+        "word": "Yet",
+        "start_sec": 5.642,
+        "end_sec": 5.875
+      },
+      {
+        "word": "eighty-one",
+        "start_sec": 5.944,
+        "end_sec": 6.455
+      },
+      {
+        "word": "million",
+        "start_sec": 6.502,
+        "end_sec": 6.838
+      },
+      {
+        "word": "is",
+        "start_sec": 6.92,
+        "end_sec": 7.07
+      },
+      {
+        "word": "still",
+        "start_sec": 7.117,
+        "end_sec": 7.361
+      },
+      {
+        "word": "missing",
+        "start_sec": 7.43,
+        "end_sec": 7.732
+      },
+      {
+        "word": "to",
+        "start_sec": 7.79,
+        "end_sec": 7.848
+      },
+      {
+        "word": "this",
+        "start_sec": 7.906,
+        "end_sec": 8.057
+      },
+      {
+        "word": "day.",
+        "start_sec": 8.139,
+        "end_sec": 8.603
+      },
+      {
+        "word": "The",
+        "start_sec": 8.928,
+        "end_sec": 9.044
+      },
+      {
+        "word": "greatest",
+        "start_sec": 9.102,
+        "end_sec": 9.485
+      },
+      {
+        "word": "bank",
+        "start_sec": 9.555,
+        "end_sec": 9.81
+      },
+      {
+        "word": "heist",
+        "start_sec": 9.88,
+        "end_sec": 10.17
+      },
+      {
+        "word": "in",
+        "start_sec": 10.228,
+        "end_sec": 10.298
+      },
+      {
+        "word": "modern",
+        "start_sec": 10.379,
+        "end_sec": 10.67
+      },
+      {
+        "word": "history",
+        "start_sec": 10.728,
+        "end_sec": 11.064
+      },
+      {
+        "word": "was",
+        "start_sec": 11.111,
+        "end_sec": 11.227
+      },
+      {
+        "word": "stopped",
+        "start_sec": 11.273,
+        "end_sec": 11.633
+      },
+      {
+        "word": "by",
+        "start_sec": 11.68,
+        "end_sec": 11.819
+      },
+      {
+        "word": "a",
+        "start_sec": 11.865,
+        "end_sec": 11.9
+      },
+      {
+        "word": "spelling",
+        "start_sec": 11.947,
+        "end_sec": 12.307
+      },
+      {
+        "word": "error.",
+        "start_sec": 12.376,
+        "end_sec": 13.003
+      }
+    ]
+  }
+}

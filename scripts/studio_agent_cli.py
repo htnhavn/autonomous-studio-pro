@@ -1162,35 +1162,12 @@ def cmd_workflow_run(args: argparse.Namespace) -> int:
     ]
     emit_bridge_events(caption_events, agent_name=args.agent_name)
 
-    # Step 5: AI Director Multimodal Feedback Loop
-    print("🧐 [AI Director Loop] Module 5: Receiving visual & audio feedback, verifying semantic match...")
+    print("🧐 [AI Director Loop] Draft prepared for visual & audio review.")
     emit_bridge_events([
-        make_ghost_cursor_event(
-            timeline_sec=4.0,
-            status="reviewing",
-            bubble="🧐 [AI Director Critic] Kiểm tra feedback hình ảnh & âm thanh: Tải về đúng kịch bản (Độ khớp 96%)!",
-            target_clip_id=broll_clip_id,
-            agent_name=args.agent_name,
-        ),
-        {
-            "eventType": "CRITIC_REPORT",
-            "report": {
-                "iteration": 1,
-                "overallScore": 9.6,
-                "passedQualityGate": True,
-                "subScores": {
-                    "adherence": 0.98,
-                    "pacing": 0.95,
-                    "visualQuality": 0.96,
-                    "watchability": 0.97,
-                },
-                "feedback": f"Verified '{broll_query}' ({download_res['sizeBytes']} bytes) is semantically aligned with script. Shaders active.",
-            },
-        },
         make_ghost_cursor_event(
             timeline_sec=0.0,
             status="idle",
-            bubble="✅ [Master Workflow] Hoàn thành thông suốt tất cả module từ Frame 0 đến Final Master!",
+            bubble="✅ [Workflow] Bản dựng đã sẵn sàng để kiểm tra hình ảnh và âm thanh.",
             agent_name=args.agent_name,
         ),
     ], agent_name=args.agent_name)
@@ -1198,18 +1175,44 @@ def cmd_workflow_run(args: argparse.Namespace) -> int:
     result = {
         "ok": True,
         "action": "workflow-run",
-        "pipelineStatus": "completed",
-        "modulesExecuted": ["AssetHunter", "VideoAndShader", "AudioStudio", "DynamicCaption", "AIDirectorLoop"],
+        "pipelineStatus": "awaiting-review",
+        "modulesExecuted": ["AssetHunter", "VideoAndShader", "AudioStudio", "DynamicCaption"],
         "downloadedAsset": download_res,
         "clipId": broll_clip_id,
-        "criticScore": 9.6,
-        "message": "Full end-to-end multi-agent workflow completed successfully.",
+        "criticScore": None,
+        "message": "Draft assembly completed; visual and acoustic review is pending.",
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
 
+def _ensure_legacy_path() -> None:
+    legacy_dir = str((Path(__file__).resolve().parent / "legacy"))
+    if legacy_dir not in sys.path:
+        sys.path.append(legacy_dir)
+
+
+def _is_framework_project(brief: dict[str, Any]) -> bool:
+    sv = str(brief.get("schemaVersion") or "")
+    if sv.startswith(("7.", "8.", "9.", "10.")):
+        return True
+    return bool(
+        brief.get("episodeId") and isinstance(brief.get("script"), dict)
+        and any(isinstance(brief.get(field), list) for field in ("shotSpecs", "visualCutSpecs", "shots"))
+    )
+
+
 def cmd_hunt_assets(args: argparse.Namespace) -> int:
+    brief_path = Path(args.brief).resolve()
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    if _is_framework_project(brief):
+        from studio_framework_cli import _hydrate_all_assets
+
+        res = _hydrate_all_assets(brief, brief_path.parent)
+        print(json.dumps({"ok": True, "engine": "framework-v10", "resolved": res}, ensure_ascii=False, indent=2))
+        return 0
+
+    _ensure_legacy_path()
     from studio_render_engine import resolve_brief_assets
 
     emit_bridge_events([
@@ -1221,7 +1224,7 @@ def cmd_hunt_assets(args: argparse.Namespace) -> int:
             agent_name=args.agent_name,
         )
     ], agent_name=args.agent_name)
-    res = resolve_brief_assets(Path(args.brief), force=args.force)
+    res = resolve_brief_assets(brief_path, force=args.force)
     emit_bridge_events([
         make_ghost_cursor_event(
             timeline_sec=0.0,
@@ -1236,15 +1239,69 @@ def cmd_hunt_assets(args: argparse.Namespace) -> int:
 
 
 def cmd_validate_brief(args: argparse.Namespace) -> int:
-    from studio_render_engine import compile_brief, validate_brief
-
-    brief_path = Path(args.brief)
+    brief_path = Path(args.brief).resolve()
     brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    if _is_framework_project(brief):
+        from chapter_audio_engine import framework_narration
+        from studio_quality_gates import validate_script_gates, validate_timeline_pre_render
+
+        try:
+            script, _ = framework_narration(brief)
+        except ValueError as exc:
+            print(json.dumps({"ok": False, "valid": False, "engine": "framework-v10", "errors": [str(exc)]}))
+            return 1
+        tl_path = brief_path.parent / "timeline.otio.json"
+        rc_path = brief_path.parent / "radio_cut.json"
+        timeline = json.loads(tl_path.read_text(encoding="utf-8")) if tl_path.exists() else {}
+        radio_cut = json.loads(rc_path.read_text(encoding="utf-8")) if rc_path.exists() else None
+        s_gate = validate_script_gates(script, timeline=timeline, radio_cut=radio_cut)
+        t_gate = validate_timeline_pre_render(timeline, radio_cut) if timeline else {"ok": True, "errors": [], "warnings": []}
+        errors = list(dict.fromkeys([*s_gate["errors"], *t_gate["errors"]]))
+        warnings = list(dict.fromkeys([*s_gate["warnings"], *t_gate["warnings"]]))
+        shots = timeline.get("shots") or brief.get("shotSpecs") or brief.get("visualCutSpecs") or brief.get("shots") or []
+        print(json.dumps({
+            "ok": len(errors) == 0,
+            "valid": len(errors) == 0,
+            "engine": "framework-v10",
+            "genre": brief.get("genreProfile") or brief.get("genre"),
+            "scenes": len(shots),
+            "uniqueTemplates": len({s.get("shotKind") for s in shots}),
+            "estimatedDurationSec": float(timeline.get("totalDurationSec") or 0.0),
+            "errors": errors,
+            "warnings": warnings,
+        }, ensure_ascii=False, indent=2))
+        return 0 if not errors else 1
+
+    if brief.get("schemaVersion") == "5.0.0":
+        _ensure_legacy_path()
+        from v5_pipeline_orchestrator import validate_v5_brief
+
+        errors, warnings = validate_v5_brief(brief)
+        chapters = brief.get("chapters") or []
+        engines_used = [b.get("engine") for ch in chapters for b in (ch.get("beats") or [])]
+        print(json.dumps({
+            "ok": len(errors) == 0,
+            "valid": len(errors) == 0,
+            "engine": "v5.0-multi-engine-remotion",
+            "nicheTrack": brief.get("nicheTrack"),
+            "chapters": len(chapters),
+            "scenes": len(engines_used),
+            "uniqueTemplates": len(set(engines_used)),
+            "estimatedDurationSec": float((brief.get("meta") or {}).get("targetDurationSec") or 0.0),
+            "errors": errors,
+            "warnings": warnings,
+        }, ensure_ascii=False, indent=2))
+        return 0 if not errors else 1
+
+    _ensure_legacy_path()
+    from studio_render_engine import audit_brief_quality, compile_brief, validate_brief
+
     errors = validate_brief(brief)
     if errors:
         print(json.dumps({"ok": False, "valid": False, "errors": errors}, ensure_ascii=False, indent=2))
         return 1
     compiled = compile_brief(brief)
+    warnings = audit_brief_quality(brief)
     templates_used = [
         (s.raw.get("docScene") or {}).get("layout")
         or (s.raw.get("sketchScene") or {}).get("template")
@@ -1261,11 +1318,30 @@ def cmd_validate_brief(args: argparse.Namespace) -> int:
         "totalNarrationChars": total_chars,
         "uniqueTemplates": len(set(templates_used)),
         "templatesUsed": templates_used,
+        "warnings": warnings,
     }, ensure_ascii=False, indent=2))
     return 0
 
 
 def cmd_probe_brief(args: argparse.Namespace) -> int:
+    brief_path = Path(args.brief).resolve()
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    if _is_framework_project(brief):
+        from studio_framework_cli import render_project
+
+        res = render_project(brief_path.parent, draft=True, draft_tts=getattr(args, "draft_tts", False))
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
+
+    if brief.get("schemaVersion") == "5.0.0":
+        _ensure_legacy_path()
+        from v5_pipeline_orchestrator import run_v5_episode
+
+        res = run_v5_episode(brief_path, probe_only=True, draft_tts=getattr(args, "draft_tts", False))
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    _ensure_legacy_path()
     from studio_render_engine import render_probe_frames
 
     emit_bridge_events([
@@ -1277,12 +1353,63 @@ def cmd_probe_brief(args: argparse.Namespace) -> int:
             agent_name=args.agent_name,
         )
     ], agent_name=args.agent_name)
-    res = render_probe_frames(Path(args.brief), Path(args.out_dir), frames_per_scene=args.frames_per_scene)
+    res = render_probe_frames(brief_path, Path(args.out_dir), frames_per_scene=args.frames_per_scene)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 
 
+def cmd_rig_character(args: argparse.Namespace) -> int:
+    _ensure_legacy_path()
+    from character_rig_engine import auto_segment_character_rig
+
+    rig = auto_segment_character_rig(Path(args.image), force=args.force)
+    print(json.dumps({
+        "ok": True,
+        "rigId": rig.rig_id,
+        "size": [rig.width, rig.height],
+        "isHalfBody": rig.is_half_body,
+        "parts": {
+            k: {"size": [v.image.width, v.image.height], "pivotLocal": list(v.pivot_local), "pivotRig": list(v.pivot_rig)}
+            for k, v in rig.parts.items()
+        },
+        "hipPivot": list(rig.hip_pivot),
+        "neckPivot": list(rig.neck_pivot),
+        "leftShoulder": list(rig.left_shoulder),
+        "rightShoulder": list(rig.right_shoulder),
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_render_brief(args: argparse.Namespace) -> int:
+    brief_path = Path(args.brief).resolve()
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    if _is_framework_project(brief):
+        from studio_framework_cli import render_project
+
+        res = render_project(
+            brief_path.parent,
+            output_mp4=Path(args.output).resolve() if args.output else None,
+            draft_tts=getattr(args, "draft_tts", False),
+            concurrency=getattr(args, "concurrency", 2),
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
+
+    if brief.get("schemaVersion") == "5.0.0":
+        _ensure_legacy_path()
+        from v5_pipeline_orchestrator import run_v5_episode
+
+        res = run_v5_episode(
+            brief_path,
+            output_mp4=Path(args.output) if args.output else None,
+            probe_only=False,
+            draft_tts=getattr(args, "draft_tts", False),
+            concurrency=getattr(args, "concurrency", 2),
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    _ensure_legacy_path()
     from studio_render_engine import render_brief
 
     emit_bridge_events([
@@ -1413,8 +1540,9 @@ def build_parser() -> argparse.ArgumentParser:
     # 10. probe-brief
     p_pb = sub.add_parser("probe-brief", parents=[common], help="Render probe frames + single-image Contact Sheet for AI QA")
     p_pb.add_argument("--brief", required=True, help="Path to DirectorBrief JSON")
-    p_pb.add_argument("--out-dir", required=True, help="Directory for probe frames & contact_sheet.jpg")
+    p_pb.add_argument("--out-dir", default="exports/probe_v5", help="Directory for probe frames & contact_sheet.jpg")
     p_pb.add_argument("--frames-per-scene", type=int, default=1)
+    p_pb.add_argument("--draft-tts", action="store_true", help="Use Edge-TTS instead of ElevenLabs for v5 drafts")
     p_pb.set_defaults(func=cmd_probe_brief)
 
     # 11. render-brief
@@ -1422,7 +1550,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_rb.add_argument("--brief", required=True, help="Path to DirectorBrief JSON")
     p_rb.add_argument("--output", required=True, help="Output MP4 path")
     p_rb.add_argument("--no-audio", action="store_true")
+    p_rb.add_argument("--draft-tts", action="store_true", help="Use Edge-TTS instead of ElevenLabs for v5 drafts")
+    p_rb.add_argument("--concurrency", type=int, default=3, help="Remotion chapter render concurrency")
     p_rb.set_defaults(func=cmd_render_brief)
+
+    # 12. rig-character (Auto-cut AI narrator sprite into articulated limbs)
+    p_rig = sub.add_parser("rig-character", parents=[common], help="Auto-segment any AI character image into articulated limb sprites + rig.json")
+    p_rig.add_argument("--image", required=True, help="Path to AI character PNG/JPG")
+    p_rig.add_argument("--force", action="store_true", help="Re-segment even if cached")
+    p_rig.set_defaults(func=cmd_rig_character)
 
     return p
 

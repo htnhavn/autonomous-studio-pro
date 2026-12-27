@@ -30,7 +30,19 @@ export const StampTitle: React.FC<StampTitleProps> = ({ art, spec, durationInFra
   const appearAt = spec.appearAtSec ?? 0.08;
   if (t < appearAt) return null;
 
+  const shotDurSec = durationInFrames / Math.max(1, fps);
+  // v23.0 Permanent Engine Fix: never hold a full-screen stamp-slam blur across a long (>6.5s) animated scene!
+  const exitAfterSec =
+    spec.durationSec ?? (spec.style === 'stamp-slam' && shotDurSec > 6.5 ? 3.2 : undefined);
   const dt = t - appearAt;
+  if (exitAfterSec !== undefined && dt > exitAfterSec + 0.35) return null;
+  const exitOp =
+    exitAfterSec !== undefined
+      ? interpolate(dt, [exitAfterSec, exitAfterSec + 0.35], [1, 0], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : 1;
   const accent = spec.accentColor ?? art.accentPrimary;
 
   if (spec.style === 'source-tag') {
@@ -43,7 +55,6 @@ export const StampTitle: React.FC<StampTitleProps> = ({ art, spec, durationInFra
             top: 38,
             right: 54,
             backgroundColor: 'rgba(12, 14, 19, 0.88)',
-            borderLeft: `3px solid ${accent}`,
             padding: '8px 18px',
             fontFamily: art.fontMono,
             fontSize: 16,
@@ -60,6 +71,7 @@ export const StampTitle: React.FC<StampTitleProps> = ({ art, spec, durationInFra
   }
 
   if (spec.style === 'editorial-bar') {
+    const bottom = Math.max(74, spec.editorialBarBottomPx ?? 74);
     const slide = interpolate(dt, [0, 0.24], [0, 1], {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
@@ -75,7 +87,7 @@ export const StampTitle: React.FC<StampTitleProps> = ({ art, spec, durationInFra
             left: 0,
             right: 0,
             bottom: 0,
-            height: 290,
+            height: Math.max(290, bottom + 216),
             background: 'linear-gradient(180deg, rgba(8,10,14,0) 0%, rgba(8,10,14,0.86) 100%)',
             opacity: slide,
           }}
@@ -84,9 +96,7 @@ export const StampTitle: React.FC<StampTitleProps> = ({ art, spec, durationInFra
           style={{
             position: 'absolute',
             left: 88,
-            bottom: 74,
-            borderLeft: `4px solid ${accent}`,
-            paddingLeft: 24,
+            bottom,
             transform: `translate3d(${tx.toFixed(2)}px, 0, 0)`,
             opacity: slide,
           }}
@@ -193,15 +203,19 @@ export const StampTitle: React.FC<StampTitleProps> = ({ art, spec, durationInFra
       ? Math.sin((recoilDt / 0.08) * Math.PI) * 5.0
       : 0;
 
+  const resolvedYPct =
+    spec.yPct === undefined ? 46 : spec.yPct <= 1 ? spec.yPct * 100 : spec.yPct;
+  const clampedYPct = Math.max(14, Math.min(86, resolvedYPct));
+
   return (
-    <AbsoluteFill style={{ pointerEvents: 'none' }}>
+    <AbsoluteFill style={{ pointerEvents: 'none', opacity: exitOp }}>
       {/* Focus Isolation backdrop: smooth optical blur + dark cinema scrim */}
       {spec.blurBackground !== false && (
         <AbsoluteFill
           style={{
-            backdropFilter: `blur(${(13 * blurP).toFixed(1)}px)`,
-            WebkitBackdropFilter: `blur(${(13 * blurP).toFixed(1)}px)`,
-            backgroundColor: `rgba(8, 10, 15, ${(0.56 * blurP).toFixed(3)})`,
+            backdropFilter: `blur(${(13 * blurP * exitOp).toFixed(1)}px)`,
+            WebkitBackdropFilter: `blur(${(13 * blurP * exitOp).toFixed(1)}px)`,
+            backgroundColor: `rgba(8, 10, 15, ${(0.56 * blurP * exitOp).toFixed(3)})`,
           }}
         />
       )}
@@ -211,7 +225,7 @@ export const StampTitle: React.FC<StampTitleProps> = ({ art, spec, durationInFra
           position: 'absolute',
           left: 110,
           right: 110,
-          top: `${(spec.yPct ?? 0.46) * 100}%`,
+          top: `${clampedYPct.toFixed(1)}%`,
           transform: `translate3d(0, calc(-50% + ${recoilY.toFixed(2)}px), 0)`,
           display: 'flex',
           flexDirection: 'column',

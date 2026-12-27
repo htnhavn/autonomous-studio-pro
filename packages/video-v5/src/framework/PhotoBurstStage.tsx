@@ -145,7 +145,6 @@ export const PhotoBurstStage: React.FC<PhotoBurstStageProps> = ({
                 left: 84,
                 bottom: 78,
                 backgroundColor: 'rgba(14,16,21,0.88)',
-                borderLeft: `5px solid ${art.accentPrimary}`,
                 padding: '14px 28px',
                 fontFamily: art.fontMono,
                 fontSize: 28,

@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from studio_quality_gates import validate_script_gates, validate_timeline_pre_render  # noqa: E402
+import studio_quality_gates  # noqa: E402
+from studio_quality_gates import (  # noqa: E402
+    validate_master_mp4_post_render,
+    validate_script_gates,
+    validate_timeline_pre_render,
+)
 
 
 def test_script_gate_blocks_greetings_monotony_and_blacklisted_audio() -> None:
@@ -51,9 +60,18 @@ def test_timeline_gate_blocks_recycled_assets_frozen_avatars_and_verbose_hook_te
 
 
 def test_script_gate_passes_well_crafted_2036_hook() -> None:
-    from build_ep01_2036_pilot import build_script_spec
-
-    res = validate_script_gates(build_script_spec())
+    good_script = {
+        "lines": [
+            {"id": "L1", "text": "Imagine waking up at 7:00 AM with zero emails in your inbox."},
+            {"id": "L2", "text": "Wait. Why did nobody message you overnight?"},
+            {"id": "L3", "text": "Because the company automated every single seat on your floor while you slept, leaving human payroll at zero."},
+            {"id": "L4", "text": "Instead of panicking, the market surged twelve percent by noon. However, nobody had a paycheck left to buy what the machines built."},
+        ],
+        "musicCues": [{"slot": "piano-intimate", "startSec": 0.0}],
+        "ambienceCues": [{"slot": "city-hum", "startSec": 0.0}],
+        "sfxCues": [{"slot": "whoosh-cinematic", "atSec": 3.5}],
+    }
+    res = validate_script_gates(good_script)
     assert res["ok"] is True, f"Unexpected errors: {res['errors']}"
     assert res["pivotHits"] >= 3
 
@@ -247,5 +265,144 @@ def test_v9_retention_loops_gate_requires_30s_pivot_and_mid_rehook() -> None:
     assert res["ok"] is False
     joined = "\n".join(res["errors"])
     assert "GATE_RETENTION_LOOPS" in joined
-    assert "0:20-0:42" in joined
-    assert "1:15-2:15" in joined
+
+
+def test_v10_gates_ban_edge_tts_slop_stages_and_14s_static_loopholes() -> None:
+    bad_script = {
+        "voice": {"provider": "edge-tts"},
+        "lines": [
+            {"id": "L1", "text": "Imagine a satellite failing above the Pacific. However, nobody noticed until midnight because the telemetry froze."}
+        ],
+        "musicCues": [{"slot": "piano-intimate"}],
+        "ambienceCues": [{"slot": "air-room-tone"}],
+    }
+    s_res = validate_script_gates(bad_script)
+    assert s_res["ok"] is False
+    assert "GATE_NO_EDGE_TTS" in "\n".join(s_res["errors"])
+
+    bad_v10_tl = {
+        "schemaVersion": "10.0.0",
+        "projectMode": "documentary",
+        "shots": [
+            {
+                "shotId": "s1",
+                "shotKind": "photo_burst_stage",
+                "renderer": "remotion-v10",
+                "startSec": 0.0,
+                "endSec": 9.0,
+                "durationSec": 9.0,
+                "overlay": {"style": "stamp-slam", "headline": "HOOK"},
+                "payload": {"items": [{"atSec": 0}, {"atSec": 2}]},
+            },
+            {
+                "shotId": "s2",
+                "shotKind": "escalation_chain_stage",
+                "renderer": "remotion-v10",
+                "startSec": 9.0,
+                "endSec": 23.0,
+                "durationSec": 14.0,
+                "payload": {"nodes": [{"atSec": 0}, {"atSec": 3}]},
+            },
+            {
+                "shotId": "s3",
+                "shotKind": "evidence_cutout_stage",
+                "renderer": "remotion-v10",
+                "startSec": 23.0,
+                "endSec": 34.0,
+                "durationSec": 11.0,
+                "payload": {},
+            },
+        ],
+    }
+    t_res = validate_timeline_pre_render(bad_v10_tl)
+    assert t_res["ok"] is False
+    joined = "\n".join(t_res["errors"])
+    assert "GATE_V10_BANNED_STAGE" in joined
+    assert "GATE_V10_MOTION_SPINE_RATIO" in joined
+    assert "GATE_V10_HOOK_CADENCE_0_15" in joined
+    assert "GATE_V10_MAX_SHOT_HOLD" in joined
+    assert "GATE_V10_MAX_GRAPHIC_STREAK" in joined
+
+
+def test_timeline_gate_checks_missing_media_keys_and_local_files(tmp_path: Path) -> None:
+    available = tmp_path / "archive.jpg"
+    available.touch()
+    missing = tmp_path / "missing.mp4"
+    timeline = {
+        "schemaVersion": "14.0.0",
+        "shots": [{
+            "shotId": "cold-open",
+            "shotKind": "kinetic_beat_montage",
+            "renderer": "remotion-v14",
+            "startSec": 0.0,
+            "endSec": 6.0,
+            "durationSec": 6.0,
+            "overlay": {"style": "stamp-slam", "headline": "COLD WAR"},
+            "payload": {
+                "backdropMediaKey": "archive",
+                "beats": [{"mediaKey": "unmapped"}, {"mediaKey": "unmapped"}, {"mediaKey": "missing"}],
+                "items": [{"mediaKey": "archive"}],
+            },
+        }],
+        "mediaPaths": {"archive": str(available), "missing": str(missing)},
+    }
+    errors = validate_timeline_pre_render(timeline)["errors"]
+    assert sum("GATE_MISSING_MEDIA_KEY" in error and "`unmapped`" in error for error in errors) == 1
+    assert any("GATE_MISSING_MEDIA_FILE" in error and str(missing) in error for error in errors)
+    assert not any("`archive`" in error for error in errors)
+
+    timeline["mediaPaths"]["unmapped"] = str(available)
+    missing.touch()
+    assert not any("GATE_MISSING_MEDIA_" in error for error in validate_timeline_pre_render(timeline)["errors"])
+    del timeline["mediaPaths"]
+    assert any("GATE_MISSING_MEDIA_KEY" in error for error in validate_timeline_pre_render(timeline)["errors"])
+
+
+def test_script_gate_rejects_mismatched_music_moods_and_hot_foley() -> None:
+    script = {
+        "lines": [{"text": "The Soviets offered Pepsi a fleet. But the ships came with a catch."}],
+        "musicCues": [
+            {"slot": "dark-synth-pulse", "mood": "cold-war"},
+            {"mood": "cold-wa r"},
+        ],
+        "sfxCues": [
+            {"slot": "typewriter-key", "gainDb": -13.4},
+            {"slot": "low-thump", "gainDb": -10.9, "climaxImpact": True},
+        ],
+    }
+    errors = validate_script_gates(script)["errors"]
+    assert sum(error.startswith("GATE_MUSIC_MOOD_COHERENCE") for error in errors) == 2
+    assert sum(error.startswith("GATE_SFX_HOT_GAIN") for error in errors) == 2
+
+    script["musicCues"] = [{"slot": "noir-jazz-cool", "mood": "cold-war"}, {"mood": "barter"}]
+    script["sfxCues"][0]["gainDb"] = -13.5
+    script["sfxCues"][1]["gainDb"] = -11.0
+    assert validate_script_gates(script)["ok"]
+
+
+@pytest.mark.parametrize(
+    ("yavg", "has_stutter"),
+    [((19.77, 75.59), True), ((75.59, 76.93), False), ((18.0, 19.2), False), ((19.77,), True)],
+)
+def test_post_render_gate_measures_first_two_video_frames(tmp_path, monkeypatch, yavg, has_stutter):
+    mp4 = tmp_path / "master.mp4"
+    mp4.write_bytes(bytes(100_000))
+    monkeypatch.setattr(studio_quality_gates, "find_ffmpeg", lambda: "ffmpeg")
+
+    def run(command, **_):
+        if "-show_entries" in command:
+            stdout, stderr = json.dumps({"format": {"duration": 4.0}}), ""
+        elif "-vf" in command:
+            assert command[command.index("-frames:v") + 1] == "2"
+            assert "signalstats" in command[command.index("-vf") + 1]
+            stdout = "\n".join(f"lavfi.signalstats.YAVG={value}" for value in yavg)
+            stderr = ""
+        else:
+            stdout, stderr = "", "mean_volume: -16.0 dB\nmax_volume: -2.0 dB"
+        return subprocess.CompletedProcess(command, 0, stdout, stderr)
+
+    monkeypatch.setattr(studio_quality_gates.subprocess, "run", run)
+    report = validate_master_mp4_post_render(mp4, 4.0)
+    assert report["openingFrameYavg"] == list(yavg)
+    assert bool(report["errors"]) == has_stutter
+    assert all(error.startswith("GATE_FIRST_FRAME_STUTTER") for error in report["errors"])

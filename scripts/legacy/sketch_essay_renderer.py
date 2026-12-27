@@ -38,6 +38,13 @@ from typing import Any, Sequence
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from studio_common import (
+    ken_burns_affine,
+    load_studio_font,
+    measure_styled_words,
+    select_caption_chunk,
+)
+
 # ---------------------------------------------------------------------------
 # Color Palettes (Exact Editorial Sketchpad Tokens)
 # ---------------------------------------------------------------------------
@@ -90,53 +97,11 @@ def parse_color(val: Any, default: tuple[int, int, int] = (82, 183, 101)) -> tup
 
 
 # ---------------------------------------------------------------------------
-# Vietnamese-Safe Font Loader (Cached)
+# Vietnamese-Safe Cross-Platform Font Loader (macOS + Windows + Linux)
 # ---------------------------------------------------------------------------
 
-_WIN_FONTS = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
-
-
-@lru_cache(maxsize=128)
 def sketch_font(style: str, size: int) -> ImageFont.FreeTypeFont:
-    size = max(10, int(size))
-    candidates_map = {
-        "regular": [
-            str(_WIN_FONTS / "segoeui.ttf"),
-            str(_WIN_FONTS / "calibri.ttf"),
-            str(_WIN_FONTS / "candara.ttf"),
-            str(_WIN_FONTS / "tahoma.ttf"),
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        ],
-        "bold": [
-            str(_WIN_FONTS / "segoeuib.ttf"),
-            str(_WIN_FONTS / "calibrib.ttf"),
-            str(_WIN_FONTS / "candarab.ttf"),
-            str(_WIN_FONTS / "tahomabd.ttf"),
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        ],
-        "serif": [
-            str(_WIN_FONTS / "timesbd.ttf"),
-            str(_WIN_FONTS / "times.ttf"),
-            str(_WIN_FONTS / "segoeuib.ttf"),
-            str(_WIN_FONTS / "tahoma.ttf"),
-            "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
-        ],
-        "mono": [
-            str(_WIN_FONTS / "consolab.ttf"),
-            str(_WIN_FONTS / "consola.ttf"),
-            str(_WIN_FONTS / "segoeuib.ttf"),
-        ],
-    }
-    for path in candidates_map.get(style, candidates_map["regular"]):
-        if os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size=size)
-            except Exception:
-                continue
-    try:
-        return ImageFont.load_default(size=size)  # type: ignore[call-arg]
-    except TypeError:
-        return ImageFont.load_default()
+    return load_studio_font(style, size)
 
 
 def fit_text_font(draw: ImageDraw.ImageDraw, style: str, text: str, max_w: float, start_size: int, min_size: int = 12) -> ImageFont.FreeTypeFont:
@@ -1088,10 +1053,10 @@ def _render_monopoly_board(img: Image.Image, sd: SketchDraw, cfg: dict, t: float
     if cfg.get("showCrowd"):
         _draw_chibi_crowd(img, W * 0.5, by0 - 34, 125, t, sub_progress(p, 0.28, 0.30))
 
-    # Optional red stamp slam
+    # Optional red stamp slam (positioned in upper-right quadrant so center board text stays legible)
     stamp = str(cfg.get("stamp", "") or "").strip()
     if stamp:
-        sd.rubber_stamp(stamp, W * 0.5, (by0 + by1) * 0.5, sub_progress(p, 0.52, 0.45))
+        sd.rubber_stamp(stamp, bx1 - 92, by0 + 76, sub_progress(p, 0.52, 0.45), angle_deg=-9.0)
 
 
 def _render_causal_diagram(img: Image.Image, sd: SketchDraw, cfg: dict, t: float, p: float, W: int, H: int) -> None:
@@ -1249,8 +1214,11 @@ def _render_bar_compare(img: Image.Image, sd: SketchDraw, cfg: dict, t: float, p
         tp = sub_progress(p, 0.48, 0.20)
         sd.line((axis_x0 - 10, ty), (axis_x1 + 10, ty), (224, 82, 77), 3, seed=488, progress=tp, dashed=True)
         if thresh_lbl and tp > 0.45:
-            tf = fit_text_font(d, "bold", thresh_lbl, W - axis_x1 - 28, 20, 13)
-            d.text((axis_x1 + 14, ty - 14), thresh_lbl, font=tf, fill=(224, 82, 77))
+            tf = fit_text_font(d, "bold", thresh_lbl, max(96, W - axis_x1 - 36), 19, 13)
+            tw_t = d.textlength(thresh_lbl, font=tf)
+            tx = min(axis_x1 + 14, W - tw_t - 22)
+            d.rounded_rectangle([tx - 8, ty - 18, tx + tw_t + 8, ty + 12], radius=6, fill=(252, 249, 240, 225), outline=(224, 82, 77, 180), width=1)
+            d.text((tx, ty - 14), thresh_lbl, font=tf, fill=(224, 82, 77))
 
     # Mini chibi narrator in top-right corner
     chibi = cfg.get("chibi")
@@ -1753,38 +1721,38 @@ def _render_quote_highlight(img: Image.Image, sd: SketchDraw, cfg: dict, t: floa
 # ---------------------------------------------------------------------------
 
 def draw_sketch_editorial_caption(img: Image.Image, words: Sequence[Any], t: float) -> Image.Image:
-    """Clean, unobtrusive editorial documentary caption at bottom margin (never overlaps charts)."""
-    if not words:
+    """Clean, clause-aware editorial documentary caption at bottom margin (exact bold width, never overflows)."""
+    chunk, active_local = select_caption_chunk(words, t, max_words=7, max_chars=44)
+    if not chunk:
         return img
-    visible = [w for w in words if w.start_sec <= t + 0.02]
-    if not visible:
-        return img
-    # Show current natural phrase window (up to 9 words, refreshed per chunk so it reads cleanly)
-    chunk_size = 9
-    active_idx = len(visible) - 1
-    chunk_start = (active_idx // chunk_size) * chunk_size
-    chunk = words[chunk_start:min(len(words), chunk_start + chunk_size)]
-    line_text = " ".join(w.word for w in chunk)
 
     W, H = img.size
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
-    font = fit_text_font(d, "regular", line_text, W * 0.82, max(18, int(H * 0.032)), 14)
-    tw = d.textlength(line_text, font=font)
+    max_pill_w = W * 0.80
+    base_sz = max(18, int(H * 0.032))
+    reg_f = sketch_font("regular", base_sz)
+    bold_f = sketch_font("bold", base_sz)
+    tw, measured = measure_styled_words(d, chunk, active_local, reg_f, bold_f)
+    while tw > max_pill_w and base_sz > 14:
+        base_sz -= 2
+        reg_f = sketch_font("regular", base_sz)
+        bold_f = sketch_font("bold", base_sz)
+        tw, measured = measure_styled_words(d, chunk, active_local, reg_f, bold_f)
+
     px, py = 20, 8
     bw = tw + px * 2
-    bh = font.size + py * 2
+    bh = base_sz + py * 2
     x0 = (W - bw) * 0.5
     y0 = H * 0.945 - bh * 0.5
-    d.rounded_rectangle([x0, y0, x0 + bw, y0 + bh], radius=12, fill=(252, 249, 240, 218), outline=(35, 31, 32, 95), width=2)
+    d.rounded_rectangle([x0, y0, x0 + bw, y0 + bh], radius=12, fill=(252, 249, 240, 226), outline=(35, 31, 32, 95), width=2)
 
     xc = x0 + px
-    for wi, w in enumerate(chunk):
-        is_cur = (chunk_start + wi) == active_idx
+    for wi, (txt, wf, adv) in enumerate(measured):
+        is_cur = wi == active_local
         col = (204, 54, 48, 255) if is_cur else (*INK, 235)
-        wf = sketch_font("bold", font.size) if is_cur else font
-        d.text((xc, y0 + py - 2), w.word, font=wf, fill=col)
-        xc += d.textlength(w.word + " ", font=wf)
+        d.text((xc, y0 + py - 2), txt, font=wf, fill=col)
+        xc += adv
 
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
@@ -1838,15 +1806,11 @@ def render_sketch_essay_frame(
         fallback = {"header": scene_raw.get("onScreenText") or "Phân tích", "nodes": [scene_raw.get("narration", "")[:48]]}
         _render_causal_diagram(img, sd, fallback, t_global, scene_p, W, H)
 
-    # Gentle living micro-camera breathe (1.00 -> 1.028) so frames never feel frozen
+    # Gentle living subpixel micro-camera breathe (zero integer-crop jitter)
     cam_mode = str(sketch_cfg.get("cameraMotion", "gentle-zoom-in") or "gentle-zoom-in")
     if cam_mode != "static":
-        z = 1.0 + (0.028 * scene_p if cam_mode == "gentle-zoom-in" else 0.028 * (1.0 - scene_p))
-        if z > 1.002:
-            nw, nh = int(W / z), int(H / z)
-            left = (W - nw) // 2
-            top = (H - nh) // 2
-            img = img.crop((left, top, left + nw, top + nh)).resize((W, H), Image.BILINEAR)
+        # Subtle 3% smooth affine zoom
+        img = ken_burns_affine(img, W, H, scene_p * 0.30, motion="zoom-in" if cam_mode == "gentle-zoom-in" else "zoom-out")
 
     # Subtle editorial subtitle pill (enabled unless explicitly set to "none")
     cap_style = str(scene_raw.get("captionStyleId", "sketch-editorial-minimal") or "sketch-editorial-minimal")

@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "vn_qr",
+  "genreProfile": "tech-teardown",
+  "nicheTrack": "documentary-pilot",
+  "targetLanguage": "vi",
+  "title": "Vì sao mã QR vẫn đọc được khi bị xước?",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "Inter, Arial, sans-serif",
+    "fontSerif": "Georgia, serif",
+    "fontMono": "Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#A0A7B2",
+    "accentPrimary": "#C8A253",
+    "accentAlert": "#C94A38",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116",
+    "artBible": {
+      "paletteName": "matte-charcoal-muted-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1",
+      "claim": "DENSO WAVE: Reed–Solomon, four correction levels, M approximately 15% of total codewords.",
+      "sourceUrl": "https://www.qrcode.com/en/about/error_correction.html",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "voiceId": "Kore",
+      "requestMode": "single_request",
+      "emotionPrompt": "Đọc đầy đủ nguyên văn từng đoạn bằng giọng tiếng Việt tự nhiên, rõ ràng, kể chuyện lôi cuốn, thay đổi nhịp, ngắt hơi ngắn giữa các đoạn."
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "HOOK",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Bạn có thể làm trầy một phần mã QR, vậy mà điện thoại vẫn quét được. Không phải camera của bạn đang thương tình cái mã đâu.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "A",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Mã QR không chỉ ghi dữ liệu vào những ô đen trắng. Nó còn mang theo dữ liệu dư để sửa lỗi, dựa trên mã Reed–Solomon. Nói nôm na, hệ thống giữ thêm manh mối để dựng lại phần bị mất.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "B",
+        "deliveryMode": "serious",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Chuẩn QR có bốn mức sửa lỗi: L, M, Q và H. Mức cao hơn thường cho phép khôi phục nhiều dữ liệu hơn, nhưng đổi lại cần thêm chỗ cho phần sửa lỗi, nên vùng chứa nội dung hữu ích nhỏ đi.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "C",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Ở mức M, tài liệu DENSO WAVE nêu khả năng khôi phục khoảng mười lăm phần trăm tổng số codeword. Codeword là đơn vị dữ liệu của mã. Đây không có nghĩa là bạn cứ che tùy ý mười lăm phần trăm diện tích là chắc chắn quét được.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "D",
+        "deliveryMode": "dry-wit",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Vết bẩn nằm đúng chỗ quan trọng vẫn có thể làm mã thất bại. Máy đọc cần tìm được góc, căn hướng, rồi giải mã phần còn lại. Một vết xước nhỏ trúng cấu trúc định vị có thể phiền hơn một mảng lớn ở vùng ít quan trọng.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "E",
+        "deliveryMode": "explain",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Bạn có thể hình dung như gửi một câu có vài chữ bị nhòe, nhưng kèm đủ dấu vết để máy suy ra phần thiếu. Nó không đoán đại từ không khí; phép toán và bố cục mã cho biết phần nào có thể phục hồi.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "F",
+        "deliveryMode": "stakes",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Mã dùng nơi nhiều người chạm, ngoài trời, hoặc có khả năng bẩn có thể chọn mức sửa lỗi cao hơn. Nhưng tăng mức không làm mã bất tử: mã quá nhỏ, tương phản kém, in méo, hoặc bị phá hỏng ở phần thiết yếu vẫn có thể không đọc được.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "G",
+        "deliveryMode": "punch",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Thế nên cái logo đặt giữa mã QR phải được tính toán cẩn thận. Dán sticker che nhiều ô rồi cầu nguyện không phải là một tiêu chuẩn kỹ thuật, dù nó có thể là một tiêu chuẩn marketing.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "CLIFF",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Mã QR phục hồi được nhờ dữ liệu dư và cấu trúc có chủ đích. Nhưng nếu mức sửa lỗi cao hơn giúp mã chịu hư hại tốt hơn, tại sao không luôn chọn mức cao nhất?",
+        "pauseAfterSec": 0.14
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "detective-investigations",
+        "mood": "curious",
+        "start": 0,
+        "end": "line_start:D",
+        "gainDb": -20,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.9
+      },
+      {
+        "slot": "dark-tension-drone",
+        "mood": "investigative",
+        "start": "line_start:D",
+        "end": "line_start:G",
+        "gainDb": -22,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.8
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "mood": "cinematic",
+        "start": "line_start:G",
+        "end": "end",
+        "gainDb": -20,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "sfxCues": []
+  },
+  "shotSpecs": []
+}

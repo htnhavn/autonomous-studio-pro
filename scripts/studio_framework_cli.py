@@ -26,6 +26,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from audio_asset_hunter import find_ffmpeg  # noqa: E402
+from chapter_audio_engine import framework_narration
+from core.genre_director import GENRE_PRESET_DIR, VisualCutPlanner, load_genre_preset
+from core.timeline_anchors import make_anchor_resolver as _make_anchor_resolver
+from core.media_sourcing import (
+    build_cut_contact_sheet,
+    capture_real_webpage,
+    fetch_entity_media,
+)
 from free_asset_hunter import (  # noqa: E402
     fetch_iconify_svg,
     fetch_lottie_animation,
@@ -40,11 +49,15 @@ from free_asset_hunter import (  # noqa: E402
 )
 from pdf_evidence_hand import render_pdf_page_with_highlights  # noqa: E402
 from studio_quality_gates import (  # noqa: E402
+    RENDERED_TRANSITION_OVERLAYS,
+    XFADE_ALIASES,
+    XFADE_TRANSITIONS,
+    run_v13_edit_critic,
     validate_master_mp4_post_render,
     validate_script_gates,
     validate_timeline_pre_render,
 )
-from studio_sound_engine import build_radio_cut_and_explosive_mix  # noqa: E402
+from studio_sound_engine import build_framework_audio  # noqa: E402
 
 RENDER_SHOT_MJS = ROOT / "packages" / "video-v5" / "scripts" / "render_framework_shot.mjs"
 
@@ -56,10 +69,7 @@ def _load_project(project_dir: Path) -> dict[str, Any]:
     project = json.loads(pj.read_text(encoding="utf-8"))
     gid = project.get("genreProfile")
     if gid:
-        gp = ROOT / "presets" / "genres" / f"{gid}.json"
-        if not gp.exists():
-            raise FileNotFoundError(f"Unknown genreProfile `{gid}` (expected {gp})")
-        genre_data = json.loads(gp.read_text(encoding="utf-8"))
+        genre_data = load_genre_preset(gid)
         # Merge genre artDirection defaults with any project-specific overrides
         merged_art = {**(genre_data.get("artDirection") or {}), **(project.get("artDirection") or {})}
         project["artDirection"] = merged_art
@@ -76,46 +86,6 @@ def _resolve_media_path(project_dir: Path, raw_path: str) -> Path:
     return (ROOT / p).resolve()
 
 
-def _make_anchor_resolver(radio_cut: dict[str, Any]):
-    beats = {b["line_id"]: b for b in radio_cut.get("beats") or []}
-    all_words = radio_cut.get("allWords") or []
-    total_sec = float(radio_cut.get("totalDurationSec") or 0.0)
-
-    def resolve(val: Any, offset_sec: float = 0.0) -> float:
-        if isinstance(val, (int, float)):
-            base = float(val)
-        else:
-            s = str(val or "0").strip()
-            if s == "end":
-                base = total_sec
-            elif s.startswith("line_start:"):
-                base = float(beats[s.split(":", 1)[1]]["voice_start_sec"])
-            elif s.startswith("line_end:"):
-                base = float(beats[s.split(":", 1)[1]]["voice_end_sec"])
-            elif s.startswith("segment_end:"):
-                base = float(beats[s.split(":", 1)[1]]["segment_end_sec"])
-            elif s.startswith("line_word:"):
-                _, lid, needle = s.split(":", 2)
-                needle_low = needle.lower().strip()
-                base = float(beats[lid]["voice_start_sec"])
-                for w in beats[lid].get("words") or []:
-                    if needle_low in str(w.get("word") or "").lower():
-                        base = float(w["start_sec"])
-                        break
-            elif s.startswith("word:"):
-                needle = s.split(":", 1)[1].lower().strip()
-                base = 0.0
-                for w in all_words:
-                    if needle in str(w.get("word") or "").lower():
-                        base = float(w["start_sec"])
-                        break
-            else:
-                base = float(s)
-        return max(0.0, min(total_sec, base + float(offset_sec or 0.0)))
-
-    return resolve
-
-
 def _hydrate_all_assets(
     project: dict[str, Any],
     project_dir: Path,
@@ -128,7 +98,11 @@ def _hydrate_all_assets(
       - `characterRigAutoHydrate` (CC0 modular vector character packs via DiceBear Open Peeps)
     """
     media_paths: dict[str, str] = {}
-    for k, raw_p in (project.get("mediaAssets") or {}).items():
+    raw_media_map = {
+        **(project.get("media") or {}),
+        **(project.get("mediaAssets") or {}),
+    }
+    for k, raw_p in raw_media_map.items():
         if not raw_p:
             continue
         resolved = _resolve_media_path(project_dir, str(raw_p))
@@ -186,6 +160,45 @@ def _hydrate_all_assets(
         for expr, rel_p in (res.get("expressions") or {}).items():
             media_paths[f"{prefix}_{expr}"] = str((ROOT / rel_p).resolve())
 
+    # Framework v10: Real Chromium CDP Webpage Captures (replaces fake HTML press cards forever!)
+    for spec in project.get("webAutoHydrate") or []:
+        mkey = str(spec["mediaKey"])
+        phrases_cfg = spec.get("phrases") or []
+        res = capture_real_webpage(
+            url=str(spec["url"]),
+            focus_text=spec.get("focusText"),
+            highlight_phrases=[str(p["phrase"]) for p in phrases_cfg],
+            slug=str(spec.get("slug") or mkey),
+            width=int(spec.get("width", 1440)),
+            height=int(spec.get("height", 960)),
+        )
+        media_paths[mkey] = str(Path(res["imagePath"]).resolve())
+        aspect = float(res.get("aspectRatio", 1.5))
+        hl_map = {str(h["phrase"]): (h.get("boxes") or []) for h in (res.get("highlightBoxes") or [])}
+        for p_cfg in phrases_cfg:
+            tkey = str(p_cfg["targetKey"])
+            phrase_str = str(p_cfg["phrase"])
+            pdf_boxes[tkey] = {
+                "boxes": hl_map.get(phrase_str) or [],
+                "aspectRatio": round(aspect, 4),
+                "mediaKey": mkey,
+            }
+
+    # Framework v10/v18: Entity-Specific Documentary & Reaction Photo Hunter (Pixabay/Pexels/Openverse/Wikimedia/NASA/Archive)
+    for spec in project.get("entityAutoHydrate") or []:
+        mkey = str(spec["mediaKey"])
+        if mkey in media_paths and Path(media_paths[mkey]).exists():
+            continue
+        res = fetch_entity_media(
+            query=str(spec["query"]),
+            prefer_video=bool(spec.get("preferVideo", True)),
+            prefer_source=spec.get("preferSource"),
+            slug=str(spec.get("slug") or mkey),
+            seek_sec=float(spec.get("seekSec", 0.0)),
+            max_dur_sec=float(spec.get("maxDurSec", 18.0)),
+        )
+        media_paths[mkey] = str(Path(res["localPath"]).resolve())
+
     return media_paths, svg_paths, lottie_paths, pdf_boxes
 
 
@@ -200,17 +213,34 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
     media_paths, svg_paths, lottie_paths, pdf_boxes = _hydrate_all_assets(project, project_dir)
 
     raw_specs = project.get("shotSpecs") or []
+    visual_specs = project.get("visualCutSpecs")
+    if visual_specs is not None:
+        if raw_specs:
+            raise ValueError("Use either shotSpecs or visualCutSpecs in a project")
+        planned = (radio_cut.get("visualCutPlan") or VisualCutPlanner().plan(radio_cut))["cuts"]
+        if len(visual_specs) != len(planned):
+            raise ValueError(f"visualCutSpecs needs {len(planned)} payloads, one per planned cut")
+        raw_specs = [{**visual, **cut} for visual, cut in zip(visual_specs, planned)]
+    chapter_times = radio_cut.get("chapters") or []
+    fps = int(fps_override or project.get("fps", 30))
     compiled_shots: list[dict[str, Any]] = []
     for idx, sp in enumerate(raw_specs):
         st = resolve(sp.get("startAnchor", 0.0), sp.get("startOffsetSec", 0.0))
         en = resolve(sp.get("endAnchor", "end"), sp.get("endOffsetSec", 0.0))
+        st, en = round(st * fps) / fps, round(en * fps) / fps
         if en <= st + 0.1:
             raise ValueError(f"Shot `{sp.get('shotId')}` has invalid interval [{st:.3f}, {en:.3f}]")
 
         payload = copy.deepcopy(sp.get("payload") or {})
+        if sp.get("transitionFx") is not None:
+            payload.setdefault("transitionFx", sp["transitionFx"])
         kind = str(sp.get("shotKind") or "")
 
         # Resolve relative internal timestamps (`atAnchor` -> `atSec` relative to shot start)
+        impact = payload.get("impactFx")
+        if impact and "atAnchor" in impact:
+            abs_t = resolve(impact.pop("atAnchor"), impact.pop("atOffsetSec", 0.0))
+            impact["atSec"] = round(max(0.0, abs_t - st), 3)
         if kind == "multiframe_character":
             for fr in payload.get("frames") or []:
                 if "atAnchor" in fr:
@@ -231,10 +261,49 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
                 if "appearAtAnchor" in item:
                     abs_t = resolve(item.pop("appearAtAnchor"), item.pop("appearOffsetSec", 0.0))
                     item["appearAtSec"] = round(max(0.0, abs_t - st), 3)
-        elif kind in ("data_story_chart", "evidence_cutout_stage"):
+        elif kind in ("data_story_chart", "evidence_cutout_stage", "benchmark_matrix_stage"):
             if "highlightAtAnchor" in payload:
                 abs_t = resolve(payload.pop("highlightAtAnchor"), payload.pop("highlightOffsetSec", 0.0))
                 payload["highlightAtSec"] = round(max(0.0, abs_t - st), 3)
+        elif kind == "visual_explainer_stage":
+            for target, field in [(payload, "reveal"), (payload, "stamp")] + [
+                (item, "reveal") for item in payload.get("items") or []
+            ]:
+                anchor = f"{field}AtAnchor"
+                if anchor in target:
+                    abs_t = resolve(target.pop(anchor), target.pop(f"{field}OffsetSec", 0.0))
+                    target[f"{field}AtSec"] = round(max(0.0, abs_t - st), 3)
+        elif kind == "progressive_architecture_stage":
+            for nd in payload.get("nodes") or []:
+                if "revealAtAnchor" in nd:
+                    abs_t = resolve(nd.pop("revealAtAnchor"), nd.pop("revealOffsetSec", 0.0))
+                    nd["revealAtSec"] = round(max(0.0, abs_t - st), 3)
+                if "bottleneckAtAnchor" in nd:
+                    abs_b = resolve(nd.pop("bottleneckAtAnchor"), nd.pop("bottleneckOffsetSec", 0.0))
+                    nd["bottleneckAtSec"] = round(max(0.0, abs_b - st), 3)
+            for ed in payload.get("edges") or []:
+                if "revealAtAnchor" in ed:
+                    abs_t = resolve(ed.pop("revealAtAnchor"), ed.pop("revealOffsetSec", 0.0))
+                    ed["revealAtSec"] = round(max(0.0, abs_t - st), 3)
+            if "focusAtAnchor" in payload:
+                abs_f = resolve(payload.pop("focusAtAnchor"), payload.pop("focusOffsetSec", 0.0))
+                payload["focusAtSec"] = round(max(0.0, abs_f - st), 3)
+        elif kind == "shiki_code_diff_stage":
+            if "focusAtAnchor" in payload:
+                abs_f = resolve(payload.pop("focusAtAnchor"), payload.pop("focusOffsetSec", 0.0))
+                payload["focusAtSec"] = round(max(0.0, abs_f - st), 3)
+            if "diffRevealAtAnchor" in payload:
+                abs_d = resolve(payload.pop("diffRevealAtAnchor"), payload.pop("diffRevealOffsetSec", 0.0))
+                payload["diffRevealAtSec"] = round(max(0.0, abs_d - st), 3)
+        elif kind == "three_hardware_topology_stage":
+            for co in payload.get("callouts") or []:
+                if "appearAtAnchor" in co:
+                    abs_c = resolve(co.pop("appearAtAnchor"), co.pop("appearOffsetSec", 0.0))
+                    co["appearAtSec"] = round(max(0.0, abs_c - st), 3)
+            for cb in payload.get("cameraBeats") or []:
+                if "atAnchor" in cb:
+                    abs_cb = resolve(cb.pop("atAnchor"), cb.pop("atOffsetSec", 0.0))
+                    cb["atSec"] = round(max(0.0, abs_cb - st), 3)
         elif kind == "animated_svg_stage":
             for item in payload.get("items") or []:
                 if "appearAtAnchor" in item:
@@ -253,6 +322,18 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
             if "rewindAtAnchor" in payload:
                 abs_rw = resolve(payload.pop("rewindAtAnchor"), payload.pop("rewindOffsetSec", 0.0))
                 payload["rewindAtSec"] = round(max(0.0, abs_rw - st), 3)
+        elif kind == "two_clock_card_stage":
+            for card in payload.get("cards") or []:
+                if "atAnchor" in card:
+                    abs_t = resolve(card.pop("atAnchor"), card.pop("atOffsetSec", 0.0))
+                    card["atSec"] = round(max(0.0, abs_t - st), 3)
+                if "highlightAtAnchor" in card:
+                    abs_hl = resolve(card.pop("highlightAtAnchor"), card.pop("highlightOffsetSec", 0.0))
+                    card["highlightAtSec"] = round(max(0.0, abs_hl - st), 3)
+                tkey = card.pop("phraseTargetKey", None)
+                if tkey and tkey in pdf_boxes:
+                    card["highlightBoxes"] = pdf_boxes[tkey]["boxes"]
+                    card.setdefault("imageKey", pdf_boxes[tkey]["mediaKey"])
         elif kind == "tilted_document_spotlight":
             for ft in payload.get("focusTargets") or []:
                 if "atAnchor" in ft:
@@ -264,27 +345,106 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
                     payload.setdefault("docAspectRatio", pdf_boxes[tkey]["aspectRatio"])
                     payload.setdefault("docImageKey", pdf_boxes[tkey]["mediaKey"])
 
+        # Resolve relative anchors inside v10 2-track `alphaOverlay`
+        ao = payload.get("alphaOverlay")
+        if isinstance(ao, dict):
+            if "appearAtAnchor" in ao:
+                abs_ao = resolve(ao.pop("appearAtAnchor"), ao.pop("appearOffsetSec", 0.0))
+                ao["appearAtSec"] = round(max(0.0, abs_ao - st), 3)
+            if "highlightAtAnchor" in ao:
+                abs_hl = resolve(ao.pop("highlightAtAnchor"), ao.pop("highlightOffsetSec", 0.0))
+                ao["highlightAtSec"] = round(max(0.0, abs_hl - st), 3)
+            tkey = ao.pop("phraseTargetKey", None)
+            if tkey and tkey in pdf_boxes:
+                ao["highlightBoxes"] = pdf_boxes[tkey]["boxes"]
+                ao.setdefault("imageKey", pdf_boxes[tkey]["mediaKey"])
+
+        # Tag deterministic mediaType ("video" vs "image") on footage spine shots for v10/v11 motion ratio gate
+        if kind in ("graded_footage", "hero_video_slot", "smooth_still_stage"):
+            mkey = str(payload.get("heroVideoKey") if kind == "hero_video_slot" else payload.get("mediaKey") or "")
+            mpath = media_paths.get(mkey, "")
+            if mpath:
+                suf = Path(mpath).suffix.lower()
+                payload["mediaType"] = "video" if suf in (".mp4", ".mov", ".webm", ".mkv") else "image"
+
         overlay = copy.deepcopy(sp.get("overlay"))
         if overlay and "appearAtAnchor" in overlay:
             abs_ov = resolve(overlay.pop("appearAtAnchor"), overlay.pop("appearOffsetSec", 0.0))
             overlay["appearAtSec"] = round(max(0.0, abs_ov - st), 3)
 
+        schema_ver = str(project.get("schemaVersion") or "11.0.0")
+        if schema_ver.startswith("21."):
+            renderer_tag = "remotion-v21"
+        elif schema_ver.startswith("20."):
+            renderer_tag = "remotion-v20"
+        elif schema_ver.startswith("19."):
+            renderer_tag = "remotion-v19"
+        elif schema_ver.startswith("18."):
+            renderer_tag = "remotion-v18"
+        elif schema_ver.startswith("17."):
+            renderer_tag = "remotion-v17"
+        elif schema_ver.startswith("16."):
+            renderer_tag = "remotion-v16"
+        elif schema_ver.startswith("15."):
+            renderer_tag = "remotion-v15"
+        elif schema_ver.startswith("14."):
+            renderer_tag = "remotion-v14"
+        elif schema_ver.startswith("13."):
+            renderer_tag = "remotion-v13"
+        elif schema_ver.startswith("12."):
+            renderer_tag = "remotion-v12"
+        elif schema_ver.startswith("11."):
+            renderer_tag = "remotion-v11"
+        elif schema_ver.startswith("10."):
+            renderer_tag = "remotion-v10"
+        else:
+            renderer_tag = "remotion-v9"
+
+        # v14 Living Animated Captions: slice word-level timestamps directly into each shot's local clock
+        shot_captions: list[dict[str, Any]] = []
+        if project.get("kineticCaptions", False) and sp.get("showKineticCaptions", True):
+            for w in radio_cut.get("allWords") or []:
+                w_st = float(w.get("startSec", w.get("start_sec", 0.0)))
+                w_en = float(w.get("endSec", w.get("end_sec", w_st + 0.12)))
+                if w_en >= st + 0.02 and w_st <= en - 0.02:
+                    shot_captions.append({
+                        "word": str(w.get("word") or ""),
+                        "startSec": round(max(0.0, w_st - st), 3),
+                        "endSec": round(max(0.05, min(en - st, w_en - st)), 3),
+                    })
+
         compiled_shots.append(
             {
                 "shotId": str(sp["shotId"]),
                 "shotKind": kind,
-                "renderer": "remotion-v9",
+                "renderer": renderer_tag,
                 "startSec": round(st, 3),
                 "endSec": round(en, 3),
                 "durationSec": round(en - st, 3),
                 "cameraMove": sp.get("cameraMove", "dolly-in"),
                 "gradeMood": sp.get("gradeMood", "neutral-doc"),
-                "transitionIn": sp.get("transitionIn", "cut" if idx == 0 else "fade"),
-                "transitionDurSec": float(sp.get("transitionDurSec", 0.0 if idx == 0 else 0.16)),
+                "transitionIn": sp.get("transitionIn", "cut" if idx == 0 else "cut"),
+                "transitionDurSec": float(sp.get("transitionDurSec", 0.0)),
+                **({"retentionBeat": sp["retentionBeat"]} if sp.get("retentionBeat") else {}),
+                **({"cognitiveLoad": sp["cognitiveLoad"]} if sp.get("cognitiveLoad") else {}),
                 **({"overlay": overlay} if overlay else {}),
+                **({"captionWords": shot_captions, "showKineticCaptions": True} if shot_captions else {}),
                 "payload": payload,
             }
         )
+
+    if chapter_times:
+        _chapter_shot_groups(chapter_times, compiled_shots, fps, radio_cut["totalDurationSec"])
+    else:
+        cursor = 0
+        for shot in compiled_shots:
+            start = round(shot["startSec"] * fps)
+            end = round(shot["endSec"] * fps)
+            if start != cursor or end <= start:
+                raise ValueError(f"Shot {shot['shotId']!r} leaves a frame gap or overlaps the previous shot")
+            cursor = end
+        if cursor != round(float(radio_cut["totalDurationSec"]) * fps):
+            raise ValueError("Shots must cover the full radio cut")
 
     # Compute exact renderDurationSec per shot compensating for outgoing xfade overlap
     # so every transition lands on the exact voice anchor AND total duration == radio_cut.totalDurationSec!
@@ -293,18 +453,21 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
         if i + 1 < len(compiled_shots):
             nxt = compiled_shots[i + 1]
             if nxt.get("transitionIn") and nxt["transitionIn"] != "cut":
-                out_overlap = float(nxt.get("transitionDurSec", 0.0))
+                out_overlap = _transition_overlap(nxt, fps) / fps
+                if out_overlap >= min(sh["durationSec"], nxt["durationSec"]):
+                    raise ValueError(f"Transition into {nxt['shotId']!r} exceeds its adjacent shots")
+                nxt["transitionDurSec"] = out_overlap
         sh["renderDurationSec"] = round(sh["durationSec"] + out_overlap, 3)
 
     timeline = {
-        "schemaVersion": "9.0.0",
+        "schemaVersion": str(project.get("schemaVersion") or "10.0.0"),
         "episodeId": project.get("episodeId", project_dir.name),
         "title": project.get("title", project_dir.name),
         **({"genreProfile": project["genreProfile"]} if project.get("genreProfile") else {}),
         "projectMode": project.get("projectMode", "documentary"),
         "polishPass": bool(project.get("polishPass", True)),
         **({"maxDurationSec": project["maxDurationSec"]} if "maxDurationSec" in project else {}),
-        "fps": int(fps_override or project.get("fps", 30)),
+        "fps": fps,
         "width": int(project.get("width", 1920)),
         "height": int(project.get("height", 1080)),
         "artDirection": project["artDirection"],
@@ -313,6 +476,7 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
         "lottiePaths": lottie_paths,
         "totalDurationSec": radio_cut["totalDurationSec"],
         "shots": compiled_shots,
+        **({"chapters": chapter_times, "midrollPauseTimestampsSec": radio_cut["midrollPauseTimestampsSec"]} if chapter_times else {}),
     }
 
     gate = validate_timeline_pre_render(timeline, radio_cut)
@@ -323,6 +487,23 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
     return timeline
 
 
+def _referenced_assets(shot: dict[str, Any], paths: dict[str, str]) -> dict[str, str]:
+    shot_json = json.dumps(shot)
+    return {key: path for key, path in paths.items() if json.dumps(key) in shot_json}
+
+
+def _needs_footage_overlay(shot: dict[str, Any]) -> bool:
+    payload = shot.get("payload") or {}
+    transition = payload.get("transitionFx")
+    if transition is None:
+        transition = shot.get("transitionIn")
+    return bool(
+        shot.get("overlay") or payload.get("alphaOverlay") or payload.get("impactFx")
+        or transition in RENDERED_TRANSITION_OVERLAYS
+        or (shot.get("showKineticCaptions") is not False and shot.get("captionWords"))
+    )
+
+
 def _shot_cache_hash(
     art_direction: dict[str, Any],
     shot: dict[str, Any],
@@ -330,60 +511,96 @@ def _shot_cache_hash(
     *,
     fps: int = 30,
     scale: float = 1.0,
+    width: int = 1920,
+    height: int = 1080,
+    renderer_revision: str = "",
 ) -> str:
     # Hash ONLY asset keys referenced inside this shot's payload so swapping 1 asset never invalidates untouched shots!
-    shot_blob_str = json.dumps(shot, sort_keys=True)
     mtimes = {}
-    for k, p in sorted(media_paths.items()):
-        if k not in shot_blob_str:
-            continue
+    for k, p in sorted(_referenced_assets(shot, media_paths).items()):
         pp = Path(p)
         if pp.exists():
             st = pp.stat()
-            mtimes[k] = f"{st.st_size}:{int(st.st_mtime)}"
-    blob = json.dumps({"v": "8.0", "fps": fps, "scale": round(scale, 4), "art": art_direction, "shot": shot, "m": mtimes}, sort_keys=True)
+            mtimes[k] = (str(pp.resolve()), st.st_size, st.st_mtime_ns)
+    blob = json.dumps({
+        "rendererRevision": renderer_revision, "fps": fps, "scale": round(scale, 4),
+        "width": width, "height": height, "art": art_direction, "shot": shot, "m": mtimes,
+    }, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
 
 
-def _splice_shots_and_mux(
-    timeline: dict[str, Any],
-    shot_files: list[tuple[dict[str, Any], Path]],
-    master_wav: Path,
-    output_mp4: Path,
+def _renderer_revision() -> str:
+    result = subprocess.run(
+        ["node", str(RENDER_SHOT_MJS), "--mode", "revision"],
+        capture_output=True, text=True, check=True, timeout=60,
+    )
+    return str(json.loads(result.stdout)["rendererRevision"])
+
+
+def _splice_chunk(
+    chunk_files: list[tuple[dict[str, Any], Path]],
+    out_mp4: Path,
     *,
-    draft: bool = False,
+    fps: int,
+    draft: bool,
+    polish: bool,
+    target_dur: float | None = None,
+    exact_frames: bool = False,
 ) -> Path:
-    """Splice cached Remotion shot MP4s with exact CFR timebases + xfade transitions + mastered audio."""
+    """Splice a bounded filter graph or a stream-copy list into video-only CFR."""
     ffmpeg = find_ffmpeg()
-    fps = int(timeline.get("fps", 30))
-    output_mp4.parent.mkdir(parents=True, exist_ok=True)
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+
+    # Fast lossless concat path when every transition inside this chunk is a clean hard cut and no polish pass!
+    all_cuts = all(
+        i == 0 or str(sh.get("transitionIn") or "cut") == "cut" or float(sh.get("transitionDurSec") or 0.0) <= 0.02
+        for i, (sh, _p) in enumerate(chunk_files)
+    )
+    if all_cuts and not polish and target_dur is None:
+        list_file = out_mp4.with_suffix(".concat.txt")
+        lines = []
+        for shot, mp4 in chunk_files:
+            lines.append(_concat_file(mp4))
+            if exact_frames:
+                frames = round(float(shot["renderDurationSec"]) * fps)
+                lines.append(f"duration {frames / fps:.6f}")
+        list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        proc = subprocess.run(
+            [
+                ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "concat", "-safe", "0", "-i", str(list_file),
+                "-c:v", "copy", "-video_track_timescale", str(fps * 1000), "-an", str(out_mp4),
+            ],
+            capture_output=True, text=True, timeout=180, check=False,
+        )
+        list_file.unlink(missing_ok=True)
+        if proc.returncode == 0 and out_mp4.exists():
+            return out_mp4
 
     inputs: list[str] = []
-    for _sh, mp4 in shot_files:
-        inputs += ["-i", str(mp4)]
-    audio_idx = len(shot_files)
-    inputs += ["-i", str(master_wav)]
+    for _sh, mp4 in chunk_files:
+        inputs += ["-threads", "2", "-i", str(mp4)]
 
     fparts: list[str] = []
-    for i, (sh, _mp4) in enumerate(shot_files):
+    for i, (sh, _mp4) in enumerate(chunk_files):
         dur = float(sh["renderDurationSec"])
-        fparts.append(f"[{i}:v]fps={fps},settb=1/{fps},trim=0:{dur:.4f},setpts=PTS-STARTPTS[v{i}]")
+        fparts.append(
+            f"[{i}:v]fps={fps},format=yuv420p,setsar=1,settb=1/{fps},"
+            f"trim=end_frame={round(dur * fps)},setpts=PTS-STARTPTS[v{i}]"
+        )
 
     cur_label = "v0"
-    cur_dur = float(shot_files[0][0]["renderDurationSec"])
-
-    for i in range(1, len(shot_files)):
-        sh = shot_files[i][0]
+    cur_dur = round(float(chunk_files[0][0]["renderDurationSec"]) * fps) / fps
+    for i in range(1, len(chunk_files)):
+        sh = chunk_files[i][0]
         tr = str(sh.get("transitionIn") or "cut")
         td = float(sh.get("transitionDurSec") or 0.0)
-        next_dur = float(sh["renderDurationSec"])
+        next_dur = round(float(sh["renderDurationSec"]) * fps) / fps
         out_label = f"m{i}"
-
         if tr != "cut" and td > 0.02 and cur_dur > td + 0.05:
             offset = max(0.01, cur_dur - td)
-            tr_map = {"whipleft": "smoothleft", "whipright": "smoothright"}
-            xf_cand = tr_map.get(tr, tr)
-            xf_name = xf_cand if xf_cand in ("fade", "fadeblack", "wipeleft", "wiperight", "dissolve", "smoothleft", "smoothright") else "fade"
+            xf_cand = XFADE_ALIASES.get(tr, tr)
+            xf_name = xf_cand if xf_cand in XFADE_TRANSITIONS else "fade"
             fparts.append(
                 f"[{cur_label}][v{i}]xfade=transition={xf_name}:duration={td:.3f}:offset={offset:.4f},"
                 f"fps={fps},settb=1/{fps},setpts=PTS-STARTPTS[{out_label}]"
@@ -396,58 +613,197 @@ def _splice_shots_and_mux(
             cur_dur = cur_dur + next_dur
         cur_label = out_label
 
-    # Trim final video cleanly to exact audio length + Final 10% Anti-AI Optical Polish Pass (Halation + Temporal Film Grain!)
-    target_dur = float(timeline["totalDurationSec"])
-    if timeline.get("polishPass", True):
-        fparts.append(f"[{cur_label}]trim=0:{target_dur:.4f},setpts=PTS-STARTPTS,split=2[pbase][phi]")
-        fparts.append(
-            "[phi]lutrgb=r='if(gt(val,212),val,0)':g='if(gt(val,220),val*0.58,0)':b='if(gt(val,232),val*0.28,0)',gblur=sigma=10[pglow]"
-        )
-        fparts.append(
-            "[pbase][pglow]blend=all_mode=screen:all_opacity=0.12,noise=alls=3:allf=t+u[vfinal]"
-        )
+    trim_suffix = (
+        f"tpad=stop_mode=clone:stop=2,trim=end_frame={round(target_dur * fps)},setpts=PTS-STARTPTS"
+        if target_dur is not None else "setpts=PTS-STARTPTS"
+    )
+    if polish:
+        fparts.append(f"[{cur_label}]{trim_suffix},split=2[pbase][phi]")
+        fparts.append("[phi]lutrgb=r='if(gt(val,224),val,0)':g='if(gt(val,228),val*0.58,0)':b='if(gt(val,236),val*0.28,0)',gblur=sigma=8[pglow]")
+        fparts.append("[pbase][pglow]blend=all_mode=screen:all_opacity=0.06,noise=alls=1.5:allf=t+u[vfinal]")
     else:
-        fparts.append(f"[{cur_label}]trim=0:{target_dur:.4f},setpts=PTS-STARTPTS[vfinal]")
+        fparts.append(f"[{cur_label}]{trim_suffix}[vfinal]")
 
     cmd = [
-        ffmpeg,
-        "-y",
-        "-hide_banner",
-        "-loglevel",
-        "error",
+        ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
         *inputs,
-        "-filter_complex",
-        ";".join(fparts),
-        "-map",
-        "[vfinal]",
-        "-map",
-        f"{audio_idx}:a",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "veryfast" if draft else "medium",
-        "-crf",
-        "22" if draft else "18",
-        "-pix_fmt",
-        "yuv420p",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "192k",
-        "-ar",
-        "44100",
-        "-movflags",
-        "+faststart",
-        "-shortest",
-        str(output_mp4),
+        "-filter_complex_threads", "2", "-filter_complex", ";".join(fparts),
+        "-map", "[vfinal]",
+        "-c:v", "libx264", "-preset", "veryfast" if draft else "medium",
+        "-crf", "20" if draft else "16", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-threads", "2",
+        "-video_track_timescale", str(fps * 1000), "-an",
+        str(out_mp4),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, cur_dur * 12), check=False)
+    if proc.returncode != 0 or not out_mp4.exists():
+        raise RuntimeError(f"FFmpeg chunk splice failed: {proc.stderr.strip()}")
+    return out_mp4
+
+
+def _concat_file(path: Path) -> str:
+    quoted = path.resolve().as_posix().replace("'", "'\\''")
+    return f"file '{quoted}'"
+
+
+def _chapter_shot_groups(
+    chapters: list[dict[str, Any]], shots: list[dict[str, Any]], fps: int, total_sec: float,
+) -> list[list[dict[str, Any]]]:
+    """Require frame-contiguous shots and a hard cut at each chapter edge."""
+    groups = []
+    cursor = 0
+    index = 0
+    for chapter in chapters:
+        start = round(float(chapter["start_sec"]) * fps)
+        end = round(float(chapter["end_sec"]) * fps)
+        if start != cursor or end <= start:
+            raise ValueError(f"Chapter {chapter['chapter_id']!r} does not continue the chapter timeline")
+        group = []
+        while index < len(shots) and cursor < end:
+            shot = shots[index]
+            shot_start = round(float(shot["startSec"]) * fps)
+            shot_end = round(float(shot["endSec"]) * fps)
+            if shot_start != cursor or not shot_start < shot_end <= end:
+                raise ValueError(f"Shot {shot['shotId']!r} leaves a gap, overlaps, or crosses a chapter boundary")
+            if not group and shot.get("transitionIn", "cut") != "cut":
+                raise ValueError(f"Shot {shot['shotId']!r} must start its chapter with a hard cut")
+            group.append(shot)
+            index += 1
+            cursor = shot_end
+        if cursor != end:
+            raise ValueError(f"Shots do not cover chapter {chapter['chapter_id']!r}")
+        groups.append(group)
+    if index != len(shots) or cursor != round(float(total_sec) * fps):
+        raise ValueError("Chapters and shots must cover the full radio cut")
+    return groups
+
+
+def _transition_overlap(shot: dict[str, Any], fps: int) -> int:
+    duration = float(shot.get("transitionDurSec") or 0.0)
+    return round(duration * fps) if shot.get("transitionIn", "cut") != "cut" and duration > 0.02 else 0
+
+
+def _splice_chapter(
+    files: list[tuple[dict[str, Any], Path]], output: Path, work: Path, *,
+    fps: int, draft: bool, polish: bool,
+) -> None:
+    """Keep filtered input groups bounded while preserving intra-chapter transitions."""
+    max_inputs = 12
+    level = 0
+    while len(files) > max_inputs and (polish or any(_transition_overlap(shot, fps) for shot, _ in files[1:])):
+        next_files = []
+        for start in range(0, len(files), max_inputs):
+            group = files[start : start + max_inputs]
+            frames = sum(round(float(shot["renderDurationSec"]) * fps) for shot, _ in group)
+            frames -= sum(_transition_overlap(shot, fps) for shot, _ in group[1:])
+            part = work / f"{output.stem}_{level}_{start}.mp4"
+            has_transitions = any(_transition_overlap(shot, fps) for shot, _ in group[1:])
+            _splice_chunk(
+                group, part, fps=fps, draft=draft, polish=False,
+                target_dur=frames / fps if has_transitions else None, exact_frames=True,
+            )
+            next_files.append(({**group[0][0], "renderDurationSec": frames / fps}, part))
+        files = next_files
+        level += 1
+    frames = sum(round(float(shot["renderDurationSec"]) * fps) for shot, _ in files)
+    frames -= sum(_transition_overlap(shot, fps) for shot, _ in files[1:])
+    needs_filter = polish or any(_transition_overlap(shot, fps) for shot, _ in files[1:])
+    _splice_chunk(
+        files, output, fps=fps, draft=draft, polish=polish,
+        target_dur=frames / fps if needs_filter else None, exact_frames=True,
+    )
+
+
+def _mux_concat(list_file: Path, master_wav: Path, output_mp4: Path, duration: float) -> None:
+    cmd = [
+        find_ffmpeg(), "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "concat", "-safe", "0", "-i", str(list_file),
+        "-i", str(master_wav), "-t", f"{duration:.4f}",
+        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+        "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k", "-ar", "44100",
+        "-movflags", "+faststart", "-shortest", str(output_mp4),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=max(180, duration * 0.4), check=False)
     if proc.returncode != 0 or not output_mp4.exists():
-        raise RuntimeError(f"FFmpeg splice/mux failed: {proc.stderr.strip()}")
+        raise RuntimeError(f"FFmpeg final concat/mux failed: {proc.stderr.strip()}")
+
+
+def _splice_shots_and_mux(
+    timeline: dict[str, Any],
+    shot_files: list[tuple[dict[str, Any], Path]],
+    master_wav: Path,
+    output_mp4: Path,
+    *,
+    draft: bool = False,
+) -> Path:
+    """Chapter-chunked OOM-safe FFmpeg splice + lossless -c:v copy concat + mastered audio mux."""
+    fps = int(timeline.get("fps", 30))
+    target_dur = float(timeline["totalDurationSec"])
+    polish = bool(timeline.get("polishPass", True)) and not draft
+    output_mp4.parent.mkdir(parents=True, exist_ok=True)
+
+    chapters = timeline.get("chapters") or []
+    if chapters:
+        groups = _chapter_shot_groups(chapters, [shot for shot, _ in shot_files], fps, target_dur)
+        chapter_dir = output_mp4.parent / "_chapter_chunks" / output_mp4.stem
+        chapter_dir.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=chapter_dir) as temp:
+            work = Path(temp)
+            chapter_mp4s = []
+            offset = 0
+            for index, group in enumerate(groups, 1):
+                part = work / f"chapter_{index:02d}.mp4"
+                _splice_chapter(shot_files[offset:offset + len(group)], part, work, fps=fps, draft=draft, polish=polish)
+                chapter_mp4s.append(part)
+                offset += len(group)
+            list_file = work / "chapters.concat.txt"
+            lines = []
+            for part, chapter in zip(chapter_mp4s, chapters):
+                frames = round(float(chapter["end_sec"]) * fps) - round(float(chapter["start_sec"]) * fps)
+                lines.extend([_concat_file(part), f"duration {frames / fps:.6f}"])
+            list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            staged_master = work / "master_mux.mp4"
+            _mux_concat(list_file, master_wav, staged_master, target_dur)
+            staged_master.replace(output_mp4)
+            names = {part.name for part in chapter_mp4s}
+            for part in chapter_mp4s:
+                part.replace(chapter_dir / part.name)
+            for stale in chapter_dir.glob("chapter_*.mp4"):
+                if stale.name not in names:
+                    stale.unlink()
+        return output_mp4
+
+    # Split into chapter-sized chunks (<=24 shots, always breaking on clean hard cuts when possible)
+    chunk_size = 24
+    chunks: list[list[tuple[dict[str, Any], Path]]] = []
+    cur: list[tuple[dict[str, Any], Path]] = []
+    for pair in shot_files:
+        if len(cur) >= chunk_size and not _transition_overlap(pair[0], fps):
+            chunks.append(cur)
+            cur = []
+        cur.append(pair)
+    if cur:
+        chunks.append(cur)
+
+    chunk_dir = output_mp4.parent / "_chapter_chunks"
+    chunk_dir.mkdir(parents=True, exist_ok=True)
+    chunk_mp4s: list[Path] = []
+    for idx, ch in enumerate(chunks):
+        ch_mp4 = chunk_dir / f"chunk_{idx:03d}.mp4"
+        _splice_chunk(ch, ch_mp4, fps=fps, draft=draft, polish=polish)
+        chunk_mp4s.append(ch_mp4)
+
+    list_file = chunk_dir / "chunks_concat.txt"
+    list_file.write_text("\n".join(_concat_file(p) for p in chunk_mp4s) + "\n", encoding="utf-8")
+    try:
+        _mux_concat(list_file, master_wav, output_mp4, target_dur)
+    finally:
+        for p in chunk_mp4s:
+            p.unlink(missing_ok=True)
+        list_file.unlink(missing_ok=True)
     return output_mp4
 
 
-def _build_watchback_proxy(master_mp4: Path, proxy_mp4: Path) -> Path:
+def _build_watchback_proxy(master_mp4: Path, proxy_mp4: Path, *, duration: float, animatic: bool) -> Path:
     ffmpeg = find_ffmpeg()
     cmd = [
         ffmpeg,
@@ -455,6 +811,8 @@ def _build_watchback_proxy(master_mp4: Path, proxy_mp4: Path) -> Path:
         "-hide_banner",
         "-loglevel",
         "error",
+        "-threads",
+        "2",
         "-i",
         str(master_mp4),
         "-vf",
@@ -462,41 +820,190 @@ def _build_watchback_proxy(master_mp4: Path, proxy_mp4: Path) -> Path:
         "-c:v",
         "libx264",
         "-preset",
-        "fast",
+        "ultrafast" if animatic else "fast",
+        "-threads",
+        "2",
         "-crf",
         "26",
         "-pix_fmt",
         "yuv420p",
         "-c:a",
         "aac",
+        "-aac_coder",
+        "fast",
         "-b:a",
         "96k",
         "-movflags",
         "+faststart",
         str(proxy_mp4),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=max(180, 1.5 * duration), check=False)
     if proc.returncode != 0:
         raise RuntimeError(f"Watchback proxy failed: {proc.stderr.strip()}")
     return proxy_mp4
 
 
-def _emit_marketing_handoff(project: dict[str, Any], radio_cut: dict[str, Any], master_mp4: Path, post_gate: dict[str, Any]) -> Path:
-    out = master_mp4.parent / "marketing_handoff.json"
-    handoff = {
-        "schemaVersion": "7.0.0",
-        "episodeId": project.get("episodeId"),
-        "title": project.get("title"),
-        "projectMode": project.get("projectMode", "documentary"),
-        "masterMp4Path": str(master_mp4.relative_to(ROOT)) if master_mp4.is_relative_to(ROOT) else str(master_mp4),
-        "durationSec": post_gate.get("actualDurationSec"),
-        "loudnessMeanDb": post_gate.get("meanVolumeDb"),
-        "nonPhotorealisticVerified": True,
-        "hostless": True,
-        "audioCredits": radio_cut.get("audioCredits") or [],
-        "commercialLicenseCompliant": True,
+def _format_chapter_ts(sec: float) -> str:
+    s = max(0, int(round(sec)))
+    return f"{s // 60:02d}:{s % 60:02d}"
+
+
+def _extract_thumbnail_candidates(master_mp4: Path, duration_sec: float, out_dir: Path) -> list[str]:
+    """Extract 3 crisp high-impact candidate frames (15%, 45%, 75%) for willway-automark packaging."""
+    ffmpeg = find_ffmpeg()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    candidates: list[str] = []
+    for idx, frac in enumerate((0.15, 0.45, 0.75), start=1):
+        ts = max(0.5, min(max(0.5, duration_sec - 0.5), duration_sec * frac))
+        jpg = out_dir / f"thumb_cand_{idx}.jpg"
+        proc = subprocess.run(
+            [
+                ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                "-ss", f"{ts:.2f}", "-i", str(master_mp4),
+                "-frames:v", "1", "-q:v", "2", str(jpg),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        if proc.returncode == 0 and jpg.exists():
+            candidates.append(str(jpg.relative_to(ROOT)) if jpg.is_relative_to(ROOT) else str(jpg))
+    return candidates
+
+
+def _emit_marketing_handoff(
+    project: dict[str, Any],
+    radio_cut: dict[str, Any],
+    master_mp4: Path,
+    post_gate: dict[str, Any],
+    *,
+    proxy_mp4: Path | None = None,
+    edit_critic: dict[str, Any] | None = None,
+    render_mode: str = "master",
+) -> Path:
+    """Emit a validated master handoff or an explicitly identified review artifact."""
+    gates_passed = post_gate.get("ok") is True and (edit_critic or {}).get("ok") is True
+    validated_master = render_mode == "master" and gates_passed and master_mp4.is_file()
+    out = master_mp4.parent / (
+        "marketing_handoff.json" if validated_master else f"review_handoff.{render_mode}.json"
+    )
+    ep_id = str(project.get("episodeId") or master_mp4.parent.name)
+    duration_sec = float(post_gate.get("actualDurationSec") or radio_cut.get("totalDurationSec") or 0.0)
+    target_lang = str(project.get("targetLanguage") or "en")
+    niche_track = str(project.get("nicheTrack") or project.get("genre") or "documentary-explainer")
+
+    # Build chapters & mid-roll timestamps (support both explicit chaptered projects & single-act proofs)
+    raw_chapters = radio_cut.get("chapters") or project.get("chapters") or []
+    chapters_out: list[dict[str, Any]] = []
+    if raw_chapters:
+        for idx, ch in enumerate(raw_chapters):
+            st = float(ch.get("start_sec", ch.get("startSec", 0.0)))
+            # The playable end can move by a fraction of a frame during muxing.
+            en = duration_sec if idx == len(raw_chapters) - 1 else float(ch.get("end_sec", ch.get("endSec", duration_sec)))
+            chapters_out.append({
+                "id": str(ch.get("chapter_id") or ch.get("id") or f"ch_{idx + 1:02d}"),
+                "title": str(ch.get("title") or f"Chapter {idx + 1}"),
+                "start_sec": round(st, 3),
+                "end_sec": round(en, 3),
+                "timestamp_label": _format_chapter_ts(st),
+                "trailing_midroll_pause_sec": float(ch.get("trailing_pause_sec", ch.get("trailingMidrollPauseSec", 0.0))),
+            })
+    else:
+        chapters_out.append({
+            "id": "ch_01",
+            "title": str(project.get("title") or ep_id),
+            "start_sec": 0.0,
+            "end_sec": round(duration_sec, 3),
+            "timestamp_label": "00:00",
+            "trailing_midroll_pause_sec": 0.0,
+        })
+
+    midroll_ts = list(radio_cut.get("midrollPauseTimestampsSec") or [])
+    if "midrollPauseTimestampsSec" not in radio_cut and len(chapters_out) > 1:
+        midroll_ts = [
+            round(c["end_sec"] - c["trailing_midroll_pause_sec"] / 2, 3)
+            for c in chapters_out[:-1] if c["trailing_midroll_pause_sec"] >= 0.8
+        ]
+
+    mla_tracks = [
+        {"language": target_lang, "kind": "master", "path": str(radio_cut.get("masterWavPath") or "")},
+        {"language": target_lang, "kind": "voice_only", "path": str(radio_cut.get("voiceWavPath") or "")},
+    ]
+    if radio_cut.get("meStemWavPath"):
+        mla_tracks.append({"language": "und", "kind": "music_and_effects_stem", "path": str(radio_cut["meStemWavPath"])})
+
+    citations: list[dict[str, Any]] = list(project.get("citations") or [])
+    seen_sources = {
+        str(c.get("sourceLabel") or c.get("source_label") or "").strip().lower()
+        for c in citations
+        if isinstance(c, dict)
     }
-    out.write_text(json.dumps(handoff, ensure_ascii=False, indent=2), encoding="utf-8")
+    for sp in project.get("shotSpecs") or project.get("visualCutSpecs") or []:
+        pl = sp.get("payload") or {}
+        src_label = str(pl.get("sourceLabel") or "").strip()
+        if src_label and src_label.lower() not in seen_sources:
+            seen_sources.add(src_label.lower())
+            entry: dict[str, Any] = {
+                "kind": "primary_source",
+                "shotId": str(sp.get("shotId") or ""),
+                "shotKind": str(sp.get("shotKind") or ""),
+                "sourceLabel": src_label,
+            }
+            if pl.get("sourceUrl"):
+                entry["sourceUrl"] = str(pl["sourceUrl"])
+            if pl.get("asOfDate"):
+                entry["asOfDate"] = str(pl["asOfDate"])
+            citations.append(entry)
+    for cred in radio_cut.get("audioCredits") or []:
+        citations.append({"kind": "audio", **cred} if isinstance(cred, dict) else {"kind": "audio", "credit": str(cred)})
+
+    thumb_dir = "thumbnails" if validated_master else f"thumbnails_{render_mode}"
+    thumb_candidates = _extract_thumbnail_candidates(master_mp4, duration_sec, master_mp4.parent / thumb_dir)
+    artifact_path = str(master_mp4.relative_to(ROOT)) if master_mp4.is_relative_to(ROOT) else str(master_mp4)
+    checksum = None
+    if master_mp4.is_file():
+        with master_mp4.open("rb") as media:
+            checksum = hashlib.file_digest(media, "sha256").hexdigest()
+    tts_providers = set(radio_cut.get("ttsProvidersUsed") or [])
+
+    handoff = {
+        "schema_version": "1.0",
+        "engine_version": str(project.get("schemaVersion") or "10.0.0"),
+        "artifact_kind": render_mode,
+        "quality_status": "master_validated" if validated_master else "review",
+        # Deterministic gates do not constitute a semantic/editorial or licensing review.
+        "publish_ready": False,
+        "sha256": checksum,
+        "episode_id": ep_id,
+        "title": str(project.get("title") or ep_id),
+        "niche_track": niche_track,
+        "genre": str(project.get("genre") or niche_track),
+        "target_language": target_lang,
+        "mla_audio_tracks": mla_tracks,
+        "duration_sec": round(duration_sec, 3),
+        "master_mp4_path": artifact_path if validated_master else None,
+        "artifact_mp4_path": artifact_path,
+        "watchback_proxy_path": (
+            str(proxy_mp4.relative_to(ROOT)) if proxy_mp4 and proxy_mp4.is_relative_to(ROOT) else (str(proxy_mp4) if proxy_mp4 else None)
+        ),
+        "thumbnail_candidates": thumb_candidates,
+        "chapters": chapters_out,
+        "midroll_pause_timestamps_sec": midroll_ts,
+        "citations_bibliography": citations,
+        "anti_slop_non_photorealistic_verified": False,
+        "hostless_verified": False,
+        "zero_synthetic_audio_verified": bool(tts_providers) and tts_providers <= {"human_wav", "silence"},
+        "tts_providers_used": sorted(tts_providers),
+        "loudness_mean_db": post_gate.get("meanVolumeDb"),
+        "commercial_license_compliant": False,
+        "post_render_gate": post_gate,
+        "edit_critic": edit_critic,
+    }
+    with TemporaryDirectory(dir=out.parent) as temp:
+        pending = Path(temp) / out.name
+        pending.write_text(json.dumps(handoff, ensure_ascii=False, indent=2), encoding="utf-8")
+        pending.replace(out)
     return out
 
 
@@ -509,14 +1016,19 @@ def _render_graded_footage_hybrid(
     fps: int = 30,
     width: int = 1920,
     height: int = 1080,
+    animatic: bool = False,
 ) -> Path:
-    """75x faster hybrid footage compositor: real 1080p MP4 + FFmpeg grade/blur + Remotion Chromium alpha overlay."""
+    """75x faster v10 2-Track FootageSpine: real MP4 or 2.5D archival photo + FFmpeg speed-ramp/whip-blur + Remotion AlphaOverlay."""
     ffmpeg = find_ffmpeg()
     dur = float(shot["renderDurationSec"])
     payload = shot.get("payload") or {}
     start_from = float(payload.get("startFromSec", 0.0))
     mood = str(shot.get("gradeMood") or "neutral-doc")
+    cam = str(shot.get("cameraMove") or "dolly-in")
+    speed_ramp = str(payload.get("speedRamp") or "")
+    whip_blur_in = bool(payload.get("whipBlurIn", False))
     ov = shot.get("overlay") or {}
+    ao = payload.get("alphaOverlay") or {}
 
     if mood == "cold-dystopia":
         eq_f = "eq=contrast=1.10:saturation=0.84:brightness=-0.04"
@@ -525,57 +1037,80 @@ def _render_graded_footage_hybrid(
     else:
         eq_f = "eq=contrast=1.04:saturation=1.02"
 
-    base_chain = (
-        f"[0:v]fps={fps},scale={width}:{height}:force_original_aspect_ratio=increase,"
-        f"crop={width}:{height},{eq_f},vignette=PI/4.8,setsar=1[bg0]"
-    )
+    is_still = video_path.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")
+    total_frames = max(2, int(round(dur * fps)))
 
-    inputs = ["-stream_loop", "-1", "-ss", f"{start_from:.3f}", "-i", str(video_path)]
+    if is_still:
+        # Smooth FFmpeg 2.5D Ken Burns push/pan on real archival/editorial photo (ZERO Chromium cost!)
+        inputs = ["-loop", "1", "-framerate", str(fps), "-i", str(video_path)]
+        if cam == "dolly-out":
+            zp = f"zoompan=z='max(1.0,1.12-0.12*on/{total_frames})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps={fps}"
+        elif cam == "pan-right":
+            zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*on/{total_frames}':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps={fps}"
+        elif cam == "pan-left":
+            zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*(1-on/{total_frames})':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps={fps}"
+        else:
+            zp = f"zoompan=z='min(1.12,1.0+0.12*on/{total_frames})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps={fps}"
+        base_chain = (
+            f"[0:v]scale={int(width*1.35)}:{int(height*1.35)}:force_original_aspect_ratio=increase,"
+            f"crop={int(width*1.35)}:{int(height*1.35)},{zp},{eq_f},vignette=PI/4.8,setsar=1[bg0]"
+        )
+    else:
+        inputs = ["-stream_loop", "-1", "-ss", f"{start_from:.3f}", "-i", str(video_path)]
+        pts_fx = ""
+        if speed_ramp == "whip-in":
+            pts_fx = "setpts='if(lt(T,0.75),PTS*0.45,PTS-0.4125/TB)',"
+        elif speed_ramp == "dramatic-slow":
+            pts_fx = "setpts=1.45*PTS,"
+        base_chain = (
+            f"[0:v]{pts_fx}fps={fps},scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},{eq_f},vignette=PI/4.8,setsar=1[bg0]"
+        )
+
     fparts = [base_chain]
     cur = "bg0"
 
-    # Optional Focus Isolation optical blur + dark cinema scrim behind stamp-slam
-    if ov and ov.get("style") == "stamp-slam" and ov.get("blurBackground", True):
-        appear_at = float(ov.get("appearAtSec", 0.08))
+    # Optional 4-frame directional whip-pan motion blur on entry (high-energy editorial cut without cheesy xfade!)
+    if whip_blur_in:
+        fparts.append(f"[{cur}]avgblur=sizeX=26:sizeY=1:enable='lt(t,0.16)'[bgw]")
+        cur = "bgw"
+
+    # Focus Isolation optical blur/dim behind stamp-slam OR dense floating-evidence / floating-stat alpha overlays
+    need_focus_blur = (
+        (ov and ov.get("style") == "stamp-slam" and ov.get("blurBackground", True))
+        or (isinstance(ao, dict) and ao.get("kind") == "floating-evidence" and payload.get("blurBackground", True))
+        or bool(payload.get("blurBackground", False))
+    )
+    if need_focus_blur:
+        appear_at = float(
+            ov.get("appearAtSec", 0.08) if ov else (ao.get("appearAtSec", 0.14) if isinstance(ao, dict) else 0.10)
+        )
+        sigma = 9 if (isinstance(ao, dict) and ao.get("kind") == "floating-evidence") else 12
         fparts.append(
             f"[{cur}]split=2[sharp][toblur];"
-            f"[toblur]gblur=sigma=12,eq=brightness=-0.18:contrast=1.05[blurred];"
+            f"[toblur]gblur=sigma={sigma},eq=brightness=-0.16:contrast=1.05[blurred];"
             f"[sharp][blurred]overlay=0:0:enable='gte(t,{appear_at:.3f})'[bg1]"
         )
         cur = "bg1"
 
     if overlay_alpha_mov and overlay_alpha_mov.exists():
+        if overlay_alpha_mov.suffix == ".png":
+            inputs += ["-loop", "1", "-framerate", str(fps)]
         inputs += ["-i", str(overlay_alpha_mov)]
         fparts.append(f"[{cur}][1:v]overlay=0:0:format=auto:shortest=1[vout]")
         cur = "vout"
 
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
-        ffmpeg,
-        "-y",
-        "-hide_banner",
-        "-loglevel",
-        "error",
+        ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
         *inputs,
-        "-t",
-        f"{dur:.4f}",
-        "-filter_complex",
-        ";".join(fparts),
-        "-map",
-        f"[{cur}]",
-        "-fps_mode",
-        "cfr",
-        "-r",
-        str(fps),
-        "-c:v",
-        "libx264",
-        "-preset",
-        "veryfast",
-        "-crf",
-        "18",
-        "-pix_fmt",
-        "yuv420p",
-        "-an",
+        "-frames:v", str(total_frames),
+        "-filter_complex_threads", "2", "-filter_complex", ";".join(fparts),
+        "-map", f"[{cur}]",
+        "-fps_mode", "cfr", "-r", str(fps),
+        "-c:v", "libx264", "-preset", "ultrafast" if animatic else "veryfast",
+        "-crf", "24" if animatic else "18", "-pix_fmt", "yuv420p",
+        "-threads", "2", "-an",
         str(output_mp4),
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
@@ -591,23 +1126,45 @@ def render_project(
     rerender_shot: str | None = None,
     draft_tts: bool = False,
     skip_audio: bool = False,
-    concurrency: int = 4,
+    concurrency: int = 2,
     rebundle: bool = False,
     draft: bool = False,
+    animatic: bool = False,
+    master_wav_override: Path | None = None,
 ) -> dict[str, Any]:
     project = _load_project(project_dir)
 
-    if not skip_audio or not (project_dir / "radio_cut.json").exists():
-        radio_cut = build_radio_cut_and_explosive_mix(project["script"], project_dir, draft_tts=draft_tts)
+    radio_path = project_dir / "radio_cut.json"
+    if skip_audio:
+        if not radio_path.is_file():
+            raise FileNotFoundError(f"--skip-audio requires an existing radio cut: {radio_path}")
+        radio_cut = json.loads(radio_path.read_text(encoding="utf-8"))
+        if not radio_cut or (project.get("chapters") and not radio_cut.get("chapters")):
+            raise ValueError("--skip-audio requires a compatible, completed radio cut")
     else:
-        radio_cut = json.loads((project_dir / "radio_cut.json").read_text(encoding="utf-8"))
+        if master_wav_override is not None:
+            raise ValueError("A derived master requires --skip-audio")
+        radio_cut = build_framework_audio(project, project_dir, draft_tts=draft_tts)
 
-    render_scale = (1280.0 / 1920.0) if draft else 1.0
-    render_fps = 24 if draft else int(project.get("fps", 30))
-    out_w = 1280 if draft else int(project.get("width", 1920))
-    out_h = 720 if draft else int(project.get("height", 1080))
+    if master_wav_override is not None:
+        derived = master_wav_override.resolve()
+        if not derived.is_relative_to(project_dir.resolve()) or not derived.is_file():
+            raise ValueError("Derived master must be an existing audio file inside the project")
+        radio_cut = {**radio_cut, "masterWavPath": str(derived.relative_to(ROOT))}
+
+    render_scale = (1280.0 / 1920.0) if (draft or animatic) else 1.0
+    render_fps = 15 if (draft or animatic) else int(project.get("fps", 30))
+    out_w = 1280 if (draft or animatic) else int(project.get("width", 1920))
+    out_h = 720 if (draft or animatic) else int(project.get("height", 1080))
 
     timeline = compile_timeline(project_dir, fps_override=render_fps)
+    render_mode = "animatic" if animatic else ("draft" if draft else "master")
+    edit_critic = run_v13_edit_critic(project, timeline, radio_cut, strict=False)
+    if render_mode == "master" and not edit_critic["ok"]:
+        return {
+            "ok": False, "episodeId": timeline["episodeId"], "phase": "edit_critic",
+            "editCritic": edit_critic, "marketingHandoffJson": None,
+        }
 
     shots_cache = project_dir / "shots_cache"
     shots_cache.mkdir(parents=True, exist_ok=True)
@@ -615,43 +1172,65 @@ def render_project(
     media_paths = timeline["mediaPaths"]
     svg_paths = timeline.get("svgPaths") or {}
     lottie_paths = timeline.get("lottiePaths") or {}
+    renderer_revision = _renderer_revision()
+    # Hybrid footage and mux behaviour also depend on the Python renderer.
+    cache_revision = f"{renderer_revision}:{hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}"
 
     batch_jobs: list[dict[str, Any]] = []
     hybrid_footage_jobs: list[tuple[dict[str, Any], Path, Path | None, Path]] = []
     shot_files: list[tuple[dict[str, Any], Path]] = []
+    rendered_shots = 0
 
+    rerender_set = {x.strip() for x in (rerender_shot or "").split(",") if x.strip()}
     for sh in timeline["shots"]:
         render_shot = copy.deepcopy(sh)
         render_shot["durationSec"] = float(sh["renderDurationSec"])
-        h = _shot_cache_hash(art, render_shot, {**media_paths, **svg_paths, **lottie_paths}, fps=render_fps, scale=render_scale)
-        cached_mp4 = shots_cache / f"{sh['shotId']}_{h}.mp4"
-        rerender_set = {x.strip() for x in (rerender_shot or "").split(",") if x.strip()}
-        force_this = "ALL" in rerender_set or sh["shotId"] in rerender_set
-
-        # Detect whether this shot is a real video footage shot (use 75x faster hybrid pipeline!)
-        payload = render_shot.get("payload") or {}
-        is_footage_video = (
-            sh["shotKind"] == "graded_footage"
-            or (sh["shotKind"] == "hero_video_slot" and payload.get("heroVideoKey") in media_paths)
+        h = _shot_cache_hash(
+            art, render_shot, {**media_paths, **svg_paths, **lottie_paths},
+            fps=render_fps, scale=render_scale, width=timeline["width"], height=timeline["height"],
+            renderer_revision=cache_revision,
         )
+        full_mp4 = shots_cache / f"{sh['shotId']}_{h}.mp4"
+        force_this = (rebundle and not rerender_set) or "ALL" in rerender_set or sh["shotId"] in rerender_set
+        cached_mp4 = full_mp4
+        if animatic and (force_this or not full_mp4.exists() or full_mp4.stat().st_size < 10_000):
+            cached_mp4 = full_mp4.with_suffix(".animatic.mp4")
+
+        # Detect whether this shot is a real MOVING VIDEO spine (still images route to GPU subpixel SmoothStillStage — ZERO zoompan jitter!)
+        payload = render_shot.get("payload") or {}
+        mkey_cand = str(payload.get("heroVideoKey") if sh["shotKind"] == "hero_video_slot" else payload.get("mediaKey") or "")
+        mpath_cand = Path(media_paths[mkey_cand]) if mkey_cand in media_paths else None
+        is_still_photo = bool(mpath_cand and mpath_cand.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+        is_footage_video = (
+            (sh["shotKind"] == "graded_footage" and not is_still_photo)
+            or (sh["shotKind"] == "hero_video_slot" and mkey_cand in media_paths and not is_still_photo)
+        )
+        if sh["shotKind"] == "graded_footage" and is_still_photo:
+            # Automatically upgrade still-photo graded_footage to jitter-free GPU subpixel SmoothStillStage!
+            render_shot["shotKind"] = "smooth_still_stage"
 
         if force_this or not cached_mp4.exists() or cached_mp4.stat().st_size < 10_000:
+            rendered_shots += 1
             if is_footage_video:
                 mkey = str(payload.get("heroVideoKey") if sh["shotKind"] == "hero_video_slot" else payload.get("mediaKey"))
                 vid_path = Path(media_paths[mkey])
                 alpha_mov: Path | None = None
-                if sh.get("overlay"):
-                    alpha_mov = shots_cache / f"{sh['shotId']}_{h}_alpha.mov"
-                    if force_this or not alpha_mov.exists() or alpha_mov.stat().st_size < 10_000:
+                if _needs_footage_overlay(sh):
+                    alpha_ext = "png" if animatic else "mov"
+                    alpha_mov = shots_cache / f"{sh['shotId']}_{h}_alpha.{alpha_ext}"
+                    if force_this or not alpha_mov.exists() or alpha_mov.stat().st_size == 0:
                         ov_shot = copy.deepcopy(render_shot)
                         ov_shot["shotKind"] = "graded_footage"
                         ov_shot["payload"] = {**payload, "overlayOnly": True}
+                        # Pass mediaPaths only if alphaOverlay references an imageKey
+                        alpha = payload.get("alphaOverlay") or {}
+                        ov_media = _referenced_assets(alpha, media_paths)
                         batch_jobs.append(
                             {
                                 "props": {
                                     "artDirection": art,
                                     "shot": ov_shot,
-                                    "mediaPaths": {},
+                                    "mediaPaths": ov_media,
                                     "fps": render_fps,
                                     "width": timeline["width"],
                                     "height": timeline["height"],
@@ -659,6 +1238,7 @@ def render_project(
                                 "output": str(alpha_mov),
                                 "transparent": True,
                                 "scale": render_scale,
+                                **({"mode": "still", "frame": int(render_shot["durationSec"] * render_fps * 0.6)} if animatic else {}),
                             }
                         )
                 hybrid_footage_jobs.append((render_shot, vid_path, alpha_mov, cached_mp4))
@@ -668,41 +1248,84 @@ def render_project(
                         "props": {
                             "artDirection": art,
                             "shot": render_shot,
-                            "mediaPaths": media_paths,
-                            "svgPaths": svg_paths,
-                            "lottiePaths": lottie_paths,
+                            "mediaPaths": _referenced_assets(render_shot, media_paths),
+                            "svgPaths": _referenced_assets(render_shot, svg_paths),
+                            "lottiePaths": _referenced_assets(render_shot, lottie_paths),
                             "fps": render_fps,
                             "width": timeline["width"],
                             "height": timeline["height"],
                         },
                         "output": str(cached_mp4),
                         "scale": render_scale,
-                        "crf": 22 if draft else 19,
+                        "crf": 22 if (draft or animatic) else 19,
+                        **({"mode": "still", "frame": max(0, int(round(render_shot["durationSec"] * render_fps * 0.45)))} if animatic else {}),
                     }
                 )
         shot_files.append((sh, cached_mp4))
 
     render_stats: list[dict[str, Any]] = []
     if batch_jobs:
-        batch_json = shots_cache / "_batch_jobs.json"
-        batch_json.write_text(json.dumps(batch_jobs, indent=2), encoding="utf-8")
-        cmd = [
-            "node",
-            str(RENDER_SHOT_MJS),
-            "--batch",
-            str(batch_json),
-            "--concurrency",
-            str(concurrency),
-        ]
-        if rebundle:
-            cmd.append("--rebundle")
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=900, check=False)
-        if proc.stderr:
-            sys.stderr.write(proc.stderr)
-        if proc.returncode != 0:
-            raise RuntimeError(f"Remotion FrameworkShot batch failed (rc={proc.returncode}): {proc.stderr[-800:]}")
-        parsed = json.loads(proc.stdout)
-        render_stats = parsed.get("results") or []
+        if animatic:
+            # Animatic mode: render 1 representative still PNG per non-footage shot and wrap to MP4 in < 1s
+            still_jobs = []
+            still_targets: list[tuple[Path, Path, float]] = []
+            for j in batch_jobs:
+                if j.get("transparent"):
+                    still_jobs.append(j)
+                    continue
+                out_mp4_p = Path(j["output"])
+                png_p = out_mp4_p.with_suffix(".animatic.png")
+                j2 = copy.deepcopy(j)
+                j2["output"] = str(png_p)
+                still_jobs.append(j2)
+                still_targets.append((png_p, out_mp4_p, float(j["props"]["shot"]["durationSec"])))
+            batch_json = shots_cache / "_batch_jobs_animatic.json"
+            batch_json.write_text(json.dumps(still_jobs, indent=2), encoding="utf-8")
+            cmd = ["node", str(RENDER_SHOT_MJS), "--batch", str(batch_json), "--concurrency", str(concurrency),
+                   "--expected-revision", renderer_revision]
+            if rebundle:
+                cmd.append("--rebundle")
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=max(300, 20 * len(still_jobs)), check=False)
+            if proc.returncode != 0:
+                raise RuntimeError(f"Animatic still batch failed: {proc.stderr[-600:]}")
+            ff = find_ffmpeg()
+            for png_p, out_mp4_p, dur_s in still_targets:
+                subprocess.run(
+                    [
+                        ff, "-y", "-hide_banner", "-loglevel", "error",
+                        "-loop", "1", "-framerate", str(render_fps), "-i", str(png_p),
+                        "-frames:v", str(round(dur_s * render_fps)),
+                        "-vf", f"scale={out_w}:{out_h}",
+                        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p", "-threads", "2", "-an",
+                        str(out_mp4_p),
+                    ],
+                    check=True,
+                    capture_output=True,
+                )
+                png_p.unlink(missing_ok=True)
+                render_stats.append({"ok": True, "mode": "animatic-still", "outputPath": str(out_mp4_p)})
+        else:
+            batch_json = shots_cache / "_batch_jobs.json"
+            batch_json.write_text(json.dumps(batch_jobs, indent=2), encoding="utf-8")
+            cmd = [
+                "node",
+                str(RENDER_SHOT_MJS),
+                "--batch",
+                str(batch_json),
+                "--concurrency",
+                str(concurrency),
+                "--expected-revision",
+                renderer_revision,
+            ]
+            if rebundle:
+                cmd.append("--rebundle")
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=max(1800, 480 * len(batch_jobs)), check=False)
+            if proc.stderr:
+                sys.stderr.write(proc.stderr)
+            if proc.returncode != 0:
+                raise RuntimeError(f"Remotion FrameworkShot batch failed (rc={proc.returncode}): {proc.stderr[-800:]}")
+            parsed = json.loads(proc.stdout)
+            render_stats = parsed.get("results") or []
 
     # Composite hybrid graded_footage shots with their freshly rendered Remotion alpha overlays
     for r_shot, vid_path, alpha_mov, out_cached in hybrid_footage_jobs:
@@ -714,41 +1337,76 @@ def render_project(
             fps=render_fps,
             width=out_w,
             height=out_h,
+            animatic=animatic,
         )
         if alpha_mov and alpha_mov.exists():
             alpha_mov.unlink(missing_ok=True)
         render_stats.append({"ok": True, "shotId": r_shot["shotId"], "mode": "hybrid-footage", "outputPath": str(out_cached)})
 
     ep_id = str(project.get("episodeId", project_dir.name))
-    suffix = "v9_draft" if draft else "v9_master"
+    suffix = "v10_animatic" if animatic else ("v10_draft" if draft else "v10_master")
     out_mp4 = output_mp4 or (ROOT / "exports" / ep_id / f"{ep_id}_{suffix}.mp4")
     master_wav = ROOT / radio_cut["masterWavPath"]
     voice_wav = ROOT / radio_cut["voiceWavPath"]
 
-    _splice_shots_and_mux(timeline, shot_files, master_wav, out_mp4, draft=draft)
-    post_gate = validate_master_mp4_post_render(
-        out_mp4,
-        expected_duration_sec=float(radio_cut["totalDurationSec"]),
-        voice_wav_path=voice_wav,
-        intentional_silences=radio_cut.get("hardSilenceDrops"),
-    )
-    if not post_gate["ok"]:
-        raise RuntimeError(f"[POST_RENDER_GATE_FAILED] {post_gate['errors']}")
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out_mp4.parent) as temp:
+        candidate = Path(temp) / out_mp4.name
+        _splice_shots_and_mux(timeline, shot_files, master_wav, candidate, draft=(draft or animatic))
+        post_gate = validate_master_mp4_post_render(
+            candidate,
+            expected_duration_sec=float(radio_cut["totalDurationSec"]),
+            voice_wav_path=voice_wav,
+            intentional_silences=radio_cut.get("hardSilenceDrops"),
+        )
+        if not post_gate["ok"]:
+            raise RuntimeError(f"[POST_RENDER_GATE_FAILED] {post_gate['errors']}")
+        candidate.replace(out_mp4)
+        staged_chapters = candidate.parent / "_chapter_chunks" / candidate.stem
+        if staged_chapters.is_dir():
+            chapter_dir = out_mp4.parent / "_chapter_chunks" / out_mp4.stem
+            chapter_dir.mkdir(parents=True, exist_ok=True)
+            chapters = sorted(staged_chapters.glob("chapter_*.mp4"))
+            names = {part.name for part in chapters}
+            for part in chapters:
+                part.replace(chapter_dir / part.name)
+            for stale in chapter_dir.glob("chapter_*.mp4"):
+                if stale.name not in names:
+                    stale.unlink()
 
-    proxy_mp4 = out_mp4.parent / "watchback_proxy.mp4"
-    _build_watchback_proxy(out_mp4, proxy_mp4)
-    handoff_path = _emit_marketing_handoff(project, radio_cut, out_mp4, post_gate)
+    from core.subtitle_engine import write_subtitle_sidecars
+
+    subtitles = write_subtitle_sidecars(radio_cut, out_mp4.parent, out_mp4.stem)
+    review_suffix = "" if render_mode == "master" else f"_{render_mode}"
+    proxy_mp4 = out_mp4.parent / f"watchback_proxy{review_suffix}.mp4"
+    _build_watchback_proxy(out_mp4, proxy_mp4, duration=radio_cut["totalDurationSec"], animatic=animatic)
+    cut_ts = [
+        (sh["shotId"], round(float(sh["startSec"]) + min(0.65, float(sh["durationSec"]) * 0.45), 3))
+        for sh in timeline["shots"]
+    ]
+    contact_sheet_png = build_cut_contact_sheet(out_mp4, cut_ts, out_mp4.parent / f"cut_contact_sheet{review_suffix}.png")
+    handoff_path = _emit_marketing_handoff(
+        project, radio_cut, out_mp4, post_gate, proxy_mp4=proxy_mp4,
+        edit_critic=edit_critic, render_mode=render_mode,
+    )
 
     return {
-        "ok": True,
+        "ok": edit_critic["ok"],
+        "renderMode": render_mode,
         "episodeId": ep_id,
-        "renderedShotsCount": len(batch_jobs),
-        "cachedShotsCount": len(shot_files) - len(batch_jobs),
+        "renderedShotsCount": rendered_shots,
+        "cachedShotsCount": len(shot_files) - rendered_shots,
         "renderStats": render_stats,
-        "masterMp4": str(out_mp4),
+        "artifactMp4": str(out_mp4),
+        "masterMp4": str(out_mp4) if render_mode == "master" else None,
+        "subtitleSrt": subtitles["srtPath"],
+        "subtitleVtt": subtitles["vttPath"],
         "watchbackProxyMp4": str(proxy_mp4),
-        "marketingHandoffJson": str(handoff_path),
+        "cutContactSheetPng": str(contact_sheet_png),
+        "marketingHandoffJson": str(handoff_path) if render_mode == "master" else None,
+        "reviewHandoffJson": str(handoff_path) if render_mode != "master" else None,
         "postRenderGate": post_gate,
+        "editCritic": edit_critic,
     }
 
 
@@ -760,6 +1418,8 @@ def main() -> None:
     p_val.add_argument("--project", required=True)
 
     sub.add_parser("list-genres", help="List available multi-genre factory profiles & art direction mindsets")
+    p_plan = sub.add_parser("plan-cuts", help="Print clause-level cuts from the project's radio cut")
+    p_plan.add_argument("--project", required=True)
 
     p_aud = sub.add_parser("build-audio", help="Build 4-bus Radio Cut + Master Audio WAV")
     p_aud.add_argument("--project", required=True)
@@ -771,16 +1431,16 @@ def main() -> None:
     p_ren.add_argument("--rerender-shot", default=None, help="Surgically re-render a single shotId (or ALL)")
     p_ren.add_argument("--draft-tts", action="store_true")
     p_ren.add_argument("--skip-audio", action="store_true")
-    p_ren.add_argument("--concurrency", type=int, default=4)
+    p_ren.add_argument("--concurrency", type=int, default=2)
     p_ren.add_argument("--rebundle", action="store_true")
-    p_ren.add_argument("--draft", action="store_true", help="Fast 720p24 draft preview mode (~3.5x faster)")
+    p_ren.add_argument("--draft", action="store_true", help="Fast 720p24 draft preview mode (~5x faster)")
+    p_ren.add_argument("--animatic", action="store_true", help="Fast pacing animatic with one still per graphics shot and full audio")
 
     args = parser.parse_args()
     if args.cmd == "list-genres":
-        gdir = ROOT / "presets" / "genres"
         genres = []
-        for gf in sorted(gdir.glob("*.json")):
-            g = json.loads(gf.read_text(encoding="utf-8"))
+        for gf in sorted(GENRE_PRESET_DIR.glob("*.json")):
+            g = load_genre_preset(gf.stem)
             genres.append({
                 "genreId": g["genreId"],
                 "displayName": g["displayName"],
@@ -795,18 +1455,25 @@ def main() -> None:
 
     if args.cmd == "validate":
         proj = _load_project(project_dir)
-        s_gate = validate_script_gates(proj["script"])
-        out = {"scriptGate": s_gate}
+        script, _ = framework_narration(proj)
         tl_path = project_dir / "timeline.otio.json"
-        if tl_path.exists():
-            out["timelineGate"] = validate_timeline_pre_render(json.loads(tl_path.read_text(encoding="utf-8")))
+        rc_path = project_dir / "radio_cut.json"
+        timeline = json.loads(tl_path.read_text(encoding="utf-8")) if tl_path.exists() else None
+        radio_cut = json.loads(rc_path.read_text(encoding="utf-8")) if rc_path.exists() else None
+        s_gate = validate_script_gates(script, timeline=timeline, radio_cut=radio_cut)
+        out = {"scriptGate": s_gate}
+        if timeline is not None:
+            out["timelineGate"] = validate_timeline_pre_render(timeline, radio_cut)
         print(json.dumps(out, indent=2))
         if not s_gate["ok"] or (out.get("timelineGate") and not out["timelineGate"]["ok"]):
             sys.exit(1)
     elif args.cmd == "build-audio":
         proj = _load_project(project_dir)
-        rc = build_radio_cut_and_explosive_mix(proj["script"], project_dir, draft_tts=args.draft_tts)
+        rc = build_framework_audio(proj, project_dir, draft_tts=args.draft_tts)
         print(json.dumps({"ok": True, "totalDurationSec": rc["totalDurationSec"], "masterWavPath": rc["masterWavPath"]}, indent=2))
+    elif args.cmd == "plan-cuts":
+        rc = json.loads((project_dir / "radio_cut.json").read_text(encoding="utf-8"))
+        print(json.dumps(rc.get("visualCutPlan") or VisualCutPlanner().plan(rc), indent=2))
     elif args.cmd == "render":
         res = render_project(
             project_dir,
@@ -817,8 +1484,11 @@ def main() -> None:
             concurrency=args.concurrency,
             rebundle=args.rebundle,
             draft=args.draft,
+            animatic=args.animatic,
         )
         print(json.dumps(res, indent=2))
+        if not res["ok"]:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ Key Upgrades over v4.5:
   2. O(N) DECIMATED DUCKING: Replaces v4.5's 359-billion-op `np.convolve` with a
      50Hz decimated RMS + exponential attack/release envelope (<0.2s for 22 min).
   3. CHAPTER ARCHITECTURE & 1.0s MID-ROLL PAUSES: Synthesizes per-chapter voice
-     with word-level timestamps (ElevenLabs Tier-1 English primary, Edge-TTS draft/fallback),
+     with word-level timestamps from ElevenLabs or recorded narration,
      inserts clean 1.0s silence pauses at chapter boundaries (music ducked to zero),
      and exports exact `midroll_pause_timestamps_sec`.
   4. PACING VALLEYS & REAL FOLEY CUES: Automatically lowers BGM during dramatic
@@ -25,6 +25,7 @@ import asyncio
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -33,7 +34,7 @@ import urllib.request
 import wave
 from dataclasses import dataclass, asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
@@ -81,6 +82,78 @@ class ChapterAudioMeta:
     beats: list[BeatAudioTiming]
 
 
+DEFAULT_MIDROLL_PAUSE_SEC = 1.0
+
+
+def framework_narration(project: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Normalize chapter lines, legacy beats, or references to script lines."""
+    script = dict(project.get("script") or {})
+    raw_chapters = project.get("chapters")
+    if not raw_chapters:
+        return script, []
+    if not isinstance(raw_chapters, list):
+        raise ValueError("chapters must be an array")
+    script_lines = script.get("lines") or []
+    by_id = {str(line["id"]): line for line in script_lines}
+    if len(by_id) != len(script_lines):
+        raise ValueError("Script line IDs must be unique")
+    chapters = []
+    ordered_lines = []
+    used_chapters = set()
+    used_lines = set()
+    for index, chapter in enumerate(raw_chapters, 1):
+        chapter_id = str(chapter.get("id") or f"ch_{index:02d}")
+        if chapter_id in used_chapters:
+            raise ValueError(f"Duplicate chapter ID {chapter_id!r}")
+        used_chapters.add(chapter_id)
+        entries = chapter.get("lines") or chapter.get("beats") or chapter.get("lineIds")
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(f"Chapter {chapter_id!r} needs lines, beats, or lineIds")
+        for entry in entries:
+            if isinstance(entry, str):
+                if entry not in by_id:
+                    raise ValueError(f"Chapter {chapter_id!r} references unknown line {entry!r}")
+                line = dict(by_id[entry])
+            else:
+                line = dict(entry)
+                if "text" not in line and "narration" in line:
+                    line["text"] = line["narration"]
+            line_id = str(line.get("id") or "")
+            if not line_id or line_id in used_lines:
+                raise ValueError(f"Missing or duplicate line ID in chapter {chapter_id!r}: {line_id!r}")
+            used_lines.add(line_id)
+            ordered_lines.append(line)
+        pause = float(chapter.get("trailingMidrollPauseSec", DEFAULT_MIDROLL_PAUSE_SEC))
+        if not math.isfinite(pause) or pause < 0:
+            raise ValueError(f"Invalid mid-roll pause in chapter {chapter_id!r}")
+        chapters.append({
+            "chapter_id": chapter_id,
+            "title": str(chapter.get("title") or f"Chapter {index}"),
+            "last_line_id": line_id,
+            "trailing_pause_sec": pause if index < len(raw_chapters) else 0.0,
+        })
+    if by_id.keys() - used_lines:
+        raise ValueError(f"Script lines outside chapters: {sorted(by_id.keys() - used_lines)}")
+    script["lines"] = ordered_lines
+    return script, chapters
+
+
+def chapter_pause_metadata(
+    pauses: list[tuple[float, float]], total_sec: float, requested: list[float] | None = None,
+) -> dict[str, list[float]]:
+    """Report pause centers and eligible or explicitly selected mid-roll markers."""
+    centers = [round((start + end) / 2, 3) for start, end in pauses]
+    if requested is None:
+        eligible = [time for time in centers if total_sec < 480.0 or time >= total_sec * 0.25]
+    else:
+        eligible = [round(float(time), 3) for time in requested]
+        if eligible != sorted(set(eligible)) or any(
+            not any(start <= time <= end for start, end in pauses) for time in eligible
+        ):
+            raise ValueError("midrollPauseTimestampsSec must be ordered, unique, and inside chapter pauses")
+    return {"midrollPauseTimestampsSec": eligible, "allChapterPauseTimestampsSec": centers}
+
+
 def _load_env_key(name: str) -> str:
     v = os.environ.get(name, "").strip()
     if v:
@@ -116,23 +189,105 @@ def _read_wav_stereo_float32(path: Path) -> np.ndarray:
 
 def _write_wav_stereo_int16(path: Path, samples: np.ndarray) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    clipped = np.clip(samples, -0.999, 0.999)
-    pcm = (clipped * 32767.0).astype(np.int16)
     with wave.open(str(path), "wb") as wf:
         wf.setnchannels(2)
         wf.setsampwidth(2)
         wf.setframerate(SR)
-        wf.writeframes(pcm.tobytes())
+        for start in range(0, len(samples), SR * 10):
+            clipped = np.clip(samples[start : start + SR * 10], -0.999, 0.999)
+            clipped *= 32767.0
+            wf.writeframesraw(clipped.astype("<i2").tobytes())
     return path
 
 
-def _master_loudnorm(in_wav: Path, out_wav: Path, target_lufs: float = -14.0, true_peak: float = -1.5) -> Path:
+PRONUNCIATION_DEFAULTS: dict[str, str] = {
+    "Dhaka": "Dah-kah",
+    "dhaka": "Dah-kah",
+    "Zubair": "Zoo-bair",
+    "Huda": "Hoo-dah",
+    "Shalika": "Shah-lee-kah",
+    "Fandation": "Fan-day-shun",
+    "Philrem": "Fil-rem",
+}
+
+DELIVERY_VOICE_PROFILES: dict[str, dict[str, float]] = {
+    "hyped-hook": {"stability": 0.28, "style": 0.72, "speed": 1.09},
+    "sarcastic-punch": {"stability": 0.28, "style": 0.80, "speed": 1.07},
+    "disbelief-escalation": {"stability": 0.24, "style": 0.84, "speed": 1.11},
+    "dramatic-whisper": {"stability": 0.34, "style": 0.65, "speed": 0.99},
+    "calm-setup": {"stability": 0.38, "style": 0.50, "speed": 1.06},
+    "curious-probe": {"stability": 0.32, "style": 0.64, "speed": 1.07},
+    "urgent-escalation": {"stability": 0.26, "style": 0.75, "speed": 1.09},
+    "deadpan-reveal": {"stability": 0.35, "style": 0.56, "speed": 1.05},
+    "reflective-close": {"stability": 0.40, "style": 0.52, "speed": 1.02},
+}
+
+
+def apply_pronunciation_lexicon(text: str, custom_map: dict[str, str] | None = None) -> tuple[str, dict[str, str]]:
+    """Apply phonetic hints for ElevenLabs while keeping a reverse map so subtitles retain exact spelling."""
+    merged = {**PRONUNCIATION_DEFAULTS, **(custom_map or {})}
+    spoken = text
+    reverse_map: dict[str, str] = {}
+    for canonical, phonetic in merged.items():
+        if not canonical or not phonetic:
+            continue
+        pat = re.compile(rf"\b{re.escape(canonical)}\b")
+        if pat.search(spoken):
+            spoken = pat.sub(phonetic, spoken)
+            reverse_map[phonetic.lower()] = canonical
+    return spoken, reverse_map
+
+
+def _master_loudnorm(
+    in_wav: Path,
+    out_wav: Path,
+    target_lufs: float = -14.5,
+    true_peak: float = -1.5,
+    lra: float = 11.0,
+) -> Path:
+    """Broadcast two-pass linear EBU R128 loudness mastering (preserves dynamic LRA & SFX punch!)."""
     ffmpeg = find_ffmpeg()
     out_wav.parent.mkdir(parents=True, exist_ok=True)
+
+    # Pass 1: measure true integrated loudness, LRA, true peak, and threshold
+    probe_cmd = [
+        ffmpeg, "-y", "-hide_banner", "-i", str(in_wav),
+        "-af", f"loudnorm=I={target_lufs:.1f}:TP={true_peak:.1f}:LRA={lra:.1f}:print_format=json",
+        "-f", "null", "-",
+    ]
+    probe = subprocess.run(probe_cmd, capture_output=True, text=True, timeout=180, check=False)
+    m_json = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", probe.stderr, re.S)
+
+    af_pass2 = f"loudnorm=I={target_lufs:.1f}:TP={true_peak:.1f}:LRA={lra:.1f}"
+    if probe.returncode == 0 and m_json:
+        try:
+            stats = json.loads(m_json.group(0))
+            in_i = float(stats["input_i"])
+            in_tp = float(stats["input_tp"])
+            in_lra = float(stats["input_lra"])
+            in_thresh = float(stats["input_thresh"])
+            offset = float(stats["target_offset"])
+            if all(math.isfinite(x) for x in (in_i, in_tp, in_lra, in_thresh, offset)):
+                gain_needed = target_lufs - in_i
+                if (in_tp + gain_needed) > true_peak and in_lra >= 2.8:
+                    # FFmpeg loudnorm silently abandons linear=true and crushes LRA when linear gain would exceed TP!
+                    # Preserve natural dynamic range with exact linear gain + gentle lookahead limiter instead.
+                    af_pass2 = f"volume={gain_needed:.2f}dB"
+                else:
+                    af_pass2 = (
+                        f"loudnorm=I={target_lufs:.1f}:TP={true_peak:.1f}:LRA={lra:.1f}:linear=true:"
+                        f"measured_I={in_i:.2f}:measured_TP={in_tp:.2f}:measured_LRA={in_lra:.2f}:"
+                        f"measured_thresh={in_thresh:.2f}:offset={offset:.2f}"
+                    )
+        except (ValueError, KeyError, json.JSONDecodeError):
+            pass
+
+    # Fast 1ms true-lookahead soft-knee limiter (-2.85 dBFS ceiling) prevents lossy AAC intersample true-peak overshoot
+    lim_lin = round(10.0 ** (min(-2.85, true_peak - 1.35) / 20.0), 4)
     cmd = [
         ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
         "-i", str(in_wav),
-        "-af", f"loudnorm=I={target_lufs:.1f}:TP={true_peak:.1f}:LRA=11",
+        "-af", f"{af_pass2},alimiter=limit={lim_lin}:attack=1:release=40:level=false:asc=false",
         "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le",
         str(out_wav),
     ]
@@ -149,27 +304,41 @@ def _elevenlabs_synthesize(
     model_id: str,
     api_key: str,
     cache_key: str,
+    previous_text: str | None = None,
+    next_text: str | None = None,
+    delivery_mode: str | None = None,
 ) -> tuple[Path, list[WordTiming]]:
-    """Synthesize natural English speech via ElevenLabs `/with-timestamps` and cache locally."""
+    """Synthesize natural English speech via ElevenLabs `/with-timestamps` with cross-sentence prosody continuity."""
     TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    mp3_path = TTS_CACHE_DIR / f"el_v7_{cache_key}.mp3"
-    timings_path = TTS_CACHE_DIR / f"el_v7_{cache_key}.json"
+    mp3_path = TTS_CACHE_DIR / f"el_v16_{cache_key}.mp3"
+    timings_path = TTS_CACHE_DIR / f"el_v16_{cache_key}.json"
 
     if mp3_path.exists() and timings_path.exists():
         raw_words = json.loads(timings_path.read_text(encoding="utf-8"))
         return mp3_path, [WordTiming(**w) for w in raw_words]
 
+    prof = DELIVERY_VOICE_PROFILES.get(
+        str(delivery_mode or "").strip().lower(),
+        {"stability": 0.32, "style": 0.64, "speed": 1.07},
+    )
+    speed = max(0.7, min(1.2, float(prof.get("speed", 1.07))))
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{urllib.parse.quote(voice_id)}/with-timestamps?output_format=mp3_44100_128"
-    payload = json.dumps({
+    req_body: dict[str, Any] = {
         "text": text,
         "model_id": model_id,
         "voice_settings": {
-            "stability": 0.36,
+            "stability": prof["stability"],
             "similarity_boost": 0.78,
-            "style": 0.45,
+            "style": prof["style"],
             "use_speaker_boost": True,
+            "speed": speed,
         },
-    }).encode("utf-8")
+    }
+    if previous_text:
+        req_body["previous_text"] = previous_text[-350:]
+    if next_text:
+        req_body["next_text"] = next_text[:350]
+    payload = json.dumps(req_body).encode("utf-8")
     req = urllib.request.Request(
         url,
         data=payload,
@@ -248,6 +417,386 @@ def _edge_tts_synthesize(text: str, *, voice: str, cache_key: str) -> tuple[Path
     return mp3_path, words
 
 
+KOKORO_CACHE_DIR = Path.home() / ".cache" / "kokoro_tts"
+KOKORO_MODEL_URL = (
+    "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model.onnx"
+)
+KOKORO_VOICES_URL = (
+    "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin"
+)
+DEFAULT_KOKORO_VOICE = "am_michael"
+KOKORO_DELIVERY_SPEED: dict[str, float] = {
+    "hyped-hook": 1.12,
+    "urgent-escalation": 1.13,
+    "disbelief-escalation": 1.10,
+    "sarcastic-punch": 1.06,
+    "curious-probe": 1.05,
+    "dramatic-whisper": 0.97,
+    "calm-setup": 1.02,
+}
+_KOKORO_SINGLETON: tuple[Any, Any] | None = None
+
+
+def _get_kokoro_engine() -> tuple[Any, Any]:
+    global _KOKORO_SINGLETON
+    if _KOKORO_SINGLETON is not None:
+        return _KOKORO_SINGLETON
+
+    import onnxruntime as ort
+    from kokoro_onnx import Kokoro
+
+    KOKORO_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    model_path = KOKORO_CACHE_DIR / "kokoro-v1.0-timestamped-fp32.onnx"
+    voices_path = KOKORO_CACHE_DIR / "voices-v1.0.bin"
+
+    if not model_path.exists() or model_path.stat().st_size < 50_000_000:
+        tmp = model_path.with_suffix(".onnx.tmp")
+        urllib.request.urlretrieve(KOKORO_MODEL_URL, tmp)
+        tmp.replace(model_path)
+    if not voices_path.exists() or voices_path.stat().st_size < 1_000_000:
+        tmp = voices_path.with_suffix(".bin.tmp")
+        urllib.request.urlretrieve(KOKORO_VOICES_URL, tmp)
+        tmp.replace(voices_path)
+
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = max(2, min(4, os.cpu_count() or 4))
+    sess = ort.InferenceSession(str(model_path), sess_options=opts, providers=["CPUExecutionProvider"])
+    kokoro = Kokoro.from_session(sess, str(voices_path))
+    _KOKORO_SINGLETON = (kokoro, sess)
+    return _KOKORO_SINGLETON
+
+
+def _align_kokoro_durations_to_words(
+    text: str,
+    phonemes: str,
+    durations: np.ndarray,
+    total_audio_sec: float,
+    trim_start_sec: float,
+    trimmed_dur_sec: float,
+) -> list[WordTiming]:
+    """Map Kokoro's exact per-phoneme `durations` frames onto whitespace-delimited words."""
+    text_words = [w for w in re.split(r"\s+", text.strip()) if w]
+    if not text_words:
+        return []
+
+    total_frames = float(np.sum(durations))
+    if total_frames <= 0.0 or len(durations) < len(phonemes) + 2:
+        step = trimmed_dur_sec / len(text_words)
+        return [
+            WordTiming(w, round(i * step, 3), round((i + 1) * step, 3))
+            for i, w in enumerate(text_words)
+        ]
+
+    sec_per_frame = total_audio_sec / total_frames
+    # durations[0] is leading BOS silence; durations[1 : 1 + len(phonemes)] aligns 1:1 with `phonemes`
+    cur_t = float(durations[0]) * sec_per_frame
+    ph_spans: list[tuple[float, float]] = []
+    span_start: float | None = None
+    span_end = cur_t
+
+    for idx, ch in enumerate(phonemes):
+        dt = float(durations[idx + 1]) * sec_per_frame
+        if ch.isspace():
+            if span_start is not None:
+                ph_spans.append((span_start, span_end))
+                span_start = None
+        else:
+            if span_start is None:
+                span_start = cur_t
+            span_end = cur_t + dt
+        cur_t += dt
+    if span_start is not None:
+        ph_spans.append((span_start, span_end))
+
+    words_out: list[WordTiming] = []
+    if len(ph_spans) == len(text_words):
+        for w, (st, en) in zip(text_words, ph_spans):
+            s = max(0.0, min(trimmed_dur_sec, st - trim_start_sec))
+            e = max(s + 0.04, min(trimmed_dur_sec, en - trim_start_sec))
+            words_out.append(WordTiming(w, round(s, 3), round(e, 3)))
+        return words_out
+
+    # Fallback when espeak splits/merges compound tokens: distribute across the true speech span
+    speech_st = max(0.0, (ph_spans[0][0] if ph_spans else 0.0) - trim_start_sec)
+    speech_en = min(trimmed_dur_sec, (ph_spans[-1][1] if ph_spans else trimmed_dur_sec) - trim_start_sec)
+    span_total = max(0.2, speech_en - speech_st)
+    weights = [max(2, len(re.sub(r"[^a-zA-Z0-9]", "", w))) for w in text_words]
+    w_sum = float(sum(weights))
+    acc = speech_st
+    for w, wt in zip(text_words, weights):
+        dur_w = span_total * (wt / w_sum)
+        words_out.append(WordTiming(w, round(acc, 3), round(min(trimmed_dur_sec, acc + dur_w), 3)))
+        acc += dur_w
+    return words_out
+
+
+def _kokoro_synthesize(
+    text: str,
+    *,
+    voice_id: str,
+    cache_key: str,
+    delivery_mode: str | None = None,
+) -> tuple[Path, list[WordTiming]]:
+    """Synthesize natural documentary narration locally via Apache-2.0 Kokoro-82M ONNX with native durations."""
+    import soundfile as sf
+
+    TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    wav_path = TTS_CACHE_DIR / f"kokoro_v1_{cache_key}.wav"
+    timings_path = TTS_CACHE_DIR / f"kokoro_v1_{cache_key}.json"
+    if wav_path.exists() and timings_path.exists():
+        raw_words = json.loads(timings_path.read_text(encoding="utf-8"))
+        return wav_path, [WordTiming(**w) for w in raw_words]
+
+    kokoro, sess = _get_kokoro_engine()
+    available = set(kokoro.get_voices())
+    voice_name = voice_id if voice_id in available else DEFAULT_KOKORO_VOICE
+    speed = KOKORO_DELIVERY_SPEED.get((delivery_mode or "").strip(), 1.07)
+
+    # Split into safe <=380-phoneme chunks on sentence boundaries if ever needed
+    raw_chunks = [c.strip() for c in re.split(r"(?<=[.!?])\s+", text.strip()) if c.strip()]
+    merged_chunks: list[str] = []
+    buf = ""
+    for ch in raw_chunks:
+        cand = f"{buf} {ch}".strip() if buf else ch
+        if len(cand) <= 280:
+            buf = cand
+        else:
+            if buf:
+                merged_chunks.append(buf)
+            buf = ch
+    if buf:
+        merged_chunks.append(buf)
+
+    sr = 24000
+    all_pcm: list[np.ndarray] = []
+    all_words: list[WordTiming] = []
+    cursor_sec = 0.0
+
+    for c_idx, chunk_text in enumerate(merged_chunks):
+        phonemes = kokoro.tokenizer.phonemize(chunk_text, lang="en-us")
+        toks = kokoro.tokenizer.tokenize(phonemes)[:510]
+        if not toks:
+            continue
+        style = kokoro.get_voice_style(voice_name)[len(toks)]
+        inputs = {
+            "input_ids": np.array([[0, *toks, 0]], dtype=np.int64),
+            "style": np.array(style, dtype=np.float32),
+            "speed": np.array([speed], dtype=np.float32),
+        }
+        wav_out, dur_out = sess.run(None, inputs)
+        wav = np.squeeze(wav_out).astype(np.float32)
+        dur = np.squeeze(dur_out).astype(np.float32)
+        raw_sec = len(wav) / float(sr)
+
+        # Trim excessive leading/trailing silence using predicted BOS/EOS duration frames (keep 25ms breathing room)
+        total_frames = float(np.sum(dur))
+        sec_per_frame = raw_sec / total_frames if total_frames > 0 else 0.025
+        lead_sil = max(0.0, float(dur[0]) * sec_per_frame - 0.025) if len(dur) > 2 else 0.0
+        tail_sil = max(0.0, float(dur[-1]) * sec_per_frame - 0.035) if len(dur) > 2 else 0.0
+        s0 = int(round(lead_sil * sr))
+        s1 = max(s0 + int(0.1 * sr), len(wav) - int(round(tail_sil * sr)))
+        trimmed = wav[s0:s1]
+        trimmed_sec = len(trimmed) / float(sr)
+
+        chunk_words = _align_kokoro_durations_to_words(
+            chunk_text, phonemes[: len(toks)], dur, raw_sec, s0 / float(sr), trimmed_sec
+        )
+        for w in chunk_words:
+            all_words.append(WordTiming(w.word, round(cursor_sec + w.start_sec, 3), round(cursor_sec + w.end_sec, 3)))
+
+        all_pcm.append(trimmed)
+        cursor_sec += trimmed_sec
+        if c_idx + 1 < len(merged_chunks):
+            gap = np.zeros(int(round(0.14 * sr)), dtype=np.float32)
+            all_pcm.append(gap)
+            cursor_sec += 0.14
+
+    full_wav = np.concatenate(all_pcm) if all_pcm else np.zeros(int(0.5 * sr), dtype=np.float32)
+    sf.write(str(wav_path), full_wav, sr, subtype="PCM_16")
+    timings_path.write_text(json.dumps([asdict(w) for w in all_words], indent=2), encoding="utf-8")
+    return wav_path, all_words
+
+
+DEFAULT_GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
+DEFAULT_GEMINI_TTS_VOICE = "Charon"
+GEMINI_DELIVERY_DIRECTIVES: dict[str, str] = {
+    "hyped-hook": (
+        "Deliver this opening hook with electric YouTube documentary adrenaline, sharp rhythmic bite, "
+        "and a confident, amused smirk — immediately grab the listener by the collar."
+    ),
+    "sarcastic-punch": (
+        "Deliver this line with razor-sharp, biting male dry sarcasm, raised-eyebrow mockery, and "
+        "deadpan timing (like Johnny Harris meets Internet Historian). Let the punchline sting, then land cleanly."
+    ),
+    "disbelief-escalation": (
+        "Deliver this with escalating, incredulous amusement — genuinely laughing at how absurd the disaster is, "
+        "strong dynamic vocal contrast and crisp emphasis on the turning word."
+    ),
+    "curious-probe": (
+        "Deliver this like a sharp investigative storyteller leaning across the table — vivid, conspiratorial, "
+        "energetic, never flat or audiobook-like."
+    ),
+    "urgent-escalation": (
+        "Deliver this with tight thriller momentum, rising urgency, punchy consonants, and unmistakable stakes."
+    ),
+    "dramatic-whisper": (
+        "Drop your voice close and deadpan with cold sarcastic weight on the reveal — make the contrast unmistakable."
+    ),
+    "calm-setup": (
+        "Deliver this crisply and vividly with confident male storytelling authority and subtle dry wit."
+    ),
+}
+
+
+def _estimate_words_from_speech_wav(text: str, wav_mono: np.ndarray, sr: int) -> list[WordTiming]:
+    """Align spoken words across active speech segments detected by short-time RMS energy."""
+    tokens = [w for w in re.split(r"\s+", text.strip()) if w]
+    if not tokens:
+        return []
+    total_sec = len(wav_mono) / float(sr)
+    if total_sec <= 0.05:
+        return [WordTiming(w, 0.0, 0.05) for w in tokens]
+
+    hop = max(1, int(sr * 0.01))
+    n_frames = max(1, len(wav_mono) // hop)
+    frames = wav_mono[: n_frames * hop].reshape(n_frames, hop)
+    rms = np.sqrt(np.mean(frames ** 2, axis=1))
+    peak_rms = float(np.max(rms)) if rms.size else 0.0
+    thresh = max(0.006, peak_rms * 0.08)
+    active = np.where(rms >= thresh)[0]
+    speech_st = float(active[0] * hop) / float(sr) if active.size else 0.0
+    speech_en = float((active[-1] + 1) * hop) / float(sr) if active.size else total_sec
+    span = max(0.15, speech_en - speech_st)
+
+    weights = []
+    for tok in tokens:
+        base = max(2.0, float(sum(letter.isalnum() for letter in tok)))
+        if tok.endswith((",", ";", "—")):
+            base += 2.2
+        elif tok.endswith((".", "!", "?")):
+            base += 3.5
+        weights.append(base)
+    w_sum = sum(weights)
+    out: list[WordTiming] = []
+    cur = speech_st
+    for tok, wt in zip(tokens, weights):
+        dt = span * (wt / w_sum)
+        out.append(WordTiming(tok, round(cur, 3), round(min(total_sec, cur + dt), 3)))
+        cur += dt
+    return out
+
+
+def _gemini_tts_synthesize(
+    text: str,
+    *,
+    voice_name: str,
+    model_id: str,
+    api_key: str,
+    cache_key: str,
+    delivery_mode: str | None = None,
+    emotion_prompt: str | None = None,
+    before_request: Callable[[], None] | None = None,
+) -> tuple[Path, list[WordTiming]]:
+    """Synthesize expressive, emotion-directed narration via Gemini 2.5 Flash TTS (Google AI Studio)."""
+    TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    wav_path = TTS_CACHE_DIR / f"gemini_tts_v1_{cache_key}.wav"
+    timings_path = TTS_CACHE_DIR / f"gemini_tts_v1_{cache_key}.json"
+    if wav_path.exists() and timings_path.exists():
+        raw_words = json.loads(timings_path.read_text(encoding="utf-8"))
+        return wav_path, [WordTiming(**w) for w in raw_words]
+
+    directive = (emotion_prompt or "").strip() or GEMINI_DELIVERY_DIRECTIVES.get(
+        str(delivery_mode or "").strip().lower(),
+        GEMINI_DELIVERY_DIRECTIVES["curious-probe"],
+    )
+    prompt = f"{directive}\nRead ONLY the exact transcript below verbatim without adding words:\n\n{text}"
+
+    model_slug = (model_id or DEFAULT_GEMINI_TTS_MODEL).strip()
+    if model_slug.startswith("models/"):
+        model_slug = model_slug[len("models/"):]
+    voice_slug = (voice_name or DEFAULT_GEMINI_TTS_VOICE).strip()
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{urllib.parse.quote(model_slug)}:generateContent"
+    )
+    payload = json.dumps({
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {
+                        "voiceName": voice_slug,
+                    }
+                }
+            },
+        },
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        method="POST",
+        headers={"Content-Type": "application/json", "Accept": "application/json", "x-goog-api-key": api_key},
+    )
+    if before_request is not None:
+        before_request()
+    timeout = min(240, max(60, len(text.split()) // 2))
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+
+    inline_b64 = None
+    mime_type = "audio/L16;codec=pcm;rate=24000"
+    for cand in body.get("candidates") or []:
+        if cand.get("finishReason") not in (None, "STOP"):
+            raise RuntimeError(f"Gemini TTS incomplete response ({cand['finishReason']})")
+        for part in (cand.get("content") or {}).get("parts") or []:
+            idata = part.get("inlineData") or part.get("inline_data")
+            if isinstance(idata, dict) and idata.get("data"):
+                inline_b64 = idata["data"]
+                mime_type = str(idata.get("mimeType") or idata.get("mime_type") or mime_type)
+                break
+        if inline_b64:
+            break
+
+    if not inline_b64:
+        raise RuntimeError(f"Gemini TTS response missing inlineData audio: {json.dumps(body)[:300]}")
+
+    raw_bytes = base64.b64decode(inline_b64)
+    rate_m = re.search(r"rate=(\d+)", mime_type)
+    sr_in = int(rate_m.group(1)) if rate_m else 24000
+
+    if "wav" in mime_type.lower() or raw_bytes[:4] == b"RIFF":
+        wav_path.write_bytes(raw_bytes)
+        with wave.open(str(wav_path), "rb") as wf:
+            sr_in = wf.getframerate()
+            pcm_i16 = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+            mono = pcm_i16.astype(np.float32) / 32768.0
+    else:
+        pcm_i16 = np.frombuffer(raw_bytes, dtype="<i2")
+        mono = pcm_i16.astype(np.float32) / 32768.0
+        # Trim leading/trailing dead silence while preserving natural 25ms breath edges
+        hop = max(1, int(sr_in * 0.01))
+        n_f = max(1, len(mono) // hop)
+        rms = np.sqrt(np.mean(mono[: n_f * hop].reshape(n_f, hop) ** 2, axis=1))
+        active = np.where(rms >= max(0.005, float(np.max(rms)) * 0.05))[0]
+        if active.size:
+            s0 = max(0, int(active[0] * hop) - int(0.025 * sr_in))
+            s1 = min(len(mono), int((active[-1] + 1) * hop) + int(0.04 * sr_in))
+            mono = mono[s0:s1]
+            pcm_i16 = np.clip(mono * 32767.0, -32768, 32767).astype("<i2")
+        with wave.open(str(wav_path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr_in)
+            wf.writeframes(pcm_i16.tobytes())
+
+    words = _estimate_words_from_speech_wav(text, mono, sr_in)
+    timings_path.write_text(json.dumps([asdict(w) for w in words], indent=2), encoding="utf-8")
+    return wav_path, words
+
+
 def _synthesize_utterance(
     text: str,
     *,
@@ -255,34 +804,131 @@ def _synthesize_utterance(
     voice_id: str = DEFAULT_ELEVENLABS_VOICE_ID,
     model_id: str = DEFAULT_ELEVENLABS_MODEL,
     edge_voice: str = DEFAULT_EDGE_EN_VOICE,
+    previous_text: str | None = None,
+    next_text: str | None = None,
+    human_wav_path: Path | None = None,
+    pronunciation_map: dict[str, str] | None = None,
+    delivery_mode: str | None = None,
+    emotion_prompt: str | None = None,
+    before_request: Callable[[], None] | None = None,
+    preserve_paragraphs: bool = False,
 ) -> tuple[np.ndarray, list[WordTiming], str]:
-    clean = re.sub(r"\s+", " ", text or "").strip()
+    """Synthesize speech with STRICT BAN on robotic edge-tts fallback + v13 Pronunciation Lexicon."""
+    if preserve_paragraphs:
+        clean = "\n\n".join(re.sub(r"\s+", " ", part).strip()
+                            for part in (text or "").split("\n\n") if part.strip())
+    else:
+        clean = re.sub(r"\s+", " ", text or "").strip()
     if not clean:
         return np.zeros((int(SR * 0.5), 2), dtype=np.float32), [], "silence"
 
-    key_base = hashlib.sha1(f"{provider}|{voice_id}|{model_id}|{edge_voice}|{clean}".encode("utf-8")).hexdigest()[:16]
-    api_key = _load_env_key("ELEVENLABS_API_KEY")
+    spoken_text, rev_map = apply_pronunciation_lexicon(clean, pronunciation_map)
 
-    used_provider = provider
-    mp3_path: Path | None = None
-    words: list[WordTiming] = []
+    provider = provider.strip().lower()
+    if provider == "human_wav":
+        if not human_wav_path or not human_wav_path.is_file():
+            raise FileNotFoundError(f"human_wav requires a readable local recording: {human_wav_path}")
+        pcm = _read_wav_stereo_float32(human_wav_path)
+        dur = pcm.shape[0] / float(SR)
+        toks = clean.split()
+        step = dur / max(1, len(toks))
+        words = [WordTiming(tok, round(i * step, 3), round((i + 1) * step, 3)) for i, tok in enumerate(toks)]
+        return pcm, words, "human_wav"
 
-    if provider in ("elevenlabs", "auto") and api_key:
-        try:
-            mp3_path, words = _elevenlabs_synthesize(
-                clean, voice_id=voice_id, model_id=model_id, api_key=api_key, cache_key=key_base
+    if provider == "edge-tts":
+        raise RuntimeError(
+            "EDGE_TTS_BANNED: `edge-tts` is strictly banned in Framework v10 (robotic cadence). "
+            "Use `kokoro` (local Apache-2.0 neural TTS), `elevenlabs` (ELEVENLABS_API_KEY), or `human_wav`."
+        )
+
+    if provider in ("gemini-tts", "gemini"):
+        g_voice = voice_id if voice_id and voice_id != DEFAULT_ELEVENLABS_VOICE_ID else DEFAULT_GEMINI_TTS_VOICE
+        g_model = (
+            model_id
+            if model_id and "gemini" in model_id.lower()
+            else DEFAULT_GEMINI_TTS_MODEL
+        )
+        key_base = hashlib.sha1(
+            f"gemini-tts|{g_model}|{g_voice}|{delivery_mode or ''}|{emotion_prompt or ''}|{spoken_text}".encode("utf-8")
+        ).hexdigest()[:16]
+        api_key = _load_env_key("GEMINI_API_KEY") or _load_env_key("GOOGLE_API_KEY")
+        if not api_key:
+            raise RuntimeError(
+                "GEMINI_API_KEY missing for `gemini-tts`. Get a free key at https://aistudio.google.com/apikey "
+                "and add GEMINI_API_KEY=... to .env."
             )
-            used_provider = "elevenlabs"
+        try:
+            audio_path, words = _gemini_tts_synthesize(
+                spoken_text,
+                voice_name=g_voice,
+                model_id=g_model,
+                api_key=api_key,
+                cache_key=key_base,
+                delivery_mode=delivery_mode,
+                emotion_prompt=emotion_prompt,
+                before_request=before_request,
+            )
         except (urllib.error.HTTPError, urllib.error.URLError, RuntimeError) as exc:
-            # Graceful fallback to Tier-1 English Edge-TTS only on API quota/network error
-            used_provider = f"edge-tts-fallback({exc.__class__.__name__})"
-            mp3_path, words = _edge_tts_synthesize(clean, voice=edge_voice, cache_key=key_base)
-    else:
-        used_provider = "edge-tts"
-        mp3_path, words = _edge_tts_synthesize(clean, voice=edge_voice, cache_key=key_base)
+            raise RuntimeError(
+                f"Gemini TTS synthesis failed ({exc}) — refusing silent fallback to banned `edge-tts`."
+            ) from exc
+        resolved_provider = "gemini-tts"
+    elif provider in ("kokoro", "kokoro-local"):
+        k_voice = voice_id if voice_id and "_" in voice_id else DEFAULT_KOKORO_VOICE
+        key_base = hashlib.sha1(f"kokoro|{k_voice}|{delivery_mode or ''}|{spoken_text}".encode("utf-8")).hexdigest()[:16]
+        audio_path, words = _kokoro_synthesize(
+            spoken_text,
+            voice_id=k_voice,
+            cache_key=key_base,
+            delivery_mode=delivery_mode,
+        )
+        resolved_provider = "kokoro"
+    elif provider == "elevenlabs":
+        ctx_sig = f"{(previous_text or '')[-120:]}|{(next_text or '')[:120]}|{delivery_mode or ''}"
+        key_base = hashlib.sha1(f"{provider}|{voice_id}|{model_id}|{spoken_text}|{ctx_sig}".encode("utf-8")).hexdigest()[:16]
+        api_key = _load_env_key("ELEVENLABS_API_KEY")
+        if not api_key:
+            raise RuntimeError(
+                "ELEVENLABS_API_KEY missing and `edge-tts` fallback is strictly banned. "
+                "Use `kokoro` (local neural TTS), set ELEVENLABS_API_KEY in .env, or provide `human_wav`."
+            )
 
-    pcm = _read_wav_stereo_float32(mp3_path)
-    return pcm, words, used_provider
+        try:
+            audio_path, words = _elevenlabs_synthesize(
+                spoken_text,
+                voice_id=voice_id,
+                model_id=model_id,
+                api_key=api_key,
+                cache_key=key_base,
+                previous_text=previous_text,
+                next_text=next_text,
+                delivery_mode=delivery_mode,
+            )
+        except (urllib.error.HTTPError, urllib.error.URLError, RuntimeError) as exc:
+            raise RuntimeError(
+                f"ElevenLabs synthesis failed ({exc}) — refusing silent fallback to banned `edge-tts`."
+            ) from exc
+        resolved_provider = "elevenlabs"
+    else:
+        raise ValueError(f"Unsupported narration provider: {provider!r}")
+
+    # Restore canonical spellings in WordTiming so captions/SRT display 'Dhaka' / "Huda's" instead of phonetic hints
+    if rev_map:
+        restored: list[WordTiming] = []
+        for wt in words:
+            stripped = re.sub(r"^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$", "", wt.word).lower()
+            base_stripped = re.sub(r"['’]s$", "", stripped)
+            canon = rev_map.get(stripped) or rev_map.get(base_stripped)
+            if canon:
+                target_tok = stripped if stripped in rev_map else base_stripped
+                new_word = re.sub(re.escape(target_tok), canon, wt.word, flags=re.IGNORECASE)
+                restored.append(WordTiming(new_word, wt.start_sec, wt.end_sec))
+            else:
+                restored.append(wt)
+        words = restored
+
+    pcm = _read_wav_stereo_float32(audio_path)
+    return pcm, words, resolved_provider
 
 
 def _compute_fast_ducking_gain(
@@ -380,7 +1026,7 @@ def build_chaptered_episode_audio(
     voice_id = str(voice_cfg.get("voiceId") or DEFAULT_ELEVENLABS_VOICE_ID)
     model_id = str(voice_cfg.get("modelId") or DEFAULT_ELEVENLABS_MODEL)
     edge_voice = str(voice_cfg.get("edgeVoice") or DEFAULT_EDGE_EN_VOICE)
-    chapter_pause_sec = float(audio_cfg.get("chapterMidrollPauseSec", 1.0))
+    chapter_pause_sec = float(audio_cfg.get("chapterMidrollPauseSec", DEFAULT_MIDROLL_PAUSE_SEC))
     beat_gap_sec = float(audio_cfg.get("beatGapSec", 0.22))
     bgm_gain_db = float(music_cfg.get("gainDb", -15.5))
     duck_db = float(music_cfg.get("duckAmountDb", -13.0))
@@ -417,7 +1063,6 @@ def build_chaptered_episode_audio(
     sfx_events: list[tuple[float, str, float]] = []  # (time_sec, slot, gain_db)
     valley_ranges: list[tuple[float, float]] = []
     chapter_pause_ranges: list[tuple[float, float]] = []
-    midroll_pause_timestamps: list[float] = []
     chapter_metas: list[ChapterAudioMeta] = []
     tts_providers_used: set[str] = set()
 
@@ -492,8 +1137,6 @@ def build_chaptered_episode_audio(
             pause_start = cursor_sec
             pause_end = cursor_sec + pause_sec
             chapter_pause_ranges.append((pause_start, pause_end))
-            # Record midpoint of the 1.0s silence as exact mid-roll anchor
-            midroll_pause_timestamps.append(round(pause_start + pause_sec * 0.5, 3))
             cursor_sec = pause_end
 
         chapter_metas.append(
@@ -569,7 +1212,7 @@ def build_chaptered_episode_audio(
         if end > idx:
             sfx_track[idx:end] += clip[: end - idx] * g
 
-    me_stem = bgm_shaped + sfx_track
+    me_stem = bgm_shaped + sfx_track * pause_env[:, None]
     raw_master = voice_track + me_stem
 
     # 5. Write stems & broadcast-mastered WAV (-14 LUFS / -1.5 dBTP)
@@ -591,13 +1234,6 @@ def build_chaptered_episode_audio(
         e_i = min(master_pcm.shape[0], int(round(ch_meta.end_sec * SR)))
         _write_wav_stereo_int16(ROOT / ch_meta.chapter_wav_path, master_pcm[s_i:e_i])
 
-    # Filter midroll anchors by First-25% Protection for full >=8min episodes (keep all on shorter pilots with flag)
-    filtered_midrolls = (
-        [t for t in midroll_pause_timestamps if t >= total_sec * 0.25]
-        if total_sec >= 480.0
-        else midroll_pause_timestamps
-    )
-
     result = {
         "totalDurationSec": round(total_sec, 3),
         "sampleRate": SR,
@@ -606,8 +1242,7 @@ def build_chaptered_episode_audio(
         "meStemWavPath": str(me_wav.relative_to(ROOT)),
         "masterWavPath": str(master_wav.relative_to(ROOT)),
         "chapterPauseSec": chapter_pause_sec,
-        "midrollPauseTimestampsSec": filtered_midrolls,
-        "allChapterPauseTimestampsSec": midroll_pause_timestamps,
+        **chapter_pause_metadata(chapter_pause_ranges, total_sec),
         "audioCredits": harvested_credits,
         "chapters": [asdict(c) for c in chapter_metas],
     }

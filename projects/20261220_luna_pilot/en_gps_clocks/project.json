@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "en_gps_clocks",
+  "genreProfile": "kurzgesagt-explainer",
+  "nicheTrack": "documentary-pilot",
+  "targetLanguage": "en",
+  "title": "Why GPS Needs Einstein’s Clock Math",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "Inter, Arial, sans-serif",
+    "fontSerif": "Georgia, serif",
+    "fontMono": "Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#A0A7B2",
+    "accentPrimary": "#C8A253",
+    "accentAlert": "#C94A38",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116",
+    "artBible": {
+      "paletteName": "matte-charcoal-muted-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1",
+      "claim": "NIST: GPS relativistic clock rates; motion −7 μs/day, gravity +45 μs/day, net +38 μs/day.",
+      "sourceUrl": "https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "voiceId": "Puck",
+      "requestMode": "single_request",
+      "emotionPrompt": "Read every paragraph exactly, with natural documentary cadence, approximately 160 spoken words per minute, clear enunciation, brief breaths at paragraph breaks, and dynamic emphasis."
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "HOOK",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Your phone finds a coffee shop because satellites disagree about what time it is. Einstein is part of the argument.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "A",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "GPS satellites carry atomic clocks. They send timed signals, and your receiver compares arrival times to estimate distance. A timing error becomes a location error: light covers about three hundred metres in a microsecond.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "B",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "But a satellite clock is not simply a very accurate watch floating overhead. It is moving fast, which makes its clock run slower relative to Earth by about seven microseconds each day. Special relativity gets that part.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "C",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Then gravity joins the meeting. Farther from Earth’s mass, the satellite clock runs faster by about forty-five microseconds per day. General relativity gets that part. Add them and the satellite clocks gain roughly thirty-eight microseconds per day compared with clocks on Earth.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "D",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "That sounds tiny, because it is. It is also big enough to wreck navigation quickly if engineers ignore it. Three hundred metres per microsecond; the arithmetic is not especially forgiving.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "E",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "GPS accounts for this relativistic difference in its system design and clock handling. The satellite clocks are set to run at a slightly adjusted rate before launch so that, in orbit, they line up with the system’s time reference.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "F",
+        "deliveryMode": "dry-wit",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "This is not a phone app applying a fresh Einstein lecture every time you ask for directions. The engineering is baked into the system. Your map gets to say “turn left” while physics does the paperwork in the background.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "G",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "And the correction is not one universal magic number for every satellite at every instant. Orbit, clock behavior, and signal conditions still need monitoring. Relativity supplies a predictable offset; the real system has to keep measuring.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "CLIFF",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "So GPS works partly because engineers correct clocks for motion and gravity. But there is another timing problem that can move your blue dot: what happens when a signal takes a longer route than the satellite’s straight-line message?",
+        "pauseAfterSec": 0.14
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "detective-investigations",
+        "mood": "curious",
+        "start": 0,
+        "end": "line_start:D",
+        "gainDb": -20,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.9
+      },
+      {
+        "slot": "dark-tension-drone",
+        "mood": "investigative",
+        "start": "line_start:D",
+        "end": "line_start:G",
+        "gainDb": -22,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.8
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "mood": "cinematic",
+        "start": "line_start:G",
+        "end": "end",
+        "gainDb": -20,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "sfxCues": []
+  },
+  "shotSpecs": []
+}

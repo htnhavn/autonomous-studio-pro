@@ -1,2211 +1,63 @@
 {
-  "seqId": 249,
-  "updatedAtMs": 1793782456739,
+  "seqId": 304,
+  "updatedAtMs": 1796801309898,
   "activeExternalAgent": {
     "agentId": "agent_vscode_external",
-    "displayName": "🤖 VS Code / Antigravity Agent",
+    "displayName": "Willway-AutoMark-Producer",
     "provider": "external-mcp",
-    "lastSeenMs": 1793782456739
+    "lastSeenMs": 1796801309898
   },
   "events": [
     {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_d45f0563",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793781920502,
-        "reasoning": "Split clip via MCP",
-        "command": {
-          "type": "CLIP_SPLIT",
-          "clipId": "clip_stage_1",
-          "splitAtTimelineTime": {
-            "value": 180,
-            "rate": 60
-          }
-        }
-      },
-      "seqId": 210,
-      "timestampMs": 1793781920506
-    },
-    {
       "eventType": "AGENT_GHOST_CURSOR",
       "cursor": {
         "agentId": "agent_vscode_external",
         "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "rendering-vfx",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": null,
-        "targetClipId": "clip_stage_1",
-        "liveActionBubble": "✨ [MCP Agent] Áp hiệu ứng capcut.rgb-stroke cho 'clip_stage_1'...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793781920523
-      },
-      "seqId": 211,
-      "timestampMs": 1793781920528
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_1a54a313",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793781920524,
-        "reasoning": "Applied shader capcut.rgb-stroke via MCP",
-        "command": {
-          "type": "CLIP_APPLY_SHADER",
-          "clipId": "clip_stage_1",
-          "shader": {
-            "id": "sh_1793781920523",
-            "shaderId": "capcut.rgb-stroke",
-            "name": "capcut.rgb-stroke",
-            "enabled": true,
-            "mix": {
-              "staticValue": 1.0,
-              "keyframes": []
-            },
-            "uniforms": {}
-          }
-        }
-      },
-      "seqId": 212,
-      "timestampMs": 1793781920528
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_31e0f762",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793781920524,
-        "reasoning": "Applied transition gl.crosszoom via MCP",
-        "command": {
-          "type": "CLIP_SET_TRANSITION",
-          "clipId": "clip_stage_1",
-          "edge": "in",
-          "transition": {
-            "id": "tr_1793781920524",
-            "transitionShaderId": "gl.crosszoom",
-            "duration": {
-              "value": 36,
-              "rate": 60
-            },
-            "easing": "cubic-in-out",
-            "uniforms": {}
-          }
-        }
-      },
-      "seqId": 213,
-      "timestampMs": 1793781920528
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "rendering-vfx",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": null,
-        "targetClipId": "clip_stage_1",
-        "liveActionBubble": "🎨 [MCP Agent] Chỉnh màu DaVinci cho 'clip_stage_1'...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793781920548
-      },
-      "seqId": 214,
-      "timestampMs": 1793781920551
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_7fa44b8a",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793781920548,
-        "reasoning": "Applied DaVinci Color Grade via MCP",
-        "command": {
-          "type": "CLIP_SET_COLOR_GRADE",
-          "clipId": "clip_stage_1",
-          "colorGrade": {
-            "enabled": true,
-            "exposure": {
-              "staticValue": 0.25,
-              "keyframes": []
-            },
-            "contrast": {
-              "staticValue": 1.2,
-              "keyframes": []
-            },
-            "halationIntensity": {
-              "staticValue": 0.4,
-              "keyframes": []
-            }
-          }
-        }
-      },
-      "seqId": 215,
-      "timestampMs": 1793781920551
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "searching-web",
-        "currentTimelineTime": {
-          "value": 180,
-          "rate": 60
-        },
-        "targetTrackId": "track-video-broll",
-        "targetClipId": null,
-        "liveActionBubble": "🔍 [MCP Agent] Chèn B-Roll 'Wall Street Crash' tại 3.0s...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793781968075
-      },
-      "seqId": 216,
-      "timestampMs": 1793781968080
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_d470b2ff",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793781968075,
-        "reasoning": "Register B-Roll asset 'Wall Street Crash' via MCP",
-        "command": {
-          "type": "MEDIA_POOL_REGISTER_ASSET",
-          "asset": {
-            "id": "asset_mcp_73edd8",
-            "name": "Wall Street Crash",
-            "kind": "image",
-            "localFilePath": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80",
-            "semanticTags": [
-              "Wall",
-              "Street",
-              "Crash"
-            ],
-            "aestheticScore": 9.5,
-            "origin": {
-              "provider": "mcp",
-              "searchQuery": "Wall Street Crash",
-              "sourceUrl": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80"
-            }
-          }
-        }
-      },
-      "seqId": 217,
-      "timestampMs": 1793781968080
-    },
-    {
-      "eventType": "LIVE_ASSET_FLIGHT",
-      "flight": {
-        "eventId": "flight_c7c27e",
-        "agentId": "agent_vscode_external",
-        "asset": {
-          "id": "asset_mcp_73edd8",
-          "name": "Wall Street Crash",
-          "kind": "image",
-          "localFilePath": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80",
-          "semanticTags": [
-            "Wall",
-            "Street",
-            "Crash"
-          ],
-          "aestheticScore": 9.5,
-          "origin": {
-            "provider": "mcp",
-            "searchQuery": "Wall Street Crash",
-            "sourceUrl": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80"
-          }
-        },
-        "targetTrackId": "track-video-broll",
-        "targetStartTime": {
-          "value": 180,
-          "rate": 60
-        },
-        "searchQueryUsed": "Wall Street Crash",
-        "vlmMatchScore": 9.5,
-        "timestampMs": 1793781968075
-      },
-      "seqId": 218,
-      "timestampMs": 1793781968080
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_7ebebc66",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793781968075,
-        "reasoning": "Insert B-Roll 'Wall Street Crash' via MCP",
-        "command": {
-          "type": "CLIP_INSERT",
-          "trackId": "track-video-broll",
-          "clip": {
-            "id": "clip_mcp_ec1c76",
-            "name": "🖼️ Wall Street Crash",
-            "trackId": "track-video-broll",
-            "assetId": "asset_mcp_73edd8",
-            "kind": "video",
-            "timelineRange": {
-              "startTime": {
-                "value": 180,
-                "rate": 60
-              },
-              "duration": {
-                "value": 240,
-                "rate": 60
-              }
-            },
-            "sourceRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 240,
-                "rate": 60
-              }
-            },
-            "speedMultiplier": 1.0,
-            "blendMode": "normal",
-            "enabled": true,
-            "lockedByUser": false,
-            "transform": {
-              "positionX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "scaleX": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "scaleY": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "rotationX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "anchorX": {
-                "staticValue": 0.5,
-                "keyframes": []
-              },
-              "anchorY": {
-                "staticValue": 0.5,
-                "keyframes": []
-              },
-              "opacity": {
-                "staticValue": 1,
-                "keyframes": []
-              }
-            },
-            "shaders": [
-              {
-                "id": "sh_4a610e",
-                "shaderId": "capcut.3d-zoom-pro",
-                "name": "capcut.3d-zoom-pro",
-                "enabled": true,
-                "mix": {
-                  "staticValue": 1.0,
-                  "keyframes": []
-                },
-                "uniforms": {}
-              }
-            ],
-            "colorGrade": {
-              "enabled": false,
-              "exposure": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "contrast": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "saturation": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "temperature": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "tint": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "lift": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gamma": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gain": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "lutIntensity": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "filmGrainIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "halationIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              }
-            },
-            "aiVfx": {},
-            "audio": {
-              "volumeDb": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "pan": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "mute": true,
-              "fadeInDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "fadeOutDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "aiDenoiseEnabled": false,
-              "aiVocalIsolationEnabled": false,
-              "duckingRole": "none",
-              "duckingAmountDb": 0
-            }
-          },
-          "rippleShiftSubsequentClips": false
-        }
-      },
-      "seqId": 219,
-      "timestampMs": 1793781968080
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "thinking",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": "track-stage-1",
-        "targetClipId": null,
-        "liveActionBubble": "⚡ [MCP Agent] Dựng kịch bản sân khấu 'economics-stickman' (0 Token)...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782082908
-      },
-      "seqId": 220,
-      "timestampMs": 1793782082913
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_6eaeea82",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782082908,
-        "reasoning": "MCP tool stage.compile_deterministic_draft (economics-stickman)",
-        "command": {
-          "type": "PROJECT_COMPILE_DETERMINISTIC_STAGE",
-          "scriptText": "Năm 2026, lãi suất FED đảo chiều gây chấn động toàn cầu. Dòng tiền khổng lồ rút khỏi thị trường như hố đen vũ trụ. Nhưng cơ hội lớn luôn mở ra cho những ai sẵn sàng!",
-          "genreKit": "economics-stickman",
-          "replaceExistingStageTrack": true
-        }
-      },
-      "seqId": 221,
-      "timestampMs": 1793782082913
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "searching-web",
-        "currentTimelineTime": {
-          "value": 180,
-          "rate": 60
-        },
-        "targetTrackId": "track-video-broll",
-        "targetClipId": null,
-        "liveActionBubble": "🔍 [MCP Agent] Chèn B-Roll 'Wall Street Stock Market Crash' tại 3.0s...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782082996
-      },
-      "seqId": 222,
-      "timestampMs": 1793782083000
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_524a5f53",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782082996,
-        "reasoning": "Register B-Roll asset 'Wall Street Stock Market Crash' via MCP",
-        "command": {
-          "type": "MEDIA_POOL_REGISTER_ASSET",
-          "asset": {
-            "id": "asset_mcp_eaf7a3",
-            "name": "Wall Street Stock Market Crash",
-            "kind": "image",
-            "localFilePath": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80",
-            "semanticTags": [
-              "Wall",
-              "Street",
-              "Stock",
-              "Market",
-              "Crash"
-            ],
-            "aestheticScore": 9.5,
-            "origin": {
-              "provider": "mcp",
-              "searchQuery": "Wall Street Stock Market Crash",
-              "sourceUrl": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80"
-            }
-          }
-        }
-      },
-      "seqId": 223,
-      "timestampMs": 1793782083000
-    },
-    {
-      "eventType": "LIVE_ASSET_FLIGHT",
-      "flight": {
-        "eventId": "flight_23f01e",
-        "agentId": "agent_vscode_external",
-        "asset": {
-          "id": "asset_mcp_eaf7a3",
-          "name": "Wall Street Stock Market Crash",
-          "kind": "image",
-          "localFilePath": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80",
-          "semanticTags": [
-            "Wall",
-            "Street",
-            "Stock",
-            "Market",
-            "Crash"
-          ],
-          "aestheticScore": 9.5,
-          "origin": {
-            "provider": "mcp",
-            "searchQuery": "Wall Street Stock Market Crash",
-            "sourceUrl": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80"
-          }
-        },
-        "targetTrackId": "track-video-broll",
-        "targetStartTime": {
-          "value": 180,
-          "rate": 60
-        },
-        "searchQueryUsed": "Wall Street Stock Market Crash",
-        "vlmMatchScore": 9.5,
-        "timestampMs": 1793782082996
-      },
-      "seqId": 224,
-      "timestampMs": 1793782083000
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_c74db389",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782082996,
-        "reasoning": "Insert B-Roll 'Wall Street Stock Market Crash' via MCP",
-        "command": {
-          "type": "CLIP_INSERT",
-          "trackId": "track-video-broll",
-          "clip": {
-            "id": "clip_mcp_fc42f9",
-            "name": "🖼️ Wall Street Stock Market Crash",
-            "trackId": "track-video-broll",
-            "assetId": "asset_mcp_eaf7a3",
-            "kind": "video",
-            "timelineRange": {
-              "startTime": {
-                "value": 180,
-                "rate": 60
-              },
-              "duration": {
-                "value": 240,
-                "rate": 60
-              }
-            },
-            "sourceRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 240,
-                "rate": 60
-              }
-            },
-            "speedMultiplier": 1.0,
-            "blendMode": "normal",
-            "enabled": true,
-            "lockedByUser": false,
-            "transform": {
-              "positionX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "scaleX": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "scaleY": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "rotationX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "anchorX": {
-                "staticValue": 0.5,
-                "keyframes": []
-              },
-              "anchorY": {
-                "staticValue": 0.5,
-                "keyframes": []
-              },
-              "opacity": {
-                "staticValue": 1,
-                "keyframes": []
-              }
-            },
-            "shaders": [
-              {
-                "id": "sh_62982d",
-                "shaderId": "capcut.3d-zoom-pro",
-                "name": "capcut.3d-zoom-pro",
-                "enabled": true,
-                "mix": {
-                  "staticValue": 1.0,
-                  "keyframes": []
-                },
-                "uniforms": {}
-              }
-            ],
-            "colorGrade": {
-              "enabled": false,
-              "exposure": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "contrast": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "saturation": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "temperature": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "tint": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "lift": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gamma": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gain": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "lutIntensity": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "filmGrainIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "halationIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              }
-            },
-            "aiVfx": {},
-            "audio": {
-              "volumeDb": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "pan": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "mute": true,
-              "fadeInDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "fadeOutDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "aiDenoiseEnabled": false,
-              "aiVocalIsolationEnabled": false,
-              "duckingRole": "none",
-              "duckingAmountDb": 0
-            }
-          },
-          "rippleShiftSubsequentClips": false
-        }
-      },
-      "seqId": 225,
-      "timestampMs": 1793782083000
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "rendering-vfx",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": null,
-        "targetClipId": "clip_stage_1",
-        "liveActionBubble": "✨ [MCP Agent] Áp hiệu ứng capcut.rgb-stroke cho 'clip_stage_1'...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782083017
-      },
-      "seqId": 226,
-      "timestampMs": 1793782083021
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_394daa72",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782083018,
-        "reasoning": "Applied shader capcut.rgb-stroke via MCP",
-        "command": {
-          "type": "CLIP_APPLY_SHADER",
-          "clipId": "clip_stage_1",
-          "shader": {
-            "id": "sh_1793782083017",
-            "shaderId": "capcut.rgb-stroke",
-            "name": "capcut.rgb-stroke",
-            "enabled": true,
-            "mix": {
-              "staticValue": 1.0,
-              "keyframes": []
-            },
-            "uniforms": {}
-          }
-        }
-      },
-      "seqId": 227,
-      "timestampMs": 1793782083021
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_b13b06be",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782083018,
-        "reasoning": "Applied transition gl.crosszoom via MCP",
-        "command": {
-          "type": "CLIP_SET_TRANSITION",
-          "clipId": "clip_stage_1",
-          "edge": "in",
-          "transition": {
-            "id": "tr_1793782083018",
-            "transitionShaderId": "gl.crosszoom",
-            "duration": {
-              "value": 36,
-              "rate": 60
-            },
-            "easing": "cubic-in-out",
-            "uniforms": {}
-          }
-        }
-      },
-      "seqId": 228,
-      "timestampMs": 1793782083021
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "rendering-vfx",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": null,
-        "targetClipId": "clip_stage_1",
-        "liveActionBubble": "🎨 [MCP Agent] Chỉnh màu DaVinci cho 'clip_stage_1'...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782083038
-      },
-      "seqId": 229,
-      "timestampMs": 1793782083042
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_9c5b8712",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782083038,
-        "reasoning": "Applied DaVinci Color Grade via MCP",
-        "command": {
-          "type": "CLIP_SET_COLOR_GRADE",
-          "clipId": "clip_stage_1",
-          "colorGrade": {
-            "enabled": true,
-            "exposure": {
-              "staticValue": 0.25,
-              "keyframes": []
-            },
-            "contrast": {
-              "staticValue": 1.2,
-              "keyframes": []
-            },
-            "saturation": {
-              "staticValue": 1.15,
-              "keyframes": []
-            },
-            "halationIntensity": {
-              "staticValue": 0.4,
-              "keyframes": []
-            }
-          }
-        }
-      },
-      "seqId": 230,
-      "timestampMs": 1793782083042
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "cutting",
-        "currentTimelineTime": {
-          "value": 150,
-          "rate": 60
-        },
-        "targetTrackId": "track-stage-1",
-        "targetClipId": null,
-        "liveActionBubble": "verify cursor",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782378192
-      },
-      "seqId": 231,
-      "timestampMs": 1793782378197
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "thinking",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": "track-stage-1",
-        "targetClipId": null,
-        "liveActionBubble": "⚡ [VS Code Agent] Dựng kịch bản sân khấu 'universe-cosmic' (0 Token)...",
-        "reasoningStream": "Compiling script via universe-cosmic Genre Kit",
-        "updatedAtMs": 1793782378831
-      },
-      "seqId": 232,
-      "timestampMs": 1793782378835
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_282af6f7",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782378831,
-        "reasoning": "External Agent compiled stage script using universe-cosmic.",
-        "command": {
-          "type": "PROJECT_COMPILE_DETERMINISTIC_STAGE",
-          "scriptText": "Hố đen nuốt ánh sáng. Vũ trụ giãn nở!",
-          "genreKit": "universe-cosmic",
-          "replaceExistingStageTrack": true
-        }
-      },
-      "seqId": 233,
-      "timestampMs": 1793782378835
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "thinking",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": null,
-        "targetClipId": null,
-        "liveActionBubble": "🎬 [Director] Tiếp nhận prompt JSON có cấu trúc. Phân chia công việc cho các module...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782456260
-      },
-      "seqId": 234,
-      "timestampMs": 1793782456264
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "cutting",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": "track-stage-1",
-        "targetClipId": null,
-        "liveActionBubble": "🎭 [Stage Engine] Dựng sân khấu 2.5D, gắn Move-Sets & Camera Rig...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782456670
-      },
-      "seqId": 235,
-      "timestampMs": 1793782456673
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_22ae1475",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782456670,
-        "reasoning": "Compile deterministic stage scenes from script.",
-        "command": {
-          "type": "PROJECT_COMPILE_DETERMINISTIC_STAGE",
-          "scriptText": "Lãi suất FED đảo chiều. Dòng tiền rút lui. Cơ hội mở ra!",
-          "genreKit": "economics-stickman",
-          "replaceExistingStageTrack": true
-        }
-      },
-      "seqId": 236,
-      "timestampMs": 1793782456673
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "searching-web",
-        "currentTimelineTime": {
-          "value": 180,
-          "rate": 60
-        },
-        "targetTrackId": "track-video-broll",
-        "targetClipId": null,
-        "liveActionBubble": "🔍 [Asset Hunter] Phóng học liệu thật 'Wall Street Stock Market Crash' vào Timeline...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782456683
-      },
-      "seqId": 237,
-      "timestampMs": 1793782456686
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_7dbc0538",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782456683,
-        "reasoning": "Register real downloaded asset in Media Pool",
-        "command": {
-          "type": "MEDIA_POOL_REGISTER_ASSET",
-          "asset": {
-            "id": "asset_19f73a",
-            "name": "Wall Street Stock Market Crash (Verified Media Pool)",
-            "kind": "image",
-            "localFilePath": "/Users/will/Documents/Codes/AI Video Editor/cache/assets/Wall_Street_Stock_Market_Crash_6212.jpg",
-            "semanticTags": [
-              "Wall",
-              "Street",
-              "Stock",
-              "Market",
-              "Crash"
-            ],
-            "aestheticScore": 9.6,
-            "origin": {
-              "provider": "unsplash",
-              "sourceUrl": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1280&q=80",
-              "searchQuery": "Wall Street Stock Market Crash"
-            }
-          }
-        }
-      },
-      "seqId": 238,
-      "timestampMs": 1793782456686
-    },
-    {
-      "eventType": "LIVE_ASSET_FLIGHT",
-      "flight": {
-        "eventId": "flight_d482e7",
-        "agentId": "agent_hunter_01",
-        "asset": {
-          "id": "asset_19f73a",
-          "name": "Wall Street Stock Market Crash (Verified Media Pool)",
-          "kind": "image",
-          "localFilePath": "/Users/will/Documents/Codes/AI Video Editor/cache/assets/Wall_Street_Stock_Market_Crash_6212.jpg",
-          "semanticTags": [
-            "Wall",
-            "Street",
-            "Stock",
-            "Market",
-            "Crash"
-          ],
-          "aestheticScore": 9.6,
-          "origin": {
-            "provider": "unsplash",
-            "sourceUrl": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1280&q=80",
-            "searchQuery": "Wall Street Stock Market Crash"
-          }
-        },
-        "targetTrackId": "track-video-broll",
-        "targetStartTime": {
-          "value": 180,
-          "rate": 60
-        },
-        "searchQueryUsed": "Wall Street Stock Market Crash",
-        "vlmMatchScore": 9.6,
-        "timestampMs": 1793782456683
-      },
-      "seqId": 239,
-      "timestampMs": 1793782456686
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_cf2175d4",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782456683,
-        "reasoning": "Insert B-Roll clip with 3D Zoom & RGB Stroke",
-        "command": {
-          "type": "CLIP_INSERT",
-          "trackId": "track-video-broll",
-          "clip": {
-            "id": "clip_23429a",
-            "name": "🖼️ Wall Street Stock Market Crash",
-            "trackId": "track-video-broll",
-            "assetId": "asset_19f73a",
-            "kind": "video",
-            "timelineRange": {
-              "startTime": {
-                "value": 180,
-                "rate": 60
-              },
-              "duration": {
-                "value": 240,
-                "rate": 60
-              }
-            },
-            "sourceRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 240,
-                "rate": 60
-              }
-            },
-            "speedMultiplier": 1.0,
-            "blendMode": "normal",
-            "enabled": true,
-            "lockedByUser": false,
-            "agentProvenance": {
-              "agentId": "agent_hunter_01",
-              "agentRole": "asset-hunter",
-              "modelId": "asset-hunter",
-              "reasoningSummary": "Downloaded real asset for 'Wall Street Stock Market Crash'",
-              "timestampIso": "2026-11-04T08:54:16Z"
-            },
-            "transform": {
-              "positionX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "scaleX": {
-                "staticValue": 1.05,
-                "keyframes": []
-              },
-              "scaleY": {
-                "staticValue": 1.05,
-                "keyframes": []
-              },
-              "rotationX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "anchorX": {
-                "staticValue": 0.5,
-                "keyframes": []
-              },
-              "anchorY": {
-                "staticValue": 0.5,
-                "keyframes": []
-              },
-              "opacity": {
-                "staticValue": 1,
-                "keyframes": []
-              }
-            },
-            "shaders": [
-              {
-                "id": "sh_zoom_5b045b",
-                "shaderId": "capcut.3d-zoom-pro",
-                "name": "3D Zoom Pro",
-                "category": "camera-motion",
-                "enabled": true,
-                "uniforms": {
-                  "intensity": {
-                    "staticValue": 1.2,
-                    "keyframes": []
-                  }
-                }
-              },
-              {
-                "id": "sh_rgb_a50934",
-                "shaderId": "capcut.rgb-stroke",
-                "name": "RGB Stroke",
-                "category": "stylize",
-                "enabled": true,
-                "uniforms": {
-                  "strokeColor": {
-                    "staticValue": "#00e5cc",
-                    "keyframes": []
-                  }
-                }
-              }
-            ],
-            "colorGrade": {
-              "enabled": true,
-              "exposure": {
-                "staticValue": 0.25,
-                "keyframes": []
-              },
-              "contrast": {
-                "staticValue": 1.2,
-                "keyframes": []
-              },
-              "saturation": {
-                "staticValue": 1.1,
-                "keyframes": []
-              },
-              "temperature": {
-                "staticValue": 0.15,
-                "keyframes": []
-              },
-              "tint": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "lift": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gamma": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gain": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "lutIntensity": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "filmGrainIntensity": {
-                "staticValue": 0.1,
-                "keyframes": []
-              },
-              "halationIntensity": {
-                "staticValue": 0.35,
-                "keyframes": []
-              }
-            },
-            "aiVfx": {},
-            "audio": {
-              "volumeDb": {
-                "staticValue": -14,
-                "keyframes": []
-              },
-              "pan": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "mute": false,
-              "fadeInDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "fadeOutDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "aiDenoiseEnabled": false,
-              "aiVocalIsolationEnabled": false,
-              "duckingRole": "none",
-              "duckingAmountDb": 0
-            }
-          },
-          "rippleShiftSubsequentClips": false
-        }
-      },
-      "seqId": 240,
-      "timestampMs": 1793782456686
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "cutting",
-        "currentTimelineTime": {
-          "value": 0,
-          "rate": 60
-        },
-        "targetTrackId": "track-audio-voice",
-        "targetClipId": null,
-        "liveActionBubble": "🎧 [Audio Studio] WhisperX chia phân đoạn + Trộn Auto-Ducking (-14dB)...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782456699
-      },
-      "seqId": 241,
-      "timestampMs": 1793782456703
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_31f502e0",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782456700,
-        "reasoning": "Register master audio asset in media pool",
-        "command": {
-          "type": "MEDIA_POOL_REGISTER_ASSET",
-          "asset": {
-            "id": "asset_audio_69c0a2",
-            "name": "🎙️ Broadcast Voiceover & Beat Grid",
-            "kind": "audio",
-            "localFilePath": "output_product/voiceover_and_beats.wav",
-            "semanticTags": [
-              "voiceover",
-              "bgm",
-              "beat-sync"
-            ],
-            "aestheticScore": 9.8
-          }
-        }
-      },
-      "seqId": 242,
-      "timestampMs": 1793782456703
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_e57e806a",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782456700,
-        "reasoning": "Insert dialogue voiceover clip",
-        "command": {
-          "type": "CLIP_INSERT",
-          "trackId": "track-audio-voice",
-          "clip": {
-            "id": "clip_voice_0d56ba",
-            "name": "🎙️ Voiceover Narration",
-            "trackId": "track-audio-voice",
-            "assetId": "asset_audio_69c0a2",
-            "kind": "audio-voice",
-            "timelineRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 360,
-                "rate": 60
-              }
-            },
-            "sourceRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 360,
-                "rate": 60
-              }
-            },
-            "speedMultiplier": 1.0,
-            "blendMode": "normal",
-            "enabled": true,
-            "lockedByUser": false,
-            "transform": {
-              "positionX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "scaleX": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "scaleY": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "rotationX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "anchorX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "anchorY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "opacity": {
-                "staticValue": 1,
-                "keyframes": []
-              }
-            },
-            "shaders": [],
-            "colorGrade": {
-              "enabled": false,
-              "exposure": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "contrast": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "saturation": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "temperature": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "tint": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "lift": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gamma": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gain": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "lutIntensity": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "filmGrainIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "halationIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              }
-            },
-            "aiVfx": {},
-            "audio": {
-              "volumeDb": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "pan": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "mute": false,
-              "fadeInDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "fadeOutDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "aiDenoiseEnabled": true,
-              "aiVocalIsolationEnabled": true,
-              "duckingRole": "ducker",
-              "duckingAmountDb": 0
-            }
-          },
-          "rippleShiftSubsequentClips": false
-        }
-      },
-      "seqId": 243,
-      "timestampMs": 1793782456703
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_0716ca55",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782456700,
-        "reasoning": "Insert beat-synced background music with -14dB auto-ducking",
-        "command": {
-          "type": "CLIP_INSERT",
-          "trackId": "track-audio-music",
-          "clip": {
-            "id": "clip_bgm_846344",
-            "name": "🎵 Beat-Synced BGM (-14dB Ducked)",
-            "trackId": "track-audio-music",
-            "assetId": "asset_audio_69c0a2",
-            "kind": "audio-music",
-            "timelineRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 360,
-                "rate": 60
-              }
-            },
-            "sourceRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 360,
-                "rate": 60
-              }
-            },
-            "speedMultiplier": 1.0,
-            "blendMode": "normal",
-            "enabled": true,
-            "lockedByUser": false,
-            "transform": {
-              "positionX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "scaleX": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "scaleY": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "rotationX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "anchorX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "anchorY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "opacity": {
-                "staticValue": 1,
-                "keyframes": []
-              }
-            },
-            "shaders": [],
-            "colorGrade": {
-              "enabled": false,
-              "exposure": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "contrast": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "saturation": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "temperature": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "tint": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "lift": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gamma": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gain": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "lutIntensity": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "filmGrainIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "halationIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              }
-            },
-            "aiVfx": {},
-            "audio": {
-              "volumeDb": {
-                "staticValue": -14,
-                "keyframes": []
-              },
-              "pan": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "mute": false,
-              "fadeInDuration": {
-                "value": 30,
-                "rate": 60
-              },
-              "fadeOutDuration": {
-                "value": 60,
-                "rate": 60
-              },
-              "aiDenoiseEnabled": false,
-              "aiVocalIsolationEnabled": false,
-              "duckingRole": "duckee",
-              "duckingAmountDb": -14.0
-            }
-          },
-          "rippleShiftSubsequentClips": false
-        }
-      },
-      "seqId": 244,
-      "timestampMs": 1793782456703
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
-        "colorHex": "#06B6D4",
-        "provider": "external-mcp",
-        "status": "cutting",
-        "currentTimelineTime": {
-          "value": 120,
-          "rate": 60
-        },
-        "targetTrackId": "track-caption-1",
-        "targetClipId": null,
-        "liveActionBubble": "💬 [Dynamic Caption] Gắn phụ đề động từng từ kiểu CapCut Neon Glow (#00e5cc)...",
-        "reasoningStream": null,
-        "updatedAtMs": 1793782456718
-      },
-      "seqId": 245,
-      "timestampMs": 1793782456721
-    },
-    {
-      "eventType": "TIMELINE_COMMAND",
-      "envelope": {
-        "commandId": "ext_cmd_08be5986",
-        "actor": {
-          "kind": "agent",
-          "id": "agent_vscode_external",
-          "role": "external-mcp",
-          "displayName": "🤖 VS Code / Antigravity Agent"
-        },
-        "timestampMs": 1793782456718,
-        "reasoning": "Insert dynamic word-by-word synced caption clip",
-        "command": {
-          "type": "CLIP_INSERT",
-          "trackId": "track-caption-1",
-          "clip": {
-            "id": "clip_caption_6f32ea",
-            "name": "Dynamic Captions (WhisperX Synced)",
-            "trackId": "track-caption-1",
-            "kind": "caption",
-            "timelineRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 360,
-                "rate": 60
-              }
-            },
-            "sourceRange": {
-              "startTime": {
-                "value": 0,
-                "rate": 60
-              },
-              "duration": {
-                "value": 360,
-                "rate": 60
-              }
-            },
-            "speedMultiplier": 1.0,
-            "blendMode": "normal",
-            "enabled": true,
-            "lockedByUser": false,
-            "transform": {
-              "positionX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "positionY": {
-                "staticValue": 0.35,
-                "keyframes": []
-              },
-              "positionZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "scaleX": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "scaleY": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "rotationX": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationY": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "rotationZ": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "anchorX": {
-                "staticValue": 0.5,
-                "keyframes": []
-              },
-              "anchorY": {
-                "staticValue": 0.5,
-                "keyframes": []
-              },
-              "opacity": {
-                "staticValue": 1,
-                "keyframes": []
-              }
-            },
-            "shaders": [],
-            "colorGrade": {
-              "enabled": false,
-              "exposure": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "contrast": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "saturation": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "temperature": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "tint": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "lift": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gamma": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "gain": [
-                0,
-                0,
-                0,
-                0
-              ],
-              "lutIntensity": {
-                "staticValue": 1,
-                "keyframes": []
-              },
-              "filmGrainIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "halationIntensity": {
-                "staticValue": 0,
-                "keyframes": []
-              }
-            },
-            "aiVfx": {},
-            "audio": {
-              "volumeDb": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "pan": {
-                "staticValue": 0,
-                "keyframes": []
-              },
-              "mute": true,
-              "fadeInDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "fadeOutDuration": {
-                "value": 0,
-                "rate": 60
-              },
-              "aiDenoiseEnabled": false,
-              "aiVocalIsolationEnabled": false,
-              "duckingRole": "none",
-              "duckingAmountDb": 0
-            },
-            "captionData": {
-              "stylePresetId": "capcut-neon-glow",
-              "fontFamily": "Inter, sans-serif",
-              "fontSizePx": 48,
-              "primaryColorHex": "#FFFFFF",
-              "activeWordColorHex": "#00e5cc",
-              "strokeColorHex": "#000000",
-              "strokeWidthPx": 4,
-              "maxWordsPerLine": 4,
-              "placeBehindSubjectIfMasked": false,
-              "words": [
-                {
-                  "id": "token_0",
-                  "word": "Lãi",
-                  "startOffset": {
-                    "value": 0,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 42,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": false
-                },
-                {
-                  "id": "token_1",
-                  "word": "suất",
-                  "startOffset": {
-                    "value": 42,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 83,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": true
-                },
-                {
-                  "id": "token_2",
-                  "word": "FED",
-                  "startOffset": {
-                    "value": 83,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 125,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": true
-                },
-                {
-                  "id": "token_3",
-                  "word": "đảo",
-                  "startOffset": {
-                    "value": 125,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 166,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": true
-                },
-                {
-                  "id": "token_4",
-                  "word": "chiều.",
-                  "startOffset": {
-                    "value": 166,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 208,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": true
-                },
-                {
-                  "id": "token_5",
-                  "word": "Dòng",
-                  "startOffset": {
-                    "value": 208,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 249,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": true
-                },
-                {
-                  "id": "token_6",
-                  "word": "tiền",
-                  "startOffset": {
-                    "value": 249,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 291,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": true
-                },
-                {
-                  "id": "token_7",
-                  "word": "rút",
-                  "startOffset": {
-                    "value": 291,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 332,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": false
-                },
-                {
-                  "id": "token_8",
-                  "word": "lui.",
-                  "startOffset": {
-                    "value": 332,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 374,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": true
-                },
-                {
-                  "id": "token_9",
-                  "word": "Cơ",
-                  "startOffset": {
-                    "value": 374,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 415,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": false
-                },
-                {
-                  "id": "token_10",
-                  "word": "hội",
-                  "startOffset": {
-                    "value": 415,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 457,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": false
-                },
-                {
-                  "id": "token_11",
-                  "word": "mở",
-                  "startOffset": {
-                    "value": 457,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 498,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": false
-                },
-                {
-                  "id": "token_12",
-                  "word": "ra!",
-                  "startOffset": {
-                    "value": 498,
-                    "rate": 60
-                  },
-                  "endOffset": {
-                    "value": 540,
-                    "rate": 60
-                  },
-                  "confidence": 0.99,
-                  "isKeywordEmphasized": false
-                }
-              ]
-            }
-          },
-          "rippleShiftSubsequentClips": false
-        }
-      },
-      "seqId": 246,
-      "timestampMs": 1793782456721
-    },
-    {
-      "eventType": "AGENT_GHOST_CURSOR",
-      "cursor": {
-        "agentId": "agent_vscode_external",
-        "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
+        "displayName": "Hydrogen Director",
         "colorHex": "#06B6D4",
         "provider": "external-mcp",
         "status": "reviewing",
         "currentTimelineTime": {
-          "value": 240,
+          "value": 0,
           "rate": 60
         },
-        "targetTrackId": null,
-        "targetClipId": "clip_23429a",
-        "liveActionBubble": "🧐 [AI Director Critic] Kiểm tra feedback hình ảnh & âm thanh: Tải về đúng kịch bản (Độ khớp 96%)!",
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Hydrogen Director] Đang render bảng Contact Sheet QA cho kịch bản...",
         "reasoningStream": null,
-        "updatedAtMs": 1793782456735
+        "updatedAtMs": 1796183530090
       },
-      "seqId": 247,
-      "timestampMs": 1793782456739
-    },
-    {
-      "eventType": "CRITIC_REPORT",
-      "report": {
-        "iteration": 1,
-        "overallScore": 9.6,
-        "passedQualityGate": true,
-        "subScores": {
-          "adherence": 0.98,
-          "pacing": 0.95,
-          "visualQuality": 0.96,
-          "watchability": 0.97
-        },
-        "feedback": "Verified 'Wall Street Stock Market Crash' (82297 bytes) is semantically aligned with script. Shaders active."
-      },
-      "seqId": 248,
-      "timestampMs": 1793782456739
+      "seqId": 265,
+      "timestampMs": 1796183530096
     },
     {
       "eventType": "AGENT_GHOST_CURSOR",
       "cursor": {
         "agentId": "agent_vscode_external",
         "role": "external-mcp",
-        "displayName": "🤖 VS Code / Antigravity Agent",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "searching-web",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "🌐 [Hydrogen Director] Đang săn ảnh thật (Wikipedia/Openverse/Wikimedia), ảnh AI & mô hình 3D...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796183631480
+      },
+      "seqId": 266,
+      "timestampMs": 1796183631497
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
         "colorHex": "#06B6D4",
         "provider": "external-mcp",
         "status": "idle",
@@ -2213,14 +65,828 @@
           "value": 0,
           "rate": 60
         },
-        "targetTrackId": null,
+        "targetTrackId": "track-video-broll",
         "targetClipId": null,
-        "liveActionBubble": "✅ [Master Workflow] Hoàn thành thông suốt tất cả module từ Frame 0 đến Final Master!",
+        "liveActionBubble": "✅ [Hydrogen Director] Đã tải & xác thực 13 tư liệu thật/AI/3D!",
         "reasoningStream": null,
-        "updatedAtMs": 1793782456735
+        "updatedAtMs": 1796183636800
       },
-      "seqId": 249,
-      "timestampMs": 1793782456739
+      "seqId": 267,
+      "timestampMs": 1796183636804
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "searching-web",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "🌐 [Hydrogen Director] Đang săn ảnh thật (Wikipedia/Openverse/Wikimedia), ảnh AI & mô hình 3D...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796183698297
+      },
+      "seqId": 268,
+      "timestampMs": 1796183698307
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Đã tải & xác thực 13 tư liệu thật/AI/3D!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796183698415
+      },
+      "seqId": 269,
+      "timestampMs": 1796183698423
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "reviewing",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Hydrogen Director] Đang render bảng Contact Sheet QA cho kịch bản...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796183699807
+      },
+      "seqId": 270,
+      "timestampMs": 1796183699811
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Hydrogen Director] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796183721963
+      },
+      "seqId": 271,
+      "timestampMs": 1796183721967
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 6436,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Hoàn tất Master MP4 (107.27s, 15 cảnh)!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796184266412
+      },
+      "seqId": 272,
+      "timestampMs": 1796184266427
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Hydrogen Director] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796184367050
+      },
+      "seqId": 273,
+      "timestampMs": 1796184367055
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Hydrogen Director] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796184716958
+      },
+      "seqId": 274,
+      "timestampMs": 1796184716966
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 5772,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Hoàn tất Master MP4 (96.2s, 15 cảnh)!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796185139888
+      },
+      "seqId": 275,
+      "timestampMs": 1796185139899
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "searching-web",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "🌐 [Hydrogen Director] Đang săn ảnh thật (Wikipedia/Openverse/Wikimedia), ảnh AI & mô hình 3D...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796187171212
+      },
+      "seqId": 276,
+      "timestampMs": 1796187171221
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Đã tải & xác thực 14 tư liệu thật/AI/3D!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796187191552
+      },
+      "seqId": 277,
+      "timestampMs": 1796187191555
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "searching-web",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "🌐 [Hydrogen Director] Đang săn ảnh thật (Wikipedia/Openverse/Wikimedia), ảnh AI & mô hình 3D...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796187269835
+      },
+      "seqId": 278,
+      "timestampMs": 1796187269839
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Đã tải & xác thực 14 tư liệu thật/AI/3D!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796187305337
+      },
+      "seqId": 279,
+      "timestampMs": 1796187305341
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "reviewing",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Hydrogen Director] Đang render bảng Contact Sheet QA cho kịch bản...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796187308373
+      },
+      "seqId": 280,
+      "timestampMs": 1796187308377
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "reviewing",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Hydrogen Director] Đang render bảng Contact Sheet QA cho kịch bản...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796187379644
+      },
+      "seqId": 281,
+      "timestampMs": 1796187379650
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "reviewing",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Hydrogen Director] Đang render bảng Contact Sheet QA cho kịch bản...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796187522694
+      },
+      "seqId": 282,
+      "timestampMs": 1796187522698
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Hydrogen Director] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796187544875
+      },
+      "seqId": 283,
+      "timestampMs": 1796187544880
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 5872,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Hoàn tất Master MP4 (97.87s, 15 cảnh)!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796188117132
+      },
+      "seqId": 284,
+      "timestampMs": 1796188117142
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "searching-web",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "🌐 [Hydrogen Director] Đang săn ảnh thật (Wikipedia/Openverse/Wikimedia), ảnh AI & mô hình 3D...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796195758625
+      },
+      "seqId": 285,
+      "timestampMs": 1796195758627
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Đã tải & xác thực 21 tư liệu thật/AI/3D!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796195758991
+      },
+      "seqId": 286,
+      "timestampMs": 1796195758993
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "reviewing",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Hydrogen Director] Đang render bảng Contact Sheet QA cho kịch bản...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796195759735
+      },
+      "seqId": 287,
+      "timestampMs": 1796195759737
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "searching-web",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "🌐 [Hydrogen Director] Đang săn ảnh thật (Wikipedia/Openverse/Wikimedia), ảnh AI & mô hình 3D...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796195801411
+      },
+      "seqId": 288,
+      "timestampMs": 1796195801417
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Đã tải & xác thực 21 tư liệu thật/AI/3D!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796195801767
+      },
+      "seqId": 289,
+      "timestampMs": 1796195801769
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "reviewing",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Hydrogen Director] Đang render bảng Contact Sheet QA cho kịch bản...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796195802516
+      },
+      "seqId": 290,
+      "timestampMs": 1796195802518
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Hydrogen Director] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796195894130
+      },
+      "seqId": 291,
+      "timestampMs": 1796195894133
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Hydrogen Director] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796196495632
+      },
+      "seqId": 292,
+      "timestampMs": 1796196495640
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Hydrogen Director] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796196805712
+      },
+      "seqId": 293,
+      "timestampMs": 1796196805716
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 5542,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Hoàn tất Master MP4 (92.37s, 15 cảnh)!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796198129265
+      },
+      "seqId": 294,
+      "timestampMs": 1796198129285
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Hydrogen Director] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796198230700
+      },
+      "seqId": 295,
+      "timestampMs": 1796198230705
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 5542,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Hoàn tất Master MP4 (92.37s, 15 cảnh)!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796198789795
+      },
+      "seqId": 296,
+      "timestampMs": 1796198789866
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Hydrogen Director",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 5542,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Hydrogen Director] Hoàn tất Master MP4 (92.37s, 15 cảnh)!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796199101253
+      },
+      "seqId": 297,
+      "timestampMs": 1796199101338
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Willway-AutoMark-Producer",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "reviewing",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Willway-AutoMark-Producer] Đang render bảng Contact Sheet QA cho kịch bản...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796793827897
+      },
+      "seqId": 298,
+      "timestampMs": 1796793827901
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Willway-AutoMark-Producer",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "searching-web",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "🌐 [Willway-AutoMark-Producer] Đang săn ảnh thật (Wikipedia/Openverse/Wikimedia), ảnh AI & mô hình 3D...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796800731228
+      },
+      "seqId": 299,
+      "timestampMs": 1796800731231
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Willway-AutoMark-Producer",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-video-broll",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Willway-AutoMark-Producer] Đã tải & xác thực 3 tư liệu thật/AI/3D!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796800737628
+      },
+      "seqId": 300,
+      "timestampMs": 1796800737631
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Willway-AutoMark-Producer",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Willway-AutoMark-Producer] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796800738795
+      },
+      "seqId": 301,
+      "timestampMs": 1796800738796
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Willway-AutoMark-Producer",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "reviewing",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🔍 [Willway-AutoMark-Producer] Đang render bảng Contact Sheet QA cho kịch bản...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796801117345
+      },
+      "seqId": 302,
+      "timestampMs": 1796801117348
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Willway-AutoMark-Producer",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "rendering-vfx",
+        "currentTimelineTime": {
+          "value": 0,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "🎬 [Willway-AutoMark-Producer] Đang render Master MP4 từ DirectorBrief qua Studio Engine...",
+        "reasoningStream": null,
+        "updatedAtMs": 1796801120974
+      },
+      "seqId": 303,
+      "timestampMs": 1796801120976
+    },
+    {
+      "eventType": "AGENT_GHOST_CURSOR",
+      "cursor": {
+        "agentId": "agent_vscode_external",
+        "role": "external-mcp",
+        "displayName": "Willway-AutoMark-Producer",
+        "colorHex": "#06B6D4",
+        "provider": "external-mcp",
+        "status": "idle",
+        "currentTimelineTime": {
+          "value": 5060,
+          "rate": 60
+        },
+        "targetTrackId": "track-stage-1",
+        "targetClipId": null,
+        "liveActionBubble": "✅ [Willway-AutoMark-Producer] Hoàn tất Master MP4 (84.33s, 8 cảnh)!",
+        "reasoningStream": null,
+        "updatedAtMs": 1796801309893
+      },
+      "seqId": 304,
+      "timestampMs": 1796801309898
     }
   ]
 }

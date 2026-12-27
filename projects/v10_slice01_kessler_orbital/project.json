@@ -1,0 +1,550 @@
+{
+  "schemaVersion": "11.0.0",
+  "episodeId": "v10_slice01_kessler_orbital",
+  "genreProfile": "lemmino-cinema",
+  "nicheTrack": "aerospace-investigative-documentary",
+  "targetLanguage": "en",
+  "title": "The 90-Minute Blackout Above Your Head: Kessler Syndrome (v11)",
+  "projectMode": "documentary",
+  "polishPass": true,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#8B93A3",
+    "accentPrimary": "#FACC15",
+    "accentAlert": "#EF4444",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116"
+  },
+  "mediaAssets": {
+    "earth_night_iss": "cache/media_v10/entities/nasa_earth_night_photo_12456f5b59.jpg",
+    "debris_impact": "cache/media_v10/entities/orbital_debris_350c170962.mp4",
+    "sat_earth": "cache/media_v10/entities/satellite_earth_daf4dfd9fd.mp4",
+    "spacewalk": "cache/media_v10/entities/spacewalk_iss_e18fe36ea1.mp4",
+    "flight_ctrl": "cache/media_v10/entities/mission_control_16x9.mp4",
+    "orbital_rings": "cache/media_v10/entities/debris_sim_bb4e426819.mp4",
+    "rocket_deploy": "cache/media_v10/entities/satellite_deploy_da8fc95221.mp4",
+    "satellite_launch": "cache/media_v10/entities/rocket_launch_b4c22653b0.mp4",
+    "cubesat_eject": "cache/media_v10/entities/nasa_satellite_photo_3d79173621.jpg",
+    "earth_pass": "cache/media_v10/entities/earth_orbit_f2a649dc70.mp4",
+    "nasa_odpo_debris": "cache/media_v10/entities/nasa_odpo_debris_d2a19456e4.jpg",
+    "gps_satellite_orbit": "cache/media_v10/entities/gps_satellite_orbit_a19108d13a.jpg",
+    "iss_cupola_earth": "cache/media_v10/entities/iss_cupola_earth_ea22c1e761.jpg",
+    "night_grid_earth": "cache/media_v10/entities/night_grid_earth_7576bc8fb6.jpg",
+    "wiki_iridium_excerpt": "cache/media_v10/web_captures/wiki_iridium_excerpt_round2_crop.png",
+    "wiki_kessler_excerpt": "cache/media_v10/web_captures/wiki_kessler_excerpt_round2_crop.png"
+  },
+  "citations": [
+    { "kind": "footage", "title": "NASA White Sands Hypervelocity Impact Testing", "url": "https://images.nasa.gov/details/jsc2021m000811_WSTF-Hypervelocity_Impact_Testing" },
+    { "kind": "footage", "title": "NASA LDCM Spacecraft Beauty Pass 2", "url": "https://images.nasa.gov/details/GSFC_20111005_LDCM_m10812_Beauty2" },
+    { "kind": "footage", "title": "NASA MMS Launch and Deploy", "url": "https://images.nasa.gov/details/GSFC_20141121_MMS_m11702_launch" },
+    { "kind": "footage", "title": "NASA Spacewalk 101 EVA", "url": "https://images.nasa.gov/details/jsc2026m000932_Spacewalk_101_AVAIL1080p" },
+    { "kind": "footage", "title": "NASA Apollo Mission Control B-roll", "url": "https://images.nasa.gov/details/jsc2019m000563_Apollo_MissionControl_Media_B_roll" },
+    { "kind": "footage", "title": "NASA TROPICS Rocket Launch", "url": "https://images.nasa.gov/details/KSC-20230507-MH-RLS01-TROPICS_Rocket_Launch-Rocket_Lab-WON_3330130" },
+    { "kind": "photo", "title": "NASA Orbital Debris Program Office GEO/LEO Visualization", "url": "https://commons.wikimedia.org/wiki/File:Debris-GEO1280.jpg" },
+    { "kind": "photo", "title": "NASA Black Marble Earth at Night", "url": "https://commons.wikimedia.org/wiki/File:BlackMarble20161km.jpg" },
+    { "kind": "photo", "title": "ISS-49 Europe City Lights (NASA Public Domain)", "url": "https://commons.wikimedia.org/wiki/File:ISS-49_Europe_city_lights_illuminate_the_ISS.jpg" },
+    { "kind": "webpage", "title": "Kessler syndrome - Wikipedia", "url": "https://en.wikipedia.org/wiki/Kessler_syndrome" },
+    { "kind": "webpage", "title": "2009 satellite collision - Wikipedia", "url": "https://en.wikipedia.org/wiki/2009_satellite_collision" }
+  ],
+  "script": {
+    "voice": {
+      "provider": "elevenlabs",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "modelId": "eleven_multilingual_v2"
+    },
+    "leadInSec": 0.25,
+    "tailSec": 0.85,
+    "musicDuckDb": -14.0,
+    "masterTargetLufs": -14.5,
+    "lines": [
+      {
+        "id": "L1",
+        "text": "Right now, twenty-seven thousand metal fragments are racing above your head at ten times the speed of a rifle bullet.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L2",
+        "text": "At seventeen thousand miles per hour, even a fleck of paint hits like a hand grenade.",
+        "pauseAfterSec": 0.24
+      },
+      {
+        "id": "L3",
+        "text": "In February 2009, two satellites slammed into each other over Siberia at eleven point seven kilometers per second.",
+        "pauseAfterSec": 0.18
+      },
+      {
+        "id": "L4",
+        "text": "That single impact shattered them into nearly two thousand tracked shards—and thousands more too small to see.",
+        "pauseAfterSec": 0.44
+      },
+      {
+        "id": "L5",
+        "text": "But here is the terrifying math NASA scientist Donald Kessler warned about decades ago.",
+        "pauseAfterSec": 0.20
+      },
+      {
+        "id": "L6",
+        "text": "Once low Earth orbit gets crowded enough, one collision triggers a chain reaction—each smash creating fresh shrapnel that destroys the next satellite.",
+        "pauseAfterSec": 0.22
+      },
+      {
+        "id": "L7",
+        "text": "Yet we keep launching faster than ever. Over eleven thousand active satellites now circle Earth, and tens of thousands more are scheduled.",
+        "pauseAfterSec": 0.20
+      },
+      {
+        "id": "L8",
+        "text": "Therefore, if that cascade ever crosses the tipping point, GPS, banking clocks, and global communications could go blind.",
+        "pauseAfterSec": 0.28
+      },
+      {
+        "id": "L9",
+        "text": "Not for an afternoon. For generations—trapping humanity beneath a self-sustaining shell of supersonic metal.",
+        "pauseAfterSec": 0.35
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "epic-incredulity",
+        "start": 0.0,
+        "end": "line_start:L5",
+        "endOffsetSec": -0.05,
+        "trackSeekSec": 18.0,
+        "gainDb": -13.0,
+        "fadeInSec": 0.20,
+        "fadeOutSec": 0.12
+      },
+      {
+        "slot": "epic-where-stars-fall",
+        "start": "line_start:L5",
+        "startOffsetSec": -0.05,
+        "end": "line_start:L9",
+        "endOffsetSec": 1.05,
+        "trackSeekSec": 42.0,
+        "gainDb": -12.5,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.16
+      },
+      {
+        "slot": "piano-intimate",
+        "start": "line_word:L9:humanity",
+        "startOffsetSec": -0.18,
+        "end": "end",
+        "trackSeekSec": 18.0,
+        "gainDb": -12.5,
+        "fadeInSec": 0.30,
+        "fadeOutSec": 0.85
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -26.0,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.7
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_end:L4",
+        "startOffsetSec": 0.02,
+        "durationSec": 0.42
+      },
+      {
+        "start": "line_word:L9:afternoon",
+        "startOffsetSec": 0.30,
+        "durationSec": 0.58
+      }
+    ],
+    "sfxCues": [
+      { "slot": "clean-whoosh", "at": "line_word:L1:your", "gainDb": -12.5 },
+      { "slot": "stamp-slam", "at": "line_start:L2", "offsetSec": 0.15, "gainDb": -9.5, "riserLeadSec": 0.45 },
+      { "slot": "sub-punch", "at": "line_word:L3:over", "gainDb": -10.5 },
+      { "slot": "paper-rustle", "at": "line_start:L4", "gainDb": -13.5 },
+      { "slot": "clean-whoosh", "at": "line_start:L5", "gainDb": -12.5 },
+      { "slot": "marker-swipe", "at": "line_start:L6", "offsetSec": 0.45, "gainDb": -13.5 },
+      { "slot": "clean-whoosh", "at": "line_start:L7", "gainDb": -12.5 },
+      { "slot": "sub-punch", "at": "line_word:L9:humanity", "offsetSec": -0.14, "gainDb": -9.0 }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "s01_earth_night_open",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": 0.0,
+      "endAnchor": "line_word:L1:your",
+      "cameraMove": "dolly-in",
+      "gradeMood": "warm-cinema",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "earth_night_iss",
+        "alphaOverlay": {
+          "kind": "floating-stat",
+          "kicker": "LOW EARTH ORBIT TELEMETRY",
+          "targetNumber": 27000,
+          "suffix": "+",
+          "label": "Tracked orbital debris fragments",
+          "sourceLabel": "U.S. Space Surveillance Network",
+          "appearAtSec": 0.22,
+          "position": "bottom-left"
+        }
+      }
+    },
+    {
+      "shotId": "s02_sat_pass",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:L1:your",
+      "endAnchor": "line_start:L2",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "sat_earth",
+        "startFromSec": 0.4,
+        "transitionFx": "card-whip-slide",
+        "alphaOverlay": {
+          "kind": "speaker-caption",
+          "text": "10× FASTER THAN A RIFLE BULLET",
+          "role": "narrator",
+          "appearAtSec": 0.25
+        }
+      }
+    },
+    {
+      "shotId": "s03_hypervelocity_impact",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_start:L2",
+      "endAnchor": "line_word:L2:paint",
+      "cameraMove": "snap-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "stamp-slam",
+        "headline": "17,500 MPH",
+        "subline": "HYPERVELOCITY IMPACT TEST • NASA WSTF",
+        "accentWords": ["17,500"],
+        "blurBackground": false,
+        "appearAtSec": 0.16,
+        "fontSizePx": 114,
+        "yPct": 0.77
+      },
+      "payload": {
+        "mediaKey": "debris_impact",
+        "startFromSec": 12.0,
+        "speedRamp": "dramatic-slow",
+        "transitionFx": "rgb-glitch-tear"
+      }
+    },
+    {
+      "shotId": "s04_paint_grenade_eva",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:L2:paint",
+      "endAnchor": "line_start:L3",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "spacewalk",
+        "startFromSec": 11.4,
+        "alphaOverlay": {
+          "kind": "staggered-hook",
+          "line1": "A FLECK OF PAINT",
+          "line2": "HITS LIKE A GRENADE",
+          "appearAtSec": 0.12,
+          "staggerSec": 0.20,
+          "line2Color": "#FACC15",
+          "position": "bottom-third"
+        }
+      }
+    },
+    {
+      "shotId": "s05_earth_orbit_leadin",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_start:L3",
+      "endAnchor": "line_word:L3:over",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "earth_pass",
+        "startFromSec": 1.0,
+        "transitionFx": "film-burn-flash",
+        "alphaOverlay": {
+          "kind": "speaker-caption",
+          "text": "FEB 2009 • TWO SATELLITES COLLIDED",
+          "role": "quote",
+          "appearAtSec": 0.22
+        }
+      }
+    },
+    {
+      "shotId": "s06_siberia_collision_map",
+      "shotKind": "animated_map_stage",
+      "startAnchor": "line_word:L3:over",
+      "endAnchor": "line_start:L4",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "theme": "dark-telemetry",
+        "transitionFx": "solid-matte-wipe",
+        "title": "IRIDIUM 33 × KOSMOS 2251",
+        "subtitle": "FEB 10, 2009 • 789 KM ALTITUDE • 11.7 KM/S",
+        "focusLon": 97.9,
+        "focusLat": 68.0,
+        "startZoom": 1.35,
+        "endZoom": 2.05,
+        "pins": [
+          { "id": "siberia", "label": "TAIMYR IMPACT", "lon": 97.9, "lat": 72.5, "tone": "alert", "appearAtSec": 0.40 },
+          { "id": "moscow", "label": "MOSCOW", "lon": 37.6, "lat": 55.7, "tone": "cyan", "appearAtSec": 1.0 },
+          { "id": "tokyo", "label": "TOKYO", "lon": 139.7, "lat": 35.7, "tone": "cyan", "appearAtSec": 1.4 }
+        ],
+        "routes": [
+          { "fromLon": 37.6, "fromLat": 55.7, "toLon": 97.9, "toLat": 72.5, "appearAtSec": 0.25, "drawDurSec": 0.85, "color": "#FACC15" },
+          { "fromLon": 139.7, "fromLat": 35.7, "toLon": 97.9, "toLat": 72.5, "appearAtSec": 0.45, "drawDurSec": 0.85, "color": "#EF4444" }
+        ]
+      }
+    },
+    {
+      "shotId": "s07_2009_evidence_macro",
+      "shotKind": "two_clock_card_stage",
+      "startAnchor": "line_start:L4",
+      "endAnchor": "line_start:L5",
+      "cameraMove": "static",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "layout": "swap",
+        "backdropVariant": "photo-blur",
+        "backdropImageKey": "earth_night_iss",
+        "topicHeader": "CASE STUDY • FEB 10, 2009 COLLISION",
+        "transitionFx": "card-whip-slide",
+        "cards": [
+          {
+            "id": "iridium_record",
+            "imageKey": "wiki_iridium_excerpt",
+            "kicker": "VERIFIED ORBITAL RECORD",
+            "plaqueText": "2,000+ TRACKED SHARDS AT 11.7 KM/S",
+            "plaqueTone": "yellow",
+            "atSec": 0.0
+          },
+          {
+            "id": "odpo_cloud",
+            "imageKey": "nasa_odpo_debris",
+            "kicker": "NASA ORBITAL DEBRIS PROGRAM",
+            "plaqueText": "THOUSANDS MORE TOO SMALL TO TRACK",
+            "plaqueTone": "crimson",
+            "atAnchor": "line_word:L4:thousands"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "s08_kessler_cupola_reveal",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_start:L5",
+      "endAnchor": "line_start:L6",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "KESSLER SYNDROME",
+        "subline": "DONALD J. KESSLER • NASA • 1978",
+        "appearAtSec": 0.18,
+        "fontSizePx": 76,
+        "yPct": 0.50
+      },
+      "payload": {
+        "mediaKey": "iss_cupola_earth",
+        "transitionFx": "breath-cutout-slam"
+      }
+    },
+    {
+      "shotId": "s09_kessler_chain_macro_stack",
+      "shotKind": "two_clock_card_stage",
+      "startAnchor": "line_start:L6",
+      "endAnchor": "line_start:L7",
+      "cameraMove": "static",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "layout": "stack-3",
+        "backdropVariant": "blueprint-grid",
+        "topicHeader": "THE KESSLER CHAIN REACTION",
+        "transitionFx": "rgb-glitch-tear",
+        "cards": [
+          {
+            "id": "step1_crowd",
+            "imageKey": "wiki_kessler_excerpt",
+            "kicker": "STAGE 01",
+            "plaqueText": "1. CROWDED LOW ORBIT",
+            "plaqueTone": "yellow",
+            "atSec": 0.0
+          },
+          {
+            "id": "step2_shrapnel",
+            "imageKey": "cubesat_eject",
+            "kicker": "STAGE 02",
+            "plaqueText": "2. IMPACT CREATES SHRAPNEL",
+            "plaqueTone": "yellow",
+            "atAnchor": "line_word:L6:triggers"
+          },
+          {
+            "id": "step3_cascade",
+            "imageKey": "gps_satellite_orbit",
+            "kicker": "STAGE 03",
+            "plaqueText": "3. DESTROYS NEXT SATELLITE",
+            "plaqueTone": "crimson",
+            "atAnchor": "line_word:L6:fresh"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "s10_rocket_launch_ascent",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_start:L7",
+      "endAnchor": "line_word:L7:now",
+      "cameraMove": "dolly-in",
+      "gradeMood": "warm-cinema",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "satellite_launch",
+        "startFromSec": 9.0,
+        "transitionFx": "film-burn-flash",
+        "alphaOverlay": {
+          "kind": "speaker-caption",
+          "text": "LAUNCHING FASTER THAN EVER",
+          "role": "narrator",
+          "appearAtSec": 0.22
+        }
+      }
+    },
+    {
+      "shotId": "s11_satellites_surge_chart",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_word:L7:now",
+      "endAnchor": "line_start:L8",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "rocket_deploy",
+        "startFromSec": 1.0,
+        "blurBackground": true,
+        "alphaOverlay": {
+          "kind": "sparkline-overlay",
+          "title": "ACTIVE SATELLITES IN ORBIT",
+          "subtitle": "2015 – 2026 EXPONENTIAL LAUNCH SURGE",
+          "values": [1380, 1740, 2220, 3370, 5465, 7800, 9900, 11400],
+          "endLabel": "11,400+",
+          "sourceLabel": "UNOOSA / CelesTrak",
+          "appearAtSec": 0.16,
+          "position": "bottom-right"
+        }
+      }
+    },
+    {
+      "shotId": "s12_mission_ctrl_alert",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_start:L8",
+      "endAnchor": "line_word:L8:GPS",
+      "cameraMove": "dolly-in",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "flight_ctrl",
+        "startFromSec": 1.2,
+        "transitionFx": "solid-matte-wipe"
+      }
+    },
+    {
+      "shotId": "s13_black_marble_grid_callout",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:L8:GPS",
+      "endAnchor": "line_start:L9",
+      "cameraMove": "pan-right",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "night_grid_earth",
+        "alphaOverlay": {
+          "kind": "floating-callout",
+          "kicker": "CRITICAL INFRASTRUCTURE EXPOSURE",
+          "headline": "GPS • BANKING • WEATHER",
+          "subline": "Atomic timing & orbital links share the same crowded shell.",
+          "appearAtSec": 0.14,
+          "position": "bottom-left"
+        }
+      }
+    },
+    {
+      "shotId": "s14_false_summit_blackout",
+      "shotKind": "graded_footage",
+      "startAnchor": "line_start:L9",
+      "endAnchor": "line_word:L9:humanity",
+      "cameraMove": "dolly-out",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "payload": {
+        "mediaKey": "orbital_rings",
+        "startFromSec": 4.2,
+        "blurBackground": true,
+        "transitionFx": "breath-cutout-slam",
+        "alphaOverlay": {
+          "kind": "staggered-hook",
+          "line1": "NOT FOR AN AFTERNOON.",
+          "line2": "FOR GENERATIONS.",
+          "appearAtSec": 0.15,
+          "staggerSec": 1.15,
+          "line2Color": "#FACC15",
+          "position": "center"
+        }
+      }
+    },
+    {
+      "shotId": "s15_generations_bookend",
+      "shotKind": "smooth_still_stage",
+      "startAnchor": "line_word:L9:humanity",
+      "endAnchor": "end",
+      "cameraMove": "dolly-out",
+      "gradeMood": "cold-dystopia",
+      "transitionIn": "cut",
+      "transitionDurSec": 0.0,
+      "overlay": {
+        "style": "world-pinned",
+        "headline": "FOR GENERATIONS",
+        "subline": "ORBITAL DEBRIS CASCADE • LOW EARTH ORBIT",
+        "appearAtSec": 0.14,
+        "fontSizePx": 78,
+        "yPct": 0.50
+      },
+      "payload": {
+        "mediaKey": "earth_night_iss"
+      }
+    }
+  ]
+}

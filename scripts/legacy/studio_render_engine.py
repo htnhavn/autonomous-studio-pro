@@ -37,6 +37,15 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+from studio_common import (
+    load_studio_font,
+    resolve_portable_path,
+    to_portable_path,
+)
 
 
 def _load_dotenv() -> None:
@@ -226,6 +235,7 @@ class CompiledBrief:
     width: int
     height: int
     genre: str
+    voice_envelope: tuple[float, ...] = ()
 
 
 def _is_keyword_word(raw: str) -> bool:
@@ -329,6 +339,64 @@ def validate_brief(brief: dict) -> list[str]:
             if not scene.get("actors"):
                 errors.append(f"scenes[{i}].actors: at least one actor required")
     return errors
+
+
+def audit_brief_quality(brief: dict) -> list[str]:
+    """Return non-blocking structural & editorial quality warnings (100% topic-agnostic)."""
+    warnings: list[str] = []
+    scenes = brief.get("scenes") or []
+    if not isinstance(scenes, list) or not scenes:
+        return warnings
+
+    genre = str((brief.get("meta") or {}).get("genreKit") or "")
+    has_audio_groups = any(str(s.get("audioGroup") or s.get("narrationGroup") or "").strip() for s in scenes if isinstance(s, dict))
+    if len(scenes) >= 10 and not has_audio_groups and genre in ("editorial-documentary", "sketch-economics-essay"):
+        warnings.append(
+            "pacing: >=10 scenes with no `audioGroup` — consider grouping 2-3 visual cuts per spoken beat to avoid uniform sentence pauses."
+        )
+
+    stamp_count = 0
+    prev_sig = None
+    seen_titles: set[str] = set()
+    for i, sc in enumerate(scenes):
+        if not isinstance(sc, dict):
+            continue
+        ds = sc.get("docScene") or {}
+        sk = sc.get("sketchScene") or {}
+        lay = str(ds.get("layout") or sk.get("template") or "")
+        th = str(ds.get("theme") or sk.get("mood") or "")
+        sig = (lay, th)
+        if lay and prev_sig == sig:
+            warnings.append(f"scenes[{i}]: repeats identical layout+theme `{lay}/{th}` back-to-back.")
+        prev_sig = sig
+
+        title = str(ds.get("title") or sk.get("title") or sk.get("header") or "").strip().lower()
+        if title:
+            if title in seen_titles:
+                warnings.append(f"scenes[{i}]: duplicate on-screen title `{title}`.")
+            seen_titles.add(title)
+
+        if ds.get("stamp") or (ds.get("left") or {}).get("stamp") or (ds.get("right") or {}).get("stamp") or sk.get("stamp"):
+            stamp_count += 1
+
+        if ds.get("layout") == "data-chart" and ds.get("chartType") in ("stacked", "bar") and not ds.get("unit"):
+            # Only warn if values aren't already percentage-labeled
+            bars = ds.get("bars") or []
+            all_pct = bool(bars) and all("%" in str(b.get("valueLabel", "")) for b in bars)
+            if not all_pct:
+                warnings.append(f"scenes[{i}]: data-chart missing explicit `unit` label (avoid unitless numbers).")
+
+        # Check for non-portable OS-specific absolute paths in asset slots
+        for cand_a in (sc.get("asset"), ds.get("asset"), (ds.get("left") or {}).get("asset"), (ds.get("right") or {}).get("asset")):
+            if isinstance(cand_a, dict):
+                ap = str(cand_a.get("path") or "")
+                if (":\\" in ap) or ap.startswith(("/Users/", "/home/", "C:/", "D:/", "E:/")):
+                    warnings.append(f"scenes[{i}]: asset path `{ap}` is OS-absolute; run `hunt-assets` to normalize to portable relative path.")
+
+    if len(scenes) >= 6 and (stamp_count / float(len(scenes))) > 0.35:
+        warnings.append(f"visual: {stamp_count}/{len(scenes)} scenes use stamps (>35%); reserve stamps for key emphasis beats only.")
+
+    return warnings
 
 
 # ---------------------------------------------------------------------------
@@ -1802,11 +1870,21 @@ def elevenlabs_tts_with_timings(text: str, voice_plan: dict, out_path: Path, cac
         return out_path, words, len(text)
     except Exception as exc:
         # On ElevenLabs Free Tier, community/professional library voices return HTTP 402.
-        # Automatically retry ONCE with premade storyteller voice "George" (free-tier compatible + fluent vi).
-        if "402" in str(exc) and voice_id != "JBFqnCBsd6RMkjVDRZzb":
-            fallback_plan = dict(voice_plan)
-            fallback_plan["voiceId"] = "JBFqnCBsd6RMkjVDRZzb"
-            return elevenlabs_tts_with_timings(text, fallback_plan, out_path, cache_dir)
+        # When `provider == "elevenlabs"` is explicitly chosen, retry with a compatible premade storyteller
+        # voice (configurable via `fallbackVoiceId`, default "JBFqnCBsd6RMkjVDRZzb" George on eleven_flash_v2_5)
+        # so the user ALWAYS gets real ElevenLabs AI voice instead of silently downgrading to robotic TTS.
+        if "402" in str(exc):
+            explicit_fb = str(voice_plan.get("fallbackVoiceId") or "").strip()
+            provider_req = str(voice_plan.get("provider") or "auto").lower().strip()
+            lang_prefix = str(voice_plan.get("language") or "vi").lower()[:2]
+            allow_premade_fb = bool(
+                voice_plan.get("allowPremadeFallbackOn402", provider_req == "elevenlabs" or lang_prefix == "en")
+            )
+            fb_id = explicit_fb or ("JBFqnCBsd6RMkjVDRZzb" if allow_premade_fb else "")
+            if fb_id and fb_id != voice_id:
+                fallback_plan = dict(voice_plan)
+                fallback_plan["voiceId"] = fb_id
+                return elevenlabs_tts_with_timings(text, fallback_plan, out_path, cache_dir)
         print(f"[warn] ElevenLabs TTS failed ({exc}); falling back.", file=sys.stderr)
         return None, [], 0
 
@@ -1817,43 +1895,102 @@ def elevenlabs_tts(text: str, voice_plan: dict, out_path: Path, cache_dir: Path)
     return p
 
 
-_EDGE_TTS_CIRCUIT_OPEN = False
+_EDGE_TTS_CONSECUTIVE_FAILS = 0
+
+_EDGE_DEFAULT_VOICES: dict[str, str] = {
+    "vi": "vi-VN-NamMinhNeural",
+    "en": "en-US-AndrewMultilingualNeural",
+    "ja": "ja-JP-KeitaNeural",
+    "ko": "ko-KR-InJoonNeural",
+    "zh": "zh-CN-YunxiNeural",
+    "fr": "fr-FR-HenriNeural",
+    "de": "de-DE-ConradNeural",
+    "es": "es-ES-AlvaroNeural",
+}
 
 
-def _edge_tts_sync(text: str, voice_plan: dict, out_path: Path, cache_dir: Path) -> Path | None:
-    """Synthesize speech with free Edge-TTS (cached) with circuit-breaker on 1006 block."""
-    global _EDGE_TTS_CIRCUIT_OPEN
-    if _EDGE_TTS_CIRCUIT_OPEN:
-        return None
+def _resolve_edge_voice(voice_plan: dict, language: str = "vi") -> str:
+    lang_key = str(voice_plan.get("language") or language or "vi").lower()[:2]
+    default_v = _EDGE_DEFAULT_VOICES.get(lang_key, "en-US-AndrewMultilingualNeural")
+    cand = str(voice_plan.get("edgeVoice") or voice_plan.get("voice") or "").strip()
+    if cand and "Neural" in cand:
+        return cand
+    vid = str(voice_plan.get("voiceId") or "").strip()
+    if vid and "Neural" in vid:
+        return vid
+    return default_v
+
+
+def _edge_tts_sync(text: str, voice_plan: dict, out_path: Path, cache_dir: Path, language: str = "vi") -> tuple[Path | None, list[dict[str, Any]]]:
+    """Synthesize speech with free neural Edge-TTS + native WordBoundary timestamps with robust retry."""
+    global _EDGE_TTS_CONSECUTIVE_FAILS
+    if _EDGE_TTS_CONSECUTIVE_FAILS >= 5:
+        return None, []
     try:
         import asyncio
+        import time
         import edge_tts
     except ImportError:
-        return None
-    voice = str(voice_plan.get("voiceId") or voice_plan.get("voice") or "vi-VN-NamMinhNeural")
-    if voice == "REPLACE_WITH_ELEVENLABS_VOICE_ID":
-        voice = "vi-VN-NamMinhNeural"
-    rate = str(voice_plan.get("rate") or "+6%")
+        return None, []
+    voice = _resolve_edge_voice(voice_plan, language=language)
+    rate = str(voice_plan.get("rate") or "+4%")
     cache_dir.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(
-        json.dumps({"p": "edge", "t": text, "v": voice, "r": rate}, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        json.dumps({"p": "edge_wb", "t": text, "v": voice, "r": rate}, sort_keys=True, ensure_ascii=False).encode("utf-8")
     ).hexdigest()[:20]
     cached = cache_dir / f"edge_{digest}.mp3"
+    cached_ts = cache_dir / f"edge_{digest}.words.json"
     if cached.exists() and cached.stat().st_size > 512:
         shutil.copy2(cached, out_path)
-        return out_path
-    try:
-        async def _run_edge() -> None:
-            comm = edge_tts.Communicate(text, voice, rate=rate)
-            await comm.save(str(cached))
-        asyncio.run(_run_edge())
-        if cached.exists() and cached.stat().st_size > 512:
-            shutil.copy2(cached, out_path)
-            return out_path
-    except Exception:
-        _EDGE_TTS_CIRCUIT_OPEN = True
-        cached.unlink(missing_ok=True)
-    return None
+        words = json.loads(cached_ts.read_text(encoding="utf-8")) if cached_ts.exists() else []
+        _EDGE_TTS_CONSECUTIVE_FAILS = 0
+        return out_path, words
+
+    last_exc: Exception | None = None
+    backoffs = (1.2, 2.2, 3.5, 5.0, 6.0)
+    for attempt in range(len(backoffs)):
+        captured_words: list[dict[str, Any]] = []
+        try:
+            async def _run_edge(use_wb: bool) -> None:
+                speak_text = text if attempt == 0 else text.replace("—", ", ").replace("...", ", ").replace("…", ", ")
+                if use_wb:
+                    try:
+                        comm = edge_tts.Communicate(speak_text, voice, rate=rate, boundary="WordBoundary")
+                    except TypeError:
+                        comm = edge_tts.Communicate(speak_text, voice, rate=rate)
+                else:
+                    comm = edge_tts.Communicate(speak_text, voice, rate=rate)
+                audio_chunks: list[bytes] = []
+                async for chunk in comm.stream():
+                    ctype = chunk.get("type")
+                    if ctype == "audio" and chunk.get("data"):
+                        audio_chunks.append(chunk["data"])
+                    elif ctype == "WordBoundary":
+                        w_txt = str(chunk.get("text") or "").strip()
+                        if w_txt:
+                            st = float(chunk.get("offset", 0)) / 1e7
+                            dur = float(chunk.get("duration", 0)) / 1e7
+                            captured_words.append({"word": w_txt, "start": round(st, 4), "end": round(st + max(0.04, dur), 4)})
+                if audio_chunks:
+                    cached.write_bytes(b"".join(audio_chunks))
+
+            asyncio.run(_run_edge(use_wb=(attempt < 3)))
+            if cached.exists() and cached.stat().st_size > 512:
+                cached_ts.write_text(json.dumps(captured_words, ensure_ascii=False), encoding="utf-8")
+                shutil.copy2(cached, out_path)
+                _EDGE_TTS_CONSECUTIVE_FAILS = 0
+                # Polite inter-request pause to avoid Microsoft Edge WebSocket burst throttling (1006)
+                time.sleep(0.9)
+                return out_path, captured_words
+        except Exception as exc:
+            last_exc = exc
+            cached.unlink(missing_ok=True)
+            if attempt < len(backoffs) - 1:
+                time.sleep(backoffs[attempt])
+
+    _EDGE_TTS_CONSECUTIVE_FAILS += 1
+    print(f"[warn] Edge-TTS failed after {len(backoffs)} attempts ({last_exc})", file=sys.stderr)
+    return None, []
 
 
 def _gtts_sync(text: str, voice_plan: dict, out_path: Path, cache_dir: Path, language: str = "vi") -> Path | None:
@@ -1914,9 +2051,9 @@ def synthesize_scene_voice(text: str, voice_plan: dict | None, out_path: Path, c
             return res, "elevenlabs", words, billed
 
     if provider in ("edge-tts", "auto", "elevenlabs"):
-        res = _edge_tts_sync(text, plan, out_path, cache_dir)
+        res, e_words = _edge_tts_sync(text, plan, out_path, cache_dir, language=language)
         if res is not None:
-            return res, "edge-tts", [], 0
+            return res, "edge-tts", e_words, 0
 
     if provider in ("gtts", "auto", "edge-tts", "elevenlabs"):
         res = _gtts_sync(text, plan, out_path, cache_dir, language=language)
@@ -1937,12 +2074,24 @@ def synthesize_sfx(kind: str, sr: int = 44100) -> np.ndarray:
         t2 = np.maximum(0.0, t - 0.048)
         click2 = rng.normal(0, 0.35, t.shape).astype(np.float32) * np.exp(-t2 * 85.0) * (t >= 0.048)
         return np.clip((click1 + click2) * 0.42, -1.0, 1.0)
-    if kind == "hit":
-        dur = 0.55
+    if kind in ("hit", "boom"):
+        dur = 0.65 if kind == "boom" else 0.55
         t = np.arange(int(dur * sr), dtype=np.float32) / sr
-        freq = 92.0 * np.exp(-t * 6.0) + 36.0
-        sub = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t * 5.2)
-        return np.clip(sub * 0.45, -1.0, 1.0)
+        freq = (78.0 if kind == "boom" else 92.0) * np.exp(-t * 5.5) + 32.0
+        sub = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t * 4.6)
+        return np.clip(sub * (0.56 if kind == "boom" else 0.45), -1.0, 1.0)
+    if kind == "riser":
+        dur = 0.72
+        t = np.arange(int(dur * sr), dtype=np.float32) / sr
+        prog = t / dur
+        rng = np.random.default_rng(707)
+        noise = rng.normal(0.0, 1.0, t.shape).astype(np.float32)
+        k = np.ones(18, dtype=np.float32) / 18.0
+        smooth_n = np.convolve(noise, k, mode="same")
+        sweep_f = 180.0 + 760.0 * (prog ** 2.1)
+        tone = np.sin(2 * np.pi * np.cumsum(sweep_f) / sr) * 0.28
+        env = (prog ** 2.2) * np.exp(-np.maximum(0.0, prog - 0.92) * 38.0)
+        return np.clip((smooth_n * 0.30 + tone) * env * 0.45, -1.0, 1.0).astype(np.float32)
     if kind == "stamp":
         dur = 0.24
         t = np.arange(int(dur * sr), dtype=np.float32) / sr
@@ -1988,17 +2137,16 @@ def synthesize_sfx(kind: str, sr: int = 44100) -> np.ndarray:
 
 
 def synthesize_bed(genre: str, duration_sec: float, sr: int = 44100) -> np.ndarray:
-    """Procedural music bed; warm lo-fi Rhodes chord progression for sketch essays."""
+    """Warm procedural documentary/essay music bed with low-pass warmth, subtle texture & 3-act dynamics."""
     n = max(1, int(duration_sec * sr))
     t = np.arange(n, dtype=np.float32) / sr
     if genre in ("sketch-economics-essay", "editorial-documentary"):
-        # Warm investigative Rhodes / cinematic documentary chord bed
         chords = (
             [
-                (196.00, 233.08, 293.66, 349.23),  # Gm7 (cinematic documentary tension)
+                (196.00, 233.08, 293.66, 349.23),  # Gm7 (cinematic investigative tension)
                 (174.61, 220.00, 261.63, 329.63),  # Fmaj7
                 (155.56, 196.00, 233.08, 293.66),  # Ebmaj7
-                (146.83, 196.00, 220.00, 293.66),  # Dsus4
+                (146.83, 220.00, 261.63, 293.66),  # Dm7sus4
             ]
             if genre == "editorial-documentary"
             else [
@@ -2008,9 +2156,10 @@ def synthesize_bed(genre: str, duration_sec: float, sr: int = 44100) -> np.ndarr
                 (196.00, 246.94, 293.66, 329.63),  # G6
             ]
         )
-        bar_sec = 2.4
+        bar_sec = 3.2 if genre == "editorial-documentary" else 2.6
         sig = np.zeros(n, dtype=np.float32)
         total_bars = int(math.ceil(duration_sec / bar_sec))
+        rng = np.random.default_rng(1729)
         for bar_i in range(total_bars):
             s0 = int(bar_i * bar_sec * sr)
             s1 = min(n, int((bar_i + 1) * bar_sec * sr))
@@ -2018,32 +2167,51 @@ def synthesize_bed(genre: str, duration_sec: float, sr: int = 44100) -> np.ndarr
                 continue
             lt = np.arange(s1 - s0, dtype=np.float32) / sr
             chord = chords[bar_i % len(chords)]
-            # Soft electric piano pad with gentle attack & decay
-            pad_env = (1.0 - np.exp(-lt * 12.0)) * np.exp(-lt * 0.65)
+            # 3-act macro energy curve (calm intro -> richer middle -> resolved outro)
+            prog = (bar_i + 0.5) / max(1, total_bars)
+            act_energy = 0.72 + 0.35 * math.sin(prog * math.pi)
+            # Warm detuned analog pad (slow swell + natural decay)
+            pad_env = (1.0 - np.exp(-lt * 4.2)) * np.exp(-lt * 0.42)
             bar_sig = np.zeros_like(lt)
-            for f_hz in chord:
-                bar_sig += 0.045 * np.sin(2 * np.pi * f_hz * lt) * pad_env
-                bar_sig += 0.012 * np.sin(2 * np.pi * f_hz * 2.0 * lt) * np.exp(-lt * 2.4)
-            # Soft warm plucked bass on beats 0 and 2
+            for idx_f, f_hz in enumerate(chord):
+                detune = 1.0 + (0.0024 if idx_f % 2 == 0 else -0.0024)
+                bar_sig += 0.036 * np.sin(2 * np.pi * f_hz * lt) * pad_env
+                bar_sig += 0.022 * np.sin(2 * np.pi * (f_hz * detune) * lt + 0.35) * pad_env
+                bar_sig += 0.008 * np.sin(2 * np.pi * (f_hz * 0.5) * lt) * pad_env
+            # Deep sub-bass anchor on beat 0 & soft pulse on beat 2
             bass_f = chord[0] * 0.5
-            for b_off in (0.0, bar_sec * 0.5):
+            for bi, b_off in enumerate((0.0, bar_sec * 0.5)):
                 m = lt >= b_off
                 bt = lt[m] - b_off
-                bar_sig[m] += 0.075 * np.sin(2 * np.pi * bass_f * bt) * np.exp(-bt * 4.5)
-            # Gentle light marimba pulse on eighth notes
-            for step in range(4):
-                st_off = step * (bar_sec * 0.25)
-                m = lt >= st_off
-                st = lt[m] - st_off
-                note = chord[(step + bar_i) % len(chord)] * 2.0
-                bar_sig[m] += 0.022 * np.sin(2 * np.pi * note * st) * np.exp(-st * 11.0)
-            sig[s0:s1] += bar_sig
-        fade = min(1.5, duration_sec * 0.15)
+                amp = 0.085 if bi == 0 else 0.045 * act_energy
+                bar_sig[m] += amp * np.sin(2 * np.pi * bass_f * bt) * np.exp(-bt * 2.8)
+            # Subtle muted piano/felt pulse only during mid-body energy
+            if act_energy > 0.80:
+                for step in range(4):
+                    st_off = step * (bar_sec * 0.25)
+                    m = lt >= st_off
+                    st = lt[m] - st_off
+                    note = chord[(step + bar_i) % len(chord)] * (1.5 if step % 2 == 1 else 2.0)
+                    bar_sig[m] += 0.015 * act_energy * np.sin(2 * np.pi * note * st) * np.exp(-st * 8.5)
+            # Soft brushed air shaker on off-beats for organic texture
+            for sh_off in (bar_sec * 0.25, bar_sec * 0.75):
+                m = lt >= sh_off
+                st = lt[m] - sh_off
+                env_sh = np.exp(-st * 28.0) * (st < 0.14)
+                bar_sig[m] += rng.normal(0.0, 0.012, st.shape).astype(np.float32) * env_sh * act_energy
+            sig[s0:s1] += bar_sig * act_energy
+
+        # Warm analog low-pass smoothing (removes synthetic sine harshness)
+        lp_k = np.hanning(15).astype(np.float32)
+        lp_k /= lp_k.sum()
+        sig = np.convolve(sig, lp_k, mode="same").astype(np.float32)
+
+        fade = min(1.8, duration_sec * 0.15)
         ramp = int(sr * fade)
         if ramp > 0 and ramp * 2 < n:
             sig[:ramp] *= np.linspace(0, 1, ramp, dtype=np.float32)
             sig[-ramp:] *= np.linspace(1, 0, ramp, dtype=np.float32)
-        return (sig * 0.52).astype(np.float32)
+        return (sig * 0.55).astype(np.float32)
     if genre == "pixel-retro-arcade":
         base = 220.0
         sig = 0.10 * np.sign(np.sin(2 * np.pi * base * t))
@@ -2070,14 +2238,119 @@ def synthesize_bed(genre: str, duration_sec: float, sr: int = 44100) -> np.ndarr
     return (sig * env * 0.5).astype(np.float32)
 
 
+def _group_audio_beats(scenes: list[CompiledScene]) -> list[list[CompiledScene]]:
+    """Group consecutive scenes sharing the same non-empty `audioGroup` / `narrationGroup`
+    into one continuous spoken narration segment so visual cuts flow with zero robotic pauses."""
+    groups: list[list[CompiledScene]] = []
+    for sc in scenes:
+        grp_id = str(sc.raw.get("audioGroup") or sc.raw.get("narrationGroup") or "").strip()
+        if grp_id and groups:
+            prev_id = str(groups[-1][0].raw.get("audioGroup") or groups[-1][0].raw.get("narrationGroup") or "").strip()
+            if prev_id == grp_id:
+                groups[-1].append(sc)
+                continue
+        groups.append([sc])
+    return groups
+
+
+def _split_group_timings(
+    group: list[CompiledScene],
+    spoken_sec: float,
+    raw_words: list[dict[str, Any]],
+    group_start_sec: float,
+    lead_in_sec: float,
+    end_pause_sec: float,
+) -> list[CompiledScene]:
+    """Slice one continuous audio group's word timings across its visual scenes at exact word boundaries."""
+    counts = [max(0, len(sc.narration.split())) for sc in group]
+    total_words = sum(counts)
+
+    # Single-scene group fast path
+    if len(group) == 1:
+        sc = group[0]
+        min_dur = float(sc.raw.get("minDurationSec", 2.0) or 2.0)
+        explicit_pause = sc.raw.get("pauseAfterSec")
+        pause = float(explicit_pause) if explicit_pause is not None else end_pause_sec
+        dur = round(max(min_dur, spoken_sec + lead_in_sec + pause), 3)
+        ns = CompiledScene(index=sc.index, raw=sc.raw, start_sec=round(group_start_sec, 3), duration_sec=dur)
+        if raw_words:
+            ns.words = [
+                CompiledWord(
+                    word=str(item["word"]),
+                    start_sec=ns.start_sec + lead_in_sec + float(item["start"]),
+                    end_sec=ns.start_sec + lead_in_sec + float(item["end"]),
+                    is_keyword=_is_keyword_word(str(item["word"])),
+                )
+                for item in raw_words
+            ]
+        else:
+            ns.words = build_word_timings(sc.narration, ns.start_sec + lead_in_sec, max(0.5, spoken_sec))
+        return [ns]
+
+    # Multi-scene continuous beat group: map exact word slices onto each scene
+    if not raw_words:
+        # Build proportional fallback word timings across the full spoken segment
+        joined = " ".join(sc.narration for sc in group if sc.narration)
+        synth_w = build_word_timings(joined, 0.0, max(0.5, spoken_sec))
+        raw_words = [{"word": w.word, "start": w.start_sec, "end": w.end_sec} for w in synth_w]
+
+    n_aligned = len(raw_words)
+    out_scenes: list[CompiledScene] = []
+    cur_t = group_start_sec
+    word_cursor = 0
+
+    for gi, (sc, wc) in enumerate(zip(group, counts)):
+        is_last = gi == len(group) - 1
+        if total_words > 0 and n_aligned > 0:
+            if is_last:
+                slice_end = n_aligned
+            else:
+                # Proportional alignment in case TTS tokenizer splits punctuation slightly differently
+                share = max(1, int(round((wc / float(total_words)) * n_aligned)))
+                slice_end = min(n_aligned, word_cursor + share)
+            chunk_w = raw_words[word_cursor:slice_end]
+            word_cursor = slice_end
+        else:
+            chunk_w = []
+
+        if is_last:
+            explicit_pause = sc.raw.get("pauseAfterSec")
+            tail_pause = float(explicit_pause) if explicit_pause is not None else end_pause_sec
+            scene_end = group_start_sec + lead_in_sec + spoken_sec + tail_pause
+        elif word_cursor < n_aligned:
+            # Cut cleanly right at the start of the next scene's first spoken word!
+            next_start_rel = float(raw_words[word_cursor]["start"])
+            prev_end_rel = float(chunk_w[-1]["end"]) if chunk_w else next_start_rel
+            cut_rel = 0.5 * (prev_end_rel + next_start_rel)
+            scene_end = group_start_sec + lead_in_sec + cut_rel
+        else:
+            scene_end = cur_t + max(1.5, spoken_sec / len(group))
+
+        dur = round(max(0.8, scene_end - cur_t), 3)
+        ns = CompiledScene(index=sc.index, raw=sc.raw, start_sec=round(cur_t, 3), duration_sec=dur)
+        ns.words = [
+            CompiledWord(
+                word=str(item["word"]),
+                start_sec=group_start_sec + lead_in_sec + float(item["start"]),
+                end_sec=group_start_sec + lead_in_sec + float(item["end"]),
+                is_keyword=_is_keyword_word(str(item["word"])),
+            )
+            for item in chunk_w
+        ]
+        out_scenes.append(ns)
+        cur_t += dur
+
+    return out_scenes
+
+
 def prepare_audio_and_sync_brief(
     brief: dict,
     compiled: CompiledBrief,
     out_wav: Path,
     work_dir: Path,
 ) -> tuple[CompiledBrief, dict]:
-    """Synthesize real TTS per scene, optionally sync scene durations to exact voice
-    length (+ natural breath pause), mix procedural SFX & auto-ducked BGM."""
+    """Synthesize real TTS per scene or continuous `audioGroup`, sync scene durations & exact
+    word-level captions, mix restrained SFX & auto-ducked real/procedural BGM."""
     audio_plan = brief.get("audio", {}) or {}
     sr = 44100
     language = str(brief.get("meta", {}).get("language", "vi") or "vi")
@@ -2085,76 +2358,123 @@ def prepare_audio_and_sync_brief(
     sync_to_voice = bool(
         audio_plan.get("syncDurationToVoice", compiled.genre in ("sketch-economics-essay", "editorial-documentary"))
     )
-    pause_sec = float(audio_plan.get("scenePauseSec", 0.42))
+    default_pause = float(audio_plan.get("scenePauseSec", 0.24))
+    lead_in_sec = 0.06
 
     cache_dir = ROOT_DIR / "cache" / "tts"
-    scene_pcms: list[np.ndarray | None] = [None] * len(compiled.scenes)
-    scene_word_timings: list[list[dict[str, Any]]] = [[] for _ in compiled.scenes]
+    groups = _group_audio_beats(compiled.scenes)
+    group_pcms: list[np.ndarray | None] = [None] * len(groups)
+    group_word_timings: list[list[dict[str, Any]]] = [[] for _ in groups]
     providers_used: set[str] = set()
     voice_clips = 0
     elevenlabs_billed_chars = 0
 
-    def _synth_one(scene: CompiledScene) -> tuple[int, np.ndarray | None, str | None, list[dict[str, Any]], int]:
-        text = scene.narration
-        if not text or (voice_plan is None and compiled.genre not in ("sketch-economics-essay", "editorial-documentary")):
-            return scene.index, None, None, [], 0
-        clip_path = work_dir / f"voice_{scene.index:03d}.wav"
-        res_path, used, w_timings, billed = synthesize_scene_voice(text, voice_plan, clip_path, cache_dir, language=language)
-        if res_path is None:
-            return scene.index, None, None, [], 0
-        return scene.index, decode_pcm(res_path, sr), used, w_timings, billed
+    def _group_pacing(grp: list[CompiledScene]) -> str:
+        for sc in grp:
+            pm = str(sc.raw.get("pacingMode") or (sc.raw.get("docScene") or {}).get("pacingMode") or "").lower().strip()
+            if pm:
+                return pm
+        return "deep-explain"
 
-    if compiled.scenes:
-        # Keep concurrency=2 for ElevenLabs free-tier rate limits, 4 for gTTS
-        prov_hint = str((voice_plan or {}).get("provider", "auto")).lower()
-        max_tts_workers = 2 if prov_hint in ("elevenlabs", "auto") and os.environ.get("ELEVENLABS_API_KEY") else 4
-        idx0, pcm0, used0, wt0, b0 = _synth_one(compiled.scenes[0])
-        scene_pcms[idx0] = pcm0
-        scene_word_timings[idx0] = wt0
+    def _voice_plan_for_group(grp: list[CompiledScene]) -> dict | None:
+        if not isinstance(voice_plan, dict):
+            return voice_plan
+        plan = dict(voice_plan)
+        pm = _group_pacing(grp)
+        base_speed = float(plan.get("speed") or 1.02)
+        base_style = float(plan.get("style") or 0.25)
+        if pm == "hook-punch":
+            plan["speed"] = round(min(1.15, base_speed * 1.06), 2)
+            plan["style"] = round(min(0.65, max(base_style, 0.42)), 2)
+        elif pm == "fast-escalate":
+            plan["speed"] = round(min(1.14, base_speed * 1.05), 2)
+            plan["style"] = round(min(0.55, max(base_style, 0.34)), 2)
+        elif pm == "twist-drop":
+            plan["speed"] = round(max(0.92, base_speed * 0.96), 2)
+            plan["style"] = round(min(0.60, max(base_style, 0.38)), 2)
+        return plan
+
+    def _synth_group(g_idx: int) -> tuple[int, np.ndarray | None, str | None, list[dict[str, Any]], int]:
+        grp = groups[g_idx]
+        text = " ".join(s.narration for s in grp if s.narration).strip()
+        prov_chk = str((voice_plan or {}).get("provider", "")).lower().strip() if isinstance(voice_plan, dict) else ""
+        if prov_chk == "none" or voice_plan is False:
+            return g_idx, None, None, [], 0
+        if not text or (voice_plan is None and compiled.genre not in ("sketch-economics-essay", "editorial-documentary")):
+            return g_idx, None, None, [], 0
+        clip_path = work_dir / f"voice_g{g_idx:03d}.wav"
+        grp_plan = _voice_plan_for_group(grp)
+        res_path, used, w_timings, billed = synthesize_scene_voice(text, grp_plan, clip_path, cache_dir, language=language)
+        if res_path is None:
+            return g_idx, None, None, [], 0
+        return g_idx, decode_pcm(res_path, sr), used, w_timings, billed
+
+    if groups:
+        prov_hint = str((voice_plan or {}).get("provider", "auto")).lower() if isinstance(voice_plan, dict) else "auto"
+        # Edge-TTS WebSocket drops concurrent bursts; synthesize Edge sequentially (cached + fast), 2 workers for ElevenLabs
+        is_eleven = prov_hint in ("elevenlabs", "auto") and bool(os.environ.get("ELEVENLABS_API_KEY"))
+        max_tts_workers = 2 if is_eleven else 1
+        idx0, pcm0, used0, wt0, b0 = _synth_group(0)
+        group_pcms[idx0] = pcm0
+        group_word_timings[idx0] = wt0
         elevenlabs_billed_chars += b0
         if pcm0 is not None:
             voice_clips += 1
         if used0:
             providers_used.add(used0)
-        if len(compiled.scenes) > 1:
-            from concurrent.futures import ThreadPoolExecutor
-
-            with ThreadPoolExecutor(max_workers=max_tts_workers) as tpool:
-                for idx_i, pcm_i, used_i, wt_i, b_i in tpool.map(_synth_one, compiled.scenes[1:]):
-                    scene_pcms[idx_i] = pcm_i
-                    scene_word_timings[idx_i] = wt_i
+        if len(groups) > 1:
+            if max_tts_workers <= 1:
+                for g_idx in range(1, len(groups)):
+                    idx_i, pcm_i, used_i, wt_i, b_i = _synth_group(g_idx)
+                    group_pcms[idx_i] = pcm_i
+                    group_word_timings[idx_i] = wt_i
                     elevenlabs_billed_chars += b_i
                     if pcm_i is not None:
                         voice_clips += 1
                     if used_i:
                         providers_used.add(used_i)
+            else:
+                from concurrent.futures import ThreadPoolExecutor
 
-    # Re-time scenes to exact spoken audio duration + exact ElevenLabs word timings!
+                with ThreadPoolExecutor(max_workers=max_tts_workers) as tpool:
+                    for idx_i, pcm_i, used_i, wt_i, b_i in tpool.map(_synth_group, range(1, len(groups))):
+                        group_pcms[idx_i] = pcm_i
+                        group_word_timings[idx_i] = wt_i
+                        elevenlabs_billed_chars += b_i
+                        if pcm_i is not None:
+                            voice_clips += 1
+                        if used_i:
+                            providers_used.add(used_i)
+
+    # Re-time scenes to exact spoken audio duration + exact word boundaries (supports continuous audioGroup!)
+    group_starts: list[float] = []
     if sync_to_voice and voice_clips > 0:
         new_scenes: list[CompiledScene] = []
         cursor = 0.0
-        for scene, pcm, wt in zip(compiled.scenes, scene_pcms, scene_word_timings):
+        for grp, pcm, wt in zip(groups, group_pcms, group_word_timings):
+            group_starts.append(cursor)
             if pcm is not None and pcm.size > 0:
                 spoken_sec = len(pcm) / float(sr)
-                min_dur = float(scene.raw.get("minDurationSec", 2.4) or 2.4)
-                dur = round(max(min_dur, spoken_sec + pause_sec), 3)
+                last_ds = grp[-1].raw.get("docScene") or {}
+                grp_pm = _group_pacing(grp)
+                is_act_end = bool(last_ds.get("chapter") or last_ds.get("layout") in ("hero-hook", "chapter-rehook", "quote-thesis"))
+                if grp_pm in ("hook-punch", "fast-escalate"):
+                    end_pause = min(default_pause, 0.14)
+                elif grp_pm == "twist-drop":
+                    end_pause = max(default_pause, 0.36)
+                elif is_act_end:
+                    end_pause = max(default_pause, 0.32)
+                else:
+                    end_pause = default_pause
+                sliced = _split_group_timings(grp, spoken_sec, wt, cursor, lead_in_sec, end_pause)
+                new_scenes.extend(sliced)
+                cursor = sliced[-1].end_sec
             else:
-                dur = scene.duration_sec
-            ns = CompiledScene(index=scene.index, raw=scene.raw, start_sec=round(cursor, 3), duration_sec=dur)
-            if wt:
-                ns.words = [
-                    CompiledWord(
-                        word=str(item["word"]),
-                        start_sec=ns.start_sec + 0.08 + float(item["start"]),
-                        end_sec=ns.start_sec + 0.08 + float(item["end"]),
-                        is_keyword=_is_keyword_word(str(item["word"])),
-                    )
-                    for item in wt
-                ]
-            else:
-                ns.words = build_word_timings(scene.narration, ns.start_sec, max(0.5, dur - pause_sec * 0.7))
-            new_scenes.append(ns)
-            cursor += dur
+                for sc in grp:
+                    ns = CompiledScene(index=sc.index, raw=sc.raw, start_sec=round(cursor, 3), duration_sec=sc.duration_sec)
+                    ns.words = build_word_timings(sc.narration, ns.start_sec, max(0.5, sc.duration_sec - 0.15))
+                    new_scenes.append(ns)
+                    cursor += sc.duration_sec
         compiled = CompiledBrief(
             raw=compiled.raw,
             scenes=new_scenes,
@@ -2164,51 +2484,96 @@ def prepare_audio_and_sync_brief(
             height=compiled.height,
             genre=compiled.genre,
         )
+    else:
+        for grp in groups:
+            group_starts.append(grp[0].start_sec)
 
     total = compiled.total_duration_sec
     n = max(1, int(total * sr))
     voice_track = np.zeros(n, dtype=np.float32)
     sfx_track = np.zeros(n, dtype=np.float32)
 
-    for scene, pcm in zip(compiled.scenes, scene_pcms):
+    # Lay down each continuous audio group PCM smoothly with zero internal clipping
+    for g_start, pcm in zip(group_starts, group_pcms):
         if pcm is not None and pcm.size > 0:
-            start = int((scene.start_sec + 0.08) * sr)
+            start = int((g_start + lead_in_sec) * sr)
             end = min(n, start + len(pcm))
             if end > start:
                 voice_track[start:end] += pcm[: end - start]
 
-        # Mix scene SFX cues (auto-defaults for sketch & editorial documentary essays!)
+    # Compute normalized 30fps voice RMS envelope so rigged AI characters animate in lockstep with real speech!
+    env_frames = max(1, int(math.ceil(total * compiled.fps)))
+    spf = max(1, int(sr / max(1, compiled.fps)))
+    raw_env = np.zeros(env_frames, dtype=np.float32)
+    for fi in range(env_frames):
+        s0 = fi * spf
+        s1 = min(n, s0 + spf)
+        if s1 > s0:
+            seg = voice_track[s0:s1]
+            raw_env[fi] = float(np.sqrt(np.mean(seg * seg)))
+    p95 = float(np.percentile(raw_env, 95)) if raw_env.size else 0.0
+    if p95 > 1e-4:
+        norm_env = np.clip(raw_env / p95, 0.0, 1.0)
+        # Mild 3-frame smoothing so character gestures never jitter harshly
+        if norm_env.size >= 3:
+            norm_env = np.convolve(norm_env, np.array([0.25, 0.5, 0.25], dtype=np.float32), mode="same")
+        compiled.voice_envelope = tuple(round(float(v), 3) for v in norm_env)
+
+    # Retention-aware SFX policy (`restrained` default: impact beats on hooks, chapter re-hooks, twists, stamps)
+    auto_sfx_mode = str(audio_plan.get("autoSfx", "restrained") or "restrained").lower().strip()
+    prev_theme = None
+    for scene in compiled.scenes:
         sfx_cues = list(scene.raw.get("sfx") or [])
-        if not sfx_cues and compiled.genre == "editorial-documentary":
-            ds = scene.raw.get("docScene") or {}
-            lay = str(ds.get("layout", ""))
-            sfx_cues.append({"kind": "whoosh" if scene.index > 0 else "hit", "atProgress": 0.02})
-            if lay in ("photo-cutin", "split-evidence"):
-                sfx_cues.append({"kind": "shutter", "atProgress": 0.14})
-            elif lay in ("data-chart", "story-flow", "model3d-showcase"):
-                sfx_cues.append({"kind": "pop", "atProgress": 0.16})
-            if ds.get("stamp") or (ds.get("left") or {}).get("stamp") or (ds.get("right") or {}).get("stamp"):
-                sfx_cues.append({"kind": "stamp", "atProgress": 0.50})
-        elif not sfx_cues and compiled.genre == "sketch-economics-essay":
-            sk = scene.raw.get("sketchScene") or {}
-            tpl = str(sk.get("template", ""))
-            sfx_cues.append({"kind": "whoosh" if scene.index > 0 else "pop", "atProgress": 0.02})
-            if tpl in ("bar-compare", "stacked-bar", "causal-diagram", "timeline-flow"):
-                sfx_cues.append({"kind": "pop", "atProgress": 0.16})
-            if sk.get("stamp") or (sk.get("left") or {}).get("stamp") or (sk.get("right") or {}).get("stamp"):
-                sfx_cues.append({"kind": "stamp", "atProgress": 0.52})
-            elif tpl in ("monopoly-board", "title-card"):
-                sfx_cues.append({"kind": "ding", "atProgress": 0.25})
+        ds = scene.raw.get("docScene") or {}
+        pm = str(scene.raw.get("pacingMode") or ds.get("pacingMode") or "").lower().strip()
+        cur_theme = str(ds.get("theme") or "")
+        theme_changed = prev_theme is not None and cur_theme and cur_theme != prev_theme
+        prev_theme = cur_theme or prev_theme
+
+        if not sfx_cues and auto_sfx_mode != "none":
+            if compiled.genre == "editorial-documentary":
+                lay = str(ds.get("layout", ""))
+                if scene.index == 0 or pm == "hook-punch":
+                    sfx_cues.append({"kind": "boom", "atProgress": 0.01, "gain": 0.78})
+                elif pm == "twist-drop" or lay == "chapter-rehook":
+                    sfx_cues.append({"kind": "riser", "atProgress": 0.0, "gain": 0.65})
+                    sfx_cues.append({"kind": "boom", "atProgress": 0.14, "gain": 0.75})
+                elif auto_sfx_mode == "full" or theme_changed or ds.get("chapter"):
+                    sfx_cues.append({"kind": "whoosh", "atProgress": 0.02, "gain": 0.60})
+                if auto_sfx_mode == "full" and lay in ("photo-cutin", "split-evidence"):
+                    sfx_cues.append({"kind": "shutter", "atProgress": 0.14})
+                elif auto_sfx_mode == "full" and lay in ("data-chart", "story-flow", "model3d-showcase"):
+                    sfx_cues.append({"kind": "pop", "atProgress": 0.16})
+                if ds.get("stamp") or (ds.get("left") or {}).get("stamp") or (ds.get("right") or {}).get("stamp"):
+                    sfx_cues.append({"kind": "stamp", "atProgress": 0.46})
+            elif compiled.genre == "sketch-economics-essay":
+                sk = scene.raw.get("sketchScene") or {}
+                tpl = str(sk.get("template", ""))
+                if scene.index == 0:
+                    sfx_cues.append({"kind": "pop", "atProgress": 0.02})
+                elif auto_sfx_mode == "full" or tpl in ("title-card", "monopoly-board"):
+                    sfx_cues.append({"kind": "whoosh", "atProgress": 0.02})
+                if sk.get("stamp") or (sk.get("left") or {}).get("stamp") or (sk.get("right") or {}).get("stamp"):
+                    sfx_cues.append({"kind": "stamp", "atProgress": 0.52})
+                elif tpl == "monopoly-board":
+                    sfx_cues.append({"kind": "ding", "atProgress": 0.25})
+
         for cue in sfx_cues:
             at_p = float(cue.get("atProgress", 0.05) or 0.05)
-            sfx_pcm = synthesize_sfx(str(cue.get("kind", "pop")), sr)
+            sfx_gain = float(cue.get("gain", 0.72) or 0.72)
+            sfx_pcm = synthesize_sfx(str(cue.get("kind", "pop")), sr) * sfx_gain
             s_idx = int((scene.start_sec + at_p * scene.duration_sec) * sr)
             e_idx = min(n, s_idx + len(sfx_pcm))
             if 0 <= s_idx < e_idx:
                 sfx_track[s_idx:e_idx] += sfx_pcm[: e_idx - s_idx]
 
+    missing_voice = max(0, len(groups) - voice_clips) if voice_clips > 0 else 0
+    if missing_voice > 0:
+        print(f"[warn] {missing_voice}/{len(groups)} audioGroups missing voice audio!", file=sys.stderr)
     report: dict[str, Any] = {
         "voiceClips": voice_clips,
+        "audioGroups": len(groups),
+        "missingVoiceGroups": missing_voice,
         "ttsProvider": ",".join(sorted(providers_used)) if providers_used else None,
         "elevenlabsBilledChars": elevenlabs_billed_chars,
         "bed": False,
@@ -2216,19 +2581,25 @@ def prepare_audio_and_sync_brief(
         "syncedToVoice": sync_to_voice and voice_clips > 0,
     }
 
-    # Music: real file if provided, otherwise genre-appropriate procedural bed
+    # Music: portable real BGM file (brief `sourcePath` or `STUDIO_BGM_PATH` env) -> upgraded procedural bed
     music_plan = audio_plan.get("music") or {}
-    music_source = music_plan.get("sourcePath")
+    music_source_raw = music_plan.get("sourcePath") or os.environ.get("STUDIO_BGM_PATH")
+    music_path = resolve_portable_path(str(music_source_raw)) if music_source_raw else None
     music = None
-    if music_source and Path(music_source).exists():
-        pcm = decode_pcm(Path(music_source), sr)
+    if music_path is not None:
+        pcm = decode_pcm(music_path, sr)
         if len(pcm) < n:
             reps = int(math.ceil(n / max(1, len(pcm))))
             pcm = np.tile(pcm, reps)[:n]
         else:
             pcm = pcm[:n]
-        music = pcm * (10 ** (float(music_plan.get("gainDb", -14.0)) / 20.0))
-        report["music"] = str(music_source)
+        # Smooth fade-in/out on looped real BGM
+        fade_n = min(int(sr * 1.5), n // 4)
+        if fade_n > 0:
+            pcm[:fade_n] *= np.linspace(0.0, 1.0, fade_n, dtype=np.float32)
+            pcm[-fade_n:] *= np.linspace(1.0, 0.0, fade_n, dtype=np.float32)
+        music = pcm * (10 ** (float(music_plan.get("gainDb", -15.0)) / 20.0))
+        report["music"] = to_portable_path(music_path, ROOT_DIR)
     elif (not voice_clips) or compiled.genre in ("sketch-economics-essay", "editorial-documentary"):
         bed_gain = 10 ** (float(music_plan.get("gainDb", -16.0)) / 20.0)
         music = synthesize_bed(compiled.genre, total, sr) * (bed_gain * 3.0 if voice_clips else 1.0)
@@ -2236,6 +2607,21 @@ def prepare_audio_and_sync_brief(
 
     mix = voice_track + sfx_track
     if music is not None:
+        # Carve dramatic -24 dB BGM dropout pockets on twist-drop / musicDrop scenes (auditory pattern interrupt!)
+        drop_env = np.ones(n, dtype=np.float32)
+        for scene in compiled.scenes:
+            ds = scene.raw.get("docScene") or {}
+            pm = str(scene.raw.get("pacingMode") or ds.get("pacingMode") or "").lower().strip()
+            if bool(scene.raw.get("musicDrop") or ds.get("musicDrop") or pm == "twist-drop"):
+                d_s = max(0, int((scene.start_sec - 0.10) * sr))
+                d_e = min(n, int((scene.start_sec + min(1.1, scene.duration_sec * 0.42)) * sr))
+                if d_e > d_s:
+                    drop_env[d_s:d_e] = 0.06
+        if np.any(drop_env < 0.99):
+            dk = np.ones(int(sr * 0.12), dtype=np.float32)
+            dk /= dk.sum()
+            drop_env = np.convolve(drop_env, dk, mode="same")
+
         if voice_clips > 0:
             duck_db = float(music_plan.get("duckAmountDb", -14.0))
             duck_gain = 10 ** (duck_db / 20.0)
@@ -2248,10 +2634,10 @@ def prepare_audio_and_sync_brief(
             kernel = np.ones(int(sr * 0.14), dtype=np.float32)
             kernel /= kernel.sum()
             active = np.convolve(active, kernel, mode="same")
-            gain = 1.0 + (duck_gain - 1.0) * active
+            gain = (1.0 + (duck_gain - 1.0) * active) * drop_env
             mix += music * gain
         else:
-            mix += music
+            mix += music * drop_env
 
     peak = float(np.max(np.abs(mix))) if mix.size else 0.0
     if peak > 0.96:
@@ -2366,28 +2752,57 @@ def resolve_brief_assets(brief_path: Path, force: bool = False) -> dict[str, Any
     ai_gen = FreeAIImageGenerator(cache_dir=str(ROOT_DIR / "cache" / "ai_images"))
     m3d_hunter = Free3DModelHunter(cache_dir=str(ROOT_DIR / "cache" / "models3d"))
 
-    # Collect every asset slot across scenes (top-level `asset`, `docScene.asset`, plus `split-evidence` `left.asset` / `right.asset`)
+    # Collect every asset slot across scenes (`web`, `video`, `ai-image`, `3d-model`, incl. montageAssets)
+    valid_sources = ("web", "video", "ai-image", "3d-model")
     slots: list[tuple[str, dict[str, Any]]] = []
     for idx, sc in enumerate(brief.get("scenes") or []):
         sid = str(sc.get("id") or f"s{idx + 1}")
-        if isinstance(sc.get("asset"), dict) and sc["asset"].get("source") in ("web", "ai-image", "3d-model"):
+        if isinstance(sc.get("asset"), dict) and sc["asset"].get("source") in valid_sources:
             slots.append((sid, sc["asset"]))
+        for mi, ma in enumerate(list(sc.get("montageAssets") or [])):
+            if isinstance(ma, dict) and ma.get("source") in valid_sources:
+                slots.append((f"{sid}.montage[{mi}]", ma))
         ds = sc.get("docScene")
         if isinstance(ds, dict):
-            if isinstance(ds.get("asset"), dict) and ds["asset"].get("source") in ("web", "ai-image", "3d-model"):
+            if isinstance(ds.get("asset"), dict) and ds["asset"].get("source") in valid_sources:
                 slots.append((f"{sid}.doc", ds["asset"]))
+            for mi, ma in enumerate(list(ds.get("montageAssets") or ds.get("assets") or [])):
+                if isinstance(ma, dict) and ma.get("source") in valid_sources:
+                    slots.append((f"{sid}.doc.montage[{mi}]", ma))
             for side_key in ("left", "right"):
                 sub = ds.get(side_key)
-                if isinstance(sub, dict) and isinstance(sub.get("asset"), dict) and sub["asset"].get("source") in ("web", "ai-image", "3d-model"):
+                if isinstance(sub, dict) and isinstance(sub.get("asset"), dict) and sub["asset"].get("source") in valid_sources:
                     slots.append((f"{sid}.{side_key}", sub["asset"]))
 
     def _resolve_one(item: tuple[str, dict[str, Any]]) -> dict[str, Any]:
         slot_id, asset = item
         src = str(asset.get("source") or "").lower()
         existing = str(asset.get("path") or "")
-        if not force and existing and (existing.startswith("procedural:") or Path(existing).is_file()):
-            return {"slot": slot_id, "source": src, "status": "already-resolved", "path": existing, "citation": asset.get("citation", "")}
+        resolved_existing = resolve_portable_path(existing, ROOT_DIR) if existing and not existing.startswith("procedural:") else None
+        if not force and (existing.startswith("procedural:") or resolved_existing is not None):
+            portable = existing if existing.startswith("procedural:") else to_portable_path(resolved_existing, ROOT_DIR)
+            asset["path"] = portable
+            return {"slot": slot_id, "source": src, "status": "already-resolved", "path": portable, "citation": asset.get("citation", "")}
         try:
+            if src == "video":
+                q = str(asset.get("query") or asset.get("searchQuery") or "").strip()
+                pick_idx = int(asset.get("pickIndex", 0) or 0)
+                try:
+                    rec = web_hunter.hunt_web_video_sync(q, pick_index=pick_idx)
+                except Exception:
+                    try:
+                        rec = web_hunter.hunt_web_image_sync(q, entity=asset.get("entity"), prefer_landscape=True, pick_index=pick_idx)
+                    except Exception:
+                        rec = ai_gen.generate_sync(q or "cinematic documentary footage frame")
+                portable = to_portable_path(rec["localFilePath"], ROOT_DIR)
+                asset["path"] = portable
+                asset["citation"] = asset.get("citation") or rec.get("citation", "")
+                asset["resolvedProvider"] = (rec.get("origin") or {}).get("provider", "video")
+                return {
+                    "slot": slot_id, "source": src, "status": "ok",
+                    "provider": asset["resolvedProvider"], "path": portable,
+                    "citation": asset["citation"], "relevanceScore": rec.get("relevanceScore"),
+                }
             if src == "web":
                 q = str(asset.get("query") or asset.get("searchQuery") or "").strip()
                 ent = str(asset.get("entity") or "").strip() or None
@@ -2395,28 +2810,35 @@ def resolve_brief_assets(brief_path: Path, force: bool = False) -> dict[str, Any
                 try:
                     rec = web_hunter.hunt_web_image_sync(q, entity=ent, prefer_landscape=True, pick_index=pick_idx)
                 except Exception:
-                    # Honest fallback to free AI illustration if no CC web photo matches
                     rec = ai_gen.generate_sync(q or (ent or "editorial documentary photo"))
-                asset["path"] = rec["localFilePath"]
+                portable = to_portable_path(rec["localFilePath"], ROOT_DIR)
+                asset["path"] = portable
                 asset["citation"] = asset.get("citation") or rec.get("citation", "")
                 asset["resolvedProvider"] = (rec.get("origin") or {}).get("provider", "web")
-                return {"slot": slot_id, "source": src, "status": "ok", "provider": asset["resolvedProvider"], "path": rec["localFilePath"], "citation": asset["citation"]}
+                return {
+                    "slot": slot_id, "source": src, "status": "ok",
+                    "provider": asset["resolvedProvider"], "path": portable,
+                    "citation": asset["citation"], "relevanceScore": rec.get("relevanceScore"),
+                    "alternateCandidates": rec.get("alternateCandidates", []),
+                }
             if src == "ai-image":
                 prompt = str(asset.get("prompt") or asset.get("query") or "").strip()
                 prov = str(asset.get("provider") or "auto")
                 rec = ai_gen.generate_sync(prompt, width=1024, height=576, provider=prov)
-                asset["path"] = rec["localFilePath"]
+                portable = to_portable_path(rec["localFilePath"], ROOT_DIR)
+                asset["path"] = portable
                 asset["citation"] = asset.get("citation") or rec.get("citation", "")
                 asset["resolvedProvider"] = (rec.get("origin") or {}).get("provider", "pollinations")
-                return {"slot": slot_id, "source": src, "status": "ok", "provider": asset["resolvedProvider"], "path": rec["localFilePath"], "citation": asset["citation"]}
+                return {"slot": slot_id, "source": src, "status": "ok", "provider": asset["resolvedProvider"], "path": portable, "citation": asset["citation"]}
             if src == "3d-model":
-                q = str(asset.get("query") or asset.get("preset") or "optics").strip()
+                q = str(asset.get("query") or asset.get("preset") or "globe").strip()
                 preset = str(asset.get("preset") or "").strip() or None
                 rec = m3d_hunter.hunt_3d_model_sync(q, preset=preset)
-                asset["path"] = rec["localFilePath"]
+                portable = to_portable_path(rec["localFilePath"], ROOT_DIR)
+                asset["path"] = portable
                 asset["citation"] = asset.get("citation") or rec.get("citation", "")
                 asset["resolvedProvider"] = (rec.get("origin") or {}).get("provider", "3d")
-                return {"slot": slot_id, "source": src, "status": "ok", "provider": asset["resolvedProvider"], "path": rec["localFilePath"], "citation": asset["citation"]}
+                return {"slot": slot_id, "source": src, "status": "ok", "provider": asset["resolvedProvider"], "path": portable, "citation": asset["citation"]}
         except Exception as exc:
             return {"slot": slot_id, "source": src, "status": "error", "error": str(exc)}
         return {"slot": slot_id, "source": src, "status": "skipped"}
@@ -2425,6 +2847,63 @@ def resolve_brief_assets(brief_path: Path, force: bool = False) -> dict[str, Any
     if slots:
         with ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(_resolve_one, slots))
+
+    # Also resolve & auto-segment top-level `narrator` character sprite(s) & multi-pose dictionaries!
+    nar_cfg = brief.get("narrator")
+    if isinstance(nar_cfg, dict):
+        img_raw = str(nar_cfg.get("imagePath") or nar_cfg.get("rigPath") or "").strip()
+        resolved_img = resolve_portable_path(img_raw, ROOT_DIR) if img_raw else None
+        if resolved_img is None and nar_cfg.get("prompt"):
+            try:
+                rec = ai_gen.generate_sync(
+                    str(nar_cfg["prompt"]),
+                    width=768,
+                    height=1024,
+                    provider=str(nar_cfg.get("provider") or "auto"),
+                    style_suffix="standing front-facing character illustration, arms slightly out away from torso, clean flat solid green screen #00FF66 background, crisp editorial vector art, no text, no shadows",
+                )
+                resolved_img = Path(rec["localFilePath"])
+                nar_cfg["imagePath"] = to_portable_path(resolved_img, ROOT_DIR)
+            except Exception as exc:
+                results.append({"slot": "narrator", "source": "ai-image", "status": "error", "error": str(exc)})
+        if resolved_img is not None:
+            portable_nar = to_portable_path(resolved_img, ROOT_DIR)
+            nar_cfg["imagePath"] = portable_nar
+            try:
+                from character_rig_engine import auto_segment_character_rig
+
+                rig = auto_segment_character_rig(resolved_img, cut_overrides=nar_cfg.get("cutOverrides"), force=force)
+                results.append({
+                    "slot": "narrator.rig",
+                    "source": "character-rig",
+                    "status": "ok",
+                    "path": portable_nar,
+                    "rigId": rig.rig_id,
+                    "parts": sorted(rig.parts.keys()),
+                })
+            except Exception as exc:
+                results.append({"slot": "narrator.rig", "source": "character-rig", "status": "error", "error": str(exc)})
+
+        poses_cfg = nar_cfg.get("poses")
+        if isinstance(poses_cfg, dict):
+            from character_rig_engine import auto_segment_character_rig
+
+            for pkey, pval in list(poses_cfg.items()):
+                praw = str(pval.get("path") or pval.get("imagePath") or "") if isinstance(pval, dict) else str(pval or "")
+                res_p = resolve_portable_path(praw, ROOT_DIR) if praw.strip() else None
+                if res_p is not None:
+                    port_p = to_portable_path(res_p, ROOT_DIR)
+                    if isinstance(pval, dict):
+                        pval["path"] = port_p
+                    else:
+                        poses_cfg[pkey] = port_p
+                    try:
+                        rig_p = auto_segment_character_rig(res_p, cut_overrides=nar_cfg.get("cutOverrides"), force=force)
+                        results.append({"slot": f"narrator.poses.{pkey}", "source": "character-rig", "status": "ok", "path": port_p, "rigId": rig_p.rig_id})
+                    except Exception as exc:
+                        results.append({"slot": f"narrator.poses.{pkey}", "source": "character-rig", "status": "error", "error": str(exc)})
+
+    if slots or isinstance(nar_cfg, dict):
         brief_path.write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return {
@@ -2440,14 +2919,30 @@ def render_frame(compiled: CompiledBrief, scene: CompiledScene, t: float,
                  t_scene: float, scene_p: float) -> Image.Image:
     W, H = compiled.width, compiled.height
 
-    # Generalized multimedia documentary & visual essay renderer (real web photos + AI art + 3D models + charts)
+    # Generalized multimedia documentary & visual essay renderer (real web photos/video + AI art + 3D + rigged narrator)
     if compiled.genre == "editorial-documentary" or scene.raw.get("docScene"):
         _script_dir = str(Path(__file__).resolve().parent)
         if _script_dir not in sys.path:
             sys.path.insert(0, _script_dir)
         from editorial_doc_renderer import render_editorial_doc_frame
 
-        img = render_editorial_doc_frame(scene.raw, scene.words, t, t_scene, scene_p, W, H)
+        voice_amp = 0.38
+        if compiled.voice_envelope:
+            env_idx = min(len(compiled.voice_envelope) - 1, max(0, int(round(t * compiled.fps))))
+            voice_amp = float(compiled.voice_envelope[env_idx])
+
+        img = render_editorial_doc_frame(
+            scene.raw,
+            scene.words,
+            t,
+            t_scene,
+            scene_p,
+            W,
+            H,
+            voice_amp=voice_amp,
+            default_narrator=compiled.raw.get("narrator"),
+            scene_duration=scene.duration_sec,
+        )
         grade = compiled.raw.get("colorGrade") or {}
         if grade.get("enabled"):
             img = apply_color_grade(img, grade)
@@ -2464,10 +2959,8 @@ def render_frame(compiled: CompiledBrief, scene: CompiledScene, t: float,
         asset_img = None
         asset_path = asset.get("path")
         if asset_path:
-            p_obj = Path(asset_path)
-            if not p_obj.is_absolute():
-                p_obj = ROOT_DIR / p_obj
-            if p_obj.exists():
+            p_obj = resolve_portable_path(str(asset_path), ROOT_DIR)
+            if p_obj is not None:
                 try:
                     asset_img = Image.open(p_obj).convert("RGB")
                 except Exception:
@@ -2530,8 +3023,269 @@ def render_frame(compiled: CompiledBrief, scene: CompiledScene, t: float,
     return img
 
 
+_VARIETY_TRANSITIONS = (
+    "whip-pan-left",
+    "split-shutter",
+    "iris-circle",
+    "whip-pan-right",
+    "zoom-punch-cut",
+    "crossfade",
+)
+_BEAT_FAST_TRANSITIONS = (
+    "whip-pan-left",
+    "split-shutter",
+    "whip-pan-right",
+    "zoom-punch-cut",
+    "crossfade",
+)
+
+
+def _scene_raw_dict(sc: Any) -> dict[str, Any]:
+    return sc.raw if hasattr(sc, "raw") else (sc if isinstance(sc, dict) else {})
+
+
+def resolve_scene_transition(
+    scenes: Sequence[Any],
+    scene_idx: int,
+    *,
+    genre: str = "editorial-documentary",
+) -> tuple[str, float]:
+    """Smart Variety Transition Scheduler: honors explicit transitionIn and never repeats back-to-back."""
+    if scene_idx <= 0 or scene_idx >= len(scenes):
+        return "cut", 0.0
+
+    dark_set = {"obsidian", "navy"}
+    prev_resolved_type = "cut"
+    cur_res = ("cut", 0.0)
+    var_cursor = 0
+
+    for i in range(1, scene_idx + 1):
+        raw = _scene_raw_dict(scenes[i])
+        prev_raw = _scene_raw_dict(scenes[i - 1])
+        trans = raw.get("transitionIn")
+        if isinstance(trans, dict) and trans.get("type"):
+            t_type = str(trans.get("type", "cut")).lower().strip()
+            t_dur = float(trans.get("durationSec", 0.25) or 0.0)
+        elif genre in ("editorial-documentary", "sketch-economics-essay"):
+            cur_grp = str(raw.get("audioGroup") or raw.get("narrationGroup") or "")
+            prev_grp = str(prev_raw.get("audioGroup") or prev_raw.get("narrationGroup") or "")
+            cur_th = str((raw.get("docScene") or {}).get("theme") or "")
+            prev_th = str((prev_raw.get("docScene") or {}).get("theme") or "")
+            pacing = str(raw.get("pacingMode") or (raw.get("docScene") or {}).get("pacingMode") or "").lower().strip()
+
+            if cur_th and prev_th and ((cur_th in dark_set) != (prev_th in dark_set)):
+                cand_type = "dip-to-black" if prev_resolved_type != "dip-to-black" else "iris-circle"
+                t_type, t_dur = cand_type, 0.28
+            elif pacing in ("twist-drop", "hook-punch"):
+                cand = "glitch-flash" if prev_resolved_type != "glitch-flash" else "zoom-punch-cut"
+                t_type, t_dur = cand, 0.24
+            elif cur_grp and cur_grp == prev_grp:
+                cand = _BEAT_FAST_TRANSITIONS[var_cursor % len(_BEAT_FAST_TRANSITIONS)]
+                if cand == prev_resolved_type:
+                    var_cursor += 1
+                    cand = _BEAT_FAST_TRANSITIONS[var_cursor % len(_BEAT_FAST_TRANSITIONS)]
+                var_cursor += 1
+                t_type, t_dur = cand, 0.18
+            else:
+                cand = _VARIETY_TRANSITIONS[var_cursor % len(_VARIETY_TRANSITIONS)]
+                if cand == prev_resolved_type:
+                    var_cursor += 1
+                    cand = _VARIETY_TRANSITIONS[var_cursor % len(_VARIETY_TRANSITIONS)]
+                var_cursor += 1
+                t_type, t_dur = cand, 0.26
+        else:
+            t_type, t_dur = "cut", 0.0
+
+        prev_resolved_type = t_type
+        cur_res = (t_type, t_dur)
+
+    return cur_res
+
+
+def _directional_motion_blur(arr: np.ndarray, dx_px: float, dy_px: float, taps: int = 9) -> np.ndarray:
+    """Fast vectorized directional motion blur streak along `(dx_px, dy_px)` in NumPy."""
+    if abs(dx_px) < 1.0 and abs(dy_px) < 1.0:
+        return arr
+    h, w = arr.shape[:2]
+    acc = np.zeros_like(arr, dtype=np.float32)
+    yy, xx = np.mgrid[0:h, 0:w]
+    weight_sum = 0.0
+    half = taps // 2
+    for k in range(-half, half + 1):
+        frac = k / float(max(1, half))
+        w_tap = 1.0 - 0.55 * abs(frac)
+        sx = np.clip(np.rint(xx + dx_px * frac).astype(np.int32), 0, w - 1)
+        sy = np.clip(np.rint(yy + dy_px * frac).astype(np.int32), 0, h - 1)
+        acc += arr[sy, sx].astype(np.float32) * w_tap
+        weight_sum += w_tap
+    return np.clip(acc / max(1e-5, weight_sum), 0, 255).astype(np.uint8)
+
+
+def _zoom_rgb(im: Image.Image, zoom: float) -> Image.Image:
+    if zoom <= 1.002:
+        return im
+    W, H = im.size
+    inv = 1.0 / zoom
+    x0 = (W - W * inv) * 0.5
+    y0 = (H - H * inv) * 0.5
+    return im.transform((W, H), Image.Transform.AFFINE, (inv, 0.0, x0, 0.0, inv, y0), resample=Image.Resampling.BICUBIC)
+
+
+def apply_scene_transition(
+    prev: Image.Image,
+    cur: Image.Image,
+    t_type: str,
+    raw_a: float,
+) -> Image.Image:
+    """Apply a deterministic cinema transition between `prev` and `cur` at progress `raw_a` in [0..1]."""
+    raw_a = max(0.0, min(1.0, float(raw_a)))
+    a = raw_a * raw_a * (3.0 - 2.0 * raw_a)
+    cubic_io = (4.0 * (raw_a ** 3)) if raw_a < 0.5 else (1.0 - ((-2.0 * raw_a + 2.0) ** 3) * 0.5)
+    ease_out_c = 1.0 - (1.0 - raw_a) ** 3
+    W, H = cur.size
+    tt = (t_type or "crossfade").lower().strip()
+
+    if tt in ("cut", ""):
+        return cur
+
+    if tt in ("whip-pan-left", "whip", "whip-pan"):
+        shift = int(round(W * cubic_io))
+        out = Image.new("RGB", (W, H), (0, 0, 0))
+        out.paste(prev, (-shift, 0))
+        out.paste(cur, (W - shift, 0))
+        blur_px = math.sin(math.pi * raw_a) ** 1.2 * max(10.0, W * 0.042)
+        arr = _directional_motion_blur(np.asarray(out), blur_px, 0.0, taps=9)
+        seam_x = max(0, min(W - 1, W - shift))
+        s0, s1 = max(0, seam_x - 3), min(W, seam_x + 3)
+        if s1 > s0:
+            arr[:, s0:s1, :] = np.clip(arr[:, s0:s1, :].astype(np.int16) + int(65 * math.sin(math.pi * raw_a)), 0, 255).astype(np.uint8)
+        return Image.fromarray(arr, mode="RGB")
+
+    if tt == "whip-pan-right":
+        shift = int(round(W * cubic_io))
+        out = Image.new("RGB", (W, H), (0, 0, 0))
+        out.paste(prev, (shift, 0))
+        out.paste(cur, (shift - W, 0))
+        blur_px = math.sin(math.pi * raw_a) ** 1.2 * max(10.0, W * 0.042)
+        arr = _directional_motion_blur(np.asarray(out), -blur_px, 0.0, taps=9)
+        seam_x = max(0, min(W - 1, shift))
+        s0, s1 = max(0, seam_x - 3), min(W, seam_x + 3)
+        if s1 > s0:
+            arr[:, s0:s1, :] = np.clip(arr[:, s0:s1, :].astype(np.int16) + int(65 * math.sin(math.pi * raw_a)), 0, 255).astype(np.uint8)
+        return Image.fromarray(arr, mode="RGB")
+
+    if tt == "whip-pan-up":
+        shift = int(round(H * cubic_io))
+        out = Image.new("RGB", (W, H), (0, 0, 0))
+        out.paste(prev, (0, -shift))
+        out.paste(cur, (0, H - shift))
+        blur_py = math.sin(math.pi * raw_a) ** 1.2 * max(8.0, H * 0.048)
+        arr = _directional_motion_blur(np.asarray(out), 0.0, blur_py, taps=9)
+        return Image.fromarray(arr, mode="RGB")
+
+    if tt in ("iris-circle", "iris"):
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        dist = np.sqrt((xx - W * 0.5) ** 2 + (yy - H * 0.5) ** 2)
+        max_r = math.hypot(W * 0.5, H * 0.5) + 8.0
+        r_cur = max_r * cubic_io
+        feather = max(4.0, W * 0.014)
+        mask = np.clip((r_cur - dist + feather * 0.5) / feather, 0.0, 1.0)[..., None]
+        p_arr = np.asarray(prev, dtype=np.float32)
+        c_arr = np.asarray(cur, dtype=np.float32)
+        blended = p_arr * (1.0 - mask) + c_arr * mask
+        # Subtle glowing accent ring right on the expanding iris perimeter
+        ring = np.exp(-((dist - r_cur) / max(2.0, feather * 0.45)) ** 2) * (1.0 - abs(raw_a - 0.5) * 1.4)
+        ring = np.clip(ring, 0.0, 1.0)[..., None]
+        rim_col = np.array([120.0, 215.0, 255.0], dtype=np.float32)
+        blended = np.clip(blended + ring * rim_col * 0.55, 0, 255)
+        return Image.fromarray(blended.astype(np.uint8), mode="RGB")
+
+    if tt == "split-shutter":
+        half_gap = int(round((W * 0.5) * cubic_io))
+        mid_x = W // 2
+        out = cur.copy()
+        if half_gap < mid_x:
+            left_prev = prev.crop((0, 0, mid_x, H))
+            right_prev = prev.crop((mid_x, 0, W, H))
+            out.paste(left_prev, (-half_gap, 0))
+            out.paste(right_prev, (mid_x + half_gap, 0))
+            d = ImageDraw.Draw(out, "RGBA")
+            glow_a = int(215 * (1.0 - abs(raw_a - 0.45) * 1.3))
+            if glow_a > 10:
+                lx = mid_x - half_gap
+                rx = mid_x + half_gap
+                d.rectangle([lx - 2, 0, lx + 2, H], fill=(100, 210, 255, glow_a))
+                d.rectangle([rx - 2, 0, rx + 2, H], fill=(100, 210, 255, glow_a))
+        return out
+
+    if tt in ("zoom-punch-cut", "zoom", "zoom-through"):
+        if raw_a < 0.46:
+            zp = (raw_a / 0.46) ** 2
+            frame = _zoom_rgb(prev, 1.0 + 0.36 * zp)
+            if raw_a > 0.34:
+                flash = Image.new("RGB", (W, H), (240, 246, 255))
+                frame = Image.blend(frame, flash, 0.28 * ((raw_a - 0.34) / 0.12))
+            return frame
+        sub_p = max(0.0, min(1.0, (raw_a - 0.46) / 0.54))
+        sp = (1.0 - sub_p) ** 3
+        frame = _zoom_rgb(cur, 1.0 + 0.24 * sp)
+        if raw_a < 0.56:
+            flash = Image.new("RGB", (W, H), (240, 246, 255))
+            frame = Image.blend(frame, flash, 0.26 * (1.0 - (raw_a - 0.46) / 0.10))
+        return frame
+
+    if tt == "glitch-flash":
+        base = prev if raw_a < 0.44 else cur
+        arr = np.asarray(base, dtype=np.float32).copy()
+        peak = math.sin(math.pi * raw_a) ** 1.3
+        rgb_shift = max(2, int(round(14.0 * peak)))
+        arr[..., 0] = np.roll(arr[..., 0], rgb_shift, axis=1)
+        arr[..., 2] = np.roll(arr[..., 2], -rgb_shift, axis=1)
+        rng = np.random.default_rng(1337 + int(raw_a * 24))
+        for _ in range(5):
+            y0 = int(rng.integers(0, max(1, H - 18)))
+            bh = int(rng.integers(6, max(8, H // 14)))
+            dx = int(rng.integers(-28, 29) * peak)
+            if dx != 0:
+                arr[y0 : min(H, y0 + bh)] = np.roll(arr[y0 : min(H, y0 + bh)], dx, axis=1)
+        # Brief high-contrast flash right across the cut
+        flash_amt = max(0.0, 1.0 - abs(raw_a - 0.45) / 0.14) * 0.48
+        if flash_amt > 0.01:
+            arr = arr * (1.0 - flash_amt) + 250.0 * flash_amt
+        return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB")
+
+    if tt in ("wipe", "wipe-left"):
+        split_x = int(W * (1.0 - a))
+        out = prev.copy()
+        out.paste(cur, (split_x, 0))
+        return out
+    if tt in ("slide", "slide-left"):
+        shift = int(W * a)
+        out = Image.new("RGB", (W, H), (0, 0, 0))
+        out.paste(prev, (-shift, 0))
+        out.paste(cur, (W - shift, 0))
+        return out
+    if tt == "slide-up":
+        shift = int(H * a)
+        out = Image.new("RGB", (W, H), (0, 0, 0))
+        out.paste(prev, (0, -shift))
+        out.paste(cur, (0, H - shift))
+        return out
+    if tt == "dip-to-black":
+        black = Image.new("RGB", (W, H), (10, 13, 18))
+        if raw_a < 0.5:
+            return Image.blend(prev, black, raw_a * 2.0)
+        return Image.blend(black, cur, (raw_a - 0.5) * 2.0)
+    if tt == "flash":
+        white = Image.new("RGB", (W, H), (248, 250, 255))
+        if raw_a < 0.4:
+            return Image.blend(prev, white, raw_a / 0.4)
+        return Image.blend(white, cur, (raw_a - 0.4) / 0.6)
+    return Image.blend(prev, cur, a)
+
+
 def render_timeline_frame(compiled: CompiledBrief, frame_idx: int) -> Image.Image:
-    """Render frame `frame_idx` including smooth scene-to-scene transitions."""
+    """Render frame `frame_idx` including smooth cinema transitions (explicit or smart variety scheduler)."""
     fps = compiled.fps
     t = frame_idx / float(fps)
     scene_idx = len(compiled.scenes) - 1
@@ -2544,23 +3298,13 @@ def render_timeline_frame(compiled: CompiledBrief, frame_idx: int) -> Image.Imag
     scene_p = 0.0 if scene.duration_sec <= 0 else min(1.0, t_scene / scene.duration_sec)
     cur = render_frame(compiled, scene, t, t_scene, scene_p)
 
-    # Smooth transitionIn blend from previous scene
-    trans = scene.raw.get("transitionIn") or {}
-    t_type = str(trans.get("type", "cut") or "cut").lower()
-    t_dur = float(trans.get("durationSec", 0.0) or 0.0)
+    t_type, t_dur = resolve_scene_transition(compiled.scenes, scene_idx, genre=compiled.genre)
+
     if scene_idx > 0 and t_type != "cut" and t_dur > 0.01 and t_scene < t_dur:
         prev_scene = compiled.scenes[scene_idx - 1]
         prev = render_frame(compiled, prev_scene, prev_scene.end_sec - 0.01, prev_scene.duration_sec, 1.0)
-        a = max(0.0, min(1.0, t_scene / t_dur))
-        a = a * a * (3.0 - 2.0 * a)  # smoothstep
-        W, H = cur.size
-        if t_type in ("wipe", "wipe-left", "whip", "slide"):
-            split_x = int(W * (1.0 - a))
-            out = prev.copy()
-            out.paste(cur, (split_x, 0))
-            return out
-        else:
-            return Image.blend(prev, cur, a)
+        raw_a = max(0.0, min(1.0, t_scene / t_dur))
+        return apply_scene_transition(prev, cur, t_type, raw_a)
     return cur
 
 
@@ -2642,7 +3386,7 @@ def render_brief(brief_path: Path, output_mp4: Path, *, with_audio: bool = True,
             cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
         cmd += [str(output_mp4)]
 
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         assert proc.stdin is not None
 
         n_workers = workers if workers is not None else min(6, max(1, (os.cpu_count() or 2) - 1))
@@ -2662,7 +3406,11 @@ def render_brief(brief_path: Path, output_mp4: Path, *, with_audio: bool = True,
                         frame.save(work / f"frame_{i:05d}.jpg", quality=92)
                     proc.stdin.write(frame.tobytes())
         finally:
-            proc.stdin.close()
+            try:
+                proc.stdin.close()
+            except Exception:
+                pass
+            proc.stdin = None
 
         _, stderr_bytes = proc.communicate()
         if proc.returncode != 0:

@@ -12,7 +12,7 @@ import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoCon
 import { AnimatedSvgIcon } from './AnimatedSvgIcon';
 import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
-import { DualFpsCrumpleOverlay, RoughenEdgesDefs } from './TactileFX';
+import { DualFpsCrumpleOverlay, TORN_PAPER_CLIP_PATH } from './TactileFX';
 import type { ArtDirectionTokens, StampOverlaySpec } from './types';
 
 interface EvidenceCutoutStageProps {
@@ -112,7 +112,6 @@ export const EvidenceCutoutStage: React.FC<EvidenceCutoutStageProps> = ({
         overflow: 'hidden',
       }}
     >
-      <RoughenEdgesDefs />
       <CinemaSurfaceBackdrop
         variant={backdropImageUrl ? 'photo-blur' : theme === 'paper-desk' ? 'paper-grain' : 'cinema-grain'}
         baseColor={theme === 'paper-desk' ? '#DCD4C4' : '#12151E'}
@@ -127,7 +126,8 @@ export const EvidenceCutoutStage: React.FC<EvidenceCutoutStageProps> = ({
           padding: '64px 80px',
           boxShadow: '0 40px 96px rgba(24,20,14,0.42), 0 0 0 1px rgba(20,24,34,0.14)',
           transform: `scale(${scale.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(-0.6deg)`,
-          filter: enterBlur > 0.1 ? `blur(${enterBlur.toFixed(1)}px)` : 'url(#roughenPaper)',
+          clipPath: TORN_PAPER_CLIP_PATH,
+          filter: enterBlur > 0.1 ? `blur(${enterBlur.toFixed(1)}px)` : undefined,
           position: 'relative',
         }}
       >

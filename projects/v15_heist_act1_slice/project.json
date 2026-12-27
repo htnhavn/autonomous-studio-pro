@@ -1,0 +1,691 @@
+{
+  "schemaVersion": "15.0.0",
+  "episodeId": "v15_heist_act1_slice",
+  "genreProfile": "lemmino-cinema",
+  "nicheTrack": "forensic-financial-documentary",
+  "targetLanguage": "en",
+  "title": "The Silent Printer: Bangladesh Bank's $951M Heist (Act I · 00:00-02:00 Slice)",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F8FAFC",
+    "inkMuted": "#94A3B8",
+    "accentPrimary": "#FACC15",
+    "accentAlert": "#EF4444",
+    "paperSurface": "#EFE7D6",
+    "darkSurface": "#070A11",
+    "artBible": {
+      "paletteName": "archival-desk-obsidian-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1_WEEKEND_PRINTER",
+      "claim": "On Friday morning Feb 5, 2016 in Dhaka, Bangladesh Bank official Zubair Bin Huda found the SWIFT receipt printer tray empty; Dhaka's Friday-Saturday weekend overlapped the New York Fed's Thursday-Friday working window.",
+      "entities": ["Zubair Bin Huda", "Bangladesh Bank", "Federal Reserve Bank of New York"],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "sourceUrl": "https://www.thedailystar.net/business/how-the-new-york-fed-fumbled-over-the-bangladesh-bank-heist-1257268"
+    },
+    {
+      "id": "F2_MALWARE_LASERJET",
+      "claim": "BAE Systems forensic analysis identified an HP LaserJet SWIFT confirmation printer and custom malware capable of manipulating print confirmations.",
+      "entities": ["BAE Systems", "HP LaserJet", "SWIFT"],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "sourceUrl": "https://www.e-isac.info/content/files/2024/03/BAESystems_SSA-Two-bytes-to-951m-04-25-2016-.pdf#page=7"
+    },
+    {
+      "id": "F3_35_ORDERS_951M",
+      "claim": "Hackers dispatched 35 forged SWIFT payment orders totaling $951M; 30 orders ($850M) were held at the NY Fed and 5 orders ($101M) executed ($81M to four Manila accounts/casinos and $20M toward Sri Lanka).",
+      "entities": ["SWIFT", "Federal Reserve Bank of New York", "Manila", "Sri Lanka"],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "isClimax": true,
+      "sourceUrl": "https://www.cemla.org/actividades/2019-final/2019-02-cyberseguridad/2019-02-CPMI-strategy.pdf#page=5"
+    },
+    {
+      "id": "F4_TWO_CLUES_TEASE",
+      "claim": "A misspelled beneficiary on the $20M Sri Lanka wire triggered a Deutsche Bank query and a Manila street name on the $850M batch prompted scrutiny at New York.",
+      "entities": ["Deutsche Bank", "Manila", "Sri Lanka"],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2026-12",
+      "sourceUrl": "https://en.prothomalo.com/bangladesh/How-the-NY-Fed-fumbled-over-the-BB-cyber-heist"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "id": "B1_COLD_OPEN",
+      "role": "ANOMALY",
+      "viewerQuestion": "Why is Bangladesh Bank's nonstop receipt printer dead silent on a Friday morning?",
+      "newInformation": "Zubair Bin Huda stares at an empty HP LaserJet tray on Feb 5, 2016.",
+      "humanAnchor": "Zubair Bin Huda",
+      "callbackObject": "office_printer"
+    },
+    {
+      "id": "B2_REDACTED_TEASE",
+      "role": "QUESTION",
+      "viewerQuestion": "How did two pieces of paperwork stop $870M of a $951M heist?",
+      "newInformation": "4-second redacted SWIFT slip tease planting the Chapter 2/3 mystery."
+    },
+    {
+      "id": "B3_WEEKEND_GAP",
+      "role": "CONTEXT",
+      "viewerQuestion": "How did attackers buy a full 48-hour head start?",
+      "newInformation": "Dhaka's Friday-Saturday weekend collided with the New York Fed's open Thursday-Friday window."
+    },
+    {
+      "id": "B4_SILENT_PRINTER",
+      "role": "COMPLICATION",
+      "viewerQuestion": "Why did manual print attempts still come out blank?",
+      "newInformation": "Custom malware doctored SWIFT confirmations before they ever hit the LaserJet tray."
+    },
+    {
+      "id": "B5_951M_DISPATCH",
+      "role": "DISCOVERY",
+      "viewerQuestion": "How much money left while Dhaka slept?",
+      "newInformation": "35 forged SWIFT orders for $951M: 30 held ($850M), 5 executed ($81M Manila, $20M Sri Lanka)."
+    },
+    {
+      "id": "B6_ACT1_CLIFFHANGER",
+      "role": "CLIFFHANGER",
+      "viewerQuestion": "What exact typo and Manila street name ruined a nearly perfect billion-dollar heist?",
+      "newInformation": "Dead-silence Act-1 cliffhanger handing directly into Chapter 2 of the full 10-minute episode.",
+      "humanAnchor": "Zubair Bin Huda",
+      "callbackObject": "office_printer"
+    }
+  ],
+  "mediaAssets": {
+    "banker_desk_hands": "projects/v13_silent_printer_heist/media/banker_desk_hands.jpg",
+    "office_printer": "projects/v13_silent_printer_heist/media/office_printer.jpg",
+    "bangladesh_bank_day": "projects/v13_silent_printer_heist/media/bangladesh_bank_day.jpg",
+    "ny_fed": "projects/v13_silent_printer_heist/media/ny_fed.jpg",
+    "ny_vid": "projects/v12_heist_81m_typo/media/ny_vid.webm",
+    "server_room": "projects/v13_silent_printer_heist/media/server_room.jpg",
+    "manila_night": "projects/v13_silent_printer_heist/media/manila_night.jpg",
+    "gold_vault": "projects/v12_heist_81m_typo/media/gold_vault.jpg"
+  },
+  "citations": [
+    {
+      "kind": "article",
+      "title": "Reuters / Daily Star: How the New York Fed fumbled over the Bangladesh Bank heist",
+      "url": "https://www.thedailystar.net/business/how-the-new-york-fed-fumbled-over-the-bangladesh-bank-heist-1257268"
+    },
+    {
+      "kind": "report",
+      "title": "BAE Systems: Two bytes to $951m — Bangladesh Bank SWIFT Malware Analysis",
+      "url": "https://www.e-isac.info/content/files/2024/03/BAESystems_SSA-Two-bytes-to-951m-04-25-2016-.pdf#page=7"
+    },
+    {
+      "kind": "report",
+      "title": "CPMI Payment Flow Reconciliation — 35 Orders / $951M",
+      "url": "https://www.cemla.org/actividades/2019-final/2019-02-cyberseguridad/2019-02-CPMI-strategy.pdf#page=5"
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "elevenlabs",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "modelId": "eleven_multilingual_v2"
+    },
+    "pronunciationMap": {
+      "Dhaka": "Dah-kah",
+      "Zubair": "Zoo-bair",
+      "Huda": "Hoo-dah"
+    },
+    "leadInSec": 0.25,
+    "tailSec": 1.4,
+    "musicDuckDb": -7.5,
+    "masterTargetLufs": -14.5,
+    "masterTargetLra": 11.0,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "L01_COLD_OPEN",
+        "deliveryMode": "deadpan-reveal",
+        "text": "Friday morning in Dhaka. Zubair Bin Huda's staring at a dead-silent HP LaserJet, because the receipt tray at Bangladesh Bank is completely empty. Naturally, his first suspect is the printer. In fairness to Huda, it's got a record.",
+        "pauseAfterSec": 0.85
+      },
+      {
+        "id": "L02_REDACTED_TEASE",
+        "deliveryMode": "curious-probe",
+        "text": "Eight hundred and seventy million dollars. Two bits of paperwork.",
+        "pauseAfterSec": 0.55
+      },
+      {
+        "id": "L03_THURSDAY_REWIND",
+        "deliveryMode": "calm-setup",
+        "text": "Roll the clock back to closing time on Thursday. In Dhaka, Friday and Saturday are the weekend. Most of the staff are heading home. Eleven hours behind them, in New York, it's still Thursday morning.",
+        "pauseAfterSec": 0.45
+      },
+      {
+        "id": "L04_NY_FED_OVERLAP",
+        "deliveryMode": "curious-probe",
+        "text": "The hackers picked that gap because Bangladesh Bank keeps billions at the New York Fed. New York's open for the rest of Thursday and all of Friday, while back in Dhaka, it's down to the weekend crew.",
+        "pauseAfterSec": 0.45
+      },
+      {
+        "id": "L05_SILENT_COLLEAGUE",
+        "deliveryMode": "deadpan-reveal",
+        "text": "Huda's got one colleague who works every weekend. That LaserJet's supposed to spit out receipts for the overnight transfers, but the hackers had malware that could doctor the confirmations before they reached his tray. Huda even tried printing them himself. Still nothing.",
+        "pauseAfterSec": 0.55
+      },
+      {
+        "id": "L06_35_SWIFT_ORDERS",
+        "deliveryMode": "urgent-escalation",
+        "text": "That night, the hackers sent thirty-five forged payment orders in Bangladesh Bank's name. They used SWIFT, the messaging system banks use to tell each other where to send money. Grand total? Nine hundred and fifty-one million dollars.",
+        "pauseAfterSec": 0.40
+      },
+      {
+        "id": "L07_GLOBAL_SPLIT",
+        "deliveryMode": "urgent-escalation",
+        "text": "New York held thirty orders worth eight hundred and fifty million, yet five went through. Eighty-one million went to four Manila accounts, then into the casino trade. Twenty million headed for Sri Lanka. A hundred and one million dollars out the door.",
+        "pauseAfterSec": 1.05
+      },
+      {
+        "id": "L08_ACT1_CLIFFHANGER",
+        "deliveryMode": "deadpan-reveal",
+        "text": "Almost the perfect billion-dollar heist. They'd accounted for the time difference, and they'd killed the printer. What tripped them up? One sloppy typo on a wire slip. And the name of a street in Manila.",
+        "pauseAfterSec": 0.45
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -30.0,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.8,
+        "keepThroughSilence": true
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "detective-covert",
+        "start": "line_start:L02_REDACTED_TEASE",
+        "startOffsetSec": -0.15,
+        "end": "line_end:L04_NY_FED_OVERLAP",
+        "endOffsetSec": 0.35,
+        "trackSeekSec": 4.0,
+        "gainDb": -15.5,
+        "fadeInSec": 0.35,
+        "fadeOutSec": 0.40
+      },
+      {
+        "slot": "dark-synth-pulse",
+        "start": "line_start:L05_SILENT_COLLEAGUE",
+        "startOffsetSec": -0.1,
+        "end": "line_end:L06_35_SWIFT_ORDERS",
+        "endOffsetSec": 0.35,
+        "trackSeekSec": 12.0,
+        "gainDb": -15.0,
+        "fadeInSec": 0.30,
+        "fadeOutSec": 0.35
+      },
+      {
+        "slot": "epic-incredulity",
+        "start": "line_start:L07_GLOBAL_SPLIT",
+        "startOffsetSec": -0.1,
+        "end": "line_end:L07_GLOBAL_SPLIT",
+        "endOffsetSec": 0.05,
+        "trackSeekSec": 18.0,
+        "gainDb": -14.8,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.12
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_end:L07_GLOBAL_SPLIT",
+        "startOffsetSec": 0.05,
+        "durationSec": 1.05
+      }
+    ],
+    "sfxCues": [
+      { "slot": "paper-rustle", "at": "line_start:L02_REDACTED_TEASE", "offsetSec": -0.08, "gainDb": -10.0 },
+      { "slot": "stamp-slam", "at": "line_start:L03_THURSDAY_REWIND", "offsetSec": 0.0, "gainDb": -9.5 },
+      { "slot": "paper-rustle", "at": "line_start:L04_NY_FED_OVERLAP", "offsetSec": 0.05, "gainDb": -10.5 },
+      { "slot": "keyboard-burst", "at": "line_start:L05_SILENT_COLLEAGUE", "offsetSec": 3.5, "gainDb": -11.5 },
+      { "slot": "marker-swipe", "at": "line_start:L05_SILENT_COLLEAGUE", "offsetSec": 6.2, "gainDb": -9.5 },
+      { "slot": "riser-tension", "at": "line_start:L06_35_SWIFT_ORDERS", "offsetSec": -0.4, "gainDb": -10.5 },
+      { "slot": "sub-punch", "at": "line_start:L06_35_SWIFT_ORDERS", "offsetSec": 0.08, "gainDb": -8.5 },
+      { "slot": "sub-punch", "at": "line_start:L07_GLOBAL_SPLIT", "offsetSec": 0.06, "gainDb": -8.5 }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "S1_cold_open_hook",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": 0.0,
+      "endAnchor": "line_end:L01_COLD_OPEN",
+      "endOffsetSec": 0.85,
+      "payload": {
+        "beats": [
+          {
+            "id": "b1_dhaka",
+            "startSec": 0.0,
+            "endSec": 2.55,
+            "mediaKey": "bangladesh_bank_day",
+            "colorWash": "clean",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "textMode": "floating-headline-rack",
+            "kicker": "DHAKA • FEB 5, 2016",
+            "headline": "Friday Morning",
+            "subline": "BANGLADESH BANK HEADQUARTERS",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "b2_huda",
+            "startSec": 2.55,
+            "endSec": 6.45,
+            "mediaKey": "banker_desk_hands",
+            "colorWash": "clean",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "textMode": "floating-headline-rack",
+            "kicker": "SWIFT ROOM • RECONSTRUCTION",
+            "headline": "Zubair Bin Huda",
+            "subline": "CHECKING THE OVERNIGHT RECEIPTS",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "b3_printer",
+            "startSec": 6.45,
+            "endSec": 10.95,
+            "mediaKey": "office_printer",
+            "colorWash": "amber-gold",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "textMode": "sweep-highlight-bar",
+            "barSweepDurSec": 0.42,
+            "headline": "EMPTY RECEIPT TRAY",
+            "subline": "NOT A SINGLE PAGE PRINTED",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "b4_suspect",
+            "startSec": 10.95,
+            "endSec": 14.05,
+            "mediaKey": "office_printer",
+            "colorWash": "noir-bw",
+            "scanlines": false,
+            "cameraPunch": "punch-in",
+            "textMode": "floating-headline-rack",
+            "kicker": "SUSPECT #1",
+            "headline": "The Printer",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "b5_record",
+            "startSec": 14.05,
+            "endSec": 18.2,
+            "mediaKey": "banker_desk_hands",
+            "colorWash": "noir-bw",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "textMode": "giant-backdrop-word",
+            "kicker": "IN FAIRNESS TO HUDA",
+            "headline": "IT HAD A RECORD.",
+            "accentColor": "#FACC15"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S2_redacted_tease",
+      "shotKind": "mystery_tease_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L01_COLD_OPEN",
+      "startOffsetSec": 0.85,
+      "endAnchor": "line_end:L02_REDACTED_TEASE",
+      "endOffsetSec": 0.55,
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "silhouette-tease",
+        "backdropMediaKey": "ny_fed",
+        "kicker": "ARCHIVAL RECONSTRUCTION • CASE FILE",
+        "headline": "TWO BITS OF PAPERWORK",
+        "subline": "Two obscured details on two separate SWIFT wire slips.",
+        "accentColor": "#FACC15"
+      }
+    },
+    {
+      "shotId": "S3_ch1_slate",
+      "shotKind": "mystery_tease_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L02_REDACTED_TEASE",
+      "startOffsetSec": 0.55,
+      "endAnchor": "line_start:L03_THURSDAY_REWIND",
+      "endOffsetSec": 2.35,
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "chapter-stinger",
+        "backdropMediaKey": "ny_vid",
+        "chapterBadge": "CHAPTER 01",
+        "headline": "THE WEEKEND BLIND SPOT",
+        "subline": "Thursday evening, February 4, 2016",
+        "accentColor": "#FACC15"
+      }
+    },
+    {
+      "shotId": "S4a_thursday_clocks",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L03_THURSDAY_REWIND",
+      "startOffsetSec": 2.35,
+      "endAnchor": "line_end:L03_THURSDAY_REWIND",
+      "endOffsetSec": 0.45,
+      "transitionIn": "solid-matte-wipe",
+      "payload": {
+        "beats": [
+          {
+            "id": "b_dhaka_close",
+            "startSec": 0.0,
+            "endSec": 5.2,
+            "mediaKey": "bangladesh_bank_day",
+            "colorWash": "clean",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "textMode": "floating-headline-rack",
+            "kicker": "DHAKA • UTC+6 • THURSDAY 6:00 PM",
+            "headline": "Weekend Begins",
+            "subline": "FRIDAY & SATURDAY CLOSED",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "b_ny_open",
+            "startSec": 5.2,
+            "endSec": 12.0,
+            "mediaKey": "ny_vid",
+            "isVideo": true,
+            "colorWash": "electric-blue",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "transitionIn": "whip-pan-blur",
+            "textMode": "floating-headline-rack",
+            "kicker": "NEW YORK • UTC-5 • THURSDAY 7:00 AM",
+            "headline": "11 Hours Behind",
+            "subline": "STILL THURSDAY MORNING",
+            "accentColor": "#38BDF8"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S4b_weekend_calendar",
+      "shotKind": "flow_ledger_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L03_THURSDAY_REWIND",
+      "startOffsetSec": 0.45,
+      "endAnchor": "line_end:L04_NY_FED_OVERLAP",
+      "endOffsetSec": 0.45,
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "dual-clock-timeline",
+        "kicker": "TIMEZONE OVERLAP • FEB 4–7, 2016",
+        "title": "Bangladesh Bank vs. New York Fed",
+        "clockRows": [
+          {
+            "city": "DHAKA",
+            "tzLabel": "UTC+6 • BANGLADESH BANK",
+            "days": [
+              { "day": "THU NIGHT", "status": "blindspot", "label": "STRIKE" },
+              { "day": "FRIDAY", "status": "closed", "label": "CLOSED" },
+              { "day": "SATURDAY", "status": "closed", "label": "CLOSED" },
+              { "day": "SUNDAY", "status": "open", "label": "REOPENS" }
+            ]
+          },
+          {
+            "city": "NEW YORK",
+            "tzLabel": "UTC-5 • FEDERAL RESERVE",
+            "days": [
+              { "day": "THURSDAY", "status": "open", "label": "OPEN" },
+              { "day": "FRIDAY", "status": "blindspot", "label": "PROCESSING" },
+              { "day": "SATURDAY", "status": "closed", "label": "CLOSED" },
+              { "day": "SUNDAY", "status": "closed", "label": "CLOSED" }
+            ]
+          }
+        ],
+        "highlightWindowText": "48-HOUR WEEKEND BLIND SPOT",
+        "highlightAppearAtSec": 4.2
+      }
+    },
+    {
+      "shotId": "S5a_printer_malware_desk",
+      "shotKind": "corkboard_canvas_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L04_NY_FED_OVERLAP",
+      "startOffsetSec": 0.45,
+      "endAnchor": "line_start:L05_SILENT_COLLEAGUE",
+      "endOffsetSec": 12.40,
+      "transitionIn": "card-whip-slide",
+      "payload": {
+        "surface": "corkboard",
+        "topicBadge": "FORENSIC RECONSTRUCTION • BAE SYSTEMS",
+        "headerNote": {
+          "text": "THE SILENT WEEKEND COLLEAGUE",
+          "highlightPhrase": "SILENT",
+          "revealAtSec": 0.2,
+          "highlightAtSec": 5.4,
+          "x": 960,
+          "y": 152,
+          "widthPx": 760
+        },
+        "cameraPath": [
+          { "atSec": 0.0, "x": 635, "y": 510, "zoom": 1.10, "rotateDeg": -0.4 },
+          { "atSec": 5.0, "x": 635, "y": 510, "zoom": 1.13, "rotateDeg": -0.2 },
+          { "atSec": 6.2, "x": 1285, "y": 510, "zoom": 1.10, "rotateDeg": 0.4 },
+          { "atSec": 10.6, "x": 1285, "y": 510, "zoom": 1.13, "rotateDeg": 0.2 },
+          { "atSec": 11.8, "x": 960, "y": 500, "zoom": 0.96, "rotateDeg": 0.0 }
+        ],
+        "items": [
+          {
+            "id": "laserjet_guard",
+            "mediaKey": "office_printer",
+            "x": 585,
+            "y": 510,
+            "widthPx": 580,
+            "mediaHeightPx": 330,
+            "rotateDeg": -1.4,
+            "appearAtSec": 0.0,
+            "noteTag": "AUTOMATIC AUDIT LOG",
+            "noteText": "Prints a paper receipt for every wire",
+            "noteRevealAtSec": 0.6,
+            "noteRevealDurSec": 2.2,
+            "highlightPhrase": "every wire",
+            "highlightAtSec": 3.0
+          },
+          {
+            "id": "swift_malware",
+            "mediaKey": "server_room",
+            "x": 1335,
+            "y": 510,
+            "widthPx": 580,
+            "mediaHeightPx": 330,
+            "rotateDeg": 1.3,
+            "appearAtSec": 5.6,
+            "noteTag": "CUSTOM MALWARE",
+            "noteText": "Doctored confirmations before reaching tray",
+            "noteRevealAtSec": 6.2,
+            "noteRevealDurSec": 2.2,
+            "highlightPhrase": "Doctored confirmations",
+            "highlightAtSec": 8.6
+          }
+        ],
+        "strings": [
+          { "fromId": "laserjet_guard", "toId": "swift_malware", "appearAtSec": 6.0 }
+        ]
+      }
+    },
+    {
+      "shotId": "S5b_still_nothing",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L05_SILENT_COLLEAGUE",
+      "startOffsetSec": 12.40,
+      "endAnchor": "line_start:L06_35_SWIFT_ORDERS",
+      "endOffsetSec": 0.30,
+      "transitionIn": "cut",
+      "payload": {
+        "beats": [
+          {
+            "id": "b_manual_print",
+            "startSec": 0.0,
+            "endSec": 2.55,
+            "mediaKey": "banker_desk_hands",
+            "colorWash": "noir-bw",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "textMode": "floating-headline-rack",
+            "kicker": "MANUAL OVERRIDE",
+            "headline": "Huda Hit Print.",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "b_still_nothing",
+            "startSec": 2.55,
+            "endSec": 5.0,
+            "mediaKey": "office_printer",
+            "colorWash": "crimson-red",
+            "scanlines": false,
+            "cameraPunch": "punch-in",
+            "textMode": "giant-backdrop-word",
+            "headline": "STILL NOTHING.",
+            "accentColor": "#EF4444"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S6_35_orders_scale",
+      "shotKind": "flow_ledger_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L06_35_SWIFT_ORDERS",
+      "startOffsetSec": 0.30,
+      "endAnchor": "line_end:L06_35_SWIFT_ORDERS",
+      "endOffsetSec": 0.40,
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "unit-grid",
+        "kicker": "OVERNIGHT SWIFT DISPATCH • FEB 4–5, 2016",
+        "title": "35 Forged Payment Orders — $951 Million",
+        "totalUnits": 35,
+        "unitLabel": "FORGED SWIFT ORDERS",
+        "unitGroups": [
+          {
+            "label": "TOTAL TARGETED",
+            "count": 35,
+            "color": "#FACC15",
+            "sublabel": "$951,000,000 requested via SWIFT",
+            "revealAtSec": 0.4
+          },
+          {
+            "label": "GRAND TOTAL",
+            "count": 5,
+            "color": "#EF4444",
+            "sublabel": "5 orders cleared — $101M gone",
+            "revealAtSec": 10.6
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S7_3d_globe_chase",
+      "shotKind": "animated_map_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L06_35_SWIFT_ORDERS",
+      "startOffsetSec": 0.40,
+      "endAnchor": "line_end:L07_GLOBAL_SPLIT",
+      "endOffsetSec": 0.10,
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "title": "$101 MILLION OUT THE DOOR",
+        "subtitle": "SCHEMATIC ROUTING • 30 HELD / 5 EXECUTED",
+        "theme": "dark-telemetry",
+        "cameraStops": [
+          { "atSec": 0.0, "lon": -74.0, "lat": 40.7, "zoom": 1.32 },
+          { "atSec": 3.8, "lon": -74.0, "lat": 40.7, "zoom": 1.38 },
+          { "atSec": 7.6, "lon": 121.0, "lat": 14.6, "zoom": 1.48 },
+          { "atSec": 10.0, "lon": 121.0, "lat": 14.6, "zoom": 1.52 },
+          { "atSec": 12.6, "lon": 80.7, "lat": 7.9, "zoom": 1.52 },
+          { "atSec": 15.6, "lon": 98.0, "lat": 12.0, "zoom": 1.24 }
+        ],
+        "highlightedCountries": [
+          { "name": "United States of America", "isoNumeric": "840", "color": "#38BDF8", "fillOpacity": 0.16, "appearAtSec": 0.0 },
+          { "name": "Philippines", "isoNumeric": "608", "color": "#EF4444", "fillOpacity": 0.30, "appearAtSec": 4.4 },
+          { "name": "Sri Lanka", "isoNumeric": "144", "color": "#10B981", "fillOpacity": 0.32, "appearAtSec": 10.2 }
+        ],
+        "pins": [
+          { "id": "ny_fed", "label": "NEW YORK FED (30 HELD · $850M)", "lon": -74.0, "lat": 40.7, "tone": "accent", "appearAtSec": 0.2 },
+          { "id": "manila", "label": "MANILA CASINOS ($81M)", "lon": 121.0, "lat": 14.6, "tone": "alert", "appearAtSec": 5.8 },
+          { "id": "srilanka", "label": "SRI LANKA ($20M)", "lon": 80.7, "lat": 7.9, "tone": "good", "appearAtSec": 10.8 }
+        ],
+        "routes": [
+          { "fromLon": -74.0, "fromLat": 40.7, "toLon": 121.0, "toLat": 14.6, "color": "#EF4444", "startSec": 4.2, "drawDurSec": 3.0 },
+          { "fromLon": -74.0, "fromLat": 40.7, "toLon": 80.7, "toLat": 7.9, "color": "#10B981", "startSec": 10.0, "drawDurSec": 2.4 }
+        ],
+        "legend": [
+          { "label": "30 HELD ($850M)", "color": "#38BDF8" },
+          { "label": "4 WIRES MANILA ($81M)", "color": "#EF4444" },
+          { "label": "1 WIRE SRI LANKA ($20M)", "color": "#10B981" }
+        ]
+      }
+    },
+    {
+      "shotId": "S8_act1_cliffhanger",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L07_GLOBAL_SPLIT",
+      "startOffsetSec": 0.10,
+      "endAnchor": "end",
+      "transitionIn": "cut",
+      "payload": {
+        "beats": [
+          {
+            "id": "b_almost_perfect",
+            "startSec": 0.0,
+            "endSec": 7.2,
+            "mediaKey": "manila_night",
+            "colorWash": "noir-bw",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "textMode": "floating-headline-rack",
+            "kicker": "END OF ACT I",
+            "headline": "Almost Perfect.",
+            "subline": "TIMEZONE COVERED • PRINTER SILENCED",
+            "accentColor": "#FACC15"
+          },
+          {
+            "id": "b_two_mistakes",
+            "startSec": 7.2,
+            "endSec": 16.0,
+            "mediaKey": "ny_fed",
+            "colorWash": "crimson-red",
+            "scanlines": false,
+            "cameraPunch": "push-slow",
+            "transitionIn": "cut",
+            "textMode": "giant-backdrop-word",
+            "kicker": "NEXT IN CHAPTER 02",
+            "headline": "ONE TYPO. ONE STREET.",
+            "subline": "THE MISTAKES THAT STOPPED $870 MILLION",
+            "accentColor": "#FACC15"
+          }
+        ]
+      }
+    }
+  ]
+}

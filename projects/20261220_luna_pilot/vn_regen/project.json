@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "vn_regen",
+  "genreProfile": "tech-teardown",
+  "nicheTrack": "documentary-pilot",
+  "targetLanguage": "vi",
+  "title": "Phanh tái sinh thu hồi được gì?",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "Inter, Arial, sans-serif",
+    "fontSerif": "Georgia, serif",
+    "fontMono": "Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#A0A7B2",
+    "accentPrimary": "#C8A253",
+    "accentAlert": "#C94A38",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116",
+    "artBible": {
+      "paletteName": "matte-charcoal-muted-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1",
+      "claim": "FuelEconomy.gov: regenerative braking converts some kinetic energy to electricity; stop-and-go benefit.",
+      "sourceUrl": "https://www.fueleconomy.gov/Feg/atv-ev.shtml",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "voiceId": "Kore",
+      "requestMode": "single_request",
+      "emotionPrompt": "Đọc đầy đủ nguyên văn từng đoạn bằng giọng tiếng Việt tự nhiên, rõ ràng, kể chuyện lôi cuốn, thay đổi nhịp, ngắt hơi ngắn giữa các đoạn."
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "HOOK",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Xe điện giảm tốc, và một phần năng lượng có thể quay về pin. “Một phần” là từ khóa quan trọng; vật lý không hoàn tiền toàn bộ.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "A",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Khi xe đang chạy, nó có động năng. Phanh ma sát biến phần lớn năng lượng cần loại bỏ thành nhiệt ở má phanh và đĩa phanh. Phanh tái sinh cho mô-tơ điện hoạt động như máy phát điện, chuyển một phần động năng thành điện.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "B",
+        "deliveryMode": "explain",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Điện đó có thể được đưa về pin, nên xe tận dụng lại một phần năng lượng vốn sẽ thành nhiệt. Cảm giác nhả chân ga rồi xe chậm dần chính là một dạng phanh tái sinh trên nhiều xe điện.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "C",
+        "deliveryMode": "serious",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Tài liệu FuelEconomy.gov giải thích cơ chế này và lưu ý nó hữu ích trong giao thông dừng-chạy, nơi xe thường xuyên giảm tốc. Xe có nhiều cơ hội thu hồi hơn khi liên tục phanh nhẹ, rồi tăng tốc lại.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "D",
+        "deliveryMode": "dry-wit",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Nhưng “thu hồi” không có nghĩa “tạo ra”. Pin không biến thành máy thời gian, và mỗi lần dừng xe không trả lại đủ điện để lặp chuyến đi mãi mãi.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "E",
+        "deliveryMode": "nuance",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Lượng thu hồi thay đổi theo tốc độ, độ mạnh của phanh, độ đầy và nhiệt độ pin, hệ thống xe, đường sá và cách lái. Khi cần giảm tốc gấp, phanh ma sát vẫn phải làm việc.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "F",
+        "deliveryMode": "practical",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Nếu pin đã gần đầy, xe có thể hạn chế tái sinh vì cần chỗ để nạp điện. Một số xe cũng giới hạn công suất thu hồi khi pin lạnh. Vì vậy cảm giác phanh có thể đổi theo điều kiện.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "G",
+        "deliveryMode": "punch",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Trong phố đông, xe có thể thu hồi nhiều hơn so với đường cao tốc đều tốc. Nhưng không nên lấy một tỷ lệ quảng cáo rồi gán cho mọi xe, mọi người lái, mọi tuyến đường.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "CLIFF",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Phanh tái sinh biến một phần chuyển động thành điện hữu ích. Câu hỏi tiếp theo là phần “một phần” đó đi đâu khi pin đã đầy, lạnh, hoặc xe phải dừng khẩn cấp?",
+        "pauseAfterSec": 0.14
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "detective-investigations",
+        "mood": "curious",
+        "start": 0,
+        "end": "line_start:D",
+        "gainDb": -20,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.9
+      },
+      {
+        "slot": "dark-tension-drone",
+        "mood": "investigative",
+        "start": "line_start:D",
+        "end": "line_start:G",
+        "gainDb": -22,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.8
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "mood": "cinematic",
+        "start": "line_start:G",
+        "end": "end",
+        "gainDb": -20,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "sfxCues": []
+  },
+  "shotSpecs": []
+}

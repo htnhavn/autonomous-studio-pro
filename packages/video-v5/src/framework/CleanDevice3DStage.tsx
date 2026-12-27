@@ -443,7 +443,6 @@ export const CleanDevice3DStage: React.FC<CleanDevice3DStageProps> = ({
           transform: 'translateY(-50%)',
           width: isPhone ? 840 : 620,
           padding: '38px 44px',
-          borderLeft: `3px solid ${art.accentPrimary}`,
         }}
       >
         <div

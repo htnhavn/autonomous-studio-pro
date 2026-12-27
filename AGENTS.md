@@ -116,3 +116,7 @@ Khi người dùng nói: *"Ê Agent, làm cho t một video về [Chủ đề]..
 - **Before code changes:** Query Graphify (`gpi query ai-video-editor "<topic>"` / `graphify affected "<Symbol>"`) and read only relevant Obsidian docs.
 - **After code changes:** Run `gpi update "/Users/will/Documents/Codes/AI Video Editor"` (local AST only, no LLM cost) and update `CURRENT-STATE.md`.
 <!-- GPI-POINTER-END -->
+
+## Bounded autonomous production jobs
+
+For a requested multi-episode audio batch or single-sample production run, use `scripts/studio_batch_cli.py` and a declared `projects/<batch>/batch.json`. Follow `docs/AUTONOMOUS-AGENT-RUNBOOK.md` for the only required production context. Author project data first, lock the scripts with `preflight`, run `audio` once, then render only the declared sample with `render-sample`. Check `status` to resume. The runner enforces narration identity, external TTS request budget, audio checksums, and render attempt limits. Use the approved audio for all visual retries. Production agents should edit the declared project data and assets. Engine changes are a separate engineering task with GPI and tests.

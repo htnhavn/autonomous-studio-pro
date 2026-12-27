@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "vn_heatpump",
+  "genreProfile": "kurzgesagt-explainer",
+  "nicheTrack": "documentary-pilot",
+  "targetLanguage": "vi",
+  "title": "Máy bơm nhiệt: một máy, hai mùa",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "Inter, Arial, sans-serif",
+    "fontSerif": "Georgia, serif",
+    "fontMono": "Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#A0A7B2",
+    "accentPrimary": "#C8A253",
+    "accentAlert": "#C94A38",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116",
+    "artBible": {
+      "paletteName": "matte-charcoal-muted-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1",
+      "claim": "DOE overview: heat pumps move heat and can provide heating/cooling.",
+      "sourceUrl": "https://www.energy.gov/articles/pump-your-savings-heat-pumps",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    },
+    {
+      "id": "F2",
+      "claim": "DOE source on typical operating COP range and temperature dependence.",
+      "sourceUrl": "https://www.energy.gov/sites/default/files/attachments/87812.pdf",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "voiceId": "Kore",
+      "requestMode": "single_request",
+      "emotionPrompt": "Đọc đầy đủ nguyên văn từng đoạn bằng giọng tiếng Việt tự nhiên, rõ ràng, kể chuyện lôi cuốn, thay đổi nhịp, ngắt hơi ngắn giữa các đoạn."
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "HOOK",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Có thiết bị mùa đông lấy nhiệt từ ngoài trời để sưởi nhà, rồi mùa hè làm điều ngược lại. Nghe như trò ảo thuật; thực ra nó giống cái tủ lạnh biết đổi phòng.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "A",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Tủ lạnh không tạo ra cái lạnh từ con số không. Nó chuyển nhiệt từ bên trong ra phía sau máy. Vì vậy máy bơm nhiệt dùng nguyên lý tương tự, nhưng có thể đảo chiều để đưa nhiệt vào nhà hoặc đẩy nhiệt ra ngoài.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "B",
+        "deliveryMode": "explain",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Một chu trình môi chất lạnh hấp thụ nhiệt ở nơi lạnh hơn rồi nhả nhiệt ở nơi nóng hơn, nhờ máy nén và bộ trao đổi nhiệt. Vì thế, trong chế độ sưởi, ngay cả không khí lạnh ngoài trời vẫn có thể chứa nhiệt mà hệ thống thu được.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "C",
+        "deliveryMode": "serious",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Bộ Năng lượng Hoa Kỳ mô tả hệ số hiệu suất sưởi thường khoảng hai đến năm trong điều kiện phù hợp. Có thể hiểu là một đơn vị điện vận hành mang lại vài đơn vị nhiệt chuyển vào nhà.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "D",
+        "deliveryMode": "clarify",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Đó không phải năng lượng mọc thêm. Điện chạy máy cộng với nhiệt được chuyển từ môi trường giải thích lượng nhiệt đầu ra. Hiệu suất phụ thuộc vào chênh lệch nhiệt độ, thiết kế, lắp đặt và thời tiết.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "E",
+        "deliveryMode": "dry-wit",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Khi trời càng lạnh, một số hệ thống phải làm việc vất vả hơn; có máy dùng điện trở phụ trợ. Tuy vậy, câu quảng cáo “một máy sưởi cho mọi khí hậu” cần thêm vài dòng chữ nhỏ và một kỹ sư.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "F",
+        "deliveryMode": "practical",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Máy bơm nhiệt có thể dùng cho nhà ở, nước nóng, hoặc hệ thống lớn. Chọn thiết bị đúng công suất và lắp đúng mới quan trọng: thiết bị tốt mà đặt sai thì vẫn chỉ là một cục máy đắt tiền biết thổi gió.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "G",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Máy bơm nhiệt không tạo nhiệt miễn phí; nó vận chuyển nhiệt. Vậy khi nhiệt độ ngoài trời giảm sâu, giới hạn thực sự nằm ở chiếc máy, hay ở cách căn nhà giữ nhiệt?",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "CLIFF",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Máy bơm nhiệt không tạo nhiệt miễn phí; nó vận chuyển nhiệt. Vậy khi nhiệt độ ngoài trời giảm sâu, giới hạn thực sự nằm ở chiếc máy, hay ở cách căn nhà giữ nhiệt?",
+        "pauseAfterSec": 0.14
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "detective-investigations",
+        "mood": "curious",
+        "start": 0,
+        "end": "line_start:D",
+        "gainDb": -20,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.9
+      },
+      {
+        "slot": "dark-tension-drone",
+        "mood": "investigative",
+        "start": "line_start:D",
+        "end": "line_start:G",
+        "gainDb": -22,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.8
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "mood": "cinematic",
+        "start": "line_start:G",
+        "end": "end",
+        "gainDb": -20,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "sfxCues": []
+  },
+  "shotSpecs": []
+}

@@ -24,10 +24,15 @@
   },
   "allowedShotKinds": [
     "graded_footage",
+    "alpha_overlay_stage",
     "tilted_document_spotlight",
-    "evidence_cutout_stage",
     "animated_map_stage",
-    "hero_video_slot"
+    "data_story_chart",
+    "hero_video_slot",
+    "smooth_still_stage",
+    "two_clock_card_stage",
+    "corkboard_canvas_stage",
+    "kinetic_beat_montage"
   ],
   "forbiddenShotKinds": [
     "skeletal_rig_stage",

@@ -26,7 +26,12 @@
   },
   "episode_handoff_contract": {
     "manifest_filename": "marketing_handoff.json",
+    "release_rule": "Only a full master with passing pre-render, edit critic and post-render gates receives the marketing handoff. Drafts and animatics emit review_handoff.<mode>.json. Upload requires publish_ready=true from a subsequent semantic and rights review.",
     "expected_fields": [
+      "artifact_kind",
+      "quality_status",
+      "publish_ready",
+      "sha256",
       "episode_id",
       "niche_track",
       "target_language",

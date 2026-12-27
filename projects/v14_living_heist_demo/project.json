@@ -1,0 +1,638 @@
+{
+  "schemaVersion": "14.0.0",
+  "episodeId": "v14_living_heist_demo",
+  "genreProfile": "lemmino-cinema",
+  "nicheTrack": "forensic-financial-documentary",
+  "targetLanguage": "en",
+  "title": "The Silent Printer: Inside the $951M Bangladesh Bank Heist (3-Part Living Edition)",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": true,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F8FAFC",
+    "inkMuted": "#94A3B8",
+    "accentPrimary": "#FACC15",
+    "accentAlert": "#EF4444",
+    "paperSurface": "#EFE8DA",
+    "darkSurface": "#070A12",
+    "artBible": {
+      "paletteName": "living-forensic-amber-crimson",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "C1_ZUBAIR_PRINTER",
+      "claim": "Bangladesh Bank official Zubair Bin Huda found the SWIFT receipt printer tray empty on Friday morning, Feb 5, 2016; the printer resumed printing on Saturday revealing the fraudulent transfers.",
+      "entities": ["Zubair Bin Huda", "Bangladesh Bank", "SWIFT"],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "sourceUrl": "https://www.businesstimes.com.sg/companies-markets/banking-finance/printer-error-triggered-bangladesh-race-halt-cyber-heist"
+    },
+    {
+      "id": "C2_JUPITER_850M",
+      "claim": "30 transfer orders totaling ~$850M were held by NY Fed; Reuters reported 'Jupiter' in the Philippine bank street address triggered sanctions screening during review.",
+      "entities": ["Federal Reserve Bank of New York", "RCBC Jupiter Street"],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "isClimax": true,
+      "sourceUrl": "https://www.business-standard.com/amp/article/reuters/special-report-how-the-new-york-fed-fumbled-over-the-bangladesh-bank-heist-116072100786_1.html"
+    },
+    {
+      "id": "C3_FANDATION_20M",
+      "claim": "Deutsche Bank queried a $20M transfer to Sri Lanka over the misspelled beneficiary ('Shalika Fandation' / 'Fundation'), resulting in $20M returned.",
+      "entities": ["Deutsche Bank", "Shalika Fandation", "Sri Lanka"],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "isClimax": true,
+      "sourceUrl": "https://www.telegraphindia.com/world/world-s-costliest-error-fandation/cid/1363613"
+    },
+    {
+      "id": "C4_RECOVERY_2026",
+      "claim": "Bangladesh Bank recovered $20M from Sri Lanka and $14.60M from the Philippines, leaving ~$66.40M unrecovered as of 2026.",
+      "entities": ["Bangladesh Bank", "Philippines"],
+      "evidenceTier": "verified",
+      "causalLinkVerified": true,
+      "asOfDate": "2026-06",
+      "sourceUrl": "https://www.bb.org.bd/pub/annual/auditfirpt/auditfinreport2026.pdf#page=30"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "id": "B0_HOOK",
+      "role": "ANOMALY",
+      "viewerQuestion": "How did one silent printer let $101M vanish, and what absurd clues stopped the rest?",
+      "newInformation": "Cold open hook + silhouette mystery tease locked for Part 3.",
+      "humanAnchor": "Zubair Bin Huda",
+      "callbackObject": "office_printer"
+    },
+    {
+      "id": "B1_PART1",
+      "role": "CONTEXT",
+      "viewerQuestion": "How did hackers hide the heist for an entire weekend?",
+      "newInformation": "Dhaka weekend calendar trap + printer malware + 35 forged SWIFT orders."
+    },
+    {
+      "id": "B2_PART2",
+      "role": "COMPLICATION",
+      "viewerQuestion": "Where did the 5 executed wires fly across the planet?",
+      "newInformation": "3D globe chase: Dhaka -> NY Fed -> $81M Manila & $20M Sri Lanka."
+    },
+    {
+      "id": "B3_PART3",
+      "role": "REVERSAL",
+      "viewerQuestion": "What was hidden inside the Part 3 silhouette?",
+      "newInformation": "Unlocked: 'Jupiter' street name blocked $850M; 'Fandation' typo rescued $20M."
+    },
+    {
+      "id": "B4_CALLBACK",
+      "role": "CALLBACK",
+      "viewerQuestion": "How did Zubair Bin Huda finally discover the theft?",
+      "newInformation": "On Saturday, the silent printer finally roared back to life page after page.",
+      "humanAnchor": "Zubair Bin Huda",
+      "callbackObject": "office_printer"
+    }
+  ],
+  "mediaAssets": {
+    "banker_desk_hands": "projects/v13_silent_printer_heist/media/banker_desk_hands.jpg",
+    "office_printer": "projects/v13_silent_printer_heist/media/office_printer.jpg",
+    "manhattan_live": "projects/v13_silent_printer_heist/media/manhattan_live.webm",
+    "bangladesh_bank_day": "projects/v13_silent_printer_heist/media/bangladesh_bank_day.jpg",
+    "ny_fed": "projects/v13_silent_printer_heist/media/ny_fed.jpg",
+    "city_night_live": "projects/v13_silent_printer_heist/media/city_night_live.webm"
+  },
+  "citations": [
+    {
+      "kind": "article",
+      "title": "Reuters Special Report: Bangladesh Bank Cyber Heist (2016)",
+      "url": "https://www.business-standard.com/amp/article/reuters/special-report-how-the-new-york-fed-fumbled-over-the-bangladesh-bank-heist-116072100786_1.html"
+    },
+    {
+      "kind": "report",
+      "title": "Bangladesh Bank Annual Audit Report (2026)",
+      "url": "https://www.bb.org.bd/pub/annual/auditfirpt/auditfinreport2026.pdf#page=30"
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "elevenlabs",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "modelId": "eleven_multilingual_v2"
+    },
+    "pronunciationMap": {
+      "Dhaka": "Dah-kah",
+      "Zubair": "Zoo-bair",
+      "Huda": "Hoo-dah",
+      "Shalika": "Shah-lee-kah",
+      "Fandation": "Fandayshun"
+    },
+    "leadInSec": 0.25,
+    "tailSec": 1.2,
+    "musicDuckDb": -7.5,
+    "masterTargetLufs": -14.5,
+    "masterTargetLra": 11.0,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "L1_HOOK",
+        "deliveryMode": "urgent-escalation",
+        "text": "This silent printer was supposed to stop a one-billion-dollar bank heist. That Friday morning, it printed nothing—and one hundred one million dollars vanished before anyone touched the tray.",
+        "pauseAfterSec": 0.35
+      },
+      {
+        "id": "L2_MYSTERY",
+        "deliveryMode": "curious-probe",
+        "text": "Yet what saved eight hundred seventy million more wasn't an elite firewall. Wait until Part Three to unlock the two bizarre real-world clues that blew the entire operation apart.",
+        "pauseAfterSec": 0.45
+      },
+      {
+        "id": "L3_CH1",
+        "deliveryMode": "curious-probe",
+        "text": "Part One: The Calendar Trap. Instead of cracking a vault, hackers struck Thursday night as Dhaka shut down for its Friday-Saturday weekend—while the New York Fed stayed wide open.",
+        "pauseAfterSec": 0.35
+      },
+      {
+        "id": "L4_CH1_BOARD",
+        "deliveryMode": "curious-probe",
+        "text": "Inside Bangladesh Bank, malware killed the receipt printer so staff saw zero warnings. Then the attackers hijacked SWIFT and fired thirty-five orders for nine hundred fifty-one million dollars.",
+        "pauseAfterSec": 0.45
+      },
+      {
+        "id": "L5_CH2_GLOBE",
+        "deliveryMode": "urgent-escalation",
+        "text": "Part Two: The Global Escape. Thirty orders froze inside New York—but five wires broke free. Eighty-one million raced into Manila casinos, while one final twenty-million-dollar wire flew straight toward Sri Lanka.",
+        "pauseAfterSec": 0.50
+      },
+      {
+        "id": "L6_CH3_UNLOCK",
+        "deliveryMode": "deadpan-reveal",
+        "text": "Part Three: The Hidden Clue Unlocked. At Deutsche Bank, an officer stared at that twenty-million-dollar wire to Shalika Fandation. They had misspelled Foundation. The transfer froze instantly—and another eight hundred fifty million was stopped after New York flagged a Manila street named Jupiter.",
+        "pauseAfterSec": 0.45
+      },
+      {
+        "id": "L7_PAYOFF",
+        "deliveryMode": "reflective-close",
+        "text": "Out of nine hundred fifty-one million, eight hundred fifty million stayed blocked, twenty million returned from Sri Lanka, and nearly fifteen million was recovered—leaving sixty-six million still unrecovered today. And on Saturday, Zubair Bin Huda's silent printer finally woke up—spitting out page after page of what the bank had lost.",
+        "pauseAfterSec": 0.45
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -30.0,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.8,
+        "keepThroughSilence": true
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "dark-synth-pulse",
+        "start": 0.0,
+        "end": "line_end:L2_MYSTERY",
+        "endOffsetSec": 0.35,
+        "trackSeekSec": 12.0,
+        "gainDb": -15.0,
+        "fadeInSec": 0.15,
+        "fadeOutSec": 0.35
+      },
+      {
+        "slot": "detective-covert",
+        "start": "line_start:L3_CH1",
+        "startOffsetSec": -0.1,
+        "end": "line_end:L4_CH1_BOARD",
+        "endOffsetSec": 0.35,
+        "trackSeekSec": 4.0,
+        "gainDb": -15.5,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.35
+      },
+      {
+        "slot": "epic-incredulity",
+        "start": "line_start:L5_CH2_GLOBE",
+        "startOffsetSec": -0.1,
+        "end": "line_start:L6_CH3_UNLOCK",
+        "endOffsetSec": 6.2,
+        "trackSeekSec": 16.0,
+        "gainDb": -15.0,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.45
+      },
+      {
+        "slot": "epic-where-stars-fall",
+        "start": "line_start:L6_CH3_UNLOCK",
+        "startOffsetSec": 10.1,
+        "end": "end",
+        "endOffsetSec": -0.4,
+        "trackSeekSec": 44.0,
+        "gainDb": -15.0,
+        "fadeInSec": 0.35,
+        "fadeOutSec": 1.1
+      }
+    ],
+    "hardSilenceDrops": [
+      {
+        "start": "line_start:L6_CH3_UNLOCK",
+        "startOffsetSec": 6.3,
+        "durationSec": 3.7
+      }
+    ],
+    "sfxCues": [
+      { "slot": "sub-punch", "at": "line_start:L1_HOOK", "offsetSec": 0.1, "gainDb": -8.0 },
+      { "slot": "glitch-zap", "at": "line_start:L2_MYSTERY", "offsetSec": 0.05, "gainDb": -9.0 },
+      { "slot": "stamp-slam", "at": "line_start:L3_CH1", "offsetSec": 0.05, "gainDb": -8.5 },
+      { "slot": "paper-rustle", "at": "line_start:L4_CH1_BOARD", "offsetSec": 0.05, "gainDb": -9.5 },
+      { "slot": "marker-swipe", "at": "line_start:L4_CH1_BOARD", "offsetSec": 2.4, "gainDb": -9.0 },
+      { "slot": "riser-tension", "at": "line_start:L5_CH2_GLOBE", "offsetSec": -0.45, "gainDb": -10.0 },
+      { "slot": "sub-punch", "at": "line_start:L5_CH2_GLOBE", "offsetSec": 0.08, "gainDb": -8.0 },
+      { "slot": "stamp-slam", "at": "line_start:L6_CH3_UNLOCK", "offsetSec": 0.08, "gainDb": -8.0 },
+      { "slot": "paper-rip", "at": "line_start:L6_CH3_UNLOCK", "offsetSec": 5.8, "gainDb": -9.0 },
+      { "slot": "stamp-slam", "at": "line_start:L6_CH3_UNLOCK", "offsetSec": 9.6, "gainDb": -7.5 },
+      { "slot": "sub-punch", "at": "line_start:L7_PAYOFF", "offsetSec": 0.05, "gainDb": -8.5 },
+      { "slot": "keyboard-burst", "at": "line_end:L7_PAYOFF", "offsetSec": -4.6, "gainDb": -10.5 }
+    ]
+  },
+  "shotSpecs": [
+    {
+      "shotId": "S1_cold_open_hook",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": 0.0,
+      "endAnchor": "line_end:L1_HOOK",
+      "endOffsetSec": 0.32,
+      "payload": {
+        "beats": [
+          {
+            "startSec": 0.0,
+            "endSec": 7.05,
+            "mediaKey": "office_printer",
+            "colorWash": "amber-gold",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "DHAKA • FEBRUARY 2016",
+            "headline": "ONE SILENT PRINTER",
+            "subline": "SUPPOSED TO STOP A $1B HEIST",
+            "accentColor": "#FACC15",
+            "cameraMove": "dolly-in"
+          },
+          {
+            "startSec": 7.05,
+            "endSec": 12.0,
+            "mediaKey": "manhattan_live",
+            "colorWash": "crimson-red",
+            "textMode": "giant-backdrop-word",
+            "kicker": "ALREADY GONE",
+            "headline": "$101 MILLION",
+            "subline": "VANISHED BEFORE NOON",
+            "accentColor": "#EF4444",
+            "cameraMove": "dolly-in"
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S2_mystery_silhouette_tease",
+      "shotKind": "mystery_tease_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L1_HOOK",
+      "startOffsetSec": 0.32,
+      "endAnchor": "line_end:L2_MYSTERY",
+      "endOffsetSec": 0.42,
+      "transitionIn": "rgb-glitch-tear",
+      "payload": {
+        "mode": "silhouette-tease",
+        "backdropMediaKey": "city_night_live",
+        "silhouetteMediaKey": "banker_desk_hands",
+        "kicker": "MYSTERY FILE • REVEALED IN PART 3",
+        "headline": "TWO BIZARRE CLUES",
+        "subline": "Not an elite firewall. Two accidental mistakes stopped $870M.",
+        "redactedHint": "███████  █████████",
+        "unlockTag": "STAY FOR PART 3 TO UNLOCK",
+        "accentColor": "#FACC15",
+        "impactAtSec": [0.22, 4.8]
+      }
+    },
+    {
+      "shotId": "S3_part1_stinger",
+      "shotKind": "mystery_tease_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L2_MYSTERY",
+      "startOffsetSec": 0.42,
+      "endAnchor": "line_start:L3_CH1",
+      "endOffsetSec": 2.35,
+      "transitionIn": "card-whip-slide",
+      "payload": {
+        "mode": "chapter-stinger",
+        "backdropMediaKey": "bangladesh_bank_day",
+        "chapterBadge": "PART 01 / 03",
+        "headline": "THE CALENDAR TRAP",
+        "subline": "HOW THEY HID A HEIST IN PLAIN SIGHT",
+        "accentColor": "#FACC15",
+        "impactAtSec": [0.18]
+      }
+    },
+    {
+      "shotId": "S4_part1_living_calendar",
+      "shotKind": "flow_ledger_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L3_CH1",
+      "startOffsetSec": 2.35,
+      "endAnchor": "line_end:L3_CH1",
+      "endOffsetSec": 0.32,
+      "transitionIn": "solid-matte-wipe",
+      "payload": {
+        "mode": "dual-clock-timeline",
+        "kicker": "PART 01 • TIMEZONE BLIND SPOT",
+        "title": "Dhaka Closed  ⇄  New York Open",
+        "clockRows": [
+          {
+            "city": "DHAKA",
+            "tzLabel": "UTC+6 • BANGLADESH BANK",
+            "days": [
+              { "day": "THU NIGHT", "status": "blindspot", "label": "STRIKE" },
+              { "day": "FRIDAY", "status": "closed", "label": "CLOSED" },
+              { "day": "SATURDAY", "status": "closed", "label": "CLOSED" },
+              { "day": "SUNDAY", "status": "open", "label": "REOPENS" }
+            ]
+          },
+          {
+            "city": "NEW YORK",
+            "tzLabel": "UTC-5 • FEDERAL RESERVE",
+            "days": [
+              { "day": "THURSDAY", "status": "open", "label": "OPEN" },
+              { "day": "FRIDAY", "status": "blindspot", "label": "REVIEWING" },
+              { "day": "SATURDAY", "status": "closed", "label": "CLOSED" },
+              { "day": "SUNDAY", "status": "closed", "label": "CLOSED" }
+            ]
+          }
+        ],
+        "highlightWindowText": "LIVE WEEKEND BLIND SPOT",
+        "highlightAppearAtSec": 4.2
+      }
+    },
+    {
+      "shotId": "S5_part1_corkboard_evidence",
+      "shotKind": "corkboard_canvas_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L3_CH1",
+      "startOffsetSec": 0.32,
+      "endAnchor": "line_end:L4_CH1_BOARD",
+      "endOffsetSec": 0.42,
+      "transitionIn": "card-whip-slide",
+      "payload": {
+        "surface": "corkboard",
+        "headerNote": {
+          "text": "35 FORGED SWIFT ORDERS · $951M",
+          "highlightWord": "$951M",
+          "highlightAtSec": 7.6,
+          "x": 960,
+          "y": 146
+        },
+        "cameraPath": [
+          { "atSec": 0.0, "x": 610, "y": 525, "zoom": 1.32, "rotateDeg": -0.8 },
+          { "atSec": 4.6, "x": 610, "y": 525, "zoom": 1.36, "rotateDeg": -0.4 },
+          { "atSec": 5.8, "x": 1320, "y": 510, "zoom": 1.34, "rotateDeg": 0.8 },
+          { "atSec": 9.8, "x": 1320, "y": 510, "zoom": 1.37, "rotateDeg": 0.4 },
+          { "atSec": 11.2, "x": 960, "y": 530, "zoom": 0.96, "rotateDeg": 0.0 }
+        ],
+        "items": [
+          {
+            "id": "dhaka_hq",
+            "mediaKey": "bangladesh_bank_day",
+            "x": 600,
+            "y": 520,
+            "widthPx": 610,
+            "mediaHeightPx": 350,
+            "rotateDeg": -2.4,
+            "appearAtSec": 0.0,
+            "tag": "DHAKA • MALWARE",
+            "noteText": "Printer alerts silenced",
+            "noteStartSec": 0.5,
+            "noteRevealDurSec": 2.4,
+            "highlightWord": "silenced",
+            "highlightAtSec": 2.1
+          },
+          {
+            "id": "ny_fed_card",
+            "mediaKey": "ny_fed",
+            "x": 1320,
+            "y": 505,
+            "widthPx": 640,
+            "mediaHeightPx": 365,
+            "rotateDeg": 2.0,
+            "appearAtSec": 5.0,
+            "tag": "NEW YORK FED",
+            "noteText": "35 forged orders · $951M",
+            "noteStartSec": 5.8,
+            "noteRevealDurSec": 2.8,
+            "highlightWord": "$951M",
+            "highlightAtSec": 8.2
+          }
+        ],
+        "strings": [
+          { "fromId": "dhaka_hq", "toId": "ny_fed_card", "appearAtSec": 5.4 }
+        ]
+      }
+    },
+    {
+      "shotId": "S6_part2_stinger",
+      "shotKind": "mystery_tease_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L4_CH1_BOARD",
+      "startOffsetSec": 0.42,
+      "endAnchor": "line_start:L5_CH2_GLOBE",
+      "endOffsetSec": 2.35,
+      "transitionIn": "torn-paper-rip",
+      "payload": {
+        "mode": "chapter-stinger",
+        "backdropMediaKey": "manhattan_live",
+        "chapterBadge": "PART 02 / 03",
+        "headline": "THE GLOBAL ESCAPE",
+        "subline": "$101 MILLION CROSSES THE PLANET",
+        "accentColor": "#EF4444",
+        "impactAtSec": [0.2]
+      }
+    },
+    {
+      "shotId": "S7_part2_3d_globe_chase",
+      "shotKind": "animated_map_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L5_CH2_GLOBE",
+      "startOffsetSec": 2.35,
+      "endAnchor": "line_end:L5_CH2_GLOBE",
+      "endOffsetSec": 0.48,
+      "transitionIn": "whip-pan-blur",
+      "payload": {
+        "title": "THE $101M MONEY TRAIL",
+        "subtitle": "LIVE SWIFT ROUTING · FEB 2016",
+        "theme": "dark-telemetry",
+        "cameraStops": [
+          { "atSec": 0.0, "lon": -74.0, "lat": 40.7, "zoom": 1.52, "holdSec": 1.8 },
+          { "atSec": 6.4, "lon": 121.0, "lat": 14.6, "zoom": 1.78, "holdSec": 1.6 },
+          { "atSec": 11.4, "lon": 80.7, "lat": 7.9, "zoom": 1.84, "holdSec": 1.8 }
+        ],
+        "highlightedCountries": [
+          { "name": "United States of America", "isoNumeric": "840", "color": "#38BDF8", "appearAtSec": 0.0 },
+          { "name": "Philippines", "isoNumeric": "608", "color": "#EF4444", "appearAtSec": 4.8 },
+          { "name": "Sri Lanka", "isoNumeric": "144", "color": "#22C55E", "appearAtSec": 9.8 }
+        ],
+        "pins": [
+          { "id": "nyfed", "label": "NEW YORK FED", "lon": -74.01, "lat": 40.71, "tone": "cyan", "appearAtSec": 0.1 },
+          { "id": "manila", "label": "MANILA ($81M)", "lon": 120.98, "lat": 14.60, "tone": "alert", "appearAtSec": 5.4 },
+          { "id": "colombo", "label": "SRI LANKA ($20M)", "lon": 79.86, "lat": 6.93, "tone": "cyan", "appearAtSec": 10.4 }
+        ],
+        "routes": [
+          {
+            "fromLon": -74.01, "fromLat": 40.71,
+            "toLon": 120.98, "toLat": 14.60,
+            "appearAtSec": 2.2, "drawDurSec": 3.4,
+            "color": "#EF4444",
+            "label": "$81M · MANILA"
+          },
+          {
+            "fromLon": -74.01, "fromLat": 40.71,
+            "toLon": 79.86, "toLat": 6.93,
+            "appearAtSec": 7.8, "drawDurSec": 2.8,
+            "color": "#22C55E",
+            "label": "$20M · SRI LANKA"
+          }
+        ],
+        "legend": [
+          { "label": "NY FED", "color": "#38BDF8" },
+          { "label": "$81M MANILA", "color": "#EF4444" },
+          { "label": "$20M SRI LANKA", "color": "#22C55E" }
+        ]
+      }
+    },
+    {
+      "shotId": "S8_part3_unlock_stinger",
+      "shotKind": "mystery_tease_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L5_CH2_GLOBE",
+      "startOffsetSec": 0.48,
+      "endAnchor": "line_start:L6_CH3_UNLOCK",
+      "endOffsetSec": 2.45,
+      "transitionIn": "rgb-glitch-tear",
+      "payload": {
+        "mode": "chapter-stinger",
+        "backdropMediaKey": "ny_fed",
+        "chapterBadge": "PART 03 / 03 · UNLOCKED",
+        "headline": "THE TWO FATAL CLUES",
+        "subline": "REVEALING THE OPENING SILHOUETTE",
+        "accentColor": "#22C55E",
+        "impactAtSec": [0.18]
+      }
+    },
+    {
+      "shotId": "S9_part3_swift_typo_unlock",
+      "shotKind": "document_proof_stage",
+      "renderer": "remotion-v14",
+      "retentionBeat": "tension_reset",
+      "startAnchor": "line_start:L6_CH3_UNLOCK",
+      "startOffsetSec": 2.45,
+      "endAnchor": "line_end:L6_CH3_UNLOCK",
+      "endOffsetSec": 0.42,
+      "transitionIn": "breath-cutout-slam",
+      "payload": {
+        "documentTitle": "SWIFT MT103 • INTERMEDIARY AUDIT",
+        "documentMeta": "DEUTSCHE BANK",
+        "stampBadge": "HALTED · $20M SAVED",
+        "stampAppearAtSec": 7.6,
+        "focusZoomAtSec": 1.6,
+        "fields": [
+          { "code": "20:", "label": "REF", "value": "BB-DHAKA-20160204-0029" },
+          { "code": "32A:", "label": "AMOUNT", "value": "USD 20,000,000.00" },
+          { "code": "59:", "label": "BENEFICIARY", "value": "/SHALIKA FANDATION — SRI LANKA", "flagged": true },
+          { "code": "57D:", "label": "NY FED FLAG", "value": "RCBC JUPITER ST. (SANCTIONS HIT)", "flagged": true }
+        ],
+        "charDiffCompare": {
+          "expectedLabel": "CORRECT SPELLING",
+          "expected": "FOUNDATION",
+          "actualLabel": "ON WIRE SLIP",
+          "actual": "FANDATION",
+          "appearAtSec": 3.8,
+          "punchline": "CLUE #1: 'FANDATION' ($20M)  •  CLUE #2: 'JUPITER ST.' ($850M)",
+          "punchlineAtSec": 8.6
+        }
+      }
+    },
+    {
+      "shotId": "S10_part3_living_money_tree",
+      "shotKind": "flow_ledger_stage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_end:L6_CH3_UNLOCK",
+      "startOffsetSec": 0.42,
+      "endAnchor": "line_start:L7_PAYOFF",
+      "endOffsetSec": 12.8,
+      "transitionIn": "cut",
+      "payload": {
+        "mode": "money-split-tree",
+        "kicker": "LIVE SIGNAL LEDGER • BANGLADESH BANK AUDIT (2026)",
+        "title": "Where Every Dollar Landed",
+        "nodes": [
+          { "id": "root", "amount": "$951M", "label": "35 SWIFT ORDERS", "color": "#FACC15", "xPct": 50, "yPct": 13, "appearAtSec": 0.1 },
+          { "id": "blocked", "amount": "$850M", "label": "BLOCKED", "sublabel": "'Jupiter' flag", "color": "#38BDF8", "xPct": 22, "yPct": 49, "appearAtSec": 1.1 },
+          { "id": "exec", "amount": "$101M", "label": "EXECUTED", "color": "#F59E0B", "xPct": 74, "yPct": 49, "appearAtSec": 2.4 },
+          { "id": "srilanka", "amount": "$20M", "label": "RETURNED", "sublabel": "Typo query", "color": "#22C55E", "xPct": 48, "yPct": 85, "appearAtSec": 4.2 },
+          { "id": "recov", "amount": "$14.6M", "label": "RECOVERED", "sublabel": "From Manila", "color": "#38BDF8", "xPct": 72, "yPct": 85, "appearAtSec": 7.0 },
+          { "id": "missing", "amount": "$66.4M", "label": "UNRECOVERED", "sublabel": "As of 2026", "color": "#EF4444", "xPct": 90, "yPct": 85, "appearAtSec": 9.2, "paperStyle": true }
+        ],
+        "edges": [
+          { "fromId": "root", "toId": "blocked", "color": "#38BDF8", "appearAtSec": 0.8 },
+          { "fromId": "root", "toId": "exec", "color": "#F59E0B", "appearAtSec": 2.0 },
+          { "fromId": "exec", "toId": "srilanka", "color": "#22C55E", "appearAtSec": 3.8 },
+          { "fromId": "exec", "toId": "recov", "color": "#38BDF8", "appearAtSec": 6.6 },
+          { "fromId": "exec", "toId": "missing", "color": "#EF4444", "appearAtSec": 8.8 }
+        ]
+      }
+    },
+    {
+      "shotId": "S11_saturday_printer_callback",
+      "shotKind": "kinetic_beat_montage",
+      "renderer": "remotion-v14",
+      "startAnchor": "line_start:L7_PAYOFF",
+      "startOffsetSec": 12.8,
+      "endAnchor": "end",
+      "transitionIn": "card-whip-slide",
+      "payload": {
+        "beats": [
+          {
+            "startSec": 0.0,
+            "endSec": 3.8,
+            "mediaKey": "banker_desk_hands",
+            "isCallback": true,
+            "colorWash": "noir-bw",
+            "textMode": "sweep-highlight-bar",
+            "kicker": "SATURDAY • 12:30 PM",
+            "headline": "ZUBAIR BIN HUDA",
+            "subline": "RETURNS TO THE SWIFT ROOM",
+            "accentColor": "#FACC15",
+            "cameraMove": "dolly-in"
+          },
+          {
+            "startSec": 3.8,
+            "endSec": 9.4,
+            "mediaKey": "office_printer",
+            "isCallback": true,
+            "colorWash": "amber-gold",
+            "textMode": "giant-backdrop-word",
+            "kicker": "PAGE AFTER PAGE",
+            "headline": "THE PRINTER WOKE UP",
+            "subline": "$66.4M STILL MISSING",
+            "accentColor": "#FACC15",
+            "cameraMove": "dolly-out"
+          }
+        ]
+      }
+    }
+  ]
+}

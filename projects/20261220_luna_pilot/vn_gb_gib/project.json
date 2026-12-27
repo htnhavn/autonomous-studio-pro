@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "17.0.0",
+  "episodeId": "vn_gb_gib",
+  "genreProfile": "tech-teardown",
+  "nicheTrack": "documentary-pilot",
+  "targetLanguage": "vi",
+  "title": "GB và GiB: hai con số, một ổ đĩa",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "Inter, Arial, sans-serif",
+    "fontSerif": "Georgia, serif",
+    "fontMono": "Menlo, monospace",
+    "inkPrimary": "#EAEAEA",
+    "inkMuted": "#A0A7B2",
+    "accentPrimary": "#C8A253",
+    "accentAlert": "#C94A38",
+    "paperSurface": "#DDD7C9",
+    "darkSurface": "#0F1116",
+    "artBible": {
+      "paletteName": "matte-charcoal-muted-gold",
+      "lightDirection": "top-left",
+      "minMobileReadablePx": 22,
+      "maxVisualWorlds": 3
+    }
+  },
+  "factLedger": [
+    {
+      "id": "F1",
+      "claim": "NIST binary prefixes: decimal GB and binary GiB definitions.",
+      "sourceUrl": "https://physics.nist.gov/cuu/Units/binary.html",
+      "locator": "Source page/report, relevant section",
+      "eventDate": null,
+      "asOfDate": "2026-12-20",
+      "confidence": "high",
+      "permittedCausalWording": "Use only the scoped source claim; do not infer broader causation."
+    }
+  ],
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "voiceId": "Kore",
+      "requestMode": "single_request",
+      "emotionPrompt": "Đọc đầy đủ nguyên văn từng đoạn bằng giọng tiếng Việt tự nhiên, rõ ràng, kể chuyện lôi cuốn, thay đổi nhịp, ngắt hơi ngắn giữa các đoạn."
+    },
+    "leadInSec": 0.1,
+    "tailSec": 0.75,
+    "musicDuckDb": -9.5,
+    "masterTargetLufs": -14.2,
+    "masterTargetLra": 9.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "HOOK",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Bạn mua ổ đĩa một terabyte, cắm vào máy, rồi thấy hệ điều hành báo khoảng chín trăm ba mươi mốt gibibyte. Không, ổ đĩa chưa lén lấy mất gần bảy phần trăm dữ liệu.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "A",
+        "deliveryMode": "curious-probe",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "GB và GiB là hai đơn vị khác nhau. Theo NIST, một gigabyte bằng một tỷ byte, tức mười mũ chín. Một gibibyte bằng hai mũ ba mươi byte, tức 1,073,741,824 byte.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "B",
+        "deliveryMode": "explain",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Vì một GiB lớn hơn một GB, cùng một số byte sẽ được đếm thành ít GiB hơn GB. Lấy một terabyte theo cách thập phân: một nghìn tỷ byte. Chia cho 2 mũ ba mươi, ta được khoảng chín trăm ba mươi mốt phẩy ba GiB.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "C",
+        "deliveryMode": "dry-wit",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Nhà sản xuất nói “một terabyte” theo hệ thập phân. Máy tính đôi khi hiển thị dung lượng theo đơn vị nhị phân, nhưng nhãn màn hình lại có thể viết tắt gây nhầm. Hai bên cùng tính đúng, chỉ đang nói bằng hai chiếc thước.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "D",
+        "deliveryMode": "clarify",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Ví dụ tương tự: một cây số là một nghìn mét. Nếu ai đó đo bằng đơn vị khác, con số đổi, còn con đường thì không tự ngắn lại. Với byte cũng vậy: đổi đơn vị không làm dữ liệu biến mất.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "E",
+        "deliveryMode": "practical",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Ngoài khác biệt đơn vị, một phần dung lượng có thể dành cho định dạng ổ đĩa, hệ thống tệp, phân vùng khôi phục hoặc phần mềm cài sẵn. Vì thế dung lượng khả dụng còn có thể thấp hơn con số quy đổi đơn vị.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "F",
+        "deliveryMode": "serious",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "NIST chuẩn hóa các tiền tố nhị phân để phân biệt rõ: Ki, Mi, Gi, Ti. Còn kilo, mega, giga, tera trong hệ thập phân là bội số của một nghìn.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "G",
+        "deliveryMode": "punch",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "Cho nên “ổ đĩa thiếu dung lượng” đôi khi là lỗi kỳ vọng, đôi khi là phần dung lượng thật sự đang được dùng. Muốn biết trường hợp nào, hãy xem tổng số byte và cách hệ điều hành hiển thị.",
+        "pauseAfterSec": 0.14
+      },
+      {
+        "id": "CLIFF",
+        "deliveryMode": "dramatic-whisper",
+        "emotionPrompt": "Conversational documentary delivery, clear articulation, varied cadence; restrained dry humor where indicated.",
+        "text": "GB và GiB giải thích được phần chênh phổ biến. Nhưng nếu đã đổi đơn vị mà dung lượng vẫn hụt, ai đang dùng phần còn lại: hệ điều hành, phân vùng ẩn, hay chính dữ liệu của bạn?",
+        "pauseAfterSec": 0.14
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "detective-investigations",
+        "mood": "curious",
+        "start": 0,
+        "end": "line_start:D",
+        "gainDb": -20,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 0.9
+      },
+      {
+        "slot": "dark-tension-drone",
+        "mood": "investigative",
+        "start": "line_start:D",
+        "end": "line_start:G",
+        "gainDb": -22,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.8
+      },
+      {
+        "slot": "kai-engel-cinema",
+        "mood": "cinematic",
+        "start": "line_start:G",
+        "end": "end",
+        "gainDb": -20,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 0.9
+      }
+    ],
+    "ambienceCues": [
+      {
+        "slot": "air-room-tone",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -31.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5,
+        "keepThroughSilence": true
+      }
+    ],
+    "sfxCues": []
+  },
+  "shotSpecs": []
+}

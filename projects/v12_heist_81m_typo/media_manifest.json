@@ -1,0 +1,86 @@
+{
+  "gold_vault": {
+    "path": "projects/v12_heist_81m_typo/media/gold_vault.jpg",
+    "title": "File:Federal Reserve Bank of New York, Manhattan, New York (7237028356).jpg",
+    "w": 4000,
+    "h": 3000,
+    "bytes": 695299
+  },
+  "manila_night": {
+    "path": "projects/v12_heist_81m_typo/media/manila_night.jpg",
+    "title": "File:View from Grand Hyatt Manila overlooking Bonifacio Global City and Makati skylines at sunset.jpg",
+    "w": 4032,
+    "h": 2305,
+    "bytes": 704958
+  },
+  "dhaka_bank": {
+    "path": "projects/v12_heist_81m_typo/media/dhaka_bank.jpg",
+    "title": "File:Shapla Chattar night view with The BD. Bank, Jiban Bima Bhaban and Sonali Bank Bhaban.jpg",
+    "w": 2048,
+    "h": 1536,
+    "bytes": 397866
+  },
+  "ny_fed": {
+    "path": "projects/v12_heist_81m_typo/media/ny_fed.jpg",
+    "title": "File:2013 Federal Reserve Bank of New York from west.jpg",
+    "w": 3264,
+    "h": 2448,
+    "bytes": 872100
+  },
+  "server_room": {
+    "path": "projects/v12_heist_81m_typo/media/server_room.jpg",
+    "title": "File:Server Room (22397102849).jpg",
+    "w": 6000,
+    "h": 4000,
+    "bytes": 509751
+  },
+  "night_highway": {
+    "path": "projects/v12_heist_81m_typo/media/night_highway.jpg",
+    "title": "File:Wei'er Road (Jingqi Street to Xue'wei Dajie) traffic at night 20250530204029.jpg",
+    "w": 5894,
+    "h": 3929,
+    "bytes": 732924
+  },
+  "bank_vault": {
+    "path": "projects/v12_heist_81m_typo/media/bank_vault.jpg",
+    "title": "File:Knowledge Vault, Bank of Thailand Learning Center, December 2024.jpg",
+    "w": 4032,
+    "h": 3024,
+    "bytes": 768969
+  },
+  "dark_mask": {
+    "path": "projects/v12_heist_81m_typo/media/dark_mask.jpg",
+    "title": "File:Ski mask wearing women.jpg",
+    "w": 6811,
+    "h": 4541,
+    "bytes": 519200
+  },
+  "handgun_dark": {
+    "path": "projects/v12_heist_81m_typo/media/handgun_dark.jpg",
+    "title": "File:Shot in the Dark (6714458389).jpg",
+    "w": 2068,
+    "h": 1464,
+    "bytes": 252944
+  },
+  "trading_desk": {
+    "path": "projects/v12_heist_81m_typo/media/trading_desk.jpg",
+    "title": "File:Stock Exchange Yangon.jpg",
+    "w": 4608,
+    "h": 3456,
+    "bytes": 779616
+  },
+  "casino_lights": {
+    "path": "projects/v12_heist_81m_typo/media/casino_lights.jpg",
+    "title": "File:Macau-Casino-Lisboa-at-night-0829.jpg",
+    "w": 1600,
+    "h": 1200,
+    "bytes": 1042757
+  },
+  "ny_vid": {
+    "path": "projects/v12_heist_81m_typo/media/ny_vid.jpg",
+    "title": "File:Timelapse of part of the No Kings 6.14 protest in Manhattan NY.webm",
+    "w": 1920,
+    "h": 1080,
+    "bytes": 53499042
+  }
+}
