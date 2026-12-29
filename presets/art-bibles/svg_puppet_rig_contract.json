@@ -1,0 +1,55 @@
+{
+  "contractVersion": "svg-puppet-rig.v1",
+  "purpose": "Strict vector puppet hierarchy authored by Helium (artist subagent) from 1 reference image + channel_dna.json, validated deterministically, and animated by Remotion SvgPuppetStage via pure JSON pose/expression cues from cheap production models (Hydrogen/Flash).",
+  "canvas": {
+    "viewBox": "0 0 400 520",
+    "width": 400,
+    "height": 520,
+    "groundY": 485,
+    "centerX": 200
+  },
+  "styleRules": {
+    "dnaSource": "presets/art-bibles/channel_dna.json",
+    "strokeColor": "#141416",
+    "outerStrokeWidthPx": 5.5,
+    "detailStrokeWidthPx": 3.5,
+    "lineCap": "round",
+    "lineJoin": "round",
+    "flatMatteFillsOnly": true,
+    "forbidElements": ["image", "script", "foreignObject", "filter", "animate", "animateTransform"]
+  },
+  "requiredGroups": [
+    { "id": "puppet-root", "parent": null, "requiresPivot": true, "role": "Ground foot anchor for bounce/translate/flip" },
+    { "id": "leg-l", "parent": "puppet-root", "requiresPivot": true, "role": "Left leg behind torso hem; hip pivot tucked >=18px above coat bottom" },
+    { "id": "thigh-l", "parent": "leg-l", "requiresPivot": false, "role": "Left upper leg with rounded knee cap centered on shin-l pivot" },
+    { "id": "shin-l", "parent": "leg-l", "requiresPivot": true, "role": "Left lower leg + shoe pivoting at knee" },
+    { "id": "leg-r", "parent": "puppet-root", "requiresPivot": true, "role": "Right leg behind torso hem; hip pivot tucked >=18px above coat bottom" },
+    { "id": "thigh-r", "parent": "leg-r", "requiresPivot": false, "role": "Right upper leg with rounded knee cap centered on shin-r pivot" },
+    { "id": "shin-r", "parent": "leg-r", "requiresPivot": true, "role": "Right lower leg + shoe pivoting at knee" },
+    { "id": "upper-body", "parent": "puppet-root", "requiresPivot": true, "role": "Waist lean/breathe container holding torso, head, and arms" },
+    { "id": "torso", "parent": "upper-body", "requiresPivot": false, "role": "Rigid coat/tunic/vest with full closed shoulders and crisp black outline" },
+    { "id": "head", "parent": "upper-body", "requiresPivot": true, "role": "Neck pivot (neck stub tucked cleanly behind collar)" },
+    { "id": "head-base", "parent": "head", "requiresPivot": false, "role": "Neck, goofy oversized round head, ears, hair/hat, nose" },
+    { "id": "face-calm", "parent": "head", "requiresPivot": false, "defaultVisible": true, "role": "Huge staring white oval eyes + tiny black dot pupils + deadpan brows" },
+    { "id": "face-smug", "parent": "head", "requiresPivot": false, "defaultVisible": false, "role": "Half-lidded smug/scheming eyes + raised cocky brow" },
+    { "id": "face-shock", "parent": "head", "requiresPivot": false, "defaultVisible": false, "role": "Enlarged bug-eyed panic whites + tiny trembling pupils + high brows + sweat drop" },
+    { "id": "face-angry", "parent": "head", "requiresPivot": false, "defaultVisible": false, "role": "Slanted furious brows + glaring pupils + anger mark" },
+    { "id": "mouth-closed", "parent": "head", "requiresPivot": false, "defaultVisible": true, "role": "Default closed witty/smirk mouth line" },
+    { "id": "mouth-open", "parent": "head", "requiresPivot": false, "defaultVisible": false, "role": "South-Park / OverSimplified open talking mouth (dark interior + tongue/teeth)" },
+    { "id": "arm-l", "parent": "upper-body", "requiresPivot": true, "role": "Viewer-left arm pivoting at shoulder with rounded shoulder ball-cap centered ON data-pivot" },
+    { "id": "upper-arm-l", "parent": "arm-l", "requiresPivot": false, "role": "Upper sleeve from shoulder ball-cap down through rounded elbow cap" },
+    { "id": "forearm-l", "parent": "arm-l", "requiresPivot": true, "role": "Forearm + cuff + chunky cartoon hand pivoting cleanly at elbow" },
+    { "id": "prop-socket-l", "parent": "forearm-l", "requiresPivot": true, "role": "Empty hand anchor group for optional prop attachment" },
+    { "id": "arm-r", "parent": "upper-body", "requiresPivot": true, "role": "Viewer-right arm pivoting at shoulder with rounded shoulder ball-cap centered ON data-pivot" },
+    { "id": "upper-arm-r", "parent": "arm-r", "requiresPivot": false, "role": "Upper sleeve from shoulder ball-cap down through rounded elbow cap" },
+    { "id": "forearm-r", "parent": "arm-r", "requiresPivot": true, "role": "Forearm + cuff + chunky cartoon hand pivoting cleanly at elbow" },
+    { "id": "prop-socket-r", "parent": "forearm-r", "requiresPivot": true, "role": "Empty hand anchor group for optional prop attachment" }
+  ],
+  "ballJointOverlapRules": [
+    "Every shoulder (arm-l, arm-r) MUST include a filled sleeve circle/capsule centered exactly on its data-pivot with radius >= 14px so rotating -120..+120 deg NEVER opens a gap against torso.",
+    "Every elbow (forearm-l, forearm-r) MUST overlap upper-arm with a rounded sleeve cap centered exactly on its data-pivot so bending -110..+110 deg NEVER cracks or breaks.",
+    "Both legs (leg-l, leg-r) MUST sit BEFORE upper-body in SVG DOM order and extend at least 22px ABOVE the coat/tunic hem so walking strides NEVER expose floating hips.",
+    "Head MUST include a rounded skin neck stub extending 16px BELOW the collar line so tilting head -25..+25 deg NEVER detaches the head.",
+    "Use hand-crafted slightly organic curves (C/Q commands), subtle flat darker paper-cut shadow strips (zero blur/gradient), and iconic OverSimplified x South Park comedic charm — NEVER stiff primitive stick figures."
+  ]
+}

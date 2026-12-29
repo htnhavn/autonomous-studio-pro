@@ -1,15 +1,15 @@
 {
   "genreId": "paper-cutout-puppet",
-  "displayName": "Stack-3 Editorial Paper-Cutout Puppet Theater (Free Perchance AI Cutouts + Subtle Expression & Micro-Motion)",
+  "displayName": "Stack-3 v25.0 Fluid Multi-Pose Blended Puppet Theater (Perchance AI Multi-Pose + Free Photos + Free SVG/Lottie Props + Rich Acoustic Foley)",
   "empiricalSources": [
-    "Editorial Paper-Cutout Puppet Theater (South Park / Vox Paper Collage / @mikasachanel7 single-palette diorama): cohesive hand-cut white-rimmed paper character & prop cutouts generated via Perchance AI on a tactile craft-paper stage, animated with 12fps stop-motion facial expression swaps, gentle speaking lean, and calm prop entrances — storytelling clarity first"
+    "Editorial Paper-Cutout Puppet Theater (South Park / Vox Paper Collage / @mikasachanel7 single-palette diorama): cohesive hand-painted gouache multi-pose character packs generated FREE via Perchance AI (`perchance_hunter.py`), cut with `rim_style='integrated'` (zero harsh white vinyl halos), animated with multi-pose flipbook cycling + squash-and-stretch physics, enriched with topic-matched free photography (`search-photo`/`fetch-photo`) and free Iconify SMIL SVGs / 60fps Lottie props"
   ],
   "mindset": {
-    "visualPhilosophy": "v24.0 Blended Storybook Puppet Theater: Perchance AI gouache characters cut with `rim_style='integrated'` (zero thick white vinyl sticker halo!) and subtle ambient lighting/contact shadows so puppets belong INSIDE the painted scenic or documentary world. Keep visuals uncluttered: labels (`nameTag`/`tag`/`placardText`) appear ONLY briefly (`2.2–2.6s` auto-dismiss) when introducing a character or concept for the first time, never spamming the screen.",
-    "colorDiscipline": "Warm craft paper #E8E0D2 or dark velvet theater #15171E + deep ink #181B22 / warm cream #F6F1E7 + coral-vermilion accent #E54D2E + mustard highlight #E5A00D. Match cutout brightness/saturation subtly to storm/dusk backdrops.",
-    "motionLaw": "v24.0 Cinematic 3-Layer Diorama Puppet Craft: 12fps stop-motion puppet gait + speech-synced nodding (`speakSync`), multi-angle in-scene `cameraKeyframes` (wide -> close-up -> crisis tilt while keeping headlines pinned 1:1), 2.5D `foregroundLayers` outward-lens parallax, dynamic `weather`/`lightningAtSec`, progressive `buildAtSec` setpieces, and restrained background FX (<=4 subtle bills for money-rain, <=2 sfxPops/shot). NEVER static 1-angle stickers; NEVER stretch audio.",
-    "audioLaw": "v24.0 Charon Male Sardonic Storytelling + Punch-and-Breathe + Audible 4-Bus World: Default Gemini TTS voice `Charon` (`requestMode: 'single_request'`) with sharp adrenaline hook (`<=20` words), biting dry sarcasm, and real `0.32–0.50s` breathing pauses spliced via `_insert_beat_breaths` so viewers absorb punchlines & artwork while music (`musicDuckDb: -7.5`, blooming in breaths) + RMS-normalized environmental ambience + punchy physical foley (`>=4` distinct slots) stay unmistakably audible (`musicToVoiceDeltaDb >= -14.5 dB`).",
-    "narrativeLaw": "v24.0 Pure Allegory Cold-Open Law (`GATE_ALLEGORY_PURE_OPEN`): When opening with a fable/parable (`allegoryEndLineId`), keep the entire fable section 100% PURE story & human emotion with ZERO economic/financial jargon in voice OR on-screen labels — earn the viewer's immersion first, then detonate the Reveal Pivot into real-world economics!"
+    "visualPhilosophy": "v25.0 Perchance-First Multi-Pose & Rich Free Media Law: NEVER use paid/quota-burning image-generator (Nano Banana) for puppet batches — ALWAYS generate 4-8+ distinct poses per lead character AND bespoke painted backdrops FREE via `scripts/core/media_sourcing/perchance_hunter.py`, cut via `make_paper_cutout(..., rim_style='integrated')`. For real-world documentary pivots, hunt abundant topic-matched free photos via `free_asset_hunter.py search-photo/fetch-photo` (`>= 4` distinct backdrops/photos per episode; NEVER lazily recycle unrelated skylines!). Enrich scenes with free animated Iconify SVGs & 60fps Lottie props (`floatingProps[]` & `attachedProp.svgKey/lottieKey`). Labels auto-dismiss after 2.2-2.4s and stay safely above character heads (zero subtitle collisions).",
+    "colorDiscipline": "Warm craft paper #E8E0D2 or dark velvet theater #15171E + deep ink #181B22 / warm cream #F6F1E7 + coral-vermilion accent #E54D2E + mustard highlight #E5A00D. Cold slate-blue lighting veil on `rain-storm` scenes + high-contrast slate backing behind rubber stamps.",
+    "motionLaw": "v25.0 Fluid Multi-Pose Puppet Craft (`GATE_PUPPET_POSE_DIVERSITY` + `GATE_PUPPET_ANIMATION_LIFE`): NEVER freeze a character in 1 static PNG! Use `poseCycleKeys[]` (2-6 Perchance poses swapped at 2.5-5 fps with elastic squash-and-stretch impulse), expressive `PuppetMicroMotion` (`musical-jam`, `excited-bounce`, `walk-hop`, `talk-nod`, `dramatic-point`, `shock-jolt`, `tremble-collapse`), `>= 60%` lively shots, multi-angle `cameraKeyframes`, 2.5D `foregroundLayers`, dynamic `weather`/`lightningAtSec`, and progressive `buildAtSec` setpieces. NEVER stretch audio.",
+    "audioLaw": "v25.0 Rich 4-Bus World & Zero Mid-Word Breath Cuts (`GATE_PUPPET_AUDIO_WORLD`): Default Gemini TTS voice `Charon` (`requestMode: 'single_request'`) aligned via `_align_paragraphs_to_acoustic_pauses()` so `_insert_beat_breaths()` splices breaths strictly inside verified acoustic silence valleys (ZERO mid-word cuts!). Require `>= 2` distinct ambience beds, `>= 2` distinct music tracks with dynamic contrast, and `>= 8` distinct physical foley SFX slots (using expanded 40+ acoustic catalog + `free_asset_hunter.py fetch-sfx` for topic-specific foley) with audible M&E (`musicToVoiceDeltaDb >= -14.5 dB`).",
+    "narrativeLaw": "v25.0 Pure Allegory Cold-Open Law (`GATE_ALLEGORY_PURE_OPEN`): Keep the entire fable cold open (`allegoryEndLineId`) 100% PURE story & human emotion with ZERO economic/financial jargon in voice OR on-screen labels — earn immersion first, then detonate the Reveal Pivot into real-world economics!"
   },
   "artDirection": {
     "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
@@ -23,10 +23,14 @@
     "darkSurface": "#15171E"
   },
   "allowedShotKinds": [
+    "torn_paper_collage_stage",
+    "cutting_mat_evidence_stage",
+    "editorial_line_chart_stage",
     "paper_cutout_puppet_stage",
     "data_story_chart",
     "tilted_document_spotlight",
     "graded_footage",
+    "smooth_still_stage",
     "alpha_overlay_stage"
   ],
   "forbiddenShotKinds": [

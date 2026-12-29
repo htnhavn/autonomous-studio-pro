@@ -14,6 +14,9 @@ import { AlphaOverlayStage, type AlphaOverlayPayload } from './AlphaOverlayStage
 import { AnimatedMapStage } from './AnimatedMapStage';
 import { VisualExplainerStage, type VisualExplainerPayload } from './VisualExplainerStage';
 import { PaperCutoutPuppetStage, type PaperCutoutPuppetPayload } from './PaperCutoutPuppetStage';
+import { TornPaperCollageStage, type TornPaperCollagePayload } from './TornPaperCollageStage';
+import { CuttingMatEvidenceStage, type CuttingMatEvidencePayload } from './CuttingMatEvidenceStage';
+import { EditorialLineChartStage, type EditorialLineChartPayload } from './EditorialLineChartStage';
 import { BenchmarkMatrixStage } from './BenchmarkMatrixStage';
 import { ProgressiveArchitectureStage } from './ProgressiveArchitectureStage';
 import { ShikiCodeDiffStage } from './ShikiCodeDiffStage';
@@ -378,16 +381,23 @@ const FrameworkShotStage: React.FC<FrameworkShotRenderProps> = ({
 
   if (shot.shotKind === 'data_story_chart') {
     const bgKey = payload.backdropImageKey ? String(payload.backdropImageKey) : '';
+    const resolvedFocus =
+      payload.focusIndex !== undefined
+        ? Number(payload.focusIndex)
+        : payload.highlightIndex !== undefined
+          ? Number(payload.highlightIndex)
+          : undefined;
     return (
       <DataStoryChartStage
         art={artDirection}
+        eyebrow={payload.eyebrow ? String(payload.eyebrow) : undefined}
         title={String(payload.title ?? '')}
         subtitle={payload.subtitle ? String(payload.subtitle) : undefined}
         sourceLabel={payload.sourceLabel ? String(payload.sourceLabel) : undefined}
         unit={payload.unit !== undefined ? String(payload.unit) : '%'}
         maxValue={payload.maxValue !== undefined ? Number(payload.maxValue) : undefined}
         points={(payload.points ?? []) as DataChartPoint[]}
-        focusIndex={payload.focusIndex !== undefined ? Number(payload.focusIndex) : undefined}
+        focusIndex={resolvedFocus}
         highlightAtSec={Number(payload.highlightAtSec ?? 1.2)}
         chartStyle={(payload.chartStyle as 'bars' | 'waffle-grid') ?? 'bars'}
         totalCells={payload.totalCells !== undefined ? Number(payload.totalCells) : undefined}
@@ -678,7 +688,43 @@ const FrameworkShotStage: React.FC<FrameworkShotRenderProps> = ({
         art={artDirection}
         payload={payload as unknown as PaperCutoutPuppetPayload}
         mediaUrls={mediaUrls}
+        svgMarkups={svgMarkups}
+        lottieAssets={lottieAssets}
         captionWords={shot.captionWords}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'torn_paper_collage_stage') {
+    return (
+      <TornPaperCollageStage
+        art={artDirection}
+        payload={payload as unknown as TornPaperCollagePayload}
+        mediaUrls={mediaUrls}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'cutting_mat_evidence_stage') {
+    return (
+      <CuttingMatEvidenceStage
+        art={artDirection}
+        payload={payload as unknown as CuttingMatEvidencePayload}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'editorial_line_chart_stage') {
+    return (
+      <EditorialLineChartStage
+        art={artDirection}
+        payload={payload as unknown as EditorialLineChartPayload}
         overlay={shot.overlay}
         durationInFrames={durationInFrames}
       />

@@ -19,6 +19,7 @@ import type { ArtDirectionTokens, DataChartPoint, StampOverlaySpec } from './typ
 
 interface DataStoryChartStageProps {
   art: ArtDirectionTokens;
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   sourceLabel?: string;
@@ -26,6 +27,7 @@ interface DataStoryChartStageProps {
   maxValue?: number;
   points: DataChartPoint[];
   focusIndex?: number;
+  highlightIndex?: number;
   highlightAtSec?: number;
   chartStyle?: 'bars' | 'waffle-grid';
   totalCells?: number;
@@ -44,6 +46,7 @@ interface DataStoryChartStageProps {
 
 export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
   art,
+  eyebrow,
   title,
   subtitle,
   sourceLabel,
@@ -51,6 +54,7 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
   maxValue,
   points,
   focusIndex,
+  highlightIndex,
   highlightAtSec = 1.2,
   chartStyle = 'bars',
   totalCells = 100,
@@ -77,9 +81,10 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
     ? 'none'
     : '-2px -2px 0 #070A10, 2px -2px 0 #070A10, -2px 2px 0 #070A10, 2px 2px 0 #070A10, 0 8px 24px rgba(0,0,0,0.65)';
 
-  const computedMax = maxValue ?? Math.max(1, ...points.map((pt) => pt.value)) * 1.12;
+  const effectiveFocus = focusIndex ?? highlightIndex;
+  const computedMax = maxValue ?? Math.max(1, ...points.map((pt) => Math.abs(pt.value))) * 1.12;
   const focusP =
-    focusIndex !== undefined && focusIndex >= 0
+    effectiveFocus !== undefined && effectiveFocus >= 0
       ? interpolate(t, [highlightAtSec, highlightAtSec + 0.28], [0, 1], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
@@ -303,21 +308,21 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
         }}
       >
         {/* Header Row */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            {subtitle && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 36 }}>
+          <div style={{ maxWidth: '76%' }}>
+            {(eyebrow || subtitle) && (
               <div
                 style={{
                   fontFamily: art.fontMono,
                   fontSize: 17,
                   fontWeight: 700,
-                  letterSpacing: '0.2em',
+                  letterSpacing: '0.18em',
                   color: art.accentPrimary,
                   textTransform: 'uppercase',
                   marginBottom: 8,
                 }}
               >
-                {subtitle}
+                {eyebrow ?? subtitle}
               </div>
             )}
             <div
@@ -333,6 +338,20 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
             >
               {title}
             </div>
+            {eyebrow && subtitle && (
+              <div
+                style={{
+                  fontFamily: art.fontDisplay,
+                  fontSize: 24,
+                  fontWeight: 500,
+                  color: mutedCol,
+                  marginTop: 10,
+                  lineHeight: 1.3,
+                }}
+              >
+                {subtitle}
+              </div>
+            )}
           </div>
 
           {sourceLabel && (
@@ -364,13 +383,26 @@ export const DataStoryChartStage: React.FC<DataStoryChartStageProps> = ({
               extrapolateRight: 'clamp',
               easing: Easing.out(Easing.exp),
             });
-            const widthPct = Math.max(0, Math.min(100, (pt.value / computedMax) * 100 * grow));
-            const isFocus = focusIndex === idx;
+            const widthPct = Math.max(0, Math.min(100, (Math.abs(pt.value) / computedMax) * 100 * grow));
+            const isFocus = effectiveFocus === idx;
             const dimOpacity =
-              focusIndex !== undefined && focusIndex >= 0 && !isFocus ? interpolate(focusP, [0, 1], [1.0, 0.62]) : 1.0;
-            const barCol = toneColor(pt.tone);
-            const animatedVal = Math.round(pt.value * grow);
-            const displayStr = grow > 0.96 && pt.displayValue ? pt.displayValue : `${animatedVal}${unit}`;
+              effectiveFocus !== undefined && effectiveFocus >= 0 && !isFocus
+                ? interpolate(focusP, [0, 1], [1.0, 0.56])
+                : 1.0;
+            const resolvedTone =
+              pt.tone ??
+              (effectiveFocus !== undefined && effectiveFocus >= 0
+                ? isFocus
+                  ? 'alert'
+                  : 'muted'
+                : 'primary');
+            const barCol = toneColor(resolvedTone);
+            const rawStr = String(pt.value);
+            const decimals = rawStr.includes('.') ? Math.min(2, rawStr.split('.')[1].length) : 0;
+            const animatedNum = pt.value * grow;
+            const formattedVal = decimals > 0 ? animatedNum.toFixed(decimals) : String(Math.round(animatedNum));
+            const finalLabel = pt.callout ?? pt.displayValue;
+            const displayStr = grow > 0.92 && finalLabel ? finalLabel : `${formattedVal}${unit}`;
             const svgMarkup = pt.iconSvgKey ? svgMarkups[pt.iconSvgKey] : undefined;
 
             return (

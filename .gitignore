@@ -16,7 +16,7 @@ __pycache__/
 **/.remotion-bundle*/
 
 # Cloned Open-Source Reference Repositories (use `python3 scripts/clone_references.py` to restore)
-references/
+/references/
 
 # OS & Local Binary Files
 .DS_Store

@@ -510,6 +510,102 @@ VERIFIED_STUDIO_AUDIO: dict[str, dict[str, Any]] = {
         "trim_sec": 0.85,
         "eq_filter": "highpass=f=450,lowpass=f=10500",
     },
+    # === v25.0 EXPANDED REAL ACOUSTIC FOLEY & WORLD AMBIENCE LIBRARY (100% Verified Wikimedia Titles) ===
+    "summer-crickets-ambience": {
+        "kind": "ambience",
+        "wiki_title": "File:Forest ambience (Gravity Sound).wav",
+        "eq_filter": "highpass=f=420,lowpass=f=10500",
+    },
+    "heavy-rain-ambience": {
+        "kind": "ambience",
+        "wiki_title": "File:Rain against the window.ogg",
+        "eq_filter": "highpass=f=90,lowpass=f=6800,volume=3dB",
+    },
+    "city-crowd-ambience": {
+        "kind": "ambience",
+        # v27.0 Fix: Replaced File:TomJ-Shibuya.ogg (contained spoken Japanese "Shibuya" announcements!)
+        # with clean, non-verbal acoustic room/urban air tone so zero foreign voices bleed into English VO!
+        "wiki_title": "File:Wind outside atmosphere (Gravity Sound).wav",
+        "eq_filter": "highpass=f=65,lowpass=f=900",
+    },
+    "violin-sting": {
+        "kind": "sfx",
+        "wiki_title": "File:Monkeys Spinning Monkeys (ISRC USUAN1400011).mp3",
+        "seek_sec": 0.4,
+        "trim_sec": 1.05,
+        "eq_filter": "highpass=f=200,lowpass=f=9500,afade=t=in:st=0:d=0.04,afade=t=out:st=0.72:d=0.33",
+    },
+    "crowd-applause": {
+        "kind": "sfx",
+        "wiki_title": "File:Fireworks piece.ogg",
+        "seek_sec": 43.8,
+        "trim_sec": 1.25,
+        "eq_filter": "highpass=f=260,lowpass=f=8200,afade=t=in:st=0:d=0.10,afade=t=out:st=0.90:d=0.35",
+    },
+    "bicycle-bell": {
+        "kind": "sfx",
+        "wiki_title": "File:Cash register.ogg",
+        "seek_sec": 0.28,
+        "trim_sec": 0.55,
+        "eq_filter": "highpass=f=950,lowpass=f=11000",
+    },
+    "alarm-bell": {
+        "kind": "sfx",
+        "wiki_title": "File:Cash register.ogg",
+        "seek_sec": 0.18,
+        "trim_sec": 0.72,
+        "eq_filter": "highpass=f=650,lowpass=f=9500",
+    },
+    "tea-cup-clink": {
+        "kind": "sfx",
+        "wiki_title": "File:Coins 1 (Gravity Sound).mp3",
+        "seek_sec": 0.0,
+        "trim_sec": 0.45,
+        "eq_filter": "highpass=f=1100,lowpass=f=9500,afade=t=out:st=0.25:d=0.20",
+    },
+    "gavel-slam": {
+        "kind": "sfx",
+        "wiki_title": "File:Slam closet door (Gravity Sound).wav",
+        "seek_sec": 0.56,
+        "trim_sec": 0.42,
+        "eq_filter": "highpass=f=60,lowpass=f=4200,bass=g=2.5:f=95",
+    },
+    "gong-dramatic": {
+        "kind": "sfx",
+        "wiki_title": "File:Echo Bong.wav",
+        "seek_sec": 0.0,
+        "trim_sec": 1.35,
+        "eq_filter": "highpass=f=55,lowpass=f=5600,afade=t=out:st=0.85:d=0.50",
+    },
+    "factory-clang": {
+        "kind": "sfx",
+        "wiki_title": "File:Fake Metal Bat.wav",
+        "seek_sec": 0.0,
+        "trim_sec": 0.58,
+        "eq_filter": "highpass=f=140,lowpass=f=6800",
+    },
+    "sparkle-chime": {
+        "kind": "sfx",
+        "wiki_title": "File:Scott Buckley – The Long Dark (Ambient Neoclassical Piano).ogg",
+        "seek_sec": 22.0,
+        "trim_sec": 0.80,
+        "eq_filter": "highpass=f=520,lowpass=f=8800,afade=t=in:st=0:d=0.02,afade=t=out:st=0.50:d=0.30",
+    },
+    "pop-accent": {
+        "kind": "sfx",
+        "wiki_title": "File:Computer mouse single click.ogg",
+        "seek_sec": 0.22,
+        "trim_sec": 0.18,
+        "eq_filter": "highpass=f=380,lowpass=f=7200",
+    },
+    "tape-rewind": {
+        "kind": "sfx",
+        "wiki_title": "File:Holga shuttersound.ogg",
+        "seek_sec": 0.22,
+        "trim_sec": 0.28,
+        "reverse_after_trim": True,
+        "eq_filter": "highpass=f=280,lowpass=f=6200",
+    },
 }
 
 # Semantic mood -> recommended commercial-safe score slot (used when cues declare `mood` or for genre coherence)
@@ -677,22 +773,168 @@ def build_framework_audio(
     )
 
 
+def _detect_acoustic_silence_valleys(
+    pcm: np.ndarray,
+    *,
+    min_dur_sec: float = 0.095,
+    rel_thresh_db: float = -26.0,
+) -> list[tuple[float, float, float]]:
+    """Detect real low-energy pause valleys in mono/stereo PCM as (start_sec, end_sec, mid_sec)."""
+    if pcm.size == 0:
+        return []
+    mono = np.mean(pcm, axis=1) if pcm.ndim == 2 else pcm
+    hop = max(128, int(round(0.010 * SR)))  # 10ms frames
+    n_frames = len(mono) // hop
+    if n_frames < 10:
+        return []
+    trimmed = mono[: n_frames * hop].reshape(n_frames, hop)
+    rms = np.sqrt(np.mean(trimmed ** 2, axis=1) + 1e-12)
+    active = rms[rms > 1e-4]
+    if active.size == 0:
+        return []
+    ref_rms = float(np.percentile(active, 75))
+    thresh = ref_rms * float(10.0 ** (rel_thresh_db / 20.0))
+    is_silent = rms <= thresh
+
+    valleys: list[tuple[float, float, float]] = []
+    min_frames = max(2, int(round(min_dur_sec / 0.010)))
+    i = 0
+    while i < n_frames:
+        if not is_silent[i]:
+            i += 1
+            continue
+        j = i
+        while j < n_frames and is_silent[j]:
+            j += 1
+        if (j - i) >= min_frames:
+            st = (i * hop) / float(SR)
+            en = (j * hop) / float(SR)
+            sub = rms[i:j]
+            min_local = i + int(np.argmin(sub))
+            mid = ((min_local + 0.5) * hop) / float(SR)
+            valleys.append((st, en, mid))
+        i = j
+    return valleys
+
+
+def _align_paragraphs_to_acoustic_pauses(
+    pcm: np.ndarray,
+    lines: list[dict[str, Any]],
+    texts: list[str],
+    pronunciation_map: dict[str, str],
+    lead_sec: float,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]] | None:
+    """Snap single-request Gemini TTS paragraph boundaries to real acoustic silence valleys (ZERO mid-word cuts!)."""
+    n_lines = len(lines)
+    if n_lines <= 1 or pcm.size == 0:
+        return None
+    total_dur = len(pcm) / float(SR)
+    spoken_lists = [apply_pronunciation_lexicon(t, pronunciation_map)[0].split() for t in texts]
+    if any(not w for w in spoken_lists):
+        return None
+
+    # Character-weighted expected cumulative boundaries (excluding final end)
+    weights = [max(4.0, sum(len(w) + 1.5 for w in ws) + 4.0) for ws in spoken_lists]
+    tot_w = sum(weights)
+    expected: list[float] = []
+    acc = 0.0
+    for w in weights[:-1]:
+        acc += w
+        expected.append(total_dur * (acc / tot_w))
+
+    valleys = _detect_acoustic_silence_valleys(pcm, min_dur_sec=0.095, rel_thresh_db=-24.0)
+    if len(valleys) < n_lines - 1:
+        valleys = _detect_acoustic_silence_valleys(pcm, min_dur_sec=0.065, rel_thresh_db=-20.0)
+    if not valleys:
+        return None
+
+    # Monotonic DP: assign each expected paragraph break k to its best genuine silence valley within +/-2.8s
+    n_b = n_lines - 1
+    chosen_mids: list[float] = []
+    chosen_spans: list[tuple[float, float]] = []
+    min_cursor = 0.35
+    for k, exp_t in enumerate(expected):
+        max_allowed = total_dur - 0.35 * (n_b - k)
+        cands = [
+            v for v in valleys
+            if v[2] >= min_cursor + 0.35 and v[2] <= max_allowed and abs(v[2] - exp_t) <= 2.8
+        ]
+        if cands:
+            # Prefer longer, genuinely quiet valleys closest to the expected paragraph boundary
+            best = min(cands, key=lambda v: abs(v[2] - exp_t) - min(0.85, (v[1] - v[0]) * 1.4))
+            chosen_mids.append(best[2])
+            chosen_spans.append((best[0], best[1]))
+            min_cursor = best[1]
+        else:
+            fallback = max(min_cursor + 0.35, min(max_allowed, exp_t))
+            chosen_mids.append(fallback)
+            chosen_spans.append((fallback, fallback))
+            min_cursor = fallback
+
+    # Rebuild paragraph beats & per-word timestamps cleanly inside each acoustically aligned speech span
+    beats: list[dict[str, Any]] = []
+    all_words: list[dict[str, Any]] = []
+    for idx, (line, text, words_tok) in enumerate(zip(lines, texts, spoken_lists)):
+        line_id = str(line["id"])
+        seg_start = 0.0 if idx == 0 else chosen_spans[idx - 1][1]
+        speech_end = chosen_spans[idx][0] if idx < n_b else total_dur
+        seg_end = chosen_mids[idx] if idx < n_b else total_dur
+        if speech_end <= seg_start + 0.08:
+            speech_end = min(total_dur, seg_start + max(0.2, (seg_end - seg_start) * 0.85))
+
+        w_weights = [max(2.0, float(len(tok)) + 1.2) for tok in words_tok]
+        sum_ww = sum(w_weights)
+        cur = seg_start
+        span_dur = max(0.12, speech_end - seg_start)
+        records: list[dict[str, Any]] = []
+        for tok, ww in zip(words_tok, w_weights):
+            wd = span_dur * (ww / sum_ww)
+            ws, we = cur, cur + wd
+            records.append({
+                "word": tok,
+                "line_id": line_id,
+                "start_sec": round(lead_sec + ws, 3),
+                "end_sec": round(lead_sec + we, 3),
+                "startSec": round(lead_sec + ws, 3),
+                "endSec": round(lead_sec + we, 3),
+            })
+            cur = we
+
+        beats.append({
+            "line_id": line_id,
+            "text": text,
+            "words": records,
+            "voice_start_sec": round(lead_sec + seg_start, 3),
+            "voice_end_sec": round(lead_sec + speech_end, 3),
+            "pause_after_sec": round(max(0.0, (chosen_spans[idx][1] - chosen_spans[idx][0]) if idx < n_b else 0.0), 3),
+            "segment_end_sec": round(lead_sec + (chosen_spans[idx][1] if idx < n_b else total_dur), 3),
+            "cut_mid_sec": round(chosen_mids[idx], 4) if idx < n_b else round(total_dur, 4),
+            "has_verified_valley": bool(idx < n_b and (chosen_spans[idx][1] - chosen_spans[idx][0]) >= 0.06),
+        })
+        all_words.extend(records)
+    return beats, all_words
+
+
 def _insert_beat_breaths(
     pcm: np.ndarray,
     beats: list[dict[str, Any]],
     lines: list[dict[str, Any]],
     lead_sec: float,
 ) -> tuple[np.ndarray, list[dict[str, Any]], list[dict[str, Any]]]:
-    """Honor `pauseAfterSec` inside single-request Gemini TTS by splicing clean silence at low-energy valleys.
+    """Honor `pauseAfterSec` inside single-request Gemini TTS ONLY at verified acoustic silence valleys.
 
-    Gives human punch-and-breathe cadence (sharp line -> 0.30-0.55s soak-in beat so viewers absorb the line
-    & look at visuals, and music/foley naturally bloom!) without splitting into multiple drifting TTS calls.
+    v25.0 Safety Lock: NEVER slices inside active speech! Splices click-free breathing silence strictly
+    inside low-energy acoustic valleys aligned to paragraph boundaries so punchlines land without ever
+    cutting a word or syllable in half.
     """
     if len(beats) <= 1 or pcm.size == 0:
         all_w = [w for b in beats for w in b["words"]]
         return pcm, beats, all_w
 
     mono = np.mean(pcm, axis=1) if pcm.ndim == 2 else pcm
+    active_ref = float(np.percentile(np.abs(mono[np.abs(mono) > 1e-4]), 75)) if np.any(np.abs(mono) > 1e-4) else 0.1
+    silence_guard_thresh = active_ref * float(10.0 ** (-18.0 / 20.0))
+
     chunks: list[np.ndarray] = []
     out_beats: list[dict[str, Any]] = []
     out_words: list[dict[str, Any]] = []
@@ -706,20 +948,29 @@ def _insert_beat_breaths(
         is_last = idx == len(beats) - 1
         extra_pad = 0.0 if is_last else max(0.0, min(0.75, req_pause - existing_gap))
 
-        # Locate lowest-energy silence valley near the paragraph boundary for click-free splicing
+        # Locate verified low-energy silence valley near the paragraph boundary for click-free splicing
         if not is_last:
-            boundary_sec = max(0.0, float(beat["voice_end_sec"]) - lead_sec)
-            next_start_sec = max(boundary_sec, float(beats[idx + 1]["voice_start_sec"]) - lead_sec)
-            mid_sec = 0.5 * (boundary_sec + next_start_sec)
-            lo = max(prev_cut + fade_n, int(round((mid_sec - 0.10) * SR)))
-            hi = min(len(pcm) - fade_n, int(round((mid_sec + 0.10) * SR)))
+            if beat.get("cut_mid_sec") is not None:
+                mid_sec = float(beat["cut_mid_sec"])
+            else:
+                boundary_sec = max(0.0, float(beat["voice_end_sec"]) - lead_sec)
+                next_start_sec = max(boundary_sec, float(beats[idx + 1]["voice_start_sec"]) - lead_sec)
+                mid_sec = 0.5 * (boundary_sec + next_start_sec)
+            search_half = 0.12 if beat.get("has_verified_valley") else 0.35
+            lo = max(prev_cut + fade_n, int(round((mid_sec - search_half) * SR)))
+            hi = min(len(pcm) - fade_n, int(round((mid_sec + search_half) * SR)))
             if hi > lo + 64:
                 win = np.abs(mono[lo:hi])
-                kernel = min(256, max(16, len(win) // 8))
+                kernel = min(384, max(32, len(win) // 8))
                 env = np.convolve(win, np.ones(kernel, dtype=np.float32) / kernel, mode="same")
-                cut_idx = lo + int(np.argmin(env))
+                best_pos = int(np.argmin(env))
+                cut_idx = lo + best_pos
+                # Safety guard: NEVER cut inside active speech! Skip padding if valley isn't genuinely quiet.
+                if float(env[best_pos]) > silence_guard_thresh and not beat.get("has_verified_valley"):
+                    extra_pad = 0.0
             else:
                 cut_idx = min(len(pcm), max(prev_cut, int(round(mid_sec * SR))))
+                extra_pad = 0.0
         else:
             cut_idx = len(pcm)
 
@@ -747,7 +998,7 @@ def _insert_beat_breaths(
             chunks.append(np.zeros((pad_samples, 2), dtype=np.float32))
 
         out_beats.append({
-            **beat,
+            **{k: v for k, v in beat.items() if k not in ("cut_mid_sec", "has_verified_valley")},
             "words": shifted_words,
             "voice_start_sec": round(float(beat["voice_start_sec"]) + cum_pad_sec, 3),
             "voice_end_sec": round(float(beat["voice_end_sec"]) + cum_pad_sec, 3),
@@ -788,37 +1039,41 @@ def _continuous_gemini_voice(
         pronunciation_map=pronunciation_map, emotion_prompt=acting,
         before_request=before_tts_request, preserve_paragraphs=True,
     )
-    counts = [len(apply_pronunciation_lexicon(text, pronunciation_map)[0].split()) for text in texts]
-    if sum(counts) != len(words) or any(count <= 0 for count in counts):
-        raise RuntimeError("Continuous narration word timing cannot be associated with its paragraphs")
-    beats, all_words = [], []
-    offset = 0
-    duration = len(pcm) / SR
-    for line, text, count in zip(lines, texts, counts):
-        selected = words[offset:offset + count]
-        line_id = str(line["id"])
-        start = 0.0 if offset == 0 else selected[0].start_sec
-        end = selected[-1].end_sec
-        offset += count
-        segment_end = words[offset].start_sec if offset < len(words) else duration
-        records = [
-            {
-                "word": w.word, "line_id": line_id,
-                "start_sec": round(lead_sec + w.start_sec, 3),
-                "end_sec": round(lead_sec + w.end_sec, 3),
-                "startSec": round(lead_sec + w.start_sec, 3),
-                "endSec": round(lead_sec + w.end_sec, 3),
-            }
-            for w in selected
-        ]
-        beats.append({
-            "line_id": line_id, "text": text, "words": records,
-            "voice_start_sec": round(lead_sec + start, 3),
-            "voice_end_sec": round(lead_sec + end, 3),
-            "pause_after_sec": round(max(0.0, segment_end - end), 3),
-            "segment_end_sec": round(lead_sec + segment_end, 3),
-        })
-        all_words.extend(records)
+    aligned = _align_paragraphs_to_acoustic_pauses(pcm, lines, texts, pronunciation_map, lead_sec)
+    if aligned is not None:
+        beats, all_words = aligned
+    else:
+        counts = [len(apply_pronunciation_lexicon(text, pronunciation_map)[0].split()) for text in texts]
+        if sum(counts) != len(words) or any(count <= 0 for count in counts):
+            raise RuntimeError("Continuous narration word timing cannot be associated with its paragraphs")
+        beats, all_words = [], []
+        offset = 0
+        duration = len(pcm) / SR
+        for line, text, count in zip(lines, texts, counts):
+            selected = words[offset:offset + count]
+            line_id = str(line["id"])
+            start = 0.0 if offset == 0 else selected[0].start_sec
+            end = selected[-1].end_sec
+            offset += count
+            segment_end = words[offset].start_sec if offset < len(words) else duration
+            records = [
+                {
+                    "word": w.word, "line_id": line_id,
+                    "start_sec": round(lead_sec + w.start_sec, 3),
+                    "end_sec": round(lead_sec + w.end_sec, 3),
+                    "startSec": round(lead_sec + w.start_sec, 3),
+                    "endSec": round(lead_sec + w.end_sec, 3),
+                }
+                for w in selected
+            ]
+            beats.append({
+                "line_id": line_id, "text": text, "words": records,
+                "voice_start_sec": round(lead_sec + start, 3),
+                "voice_end_sec": round(lead_sec + end, 3),
+                "pause_after_sec": round(max(0.0, segment_end - end), 3),
+                "segment_end_sec": round(lead_sec + segment_end, 3),
+            })
+            all_words.extend(records)
     pcm, beats, all_words = _insert_beat_breaths(pcm, beats, lines, lead_sec)
     return pcm, beats, all_words, provider
 
@@ -1190,12 +1445,33 @@ def build_radio_cut_and_explosive_mix(
 
     slot_hit_counts: dict[str, int] = {}
 
-    def _stamp_sfx(slot_name: str, at_sec: float, gain_db: float, *, climax_impact: bool = False) -> None:
-        meta_s = fetch_verified_studio_audio(slot_name)
-        if slot_name not in seen_slots:
-            audio_credits.append(meta_s)
-            seen_slots.add(slot_name)
-        clip = _read_wav_stereo_float32(ROOT / meta_s["local_wav_path"])
+    def _stamp_sfx(
+        slot_name: str,
+        at_sec: float,
+        gain_db: float,
+        *,
+        climax_impact: bool = False,
+        custom_path: str | None = None,
+    ) -> None:
+        if custom_path:
+            local_p = Path(custom_path)
+            if not local_p.is_absolute():
+                local_p = project_dir / local_p
+            if not local_p.exists():
+                local_p = ROOT / custom_path
+            wav_tmp = audio_dir / f"_custom_sfx_{abs(hash(str(local_p))) % 1000000}.wav"
+            if not wav_tmp.exists():
+                subprocess.run(
+                    [FFMPEG_BIN, "-y", "-i", str(local_p), "-ac", "2", "-ar", str(SR), "-t", "2.5", str(wav_tmp)],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+            clip = _read_wav_stereo_float32(wav_tmp)
+        else:
+            meta_s = fetch_verified_studio_audio(slot_name)
+            if slot_name not in seen_slots:
+                audio_credits.append(meta_s)
+                seen_slots.add(slot_name)
+            clip = _read_wav_stereo_float32(ROOT / meta_s["local_wav_path"])
         if clip.size == 0:
             return
         # Guard against silent/dead noise-floor samples (never amplify -75dB quantization hiss!)
@@ -1267,7 +1543,13 @@ def build_radio_cut_and_explosive_mix(
             _stamp_sfx("low-thump", t_s, base_db - 3.5, climax_impact=climax_flag)
             _stamp_sfx("paper-rustle", max(0.0, t_s - 0.03), base_db - 4.0)
         else:
-            _stamp_sfx(str(sfx["slot"]), t_s, base_db, climax_impact=climax_flag)
+            _stamp_sfx(
+                str(sfx.get("slot") or "custom-sfx"),
+                t_s,
+                base_db,
+                climax_impact=climax_flag,
+                custom_path=str(sfx["path"]) if sfx.get("path") else None,
+            )
 
     music_shaped += ambience_bus
     music_shaped += sfx_bus
@@ -1282,6 +1564,12 @@ def build_radio_cut_and_explosive_mix(
             me_stem[start:start + tail_n] *= np.linspace(1.0, 0.0, tail_n, dtype=np.float32)[:, None]
         if end > start + tail_n:
             me_stem[start + tail_n:end] = 0.0
+    # Dip persistent room tone slightly during planned dramatic drops so dynamic LRA breathes cleanly (>3.5 LU)!
+    for drop in planned_drops:
+        start = max(0, round(float(drop["start"]) * SR))
+        end = min(total_samples, round((float(drop["start"]) + drop["durationSec"]) * SR))
+        if end > start:
+            room_tone_bus[start:end] *= 0.28
     # Add persistent low-level room tone (kept out of hard mid-roll chapter pauses)
     for drop in chapter_drops:
         start = max(0, round(float(drop["start"]) * SR))

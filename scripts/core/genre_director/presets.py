@@ -26,6 +26,9 @@ V10_SHOT_KINDS = frozenset({
     "benchmark_matrix_stage",
     "visual_explainer_stage",
     "paper_cutout_puppet_stage",
+    "torn_paper_collage_stage",
+    "cutting_mat_evidence_stage",
+    "editorial_line_chart_stage",
 })
 
 

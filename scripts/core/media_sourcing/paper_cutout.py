@@ -28,7 +28,20 @@ def make_paper_cutout(
     rim_style: str = "integrated",
     rim_color: tuple[int, int, int] = (242, 234, 220),
     max_height: int = 1024,
+    use_neural: bool = True,
 ) -> Path:
+    style = str(rim_style or "integrated").strip().lower()
+    # v27.0 Neural Segmentation Primary Path: eliminates cream paper halos, floor shadows & trapped holes!
+    if use_neural and style == "integrated":
+        try:
+            from scripts.core.media_sourcing.onnx_matting import neural_cutout
+
+            out = neural_cutout(src_path, dst_path, max_height=max_height)
+            if out is not None:
+                return out
+        except Exception:
+            pass
+
     im = Image.open(src_path).convert("RGBA")
     if im.height > max_height:
         ratio = max_height / im.height
@@ -64,10 +77,33 @@ def make_paper_cutout(
                 visited[ny, nx] = True
                 q.append((ny, nx))
 
+    # v26.0 Trapped-Pocket Fix: Perchance sometimes paints a thin ground shadow connecting two feet,
+    # trapping an enclosed pure-white triangle between the legs. Clear enclosed near-white pockets in
+    # the lower 42% of the frame (area >= 0.12% of image) so cutouts never show white leg triangles!
+    lower_y0 = int(h * 0.58)
+    pure_white = (ch_min >= max(white_thresh, 240)) & ((ch_max - ch_min) <= min(sat_thresh, 18))
+    seen_inner = visited.copy()
+    min_hole_px = max(120, int(h * w * 0.0012))
+    for y in range(lower_y0, h):
+        for x in range(w):
+            if pure_white[y, x] and not seen_inner[y, x]:
+                comp: list[tuple[int, int]] = []
+                iq: deque[tuple[int, int]] = deque([(y, x)])
+                seen_inner[y, x] = True
+                while iq:
+                    iy, ix = iq.popleft()
+                    comp.append((iy, ix))
+                    for ny, nx in ((iy - 1, ix), (iy + 1, ix), (iy, ix - 1), (iy, ix + 1)):
+                        if lower_y0 <= ny < h and 0 <= nx < w and not seen_inner[ny, nx] and pure_white[ny, nx]:
+                            seen_inner[ny, nx] = True
+                            iq.append((ny, nx))
+                if len(comp) >= min_hole_px:
+                    for iy, ix in comp:
+                        visited[iy, ix] = True
+
     fg_mask = Image.fromarray(np.where(visited, 0, 255).astype(np.uint8), mode="L")
     # Clean stray 1-2px noise and erode 1px to kill bright white AI-generation fringe!
     fg_mask = fg_mask.filter(ImageFilter.MedianFilter(size=3))
-    style = str(rim_style or "integrated").strip().lower()
     if style == "integrated":
         eff_rim_px = 0 if rim_px is None else max(0, int(rim_px))
         rim_opacity = 0.22 if eff_rim_px > 0 else 0.0

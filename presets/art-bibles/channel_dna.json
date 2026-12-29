@@ -1,0 +1,25 @@
+{
+  "bibleId": "gritty-satire-cartoon-v1",
+  "displayName": "Gritty Satire Cartoon (OverSimplified x South Park x BlueJay + Editorial Economy Palette)",
+  "version": "28.0",
+  "dataBasis": "Empirical 20-channel / 291-video 2026 yt-dlp audit: Style 4 Gritty Satire achieves 1.28x median View/Sub breakout and 86.7% >1M hit rate; paired with curated editorial color discipline & populated architectural backdrops to sustain Finance/Economics RPM ($12-$25+).",
+  "palette": {
+    "crimson": "#C82B2B",
+    "mustard": "#E5A823",
+    "navy": "#1E2D40",
+    "parchment": "#F5EFE0",
+    "inkBlack": "#141416",
+    "mutedSlate": "#5B6573"
+  },
+  "styleTokens": {
+    "characterPrefix": "viral satirical YouTube documentary cartoon illustration inspired by OverSimplified, South Park paper cutouts, and BlueJay: slightly oversized goofy round cartoon head (1:2.8 head-to-body proportion), huge expressive staring white oval eyes with tiny black dot pupils, witty deadpan or smug cartoon expression, thick uneven hand-drawn black marker outlines, flat matte construction-paper color fills in a cohesive editorial palette (deep crimson, mustard gold, ink navy, warm cream), chunky simplified silhouette, hilarious meme-able comedic energy, ",
+    "characterSuffix": ", zero 3D shading, zero gradients, zero realistic lighting, zero background props, zero floor shadow, zero text, zero watermark, strictly centered full body head to shoes on pure flat solid #FFFFFF white background",
+    "aposeRules": "strict front-facing symmetrical standing A-Pose character sheet, arms angled cleanly 40 degrees away from torso with generous white gap under armpits, open empty hands, legs standing straight slightly apart with clear white gap between legs, full body head to shoes",
+    "expressionsRules": "clean 2x2 grid of 4 separate floating comical cartoon heads only (no torso, no shoulders) in the exact same thick black marker satirical style with huge expressive white oval eyes: top-left deadpan calm, top-right huge smug laughing grin, bottom-left bug-eyed shocked panic, bottom-right annoyed skeptical frown, evenly spaced in 4 quadrants with generous pure solid #FFFFFF white margin, no grid border lines, no text, no labels",
+    "backdropCrowdedPrefix": "wide 16:9 horizontal establishing shot in the exact same viral satirical YouTube cartoon cut-paper style (OverSimplified x South Park x BlueJay): thick hand-drawn black marker outlines, flat matte construction-paper fills in a warm editorial palette (cream parchment, deep crimson, ink navy, mustard gold), monumental architecture towering 4 times human height, ",
+    "backdropCrowdedSuffix": ", populated with 12 to 18 smaller funny background crowd characters (courtiers, villagers, office workers, or guards) drawn in the exact same goofy big-eyed black-marker cartoon style standing along the left and right edges whispering and reacting in slightly softer muted contrast, while keeping the central foreground floor completely open and uncluttered as a clean stage for foreground animated hero puppets, zero 3D render, zero photorealism, zero giant foreground hero blocking center, zero text, zero watermark",
+    "propPrefix": "standalone comical cartoon prop cutout in the exact same OverSimplified / South Park thick black marker outline and flat matte construction-paper fill style, ",
+    "propSuffix": ", centered cleanly on pure flat solid #FFFFFF white background, zero floor shadow, zero gradients, zero text, zero watermark",
+    "negative": "3d render, photorealistic, realistic human face, handsome anime, cinematic lighting, soft airbrush gradients, blurry, text, letters, watermark, signature, floor shadow, gray background, cropped feet, empty deserted room when crowd requested"
+  }
+}

@@ -21,6 +21,7 @@
 
 import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AnimatedSvgIcon } from './AnimatedSvgIcon';
 import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { KineticImpactFX } from './KineticImpactFX';
 import { StampTitle } from './StampTitle';
@@ -36,11 +37,19 @@ export type PuppetMicroMotion =
   | 'float-prop'
   | 'walk-hop'
   | 'huff-puff'
-  | 'tremble-collapse';
+  | 'tremble-collapse'
+  | 'excited-bounce'
+  | 'dramatic-point'
+  | 'musical-jam';
 
 export interface PuppetExpressionBeat {
   atSec: number;
   mediaKey: string;
+  /** v25.0 Multi-pose flipbook cycling (e.g. 2-6 Perchance poses swapped at 2-6 fps for fluid puppet life!) */
+  poseCycleKeys?: string[];
+  poseCycleFps?: number;
+  /** When true, poseCycleKeys cycles actively during speech and rests on frame 0 in pauses */
+  cycleOnSpeakOnly?: boolean;
   motion?: PuppetMicroMotion;
   /** When true, puppet talks/nods ONLY while spoken captionWords are active (calms on pauses!) */
   speakSync?: boolean;
@@ -64,6 +73,10 @@ export interface PuppetMotionKeyframe {
 
 export interface PuppetAttachedPropSpec {
   mediaKey?: string;
+  /** Free Iconify/SMIL animated SVG key from svgAutoHydrate */
+  svgKey?: string;
+  /** Free 60fps Lottie JSON key from lottieAutoHydrate */
+  lottieKey?: string;
   /** Crisp paper placard held beside the puppet (never mangled by image AI!) */
   placardText?: string;
   placardTone?: 'cream' | 'red' | 'amber' | 'dark';
@@ -75,6 +88,19 @@ export interface PuppetAttachedPropSpec {
   activeFromSec?: number;
   activeUntilSec?: number;
   pivotOrigin?: string;
+}
+
+export interface PuppetFloatingPropSpec {
+  svgKey?: string;
+  lottieKey?: string;
+  mediaKey?: string;
+  xPct: number;
+  yPx: number;
+  sizePx?: number;
+  atSec?: number;
+  durationSec?: number;
+  motion?: 'float' | 'rise' | 'pop-spin' | 'orbit';
+  rotateDeg?: number;
 }
 
 export interface PuppetActorSpec {
@@ -191,6 +217,7 @@ export interface PaperCutoutPuppetPayload {
     appearAtSec?: number;
   };
   storyFx?: PuppetStoryFxSpec[];
+  floatingProps?: PuppetFloatingPropSpec[];
   sfxPops?: PuppetSfxPopSpec[];
   sourceLabel?: string;
   actors: PuppetActorSpec[];
@@ -201,6 +228,8 @@ interface PaperCutoutPuppetStageProps {
   art: ArtDirectionTokens;
   payload: PaperCutoutPuppetPayload;
   mediaUrls: Record<string, string>;
+  svgMarkups?: Record<string, string>;
+  lottieAssets?: Record<string, Record<string, unknown>>;
   captionWords?: CaptionWordItem[];
   transitionFx?: string;
   overlay?: StampOverlaySpec;
@@ -347,6 +376,8 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
   art,
   payload,
   mediaUrls,
+  svgMarkups = {},
+  lottieAssets = {},
   captionWords,
   transitionFx,
   overlay,
@@ -780,29 +811,41 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
               })}
 
               {weatherKind === 'rain-storm' && (
-                <svg
-                  width={1920}
-                  height={1080}
-                  viewBox="0 0 1920 1080"
-                  style={{ position: 'absolute', inset: 0, opacity: 0.42 }}
-                >
-                  {Array.from({ length: 22 }).map((_, ri) => {
-                    const rx = ((ri * 103 + Math.floor(t12 * 160) * 17) % 2040) - 60;
-                    const ry = ((ri * 149 + t12 * 960) % 1180) - 80;
-                    return (
-                      <line
-                        key={ri}
-                        x1={rx}
-                        y1={ry}
-                        x2={rx - 13}
-                        y2={ry + 44}
-                        stroke="#CBD5E1"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                      />
-                    );
-                  })}
-                </svg>
+                <>
+                  {/* Cold slate-blue cinema storm veil so storms genuinely feel freezing even on warm terrain */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background:
+                        'linear-gradient(180deg, rgba(12, 26, 48, 0.48) 0%, rgba(18, 36, 62, 0.34) 60%, rgba(10, 20, 36, 0.44) 100%)',
+                      mixBlendMode: 'multiply',
+                    }}
+                  />
+                  <svg
+                    width={1920}
+                    height={1080}
+                    viewBox="0 0 1920 1080"
+                    style={{ position: 'absolute', inset: 0, opacity: 0.54 }}
+                  >
+                    {Array.from({ length: 34 }).map((_, ri) => {
+                      const rx = ((ri * 89 + Math.floor(t12 * 175) * 19) % 2080) - 80;
+                      const ry = ((ri * 137 + t12 * 1040) % 1180) - 80;
+                      return (
+                        <line
+                          key={ri}
+                          x1={rx}
+                          y1={ry}
+                          x2={rx - 18}
+                          y2={ry + 54}
+                          stroke="#DBEAFE"
+                          strokeWidth={ri % 3 === 0 ? '3.5' : '2.2'}
+                          strokeLinecap="round"
+                        />
+                      );
+                    })}
+                  </svg>
+                </>
               )}
             </AbsoluteFill>
           )}
@@ -946,16 +989,34 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
             }
             if (!activeExpr) return null;
 
-            const imgUrl = mediaUrls[activeExpr.mediaKey];
+            // v25.0 Multi-pose flipbook cycling: swap seamlessly across 2-6 Perchance poses with elastic pop!
+            const cyclePool = (activeExpr.poseCycleKeys ?? []).filter((k) => Boolean(mediaUrls[k]));
+            let resolvedMediaKey = activeExpr.mediaKey;
+            let cyclePulse = 0;
+            if (cyclePool.length >= 2) {
+              const cycleFps = Math.max(1.0, Math.min(8.0, activeExpr.poseCycleFps ?? 3.2));
+              const shouldCycle = !activeExpr.cycleOnSpeakOnly || isSpeakingNow;
+              if (shouldCycle) {
+                const elapsedBeat = Math.max(0, t - activeExpr.atSec);
+                const rawIdx = Math.floor(elapsedBeat * cycleFps);
+                const stepFrac = (elapsedBeat * cycleFps) - rawIdx;
+                resolvedMediaKey = cyclePool[rawIdx % cyclePool.length];
+                cyclePulse = stepFrac < 0.28 ? (1 - stepFrac / 0.28) : 0;
+              } else {
+                resolvedMediaKey = cyclePool[0];
+              }
+            }
+
+            const imgUrl = mediaUrls[resolvedMediaKey] ?? mediaUrls[activeExpr.mediaKey];
             if (!imgUrl) return null;
 
             const swapLocalFrame = Math.max(0, frame - Math.round(activeExpr.atSec * fps));
             const isSwap = activeExpr.atSec > enterAt + 0.05;
             const swapPop = isSwap
               ? interpolate(
-                  spring({ frame: swapLocalFrame, fps, config: { damping: 12, stiffness: 280, mass: 0.55 } }),
+                  spring({ frame: swapLocalFrame, fps, config: { damping: 11, stiffness: 300, mass: 0.52 } }),
                   [0, 0.5, 1],
-                  [0.94, 1.055, 1.0],
+                  [0.92, 1.07, 1.0],
                 )
               : 1.0;
 
@@ -966,44 +1027,76 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
             let microTx = 0;
             let microTy = 0;
             let microRot = 0;
-            let microScaleX = 1;
-            let microScaleY = 1;
+            let microScaleX = 1 + cyclePulse * 0.032;
+            let microScaleY = 1 - cyclePulse * 0.024;
 
             if (motion === 'walk-hop') {
-              const hop = Math.abs(Math.sin(t12 * 13.5));
-              microTy = -hop * 28;
-              microRot = Math.sin(t12 * 13.5) * 6.5;
+              const phase = t12 * 13.5;
+              const hop = Math.abs(Math.sin(phase));
+              microTy = -hop * 34;
+              microRot = Math.sin(phase) * 8.2;
+              microScaleX *= 1 + (0.5 - hop) * 0.075;
+              microScaleY *= 1 + (hop - 0.5) * 0.085;
+            } else if (motion === 'musical-jam') {
+              const beat = t12 * 10.5;
+              const bounce = Math.abs(Math.sin(beat));
+              microTy = -bounce * 18;
+              microTx = Math.sin(beat * 0.5) * 10;
+              microRot = Math.sin(beat) * 6.5;
+              microScaleX *= 1 + (0.5 - bounce) * 0.055;
+              microScaleY *= 1 + (bounce - 0.5) * 0.06;
+            } else if (motion === 'excited-bounce') {
+              const beat = t12 * 12.0;
+              const bounce = Math.abs(Math.sin(beat));
+              microTy = -bounce * 26;
+              microRot = Math.sin(beat * 0.5) * 5.2;
+              microScaleX *= 1 + (0.5 - bounce) * 0.07;
+              microScaleY *= 1 + (bounce - 0.5) * 0.08;
+            } else if (motion === 'dramatic-point') {
+              const jab = Math.max(0, Math.sin(t12 * 7.5));
+              microTx = jab * 16;
+              microTy = -jab * 10;
+              microRot = 4.5 + jab * 4.5;
+              microScaleX *= 1 + jab * 0.04;
             } else if (motion === 'talk-nod' || activeExpr.speakSync) {
-              const amp = activeExpr.speakSync && !isSpeakingNow ? 0.18 : 1.0;
-              microTy = -Math.abs(Math.sin(t12 * 9.2)) * 8.5 * amp;
-              microRot = Math.sin(t12 * 9.2) * 3.1 * amp;
+              const amp = activeExpr.speakSync && !isSpeakingNow ? 0.22 : 1.0;
+              const talkWave = Math.sin(t12 * 10.4);
+              const bounce = Math.abs(talkWave);
+              microTy = -bounce * 13.5 * amp;
+              microRot = talkWave * 4.8 * amp;
+              microTx = Math.sin(t12 * 5.2) * 5.0 * amp;
               if (amp > 0.5) {
-                microScaleY = 1 + Math.abs(Math.sin(t12 * 9.2)) * 0.022;
+                microScaleX *= 1 + (0.5 - bounce) * 0.045;
+                microScaleY *= 1 + bounce * 0.045;
               }
             } else if (motion === 'shock-jolt') {
-              const decay = Math.max(0.25, 1 - dtSwap * 0.3);
-              microTx = Math.sin(t12 * 34) * 6.5 * decay;
-              microTy = -Math.abs(Math.cos(t12 * 24)) * 6 * decay;
-              microRot = Math.sin(t12 * 30) * 3.8 * decay;
+              const decay = Math.max(0.3, 1 - dtSwap * 0.25);
+              microTx = Math.sin(t12 * 36) * 9.5 * decay;
+              microTy = -Math.abs(Math.cos(t12 * 24)) * 12 * decay;
+              microRot = Math.sin(t12 * 30) * 5.5 * decay;
+              microScaleY *= 1 + Math.abs(Math.sin(t12 * 24)) * 0.05 * decay;
             } else if (motion === 'huff-puff') {
-              const cycle = Math.sin(t12 * 6.2);
-              microScaleX = 1 + cycle * 0.065;
-              microScaleY = 1 - cycle * 0.035;
-              microRot = cycle * 4.5;
-              microTx = cycle * 10;
+              const cycle = Math.sin(t12 * 6.4);
+              microScaleX *= 1 + cycle * 0.085;
+              microScaleY *= 1 - cycle * 0.045;
+              microRot = cycle * 5.5;
+              microTx = cycle * 14;
             } else if (motion === 'tremble-collapse') {
-              microTx = Math.sin(t12 * 46) * 9;
-              microTy = Math.cos(t12 * 38) * 4;
-              microRot = Math.sin(t12 * 36) * 4.2;
+              microTx = Math.sin(t12 * 48) * 11;
+              microTy = Math.cos(t12 * 38) * 6;
+              microRot = Math.sin(t12 * 36) * 5.4;
+              microScaleX *= 1 + Math.sin(t12 * 40) * 0.025;
             } else if (motion === 'smug-lean') {
-              microTy = Math.sin(t12 * 3.0) * 3.5;
-              microRot = 2.0 + Math.sin(t12 * 2.4) * 1.5;
+              microTy = Math.sin(t12 * 3.8) * 6.5;
+              microRot = 2.8 + Math.sin(t12 * 2.8) * 3.2;
+              microScaleY *= 1 + Math.sin(t12 * 3.8) * 0.02;
             } else if (motion === 'float-prop') {
-              microTy = Math.sin(t12 * 3.2) * 6;
-              microRot = Math.sin(t12 * 2.2) * 2.2;
+              microTy = Math.sin(t12 * 3.6) * 10;
+              microRot = Math.sin(t12 * 2.4) * 3.5;
             } else {
-              microTy = Math.sin(t12 * 2.6) * 3.0;
-              microRot = Math.sin(t12 * 1.8) * 1.1;
+              microTy = Math.sin(t12 * 2.8) * 4.5;
+              microRot = Math.sin(t12 * 2.0) * 1.8;
+              microScaleY *= 1 + Math.sin(t12 * 2.8) * 0.014;
             }
 
             if (buildInProgress) {
@@ -1055,11 +1148,11 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
                   extrapolateRight: 'clamp',
                 });
 
-            // v24.0 Environmental Scene Lighting Integration: gently match cutout brightness/warmth to storm/dim backdrops
-            // so painted characters belong INSIDE the world instead of glowing like daytime stickers!
+            // v25.0 Environmental Scene Lighting Integration: match cutout brightness/temperature to storm/dim backdrops
             const envDark = stormDarkP * 0.16 + Math.max(0, (payload.backdropDim ?? 0.25) - 0.3) * 0.32;
-            const actorBrightness = Math.max(0.76, 1.0 - envDark);
-            const actorSaturate = Math.max(0.84, 1.0 - stormDarkP * 0.14);
+            const actorBrightness = Math.max(0.74, 1.0 - envDark);
+            const actorSaturate = Math.max(0.80, 1.0 - stormDarkP * 0.16 - (weatherKind === 'rain-storm' ? 0.08 : 0));
+            const stormHue = weatherKind === 'rain-storm' ? ' hue-rotate(-8deg)' : '';
 
             return (
               <div
@@ -1079,7 +1172,7 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
                 {activeExpr.tag && tagFade > 0.02 && (
                   <div
                     style={{
-                      marginBottom: 12,
+                      marginBottom: 10,
                       padding: '6px 18px',
                       backgroundColor: tagBg,
                       color: tagCol,
@@ -1097,6 +1190,32 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
                     }}
                   >
                     {activeExpr.tag}
+                  </div>
+                )}
+
+                {/* v25.0 Safe-Zone Intro NameTag: anchored cleanly ABOVE character head (never collides with bottom subtitles!) */}
+                {actor.nameTag && nameFade > 0.02 && (
+                  <div
+                    style={{
+                      marginBottom: 10,
+                      position: 'relative',
+                      zIndex: 11,
+                      opacity: nameFade,
+                      padding: '5px 18px',
+                      backgroundColor: '#FAF6EE',
+                      color: '#181B22',
+                      border: '2.5px solid #181B22',
+                      borderRadius: 6,
+                      fontFamily: art.fontMono,
+                      fontSize: 18,
+                      fontWeight: 900,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      whiteSpace: 'nowrap',
+                      boxShadow: '0 8px 18px rgba(0,0,0,0.45)',
+                    }}
+                  >
+                    {actor.nameTag}
                   </div>
                 )}
 
@@ -1133,8 +1252,8 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
                       maxWidth: 740,
                       objectFit: 'contain',
                       filter:
-                        actorBrightness < 0.99 || actorSaturate < 0.99
-                          ? `brightness(${actorBrightness.toFixed(2)}) saturate(${actorSaturate.toFixed(2)})`
+                        actorBrightness < 0.99 || actorSaturate < 0.99 || stormHue
+                          ? `brightness(${actorBrightness.toFixed(2)}) saturate(${actorSaturate.toFixed(2)})${stormHue}`
                           : undefined,
                       clipPath: isBuildMode ? `inset(${((1 - buildP) * 100).toFixed(1)}% 0 0 0)` : undefined,
                     }}
@@ -1168,7 +1287,7 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
                   {actor.attachedProp && (() => {
                     const ap = actor.attachedProp;
                     const aFrom = ap.activeFromSec ?? 0;
-                    const aUntil = ap.activeUntilSec ?? (ap.placardText ? aFrom + 2.6 : 9999);
+                    const aUntil = ap.activeUntilSec ?? (ap.placardText ? aFrom + 2.8 : 9999);
                     if (t < aFrom || t > aUntil) return null;
                     const apFade = ap.placardText
                       ? interpolate(t, [aUntil - 0.3, aUntil], [1, 0], {
@@ -1178,16 +1297,23 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
                       : 1;
                     const swingDeg = (ap.swingDeg ?? 12) * Math.sin(t12 * (ap.swingSpeed ?? 9.5));
                     const apUrl = ap.mediaKey ? mediaUrls[ap.mediaKey] : undefined;
+                    const apSvg = ap.svgKey ? svgMarkups[ap.svgKey] : undefined;
+                    const apLottie = ap.lottieKey ? lottieAssets[ap.lottieKey] : undefined;
                     const tone = ap.placardTone ?? 'cream';
                     const pBg =
                       tone === 'red' ? '#DC2626' : tone === 'amber' ? '#F59E0B' : tone === 'dark' ? '#181B22' : '#FAF6EE';
                     const pCol = tone === 'red' || tone === 'dark' ? '#FFFFFF' : '#181B22';
+                    // v25.0 Safe-Zone Clamp: negative yOffsetPx lifts prop upward from mid-torso (never offscreen below feet!)
+                    const safeBottomPx =
+                      ap.yOffsetPx < 0
+                        ? Math.max(48, Math.round(heightPx * 0.56 + Math.abs(ap.yOffsetPx) * 0.65))
+                        : Math.max(48, ap.yOffsetPx);
                     return (
                       <div
                         style={{
                           position: 'absolute',
                           left: `calc(50% + ${ap.xOffsetPx}px)`,
-                          bottom: ap.yOffsetPx,
+                          bottom: safeBottomPx,
                           opacity: apFade,
                           transformOrigin: ap.pivotOrigin ?? '50% 85%',
                           transform: `translate(-50%, 0) scaleX(${kf.flipX ? -1 : 1}) rotate(${swingDeg.toFixed(1)}deg)`,
@@ -1203,6 +1329,13 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
                               width: 'auto',
                               objectFit: 'contain',
                             }}
+                          />
+                        ) : (apSvg || apLottie) ? (
+                          <AnimatedSvgIcon
+                            svgMarkup={apSvg}
+                            lottieData={apLottie}
+                            size={ap.sizePx ?? 116}
+                            startSec={aFrom}
                           />
                         ) : ap.placardText ? (
                           <div
@@ -1227,29 +1360,51 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
                     );
                   })()}
                 </div>
+              </div>
+            );
+          })}
 
-                {actor.nameTag && nameFade > 0.02 && (
-                  <div
-                    style={{
-                      marginTop: -36,
-                      position: 'relative',
-                      zIndex: 10,
-                      opacity: nameFade,
-                      padding: '4px 16px',
-                      backgroundColor: '#FAF6EE',
-                      color: '#181B22',
-                      border: '2.5px solid #181B22',
-                      borderRadius: 5,
-                      fontFamily: art.fontMono,
-                      fontSize: 17,
-                      fontWeight: 900,
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                      boxShadow: '0 6px 14px rgba(0,0,0,0.42)',
-                    }}
-                  >
-                    {actor.nameTag}
-                  </div>
+          {/* Layer 2.5: v25.0 Free Animated SVG / 60fps Lottie / PNG Floating Props */}
+          {(payload.floatingProps ?? []).map((fp, idx) => {
+            const atSec = fp.atSec ?? 0;
+            const dur = fp.durationSec ?? 9999;
+            const dt = t - atSec;
+            if (dt < 0 || dt > dur) return null;
+            const localF = Math.max(0, frame - Math.round(atSec * fps));
+            const sp = spring({ frame: localF, fps, config: { damping: 12, stiffness: 220, mass: 0.6 } });
+            const fadeOut = dur < 9000 && dt > dur - 0.3 ? Math.max(0, (dur - dt) / 0.3) : 1;
+            const fpSvg = fp.svgKey ? svgMarkups[fp.svgKey] : undefined;
+            const fpLottie = fp.lottieKey ? lottieAssets[fp.lottieKey] : undefined;
+            const fpImg = fp.mediaKey ? mediaUrls[fp.mediaKey] : undefined;
+            if (!fpSvg && !fpLottie && !fpImg) return null;
+            const sz = fp.sizePx ?? 96;
+            const m = fp.motion ?? 'float';
+            const dx = m === 'orbit' ? Math.cos(t12 * 3.4 + idx) * 28 : m === 'rise' ? Math.sin(dt * 3.8 + idx) * 18 : 0;
+            const dy =
+              m === 'rise'
+                ? -dt * 38
+                : m === 'orbit'
+                  ? Math.sin(t12 * 3.4 + idx) * 18
+                  : Math.sin(t12 * 3.6 + idx * 1.4) * 12;
+            const rot = (fp.rotateDeg ?? 0) + (m === 'pop-spin' ? (1 - sp) * -28 : Math.sin(t12 * 2.8 + idx) * 6);
+            return (
+              <div
+                key={`fprop-${idx}`}
+                style={{
+                  position: 'absolute',
+                  left: `${fp.xPct}%`,
+                  top: fp.yPx,
+                  zIndex: 11,
+                  opacity: Math.min(1, sp * 1.5) * fadeOut,
+                  transform: `translate(-50%, -50%) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${(0.72 + sp * 0.28).toFixed(3)})`,
+                  pointerEvents: 'none',
+                  filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.38))',
+                }}
+              >
+                {fpImg ? (
+                  <Img src={fpImg} style={{ width: sz, height: sz, objectFit: 'contain' }} />
+                ) : (
+                  <AnimatedSvgIcon svgMarkup={fpSvg} lottieData={fpLottie} size={sz} startSec={atSec} />
                 )}
               </div>
             );
@@ -1391,7 +1546,7 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
           </div>
         )}
 
-        {/* Slanted Physical Rubber Stamp Verdict */}
+        {/* Slanted Physical Rubber Stamp Verdict (v25.0 High-Contrast Slate Backing) */}
         {payload.stamp && t >= stampAt && (
           <div
             style={{
@@ -1400,16 +1555,16 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
               top: `${payload.stampYPct ?? 54}%`,
               zIndex: 16,
               padding: '12px 34px',
-              border: `6px solid ${payload.stampTone === 'amber' ? '#F59E0B' : '#EF4444'}`,
+              border: `6px solid ${payload.stampTone === 'amber' ? '#FBBF24' : '#EF4444'}`,
               borderRadius: 14,
-              backgroundColor: payload.stampTone === 'amber' ? 'rgba(245,158,11,0.16)' : 'rgba(239,68,68,0.16)',
-              color: payload.stampTone === 'amber' ? '#F59E0B' : '#EF4444',
+              backgroundColor: 'rgba(15, 19, 28, 0.76)',
+              color: payload.stampTone === 'amber' ? '#FDE047' : '#FCA5A5',
               fontSize: 58,
               fontWeight: 900,
               letterSpacing: '0.04em',
               textTransform: 'uppercase',
               whiteSpace: 'nowrap',
-              boxShadow: '0 14px 36px rgba(0,0,0,0.55)',
+              boxShadow: '0 16px 40px rgba(0,0,0,0.68)',
               opacity: Math.min(1, stampSpring * 1.5),
               transform: `translate(-50%, -50%) rotate(-7deg) scale(${interpolate(stampSpring, [0, 1], [1.9, 1.0]).toFixed(3)})`,
             }}

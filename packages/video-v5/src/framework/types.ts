@@ -185,6 +185,7 @@ export interface DataChartPoint {
   label: string;
   value: number;
   displayValue?: string;
+  callout?: string;
   tone?: 'primary' | 'alert' | 'muted' | 'cyan';
   iconSvgKey?: string;
 }
@@ -312,7 +313,10 @@ export type FrameworkShotKind =
   | 'three_hardware_topology_stage'
   | 'benchmark_matrix_stage'
   | 'visual_explainer_stage'
-  | 'paper_cutout_puppet_stage';
+  | 'paper_cutout_puppet_stage'
+  | 'torn_paper_collage_stage'
+  | 'cutting_mat_evidence_stage'
+  | 'editorial_line_chart_stage';
 
 export type UnidirectionalCameraMove =
   | 'dolly-in'

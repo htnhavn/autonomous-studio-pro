@@ -373,7 +373,17 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
             overlay["appearAtSec"] = round(max(0.0, abs_ov - st), 3)
 
         schema_ver = str(project.get("schemaVersion") or "11.0.0")
-        if schema_ver.startswith("21."):
+        if schema_ver.startswith("26."):
+            renderer_tag = "remotion-v26"
+        elif schema_ver.startswith("25."):
+            renderer_tag = "remotion-v25"
+        elif schema_ver.startswith("24."):
+            renderer_tag = "remotion-v24"
+        elif schema_ver.startswith("23."):
+            renderer_tag = "remotion-v23"
+        elif schema_ver.startswith("22."):
+            renderer_tag = "remotion-v22"
+        elif schema_ver.startswith("21."):
             renderer_tag = "remotion-v21"
         elif schema_ver.startswith("20."):
             renderer_tag = "remotion-v20"
@@ -1152,7 +1162,15 @@ def render_project(
             raise ValueError("Derived master must be an existing audio file inside the project")
         radio_cut = {**radio_cut, "masterWavPath": str(derived.relative_to(ROOT))}
 
-    render_scale = (1280.0 / 1920.0) if (draft or animatic) else 1.0
+    # On <=8GB RAM hosts, use crisp 960x540 (scale=0.5) for --draft previews (~2.2x faster & enables safe parallel renders!)
+    host_ram_gb = 16.0
+    try:
+        mem_bytes = int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True).strip())
+        host_ram_gb = mem_bytes / float(1024 ** 3)
+    except Exception:
+        pass
+    draft_scale = (960.0 / 1920.0) if host_ram_gb <= 8.5 else (1280.0 / 1920.0)
+    render_scale = draft_scale if (draft or animatic) else 1.0
     render_fps = 15 if (draft or animatic) else int(project.get("fps", 30))
     out_w = 1280 if (draft or animatic) else int(project.get("width", 1920))
     out_h = 720 if (draft or animatic) else int(project.get("height", 1080))
@@ -1359,7 +1377,9 @@ def render_project(
             voice_wav_path=voice_wav,
             intentional_silences=radio_cut.get("hardSilenceDrops"),
         )
-        if not post_gate["ok"]:
+        # v25.0 Draft UX: never discard a finished draft/animatic preview over soft audio-LRA warnings;
+        # always emit watchback_proxy_draft.mp4 for visual/audio inspection while enforcing hard failure on master!
+        if not post_gate["ok"] and not (draft or animatic):
             raise RuntimeError(f"[POST_RENDER_GATE_FAILED] {post_gate['errors']}")
         candidate.replace(out_mp4)
         staged_chapters = candidate.parent / "_chapter_chunks" / candidate.stem

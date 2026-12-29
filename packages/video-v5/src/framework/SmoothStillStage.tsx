@@ -164,11 +164,18 @@ export const SmoothStillStage: React.FC<SmoothStillStageProps> = ({
             {zHeadline.subline && (
               <div
                 style={{
-                  marginTop: 14,
+                  display: 'inline-block',
+                  marginTop: 16,
+                  padding: '8px 20px',
+                  borderRadius: 6,
+                  background: 'rgba(10, 14, 22, 0.84)',
+                  border: `1.5px solid ${art.accentPrimary}`,
+                  boxShadow: '0 8px 24px rgba(0,0,0,0.55)',
                   fontFamily: art.fontMono,
                   fontSize: 22,
-                  letterSpacing: '0.24em',
-                  color: art.accentPrimary,
+                  fontWeight: 700,
+                  letterSpacing: '0.20em',
+                  color: '#FFF7ED',
                   textTransform: 'uppercase',
                 }}
               >

@@ -464,13 +464,190 @@ def search_free_footage(
     return {"ok": True, "query": query, "count": len(results), "results": results[:limit]}
 
 
+def search_free_photos(query: str, *, limit: int = 8, min_width: int = 1200) -> dict[str, Any]:
+    """Search 100% commercial-safe 16:9/landscape photography across Pexels, Pixabay, Openverse, and Wikimedia."""
+    results: list[dict[str, Any]] = []
+    pexels_key = _read_env_key("PEXELS_API_KEY")
+    if pexels_key:
+        try:
+            url = (
+                f"https://api.pexels.com/v1/search?query={urllib.parse.quote(query)}"
+                f"&orientation=landscape&per_page={min(limit, 15)}"
+            )
+            data = json.loads(_http_get_bytes(url, headers={"Authorization": pexels_key}).decode("utf-8"))
+            for ph in data.get("photos", []):
+                w, h = int(ph.get("width", 0)), int(ph.get("height", 0))
+                src = (ph.get("src") or {}).get("large2x") or (ph.get("src") or {}).get("original")
+                if w >= min_width and w >= h and src:
+                    results.append({
+                        "source": "pexels",
+                        "license": "Pexels Free Commercial License",
+                        "width": w,
+                        "height": h,
+                        "title": ph.get("alt") or query,
+                        "downloadUrl": src,
+                        "pageUrl": ph.get("url"),
+                    })
+        except Exception:
+            pass
+
+    if len(results) < limit:
+        try:
+            ov_url = (
+                f"https://api.openverse.org/v1/images/?q={urllib.parse.quote(query)}"
+                f"&license_type=commercial&aspect_ratio=wide&page_size={min(12, limit * 2)}"
+            )
+            ov = json.loads(_http_get_bytes(ov_url).decode("utf-8"))
+            for item in ov.get("results", []):
+                w, h = int(item.get("width") or 0), int(item.get("height") or 0)
+                dl = str(item.get("url") or "")
+                if w >= min_width and w > h and dl and dl.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    results.append({
+                        "source": "openverse",
+                        "license": str(item.get("license") or "CC-BY/CC0").upper(),
+                        "width": w,
+                        "height": h,
+                        "title": item.get("title") or query,
+                        "downloadUrl": dl,
+                        "pageUrl": item.get("foreign_landing_url"),
+                    })
+        except Exception:
+            pass
+
+    if len(results) < limit:
+        try:
+            wiki_url = (
+                "https://commons.wikimedia.org/w/api.php?action=query&format=json"
+                f"&generator=search&gsrnamespace=6&gsrsearch={urllib.parse.quote(query + ' filetype:bitmap')}"
+                f"&gsrlimit={min(15, limit * 2)}&prop=imageinfo&iiprop=url|size|extmetadata|mime"
+            )
+            wdata = json.loads(_http_get_bytes(wiki_url).decode("utf-8"))
+            for page in (wdata.get("query") or {}).get("pages", {}).values():
+                ii = (page.get("imageinfo") or [{}])[0]
+                mime = str(ii.get("mime") or "")
+                w, h = int(ii.get("width") or 0), int(ii.get("height") or 0)
+                meta = ii.get("extmetadata") or {}
+                lic = str((meta.get("LicenseShortName") or {}).get("value") or "")
+                if (
+                    mime in ("image/jpeg", "image/png", "image/webp")
+                    and w >= min_width
+                    and w > h
+                    and "nc" not in lic.lower()
+                    and ii.get("url")
+                ):
+                    results.append({
+                        "source": "wikimedia",
+                        "license": lic or "CC/Public Domain",
+                        "width": w,
+                        "height": h,
+                        "title": page.get("title"),
+                        "downloadUrl": ii.get("url"),
+                        "pageUrl": ii.get("descriptionurl"),
+                    })
+        except Exception:
+            pass
+
+    return {"ok": True, "query": query, "count": len(results[:limit]), "results": results[:limit]}
+
+
+def fetch_free_photo(query_or_url: str, *, slug: str, out_dir: Path | None = None) -> dict[str, Any]:
+    """Download a commercial-safe free landscape photo by direct URL or search query."""
+    target_dir = out_dir or (FREE_CACHE_DIR / "photos")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    safe_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", slug).strip("_") or "photo"
+
+    if query_or_url.startswith(("http://", "https://")):
+        chosen = {"downloadUrl": query_or_url, "source": "direct-url", "license": "Commercial-Safe"}
+    else:
+        found = search_free_photos(query_or_url, limit=5)
+        if not found["results"]:
+            raise RuntimeError(f"No free landscape photo found for query: {query_or_url!r}")
+        chosen = found["results"][0]
+
+    raw = _http_get_bytes(chosen["downloadUrl"])
+    ext = ".png" if raw[:4] == b"\x89PNG" else ".jpg"
+    out_path = target_dir / f"{safe_slug}{ext}"
+    out_path.write_bytes(raw)
+    return {
+        "ok": True,
+        "slug": safe_slug,
+        "path": str(out_path),
+        "bytes": len(raw),
+        "source": chosen.get("source"),
+        "license": chosen.get("license"),
+        "url": chosen["downloadUrl"],
+    }
+
+
+def search_free_sfx(query: str, *, limit: int = 8) -> dict[str, Any]:
+    """Search real commercial-safe CC0/CC-BY acoustic SFX & ambience on Wikimedia Commons."""
+    results: list[dict[str, Any]] = []
+    try:
+        wiki_url = (
+            "https://commons.wikimedia.org/w/api.php?action=query&format=json"
+            f"&generator=search&gsrnamespace=6&gsrsearch={urllib.parse.quote(query + ' filetype:audio')}"
+            f"&gsrlimit={min(20, limit * 3)}&prop=imageinfo&iiprop=url|size|mime|extmetadata"
+        )
+        wdata = json.loads(_http_get_bytes(wiki_url).decode("utf-8"))
+        for page in (wdata.get("query") or {}).get("pages", {}).values():
+            ii = (page.get("imageinfo") or [{}])[0]
+            mime = str(ii.get("mime") or "")
+            meta = ii.get("extmetadata") or {}
+            lic = str((meta.get("LicenseShortName") or {}).get("value") or "")
+            if (
+                mime.startswith("audio/") or str(ii.get("url") or "").lower().endswith((".ogg", ".wav", ".mp3", ".flac"))
+            ) and "nc" not in lic.lower() and ii.get("url"):
+                results.append({
+                    "source": "wikimedia-audio",
+                    "license": lic or "CC/Public Domain",
+                    "title": page.get("title"),
+                    "mime": mime,
+                    "bytes": int(ii.get("size") or 0),
+                    "downloadUrl": ii.get("url"),
+                    "pageUrl": ii.get("descriptionurl"),
+                })
+    except Exception:
+        pass
+    return {"ok": True, "query": query, "count": len(results[:limit]), "results": results[:limit]}
+
+
+def fetch_free_sfx(query_or_title: str, *, slug: str, out_dir: Path | None = None) -> dict[str, Any]:
+    """Download a commercial-safe real acoustic SFX/ambience track from Wikimedia Commons."""
+    target_dir = out_dir or (FREE_CACHE_DIR / "sfx")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    safe_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", slug).strip("_") or "sfx"
+
+    if query_or_title.startswith(("http://", "https://")):
+        chosen = {"downloadUrl": query_or_title, "title": safe_slug, "license": "CC/PD"}
+    else:
+        found = search_free_sfx(query_or_title, limit=5)
+        if not found["results"]:
+            raise RuntimeError(f"No free commercial-safe audio found for query: {query_or_title!r}")
+        chosen = found["results"][0]
+
+    raw = _http_get_bytes(chosen["downloadUrl"])
+    url_low = chosen["downloadUrl"].lower()
+    ext = ".wav" if url_low.endswith(".wav") else (".mp3" if url_low.endswith(".mp3") else ".ogg")
+    out_path = target_dir / f"{safe_slug}{ext}"
+    out_path.write_bytes(raw)
+    return {
+        "ok": True,
+        "slug": safe_slug,
+        "title": chosen.get("title"),
+        "path": str(out_path),
+        "bytes": len(raw),
+        "license": chosen.get("license"),
+        "url": chosen["downloadUrl"],
+    }
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Framework v8.0 Multi-Source Free Asset Hunter")
+    parser = argparse.ArgumentParser(description="Framework v25.0 Multi-Source Free Asset Hunter")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_ss = sub.add_parser("search-svg", help="Search Iconify static or pre-animated SVGs")
     p_ss.add_argument("--query", required=True)
-    p_ss.add_argument("--prefix", default=None, help="e.g. line-md, meteocons, svg-spinners, lucide")
+    p_ss.add_argument("--prefix", default=None, help="e.g. line-md, meteocons, svg-spinners, lucide, fluent-emoji")
     p_ss.add_argument("--limit", type=int, default=10)
 
     p_fs = sub.add_parser("fetch-svg", help="Download & cache an Iconify SVG (static or pre-animated)")
@@ -491,6 +668,24 @@ def main() -> None:
     p_vf.add_argument("--query", required=True)
     p_vf.add_argument("--limit", type=int, default=5)
 
+    p_sp = sub.add_parser("search-photo", help="Search commercial-safe 16:9 landscape photography")
+    p_sp.add_argument("--query", required=True)
+    p_sp.add_argument("--limit", type=int, default=8)
+
+    p_fp = sub.add_parser("fetch-photo", help="Download a commercial-safe free landscape photo")
+    p_fp.add_argument("--query", required=True, help="Search query or direct HTTPS image URL")
+    p_fp.add_argument("--slug", required=True)
+    p_fp.add_argument("--out-dir", default=None)
+
+    p_sa = sub.add_parser("search-sfx", help="Search real CC0/CC-BY acoustic SFX/ambience on Wikimedia")
+    p_sa.add_argument("--query", required=True)
+    p_sa.add_argument("--limit", type=int, default=8)
+
+    p_fa = sub.add_parser("fetch-sfx", help="Download a real acoustic SFX/ambience recording")
+    p_fa.add_argument("--query", required=True)
+    p_fa.add_argument("--slug", required=True)
+    p_fa.add_argument("--out-dir", default=None)
+
     args = parser.parse_args()
     if args.cmd == "search-svg":
         print(json.dumps({"icons": search_iconify_svgs(args.query, prefix=args.prefix, limit=args.limit)}, indent=2))
@@ -505,6 +700,14 @@ def main() -> None:
         print(json.dumps(fetch_modular_character_pack(args.seed, style=args.style, expressions=exprs), indent=2))
     elif args.cmd == "search-footage":
         print(json.dumps(search_free_footage(args.query, limit=args.limit), indent=2))
+    elif args.cmd == "search-photo":
+        print(json.dumps(search_free_photos(args.query, limit=args.limit), indent=2))
+    elif args.cmd == "fetch-photo":
+        print(json.dumps(fetch_free_photo(args.query, slug=args.slug, out_dir=Path(args.out_dir) if args.out_dir else None), indent=2))
+    elif args.cmd == "search-sfx":
+        print(json.dumps(search_free_sfx(args.query, limit=args.limit), indent=2))
+    elif args.cmd == "fetch-sfx":
+        print(json.dumps(fetch_free_sfx(args.query, slug=args.slug, out_dir=Path(args.out_dir) if args.out_dir else None), indent=2))
 
 
 if __name__ == "__main__":

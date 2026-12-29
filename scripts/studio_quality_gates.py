@@ -67,7 +67,7 @@ ALLOWED_V7_RENDERERS = {
     "remotion-v11", "remotion-v12", "remotion-v13", "remotion-v14",
     "remotion-v15", "remotion-v16", "remotion-v17", "remotion-v18",
     "remotion-v19", "remotion-v20", "remotion-v21", "remotion-v22",
-    "remotion-v23", "remotion-v24",
+    "remotion-v23", "remotion-v24", "remotion-v25", "remotion-v26",
 }
 ALLEGORY_FORBIDDEN_ECON_TERMS = (
     "leverage", "interest rate", "rate hike", "rates", "federal reserve", "fed ", "wall street",
@@ -107,6 +107,9 @@ V7_FRAMEWORK_SHOT_KINDS = {
     "benchmark_matrix_stage",
     "visual_explainer_stage",
     "paper_cutout_puppet_stage",
+    "torn_paper_collage_stage",
+    "cutting_mat_evidence_stage",
+    "editorial_line_chart_stage",
 }
 
 # Material and data-driven worlds that provide a visual change from SVG explainer layouts.
@@ -370,14 +373,24 @@ def _paper_cutout_puppet_errors(
     errors: list[str] = []
     if not shots or total_dur <= 0:
         return errors
-    puppet_shots = [sh for sh in shots if str(sh.get("shotKind") or "") == "paper_cutout_puppet_stage"]
-    puppet_sec = sum(_shot_duration(sh) for sh in puppet_shots)
-    if (puppet_sec / total_dur) < 0.45 - 1e-9:
+    sv_major = _schema_major_int(schema_version)
+    puppet_shots = [
+        sh for sh in shots
+        if str(sh.get("shotKind") or "") == "paper_cutout_puppet_stage"
+    ]
+    collage_shots = [sh for sh in shots if str(sh.get("shotKind") or "") == "torn_paper_collage_stage"]
+    evidence_shots = [
+        sh for sh in shots
+        if str(sh.get("shotKind") or "") in ("cutting_mat_evidence_stage", "editorial_line_chart_stage", "data_story_chart")
+    ]
+    hero_collage_sec = sum(_shot_duration(sh) for sh in (puppet_shots + collage_shots))
+    min_presence = 0.35 if sv_major >= 26 else 0.45
+    if (hero_collage_sec / total_dur) < min_presence - 1e-9:
         errors.append(
-            f"GATE_PUPPET_STAGE_PRESENCE: `paper_cutout_puppet_stage` covers {100 * puppet_sec / total_dur:.1f}% "
-            f"(paper-cutout-puppet requires >= 45%)"
+            f"GATE_PUPPET_STAGE_PRESENCE: Collage/puppet stages cover {100 * hero_collage_sec / total_dur:.1f}% "
+            f"(paper-cutout-puppet requires >= {int(min_presence * 100)}%)"
         )
-    for sh in puppet_shots:
+    for sh in [s for s in shots if str(s.get("shotKind") or "") == "paper_cutout_puppet_stage"]:
         sid = str(sh.get("shotId") or "?")
         actors = (sh.get("payload") or {}).get("actors") or []
         char_actors = [a for a in actors if isinstance(a, dict) and a.get("role") != "setpiece"]
@@ -389,8 +402,48 @@ def _paper_cutout_puppet_errors(
                 f"(max 3 characters and 5 total actors including setpieces for visual clarity)"
             )
 
+    # v26.0 Million-View Collage + Documentary Economy Laws (learned from 6 multi-million-view teardowns!):
+    if sv_major >= 26 and total_dur >= 45.0:
+        min_shots = 10 if total_dur >= 90.0 else 6
+        if len(shots) < min_shots:
+            errors.append(
+                f"GATE_V26_MILLION_VIEW_PACING: Only {len(shots)} shots across {total_dur:.1f}s "
+                f"(v26 requires >={min_shots} fast visual beats so no scene stagnates for 15+ seconds)"
+            )
+        distinct_cutouts: set[str] = set()
+        distinct_bgs: set[str] = set()
+        for sh in shots:
+            pl = sh.get("payload") or {}
+            bg = str(pl.get("backdropImageKey") or pl.get("mediaKey") or "").strip()
+            if bg:
+                distinct_bgs.add(bg)
+            for lyr in (pl.get("layers") or []):
+                if isinstance(lyr, dict) and lyr.get("mediaKey"):
+                    distinct_cutouts.add(str(lyr["mediaKey"]))
+            for a in (pl.get("actors") or []):
+                if isinstance(a, dict):
+                    for ex in (a.get("expressions") or []):
+                        if isinstance(ex, dict) and ex.get("mediaKey"):
+                            distinct_cutouts.add(str(ex["mediaKey"]))
+        if len(distinct_cutouts) < 5:
+            errors.append(
+                f"GATE_V26_CUTOUT_DIVERSITY: Only {len(distinct_cutouts)} distinct cutout illustrations "
+                f"(v26 requires >=5 Perchance gouache cutouts across the fable)"
+            )
+        if len(distinct_bgs) < 4:
+            errors.append(
+                f"GATE_PUPPET_VISUAL_VARIETY: Only {len(distinct_bgs)} distinct backdrops/photos across episode "
+                f"(v26 requires >=4 fresh scenes + real documentary photography)"
+            )
+        if not evidence_shots:
+            errors.append(
+                "GATE_V26_EDITORIAL_EVIDENCE: v26 economy episodes require >=1 `cutting_mat_evidence_stage` "
+                "or `editorial_line_chart_stage` (How Money Works / Vox evidence desk)"
+            )
+        return errors
+
     # v23.0 Craft Lock: permanently ban flat 1-angle static wide puppet shows!
-    if _schema_major_int(schema_version) >= 23 and total_dur >= 45.0 and puppet_shots:
+    if sv_major >= 23 and total_dur >= 45.0 and puppet_shots:
         has_camera_rig = any(
             len((sh.get("payload") or {}).get("cameraKeyframes") or []) >= 2
             for sh in puppet_shots
@@ -441,6 +494,74 @@ def _paper_cutout_puppet_errors(
                     f"GATE_PUPPET_LABEL_CLUTTER: `{sid}` has {persistent_count} permanently pinned actor labels "
                     f"(max 1; let intro badges auto-dismiss after 2.2s)"
                 )
+
+    # v25.0 Anti-Stiff / Anti-Sparse Puppet Laws:
+    # Enforce Perchance multi-pose richness, fluid animation life, topic-matched free photo diversity,
+    # and free SVG/Lottie prop enrichment!
+    if _schema_major_int(schema_version) >= 25 and total_dur >= 45.0 and puppet_shots:
+        distinct_char_poses: set[str] = set()
+        distinct_backdrops: set[str] = set()
+        prop_visual_count = 0
+        long_puppet_shots = 0
+        animated_long_shots = 0
+
+        for sh in shots:
+            pl = sh.get("payload") or {}
+            bg = str(pl.get("backdropImageKey") or pl.get("mediaKey") or "").strip()
+            if bg:
+                distinct_backdrops.add(bg)
+
+        for sh in puppet_shots:
+            pl = sh.get("payload") or {}
+            dur = _shot_duration(sh)
+            actors = [a for a in (pl.get("actors") or []) if isinstance(a, dict)]
+            prop_visual_count += len(pl.get("floatingProps") or [])
+            has_life = False
+
+            for a in actors:
+                role = str(a.get("role") or "character")
+                ap = a.get("attachedProp")
+                if isinstance(ap, dict) and (ap.get("svgKey") or ap.get("lottieKey") or ap.get("mediaKey")):
+                    prop_visual_count += 1
+                exprs = [e for e in (a.get("expressions") or []) if isinstance(e, dict)]
+                if role != "setpiece":
+                    for e in exprs:
+                        mk = str(e.get("mediaKey") or "").strip()
+                        if mk:
+                            distinct_char_poses.add(mk)
+                        for ck in (e.get("poseCycleKeys") or []):
+                            ck_s = str(ck or "").strip()
+                            if ck_s:
+                                distinct_char_poses.add(ck_s)
+                        if len(e.get("poseCycleKeys") or []) >= 2:
+                            has_life = True
+                    if len(exprs) >= 2 or len(a.get("keyframes") or []) >= 2:
+                        has_life = True
+            if dur >= 5.0:
+                long_puppet_shots += 1
+                if has_life:
+                    animated_long_shots += 1
+
+        if len(distinct_char_poses) < 6:
+            errors.append(
+                f"GATE_PUPPET_POSE_DIVERSITY: Only {len(distinct_char_poses)} distinct character pose assets "
+                f"(v25 requires >= 6 via Perchance AI multi-pose batching — never freeze 1-2 static poses!)"
+            )
+        if long_puppet_shots > 0 and (animated_long_shots / float(long_puppet_shots)) < 0.60 - 1e-9:
+            errors.append(
+                f"GATE_PUPPET_ANIMATION_LIFE: Only {animated_long_shots}/{long_puppet_shots} puppet shots >=5s "
+                f"use poseCycleKeys, expression swaps, or stage keyframes (v25 requires >= 60% lively motion)"
+            )
+        if len(distinct_backdrops) < 4:
+            errors.append(
+                f"GATE_PUPPET_VISUAL_VARIETY: Only {len(distinct_backdrops)} distinct backdrops/photos across episode "
+                f"(v25 requires >= 4 fresh Perchance scenes + topic-matched free Wikimedia/Openverse/Pexels photos)"
+            )
+        if prop_visual_count < 2:
+            errors.append(
+                f"GATE_PUPPET_FREE_PROPS_RICHNESS: Only {prop_visual_count} visual props/SVG/Lottie overlays "
+                f"(v25 requires >= 2 free Iconify SVGs, Lottie animations, or attached/floating props)"
+            )
     return errors
 
 
@@ -485,7 +606,9 @@ def _episode_mix_errors(shots: list[dict[str, Any]], total_dur: float, strict: b
     kinds = [str(shot.get("shotKind") or shot.get("shotType") or "") for shot in shots]
     for kind, group in groupby(kinds):
         count = len(list(group))
-        if (viral_svg and kind == "visual_explainer_stage") or (puppet_doc and kind == "paper_cutout_puppet_stage"):
+        if (viral_svg and kind == "visual_explainer_stage") or (
+            puppet_doc and kind in ("paper_cutout_puppet_stage", "torn_paper_collage_stage")
+        ):
             continue
         if kind and count >= 4:
             errors.append(f"GATE_CONSECUTIVE_STAGE_MONOTONY: {count} consecutive `{kind}` shots (max 3)")
@@ -715,18 +838,38 @@ def validate_script_gates(script_spec: dict[str, Any], *, timeline: dict[str, An
     if _is_paper_cutout_puppet(script_spec.get("genreProfile")) and sv_major >= 23 and not script_spec.get("noAmbienceOk"):
         est_dur = _episode_duration(timeline or {}, radio_cut) if (timeline or radio_cut) else (len(lines) * 4.5)
         if est_dur >= 30.0:
-            if len(script_spec.get("ambienceCues") or []) < 1:
-                errors.append(
-                    "GATE_PUPPET_AUDIO_WORLD: v23 paper-cutout-puppet requires >=1 environmental `ambienceCues` bed (e.g. meadow-birds-ambience / storm-wind-ambience)"
-                )
-            distinct_foley = {
-                str(c.get("slot") or c.get("stack") or "").strip()
-                for c in (script_spec.get("sfxCues") or [])
-                if str(c.get("slot") or c.get("stack") or "").strip()
+            min_amb = 2 if (sv_major >= 25 and est_dur >= 45.0) else 1
+            distinct_amb = {
+                str(c.get("slot") or "").strip()
+                for c in (script_spec.get("ambienceCues") or [])
+                if str(c.get("slot") or "").strip()
             }
-            if len(distinct_foley) < 4:
+            if len(distinct_amb) < min_amb:
                 errors.append(
-                    f"GATE_PUPPET_AUDIO_WORLD: v23 paper-cutout-puppet requires >=4 distinct physical foley/SFX cues (got {len(distinct_foley)})"
+                    f"GATE_PUPPET_AUDIO_WORLD: paper-cutout-puppet requires >={min_amb} distinct environmental `ambienceCues` "
+                    f"beds (got {len(distinct_amb)}; e.g. meadow-birds-ambience + storm-wind-ambience)"
+                )
+            if sv_major >= 25 and est_dur >= 45.0:
+                distinct_music = {
+                    str(c.get("slot") or "").strip()
+                    for c in (script_spec.get("musicCues") or [])
+                    if str(c.get("slot") or "").strip()
+                }
+                if len(distinct_music) < 2:
+                    errors.append(
+                        f"GATE_PUPPET_AUDIO_WORLD: v25 paper-cutout-puppet >=45s requires >=2 distinct `musicCues` "
+                        f"tracks for emotional contrast (got {len(distinct_music)})"
+                    )
+            distinct_foley = {
+                str(c.get("slot") or c.get("stack") or c.get("path") or "").strip()
+                for c in (script_spec.get("sfxCues") or [])
+                if str(c.get("slot") or c.get("stack") or c.get("path") or "").strip()
+            }
+            min_foley = 8 if (sv_major >= 25 and est_dur >= 45.0) else 4
+            if len(distinct_foley) < min_foley:
+                errors.append(
+                    f"GATE_PUPPET_AUDIO_WORLD: paper-cutout-puppet requires >={min_foley} distinct physical foley/SFX cues "
+                    f"(got {len(distinct_foley)}; use studio_sound_engine slots + free_asset_hunter fetch-sfx)"
                 )
 
     # 7. v24.0 Storytelling Craft Locks: Pure Allegory Cold Open + Adrenaline Hook + Punch-and-Breathe Cadence
@@ -1238,6 +1381,14 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                 for a in (payload.get("actors") or []) if isinstance(a, dict)
             ]
             asset = f"puppet:{payload.get('headline')}:{actor_sig}"
+        elif stype == "torn_paper_collage_stage":
+            lyr_sig = [(l.get("id"), l.get("mediaKey")) for l in (payload.get("layers") or []) if isinstance(l, dict)]
+            asset = f"collage:{payload.get('backdropImageKey')}:{lyr_sig}:{(payload.get('emphasisText') or {}).get('text')}"
+        elif stype == "cutting_mat_evidence_stage":
+            clip_sig = [(c.get("outlet"), c.get("headline")) for c in (payload.get("clippings") or []) if isinstance(c, dict)]
+            asset = f"cuttingmat:{payload.get('title')}:{clip_sig}"
+        elif stype == "editorial_line_chart_stage":
+            asset = f"linechart:{payload.get('title')}:{len(payload.get('series') or [])}"
         else:
             asset = str(sh.get("assetPath") or (sh.get("pdfEvidence") or {}).get("pngPath") or stype)
         # Allow consecutive PDF refocus ONLY when using unified multi-focus shot; forbid consecutive identical assets
@@ -1291,6 +1442,10 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             or (stype == "benchmark_matrix_stage" and len(payload.get("rows") or []) >= 2)
             or (stype == "visual_explainer_stage" and bool(payload.get("items")))
             or (stype == "paper_cutout_puppet_stage" and bool(payload.get("actors")))
+            or (stype == "torn_paper_collage_stage" and bool(payload.get("layers")))
+            or (stype == "cutting_mat_evidence_stage" and bool(payload.get("clippings")))
+            or (stype == "editorial_line_chart_stage" and bool(payload.get("series")))
+            or (stype == "smooth_still_stage" and bool(payload.get("zHeadline")) and str(sh.get("cameraMove") or "static") != "static")
         )
         backdrop_path = media_paths.get(payload.get("backdropMediaKey"), "")
         has_moving_tease = (
@@ -1355,9 +1510,20 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                 if str(bt.get("headline") or "").strip():
                     has_early_hook_text = True
                     break
-        if float(sh.get("startSec", 99.0)) <= 10.0 and sh.get("shotKind") == "visual_explainer_stage":
-            words = _word_tokens(str((sh.get("payload") or {}).get("headline") or ""))
-            if 1 <= len(words) <= 5:
+        if float(sh.get("startSec", 99.0)) <= 10.0 and sh.get("shotKind") in (
+            "visual_explainer_stage",
+            "paper_cutout_puppet_stage",
+            "torn_paper_collage_stage",
+            "cutting_mat_evidence_stage",
+        ):
+            pl = sh.get("payload") or {}
+            cand_txt = (
+                str(pl.get("headline") or "")
+                or str((pl.get("emphasisText") or {}).get("text") or "")
+                or str(pl.get("title") or "")
+            )
+            words = _word_tokens(cand_txt)
+            if 1 <= len(words) <= 6:
                 has_early_hook_text = True
         ov = sh.get("overlay")
         if not ov:
