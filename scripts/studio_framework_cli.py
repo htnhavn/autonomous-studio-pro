@@ -133,6 +133,32 @@ def _hydrate_all_assets(
             pdf_boxes[tkey] = {"boxes": matched, "aspectRatio": round(aspect, 4), "mediaKey": mkey}
 
     svg_paths: dict[str, str] = {}
+    # v29.0: Hydrate explicit `svgAssets`, any `.svg` inside `media`, AND auto-discover `assets/puppets/<key>.svg`
+    for skey, raw_p in (project.get("svgAssets") or {}).items():
+        if not raw_p:
+            continue
+        resolved = _resolve_media_path(project_dir, str(raw_p))
+        if resolved.exists():
+            svg_paths[str(skey)] = str(resolved)
+    for k, raw_p in raw_media_map.items():
+        if raw_p and str(raw_p).lower().endswith(".svg"):
+            resolved = _resolve_media_path(project_dir, str(raw_p))
+            if resolved.exists():
+                svg_paths[str(k)] = str(resolved)
+    for sp in (project.get("shotSpecs") or []) + (project.get("visualCutSpecs") or []):
+        pl = (sp.get("payload") or {}) if isinstance(sp, dict) else {}
+        for act in pl.get("actors") or []:
+            if not isinstance(act, dict):
+                continue
+            pkey = str(act.get("svgKey") or act.get("puppetId") or "").strip()
+            if pkey and pkey not in svg_paths:
+                for cand in (
+                    project_dir / "assets" / "puppets" / f"{pkey}.svg",
+                    ROOT / "assets" / "puppets" / f"{pkey}.svg",
+                ):
+                    if cand.exists():
+                        svg_paths[pkey] = str(cand.resolve())
+                        break
     for spec in project.get("svgAutoHydrate") or []:
         skey = str(spec["svgKey"])
         res = fetch_iconify_svg(
@@ -304,6 +330,21 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
                 if "atAnchor" in cb:
                     abs_cb = resolve(cb.pop("atAnchor"), cb.pop("atOffsetSec", 0.0))
                     cb["atSec"] = round(max(0.0, abs_cb - st), 3)
+        elif kind == "svg_puppet_stage":
+            for act in payload.get("actors") or []:
+                if isinstance(act, dict):
+                    for pk in act.get("poses") or []:
+                        if isinstance(pk, dict) and "atAnchor" in pk:
+                            abs_t = resolve(pk.pop("atAnchor"), pk.pop("atOffsetSec", 0.0))
+                            pk["atSec"] = round(max(0.0, abs_t - st), 3)
+            for ck in payload.get("cameraKeyframes") or []:
+                if isinstance(ck, dict) and "atAnchor" in ck:
+                    abs_c = resolve(ck.pop("atAnchor"), ck.pop("atOffsetSec", 0.0))
+                    ck["atSec"] = round(max(0.0, abs_c - st), 3)
+            em = payload.get("emphasisText")
+            if isinstance(em, dict) and "atAnchor" in em:
+                abs_e = resolve(em.pop("atAnchor"), em.pop("atOffsetSec", 0.0))
+                em["atSec"] = round(max(0.0, abs_e - st), 3)
         elif kind == "animated_svg_stage":
             for item in payload.get("items") or []:
                 if "appearAtAnchor" in item:
@@ -373,7 +414,9 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
             overlay["appearAtSec"] = round(max(0.0, abs_ov - st), 3)
 
         schema_ver = str(project.get("schemaVersion") or "11.0.0")
-        if schema_ver.startswith("26."):
+        if schema_ver.startswith("29."):
+            renderer_tag = "remotion-v29"
+        elif schema_ver.startswith("26."):
             renderer_tag = "remotion-v26"
         elif schema_ver.startswith("25."):
             renderer_tag = "remotion-v25"

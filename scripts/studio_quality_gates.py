@@ -68,6 +68,7 @@ ALLOWED_V7_RENDERERS = {
     "remotion-v15", "remotion-v16", "remotion-v17", "remotion-v18",
     "remotion-v19", "remotion-v20", "remotion-v21", "remotion-v22",
     "remotion-v23", "remotion-v24", "remotion-v25", "remotion-v26",
+    "remotion-v29",
 }
 ALLEGORY_FORBIDDEN_ECON_TERMS = (
     "leverage", "interest rate", "rate hike", "rates", "federal reserve", "fed ", "wall street",
@@ -110,6 +111,7 @@ V7_FRAMEWORK_SHOT_KINDS = {
     "torn_paper_collage_stage",
     "cutting_mat_evidence_stage",
     "editorial_line_chart_stage",
+    "svg_puppet_stage",
 }
 
 # Material and data-driven worlds that provide a visual change from SVG explainer layouts.
@@ -118,9 +120,10 @@ REAL_MEDIA_SHOT_KINDS = {
     "evidence_cutout_stage", "data_story_chart", "smooth_still_stage",
     "animated_map_stage", "alpha_overlay_stage", "hero_video_slot",
     "photo_burst_stage", "document_proof_stage",
+    "cutting_mat_evidence_stage", "editorial_line_chart_stage",
 }
 # v18 Creativity Contract: genuine character storytelling & real photographic/footage cuts (separate from charts).
-CHARACTER_SHOT_KINDS = {"skeletal_rig_stage", "multiframe_character"}
+CHARACTER_SHOT_KINDS = {"skeletal_rig_stage", "multiframe_character", "svg_puppet_stage"}
 PHOTO_FOOTAGE_SHOT_KINDS = {
     "graded_footage", "smooth_still_stage", "photo_burst_stage",
     "kinetic_beat_montage", "hero_video_slot",
@@ -376,7 +379,7 @@ def _paper_cutout_puppet_errors(
     sv_major = _schema_major_int(schema_version)
     puppet_shots = [
         sh for sh in shots
-        if str(sh.get("shotKind") or "") == "paper_cutout_puppet_stage"
+        if str(sh.get("shotKind") or "") in ("paper_cutout_puppet_stage", "svg_puppet_stage")
     ]
     collage_shots = [sh for sh in shots if str(sh.get("shotKind") or "") == "torn_paper_collage_stage"]
     evidence_shots = [
@@ -425,6 +428,13 @@ def _paper_cutout_puppet_errors(
                     for ex in (a.get("expressions") or []):
                         if isinstance(ex, dict) and ex.get("mediaKey"):
                             distinct_cutouts.add(str(ex["mediaKey"]))
+                    svg_key = str(a.get("svgKey") or a.get("puppetId") or "").strip()
+                    if svg_key:
+                        distinct_cutouts.add(svg_key)
+                        for pk in (a.get("poses") or []):
+                            if isinstance(pk, dict):
+                                pose_tag = f"{svg_key}:{pk.get('pose') or 'idle'}:{pk.get('expression') or 'calm'}"
+                                distinct_cutouts.add(pose_tag)
         if len(distinct_cutouts) < 5:
             errors.append(
                 f"GATE_V26_CUTOUT_DIVERSITY: Only {len(distinct_cutouts)} distinct cutout illustrations "
@@ -607,7 +617,7 @@ def _episode_mix_errors(shots: list[dict[str, Any]], total_dur: float, strict: b
     for kind, group in groupby(kinds):
         count = len(list(group))
         if (viral_svg and kind == "visual_explainer_stage") or (
-            puppet_doc and kind in ("paper_cutout_puppet_stage", "torn_paper_collage_stage")
+            puppet_doc and kind in ("paper_cutout_puppet_stage", "torn_paper_collage_stage", "svg_puppet_stage")
         ):
             continue
         if kind and count >= 4:
@@ -1387,6 +1397,16 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
         elif stype == "cutting_mat_evidence_stage":
             clip_sig = [(c.get("outlet"), c.get("headline")) for c in (payload.get("clippings") or []) if isinstance(c, dict)]
             asset = f"cuttingmat:{payload.get('title')}:{clip_sig}"
+        elif stype == "svg_puppet_stage":
+            act_sig = [
+                (
+                    a.get("id"),
+                    a.get("svgKey") or a.get("puppetId"),
+                    [(p.get("pose"), p.get("expression")) for p in (a.get("poses") or []) if isinstance(p, dict)],
+                )
+                for a in (payload.get("actors") or []) if isinstance(a, dict)
+            ]
+            asset = f"svgpuppet:{payload.get('backdropImageKey')}:{act_sig}:{(payload.get('emphasisText') or {}).get('text')}"
         elif stype == "editorial_line_chart_stage":
             asset = f"linechart:{payload.get('title')}:{len(payload.get('series') or [])}"
         else:
@@ -1445,6 +1465,7 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             or (stype == "torn_paper_collage_stage" and bool(payload.get("layers")))
             or (stype == "cutting_mat_evidence_stage" and bool(payload.get("clippings")))
             or (stype == "editorial_line_chart_stage" and bool(payload.get("series")))
+            or (stype == "svg_puppet_stage" and bool(payload.get("actors")))
             or (stype == "smooth_still_stage" and bool(payload.get("zHeadline")) and str(sh.get("cameraMove") or "static") != "static")
         )
         backdrop_path = media_paths.get(payload.get("backdropMediaKey"), "")
@@ -1515,6 +1536,7 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             "paper_cutout_puppet_stage",
             "torn_paper_collage_stage",
             "cutting_mat_evidence_stage",
+            "svg_puppet_stage",
         ):
             pl = sh.get("payload") or {}
             cand_txt = (
@@ -1586,6 +1608,38 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
                 errors.append(f"GATE_MISSING_MEDIA_KEY: `{sid}` references `{key}` absent from `timeline.mediaPaths`")
             elif not Path(media_path).is_file():
                 errors.append(f"GATE_MISSING_MEDIA_FILE: `{sid}` references `{key}` at `{media_path}`, which is not a file")
+
+        # v29.0 Hard Contract Gate: Every `svg_puppet_stage` actor MUST reference a valid `svg-puppet-rig.v1` SVG!
+        if str(sh.get("shotKind") or "") == "svg_puppet_stage":
+            svg_paths_map = timeline.get("svgPaths") or {}
+            actors_v29 = pl.get("actors") or []
+            if not actors_v29:
+                errors.append(f"GATE_V29_SVG_PUPPET_ACTORS: `{sid}` svg_puppet_stage requires >= 1 rigged SVG actor")
+            else:
+                from preview_svg_puppet import validate_svg_puppet  # local deterministic contract validator
+                validated_cache: dict[str, dict[str, Any]] = {}
+                for actor in actors_v29:
+                    if not isinstance(actor, dict):
+                        continue
+                    skey = str(actor.get("svgKey") or actor.get("puppetId") or "").strip()
+                    if not skey:
+                        errors.append(f"GATE_V29_SVG_PUPPET_CONTRACT: `{sid}` actor `{actor.get('id', '?')}` missing `svgKey`/`puppetId`")
+                        continue
+                    spath = svg_paths_map.get(skey)
+                    if not spath:
+                        errors.append(f"GATE_V29_SVG_PUPPET_CONTRACT: `{sid}` references `{skey}` absent from `timeline.svgPaths`")
+                        continue
+                    sp_obj = Path(spath)
+                    if not sp_obj.is_file():
+                        errors.append(f"GATE_V29_SVG_PUPPET_CONTRACT: `{sid}` SVG puppet file missing: `{spath}`")
+                        continue
+                    if spath not in validated_cache:
+                        validated_cache[spath] = validate_svg_puppet(sp_obj)
+                    vres = validated_cache[spath]
+                    if not vres.get("ok"):
+                        errors.append(
+                            f"GATE_V29_SVG_PUPPET_CONTRACT: `{sid}` puppet `{skey}` failed svg-puppet-rig.v1: {vres.get('errors')}"
+                        )
 
     return {
         "ok": len(errors) == 0,

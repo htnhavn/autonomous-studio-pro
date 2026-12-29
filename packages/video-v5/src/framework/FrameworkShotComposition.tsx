@@ -17,6 +17,7 @@ import { PaperCutoutPuppetStage, type PaperCutoutPuppetPayload } from './PaperCu
 import { TornPaperCollageStage, type TornPaperCollagePayload } from './TornPaperCollageStage';
 import { CuttingMatEvidenceStage, type CuttingMatEvidencePayload } from './CuttingMatEvidenceStage';
 import { EditorialLineChartStage, type EditorialLineChartPayload } from './EditorialLineChartStage';
+import { SvgPuppetStage, type SvgPuppetStagePayload } from './SvgPuppetStage';
 import { BenchmarkMatrixStage } from './BenchmarkMatrixStage';
 import { ProgressiveArchitectureStage } from './ProgressiveArchitectureStage';
 import { ShikiCodeDiffStage } from './ShikiCodeDiffStage';
@@ -725,6 +726,20 @@ const FrameworkShotStage: React.FC<FrameworkShotRenderProps> = ({
       <EditorialLineChartStage
         art={artDirection}
         payload={payload as unknown as EditorialLineChartPayload}
+        overlay={shot.overlay}
+        durationInFrames={durationInFrames}
+      />
+    );
+  }
+
+  if (shot.shotKind === 'svg_puppet_stage') {
+    return (
+      <SvgPuppetStage
+        art={artDirection}
+        payload={payload as unknown as SvgPuppetStagePayload}
+        mediaUrls={mediaUrls}
+        svgMarkups={svgMarkups}
+        captionWords={shot.captionWords}
         overlay={shot.overlay}
         durationInFrames={durationInFrames}
       />

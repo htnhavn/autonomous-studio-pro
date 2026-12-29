@@ -29,6 +29,7 @@ V10_SHOT_KINDS = frozenset({
     "torn_paper_collage_stage",
     "cutting_mat_evidence_stage",
     "editorial_line_chart_stage",
+    "svg_puppet_stage",
 })
 
 

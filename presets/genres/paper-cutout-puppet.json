@@ -1,13 +1,13 @@
 {
   "genreId": "paper-cutout-puppet",
-  "displayName": "Stack-3 v25.0 Fluid Multi-Pose Blended Puppet Theater (Perchance AI Multi-Pose + Free Photos + Free SVG/Lottie Props + Rich Acoustic Foley)",
+  "displayName": "Stack-3 v29.0 Rigged Vector SVG Puppet Theater (Helium SVG Puppets + Style 4 Crowded Backdrops + Editorial Economy Evidence)",
   "empiricalSources": [
-    "Editorial Paper-Cutout Puppet Theater (South Park / Vox Paper Collage / @mikasachanel7 single-palette diorama): cohesive hand-painted gouache multi-pose character packs generated FREE via Perchance AI (`perchance_hunter.py`), cut with `rim_style='integrated'` (zero harsh white vinyl halos), animated with multi-pose flipbook cycling + squash-and-stretch physics, enriched with topic-matched free photography (`search-photo`/`fetch-photo`) and free Iconify SMIL SVGs / 60fps Lottie props"
+    "Style 4 Gritty Satire Cartoon (OverSimplified x South Park x BlueJay — 1.28x median View/Sub, 86.7% >1M hit rate) + Editorial Economy (How Money Works / Vox): foreground actors are reusable layered ball-jointed `.svg` puppets authored by sub-agent Helium conforming to `svg-puppet-rig.v1`, animated with deterministic Pose-to-Pose FK + 4 expressions + audio-synced lip-flap over crowded 16:9 architectural backdrops, cutting into `cutting_mat_evidence_stage` and `editorial_line_chart_stage`."
   ],
   "mindset": {
-    "visualPhilosophy": "v25.0 Perchance-First Multi-Pose & Rich Free Media Law: NEVER use paid/quota-burning image-generator (Nano Banana) for puppet batches — ALWAYS generate 4-8+ distinct poses per lead character AND bespoke painted backdrops FREE via `scripts/core/media_sourcing/perchance_hunter.py`, cut via `make_paper_cutout(..., rim_style='integrated')`. For real-world documentary pivots, hunt abundant topic-matched free photos via `free_asset_hunter.py search-photo/fetch-photo` (`>= 4` distinct backdrops/photos per episode; NEVER lazily recycle unrelated skylines!). Enrich scenes with free animated Iconify SVGs & 60fps Lottie props (`floatingProps[]` & `attachedProp.svgKey/lottieKey`). Labels auto-dismiss after 2.2-2.4s and stay safely above character heads (zero subtitle collisions).",
-    "colorDiscipline": "Warm craft paper #E8E0D2 or dark velvet theater #15171E + deep ink #181B22 / warm cream #F6F1E7 + coral-vermilion accent #E54D2E + mustard highlight #E5A00D. Cold slate-blue lighting veil on `rain-storm` scenes + high-contrast slate backing behind rubber stamps.",
-    "motionLaw": "v25.0 Fluid Multi-Pose Puppet Craft (`GATE_PUPPET_POSE_DIVERSITY` + `GATE_PUPPET_ANIMATION_LIFE`): NEVER freeze a character in 1 static PNG! Use `poseCycleKeys[]` (2-6 Perchance poses swapped at 2.5-5 fps with elastic squash-and-stretch impulse), expressive `PuppetMicroMotion` (`musical-jam`, `excited-bounce`, `walk-hop`, `talk-nod`, `dramatic-point`, `shock-jolt`, `tremble-collapse`), `>= 60%` lively shots, multi-angle `cameraKeyframes`, 2.5D `foregroundLayers`, dynamic `weather`/`lightningAtSec`, and progressive `buildAtSec` setpieces. NEVER stretch audio.",
+    "visualPhilosophy": "v29.0 Rigged Vector SVG Puppet Theater Law (`svg_puppet_stage` — LOCKED PRIMARY STAGE): Foreground characters MUST be reusable layered `.svg` puppets authored ONCE by sub-agent Helium (`assets/puppets/*.svg`) from a Style 4 reference image (`presets/art-bibles/channel_dna.json`), strictly validated against `presets/art-bibles/svg_puppet_rig_contract.json` (`svg-puppet-rig.v1`). Raster pixel-slicing & Canvas2D mesh warping are permanently retired. 16:9 crowded architectural backdrops (`assets/references/style4/`) stay illustrated raster rooms/streets with 12-18 background cartoon crowd characters and clear central foreground floor. Cheap production models (Hydrogen/Flash) NEVER touch SVG paths or React code — they write pure JSON cues (`svgKey`, `pose`, `expression`, `speaking`).",
+    "colorDiscipline": "Style 4 Gritty Satire Editorial Palette (`presets/art-bibles/channel_dna.json`): deep crimson #C82B2B, mustard gold #E5A823, ink navy #1E2D40, warm parchment #F5EFE0, thick hand-drawn black marker outlines #141416.",
+    "motionLaw": "v29.0 Deterministic Pose-to-Pose Vector FK Law (`GATE_V29_SVG_PUPPET_CONTRACT`): Use `svg_puppet_stage` with 10 built-in comedic poses (`idle-grounded`, `point-accuse`, `brag-arms-wide`, `shrug-sarcastic`, `panic-hands-up`, `skeptic-tilt`, `think-chin`, `hand-on-hip`, `bow-smug`, `walk-stride`), ease-out transitions followed by rock-solid holds (ZERO dizzy continuous `Math.sin()` wobble!), built-in 4-expression swaps (`calm`, `smug`, `shock`, `angry`), and automatic audio/caption-synced mouth lip-flap (`speaking: true`).",
     "audioLaw": "v25.0 Rich 4-Bus World & Zero Mid-Word Breath Cuts (`GATE_PUPPET_AUDIO_WORLD`): Default Gemini TTS voice `Charon` (`requestMode: 'single_request'`) aligned via `_align_paragraphs_to_acoustic_pauses()` so `_insert_beat_breaths()` splices breaths strictly inside verified acoustic silence valleys (ZERO mid-word cuts!). Require `>= 2` distinct ambience beds, `>= 2` distinct music tracks with dynamic contrast, and `>= 8` distinct physical foley SFX slots (using expanded 40+ acoustic catalog + `free_asset_hunter.py fetch-sfx` for topic-specific foley) with audible M&E (`musicToVoiceDeltaDb >= -14.5 dB`).",
     "narrativeLaw": "v25.0 Pure Allegory Cold-Open Law (`GATE_ALLEGORY_PURE_OPEN`): Keep the entire fable cold open (`allegoryEndLineId`) 100% PURE story & human emotion with ZERO economic/financial jargon in voice OR on-screen labels — earn immersion first, then detonate the Reveal Pivot into real-world economics!"
   },
@@ -15,17 +15,18 @@
     "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
     "fontSerif": "Georgia, \"Times New Roman\", serif",
     "fontMono": "\"JetBrains Mono\", Menlo, monospace",
-    "inkPrimary": "#F6F1E7",
+    "inkPrimary": "#F5EFE0",
     "inkMuted": "#A8A29E",
-    "accentPrimary": "#E54D2E",
-    "accentAlert": "#DC2626",
-    "paperSurface": "#E8E0D2",
-    "darkSurface": "#15171E"
+    "accentPrimary": "#C82B2B",
+    "accentAlert": "#E5A823",
+    "paperSurface": "#F5EFE0",
+    "darkSurface": "#1E2D40"
   },
   "allowedShotKinds": [
-    "torn_paper_collage_stage",
+    "svg_puppet_stage",
     "cutting_mat_evidence_stage",
     "editorial_line_chart_stage",
+    "torn_paper_collage_stage",
     "paper_cutout_puppet_stage",
     "data_story_chart",
     "tilted_document_spotlight",

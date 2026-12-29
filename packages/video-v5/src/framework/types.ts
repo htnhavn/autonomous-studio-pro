@@ -316,7 +316,8 @@ export type FrameworkShotKind =
   | 'paper_cutout_puppet_stage'
   | 'torn_paper_collage_stage'
   | 'cutting_mat_evidence_stage'
-  | 'editorial_line_chart_stage';
+  | 'editorial_line_chart_stage'
+  | 'svg_puppet_stage';
 
 export type UnidirectionalCameraMove =
   | 'dolly-in'
@@ -344,7 +345,8 @@ export interface FrameworkShot {
     | 'remotion-v18'
     | 'remotion-v19'
     | 'remotion-v20'
-    | 'remotion-v21';
+    | 'remotion-v21'
+    | 'remotion-v29';
   startSec: number;
   endSec: number;
   durationSec: number;
