@@ -90,3 +90,17 @@ services/ai-sidecar/.venv/bin/python scripts/studio_framework_cli.py render --pr
 - **macOS < 15 (`Darwin < 24`) Live Video & Zero Frame-0 Stutter:** Do NOT use `<OffthreadVideo>` on macOS < 15 (`@remotion/compositor-darwin-x64` aborts with `SIGABRT`). Use `<Video>` paired with `render_framework_shot.mjs`, which auto-transcodes H.264 `.mp4`/`.mov` inputs into all-keyframe VP8 (`-g 1` `.chromium.v2.webm`) + extracts `<key>__poster.jpg` as an `<Img>` underlay behind `<Video startFrom={>=1}>` so frame 0 never flashes black or duplicates.
 - **Single-Shot Frame-0 & Timing Verification:** After editing stages or the renderer, re-render a single representative shot (`--rerender-shot <shotId>`) and inspect frame 0–3 `signalstats` `YAVG` before running any full master render.
 - **Zero A/V drift across `xfade`:** Every shot renders `renderDurationSec = durationSec + nextShotTransitionDurSec`, normalized with `fps=N,settb=1/N,setpts=PTS-STARTPTS`.
+
+## Stack-3 v29.0 Rigged SVG Puppet Recipe (`svg_puppet_stage` — Cheap-Model Producer Cheatsheet)
+
+1. **Authoring New Characters (Delegated to Sub-agent Helium — ONCE per character):**
+   - Never slice raster PNGs or build mesh grids. Spawn `svg-puppet-artist` on `Gemini Helium (High)` with 1 Style 4 reference image (`assets/references/style4/`) + `presets/art-bibles/svg_puppet_rig_contract.json` (`svg-puppet-rig.v1`) → output `assets/puppets/<id>.svg`.
+   - Validate & inspect 4 extreme poses before use:
+     `python3 scripts/preview_svg_puppet.py assets/puppets/<id>.svg`
+
+2. **Producing Episodes (Cheap Model `Hydrogen`/`Flash` — Pure JSON Only):**
+   - Reference puppets strictly by `svgKey` (CLI auto-loads `assets/puppets/<svgKey>.svg` and validates via `GATE_V29_SVG_PUPPET_CONTRACT`):
+     - **Poses (10):** `idle-grounded`, `point-accuse`, `brag-arms-wide`, `shrug-sarcastic`, `panic-hands-up`, `skeptic-tilt`, `think-chin`, `hand-on-hip`, `bow-smug`, `walk-stride`
+     - **Expressions (4):** `calm`, `smug`, `shock`, `angry`
+     - **Lip-flap:** Set `"speaking": true` (auto-syncs `mouth-open`/`mouth-closed` to `captionWords`).
+   - Pair with crowded 16:9 Style 4 backdrops (`assets/references/style4/backdrop_*.jpg`) and cut into `cutting_mat_evidence_stage` / `editorial_line_chart_stage` for economic proof.

@@ -91,5 +91,18 @@
 
 ---
 
-## 5. Copy-Paste Prompt to Resume on the New Machine
-> Read `docs/HANDOFF-SVG-PUPPET-V29.md`. Gate 1 (Helium `royal_tailor.svg`) and Gate 2 (`SvgPuppetStage` locked into Stack #2) are done and pushed. Proceed cleanly to Gate 3: optionally ask Helium to convert `assets/references/style4/emperor_pajama_ref.jpg` to `assets/puppets/emperor_pajama.svg`, then spawn a cheap model (`flash`/Hydrogen) to independently build & draft-render a 20–30s sample using `svg_puppet_stage` and verify it at `>= 2.0 FPS` + 1080p crops.
+## 5. Architectural Warning — Evaluate Dedicated 2D Animation Runtimes Beyond Remotion
+
+> [!IMPORTANT]
+> **Remotion Limitation for Dense 2D Animation:** Remotion (DOM/Chromium frame-by-frame React rendering) is strong for documentary charts, evidence cards, and light motion graphics, **but may NOT be suitable for rich, high-density 2D character animation** (heavy multi-character skeletal acting, fluid physics/secondary motion, dense particle/scene effects, and fast local render iteration on 8–16 GB machines).
+>
+> **Action Item on New Machine:** Before scaling Stack #2 into a full multi-episode 2D cartoon pipeline, actively research & benchmark dedicated open-source 2D animation / rendering repos that pair cleanly with Helium-authored layered SVGs / vector rigs, such as:
+> - **Rive** (state-machine 2D vector animation runtime) or **DragonBones / Spine-compatible** headless 2D rig renderers
+> - **PixiJS / Skia / CanvasKit / Lottie / ThorVG** GPU-accelerated headless frame exporters (10x–30x faster than Chromium DOM screenshots)
+> - **Motion Canvas / Revideo** or **Godot 4 Headless 2D (`Skeleton2D` + `AnimationPlayer` + `--write-movie`)** / **Blender 2D Grease Pencil**
+> - **Hybrid option:** Keep Remotion ONLY for editorial charts/evidence (`CuttingMatEvidenceStage`, `EditorialLineChartStage`) while rendering dense 2D character scenes in a dedicated 2D animation engine and compositing via FFmpeg!
+
+---
+
+## 6. Copy-Paste Prompt to Resume on the New Machine
+> Read `docs/HANDOFF-SVG-PUPPET-V29.md`. Gate 1 (Helium `royal_tailor.svg`) and Gate 2 (`SvgPuppetStage` locked into Stack #2) are done and pushed. First evaluate Section 5 (whether to keep Remotion or adopt a dedicated open-source 2D animation runtime/repo for dense cartoon animation), then proceed with Gate 3 (cheap-model Hydrogen acceptance test) and optional Helium `emperor_pajama.svg`.
