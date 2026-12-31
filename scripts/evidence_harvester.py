@@ -16,7 +16,6 @@ import html
 import json
 import subprocess
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -25,8 +24,8 @@ EVIDENCE_CACHE_DIR = ROOT / "cache" / "evidence_plates"
 
 def find_chromium_binary() -> Path:
     candidates = [
-        Path("/Users/will/Library/Caches/ms-playwright/chromium-1148/chrome-mac/Chromium.app/Contents/MacOS/Chromium"),
-        Path("/Users/will/Library/Caches/ms-playwright/chromium_headless_shell-1148/chrome-mac/headless_shell"),
+        Path.home() / "Library" / "Caches" / "ms-playwright" / "chromium-1148" / "chrome-mac" / "Chromium.app" / "Contents" / "MacOS" / "Chromium",
+        Path.home() / "Library" / "Caches" / "ms-playwright" / "chromium_headless_shell-1148" / "chrome-mac" / "headless_shell",
         Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
     ]
     for c in candidates:

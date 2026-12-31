@@ -1,0 +1,12 @@
+{
+  "batchId": "v35_hydrogen_svb_diorama",
+  "projects": [
+    "projects/v35_hydrogen_svb_diorama"
+  ],
+  "sampleProject": "projects/v35_hydrogen_svb_diorama",
+  "maxTtsRequests": 1,
+  "maxRenderAttempts": 2,
+  "targetDurationSec": 25,
+  "durationToleranceSec": 15,
+  "concurrency": 2
+}

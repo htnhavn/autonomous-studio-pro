@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "30.0.0",
+  "artBibleId": "kurzgesagt-flat-vector-v1",
+  "name": "Kurzgesagt Flat-Vector Geometric Storytelling DNA",
+  "palette": {
+    "deepSpaceNavy": "#0B1026",
+    "midnightIndigo": "#1B2852",
+    "cosmicCyan": "#38D9F5",
+    "solarGold": "#FFB830",
+    "coralAlert": "#FF4D6D",
+    "mintGrowth": "#2EE59D",
+    "warmCream": "#F5EFE0",
+    "softShadow": "#070B1A"
+  },
+  "visualLaws": [
+    "Clean flat geometric shapes with generous rounded corners; avoid messy thin 1px black outlines.",
+    "Use subtle linear/radial gradients and soft rim-light highlights to separate planes.",
+    "Maintain 5-plane 2.5D parallax depth (sky, far silhouette, midground, hero actors, foreground bokeh).",
+    "Drive reveals with snappy overshoot spring curves (cubic-bezier 0.22, 1.25, 0.36, 1) and grounded holds.",
+    "Reserve GPU particles, MultiMesh crowds, and 2D HDR glow/bloom for climax spectacle shots."
+  ],
+  "recommendedShotBackends": {
+    "explainerAndActors": "native-vector",
+    "heroOrganicMeshIK": "open-bone",
+    "climaxParticlesAndCrowds": "godot-4",
+    "chartsAndPrimaryDocs": "remotion"
+  }
+}

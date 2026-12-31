@@ -1,0 +1,320 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1920 1080"
+     width="1920" height="1080"
+     data-diorama-id="svb_iceberg_cutaway"
+     data-contract="paper-diorama-svg.v1"
+     data-color-script="abyssal_ice">
+  <defs>
+    <!-- Top 28% serene pale-mint-to-warm-cream sunlit sky -->
+    <linearGradient id="ice-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C6E8E4"/>
+      <stop offset="55%" stop-color="#E4F2E8"/>
+      <stop offset="100%" stop-color="#FCF0D7"/>
+    </linearGradient>
+
+    <!-- Bottom 72% deep ocean gradient from glacial teal to abyssal navy -->
+    <linearGradient id="ocean-depth" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#227E96"/>
+      <stop offset="22%" stop-color="#1D6B82"/>
+      <stop offset="55%" stop-color="#0E4158"/>
+      <stop offset="84%" stop-color="#08273A"/>
+      <stop offset="100%" stop-color="#061B2A"/>
+    </linearGradient>
+
+    <!-- Sunlight caustic cone underwater -->
+    <radialGradient id="sun-caustic" cx="50%" cy="0%" r="72%">
+      <stop offset="0%" stop-color="#89EEFA" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#35A9C4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#061B2A" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Exposed sunlit iceberg tip -->
+    <linearGradient id="tip-lit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCF2F5"/>
+    </linearGradient>
+    <linearGradient id="tip-shade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BBE1EA"/>
+      <stop offset="100%" stop-color="#76B6CC"/>
+    </linearGradient>
+
+    <!-- Submerged crystalline iceberg facet gradients -->
+    <linearGradient id="facet-bright" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8CEBFF"/>
+      <stop offset="100%" stop-color="#4AB8D4"/>
+    </linearGradient>
+    <linearGradient id="facet-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#53BFE0"/>
+      <stop offset="100%" stop-color="#227999"/>
+    </linearGradient>
+    <linearGradient id="facet-deep" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2C89AA"/>
+      <stop offset="100%" stop-color="#114866"/>
+    </linearGradient>
+    <linearGradient id="facet-core" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#72DCF4"/>
+      <stop offset="100%" stop-color="#2A84A8"/>
+    </linearGradient>
+
+    <!-- Golden treasury-bond slips -->
+    <linearGradient id="bond-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0B8"/>
+      <stop offset="50%" stop-color="#F2BD57"/>
+      <stop offset="100%" stop-color="#BE7F2B"/>
+    </linearGradient>
+
+    <!-- Glowing coral-crimson fracture -->
+    <linearGradient id="crack-glow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF9C8A"/>
+      <stop offset="48%" stop-color="#FF5252"/>
+      <stop offset="100%" stop-color="#C9243F"/>
+    </linearGradient>
+
+    <!-- Wave ribbons -->
+    <linearGradient id="wave-back" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6DD0DF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#24849F" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="wave-front" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9BEAF2" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#1D6B82" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== LAYER 0: SKY & OCEAN BACKDROP (depth 0.0) ==================== -->
+  <g id="layer-sky" data-depth="0.0">
+    <!-- Upper sky (y=0..305) -->
+    <rect x="-80" y="-60" width="2080" height="370" fill="url(#ice-sky)"/>
+    <!-- Soft paper sun disc & subtle halo -->
+    <circle cx="420" cy="138" r="130" fill="#FFECC4" fill-opacity="0.42"/>
+    <circle cx="420" cy="138" r="82" fill="#FFF7DF" fill-opacity="0.75"/>
+    <circle cx="420" cy="138" r="56" fill="#FFFDF2"/>
+    <!-- Layered serene paper clouds -->
+    <path d="M 110 228 C 145 190 210 192 252 208 C 282 178 355 182 385 215 C 425 210 462 225 478 242 L 100 242 Z" fill="#FFFFFF" fill-opacity="0.72"/>
+    <path d="M 1340 195 C 1385 152 1465 155 1508 178 C 1552 140 1638 148 1682 184 C 1726 178 1768 194 1795 212 L 1320 212 Z" fill="#FFFFFF" fill-opacity="0.65"/>
+    <path d="M 1495 102 C 1525 74 1575 76 1605 90 C 1632 68 1688 74 1712 102 Z" fill="#FFFFFF" fill-opacity="0.52"/>
+
+    <!-- Deep ocean cross-section backdrop (y=305..1080) -->
+    <rect x="-80" y="305" width="2080" height="840" fill="url(#ocean-depth)"/>
+    <!-- Underwater sunlight caustic glow -->
+    <rect x="-80" y="305" width="2080" height="620" fill="url(#sun-caustic)"/>
+    <!-- Soft diagonal underwater sun shafts -->
+    <g fill="#B3F4FF" fill-opacity="0.06">
+      <polygon points="340,305 560,305 790,980 490,980"/>
+      <polygon points="720,305 940,305 1190,1040 860,1040"/>
+      <polygon points="1180,305 1370,305 1580,960 1310,960"/>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 1: FAR RIDGES & UNDERWATER CANYONS (depth 0.25) ==================== -->
+  <g id="layer-far" data-depth="0.25">
+    <!-- Distant horizon glacial ridges above water -->
+    <path d="M -80 305 L 120 245 L 285 280 L 420 258 L 560 305 Z" fill="#B6D8DE" fill-opacity="0.55"/>
+    <path d="M 1340 305 L 1510 236 L 1665 272 L 1810 228 L 2000 285 L 2000 305 Z" fill="#A9CDD6" fill-opacity="0.55"/>
+
+    <!-- Deep underwater canyon silhouettes -->
+    <path d="M -80 610 C 120 560 250 645 385 690 C 510 732 580 860 640 1080 L -80 1080 Z" fill="#0B3347" fill-opacity="0.82"/>
+    <path d="M 2000 570 C 1790 540 1630 635 1490 715 C 1380 778 1320 910 1290 1080 L 2000 1080 Z" fill="#0A2E41" fill-opacity="0.85"/>
+    <path d="M -80 775 C 160 725 360 805 560 890 L 560 1120 L -80 1120 Z" fill="#072132"/>
+    <path d="M 2000 740 C 1740 705 1530 795 1370 895 L 1370 1120 L 2000 1120 Z" fill="#072030"/>
+
+    <!-- Rising translucent bubble trails left & right -->
+    <g fill="#9BEBF5" fill-opacity="0.26">
+      <circle cx="318" cy="790" r="10"/>
+      <circle cx="338" cy="735" r="6"/>
+      <circle cx="306" cy="680" r="13"/>
+      <circle cx="330" cy="612" r="7"/>
+      <circle cx="314" cy="548" r="9"/>
+      <circle cx="336" cy="480" r="5"/>
+      <circle cx="1595" cy="830" r="12"/>
+      <circle cx="1565" cy="765" r="7"/>
+      <circle cx="1605" cy="705" r="9"/>
+      <circle cx="1578" cy="635" r="14"/>
+      <circle cx="1610" cy="560" r="6"/>
+      <circle cx="1584" cy="495" r="8"/>
+    </g>
+    <!-- Crisp highlight dots inside larger bubbles -->
+    <g fill="#E5FBFF" fill-opacity="0.6">
+      <circle cx="303" cy="676" r="3.2"/>
+      <circle cx="1574" cy="631" r="3.4"/>
+      <circle cx="1591" cy="826" r="2.8"/>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 2: MID — ICEBERG + TINY BANK + FROZEN BONDS (depth 0.55) ==================== -->
+  <g id="layer-mid" data-depth="0.55">
+    <!-- Small exposed sunlit iceberg tip above waterline (y=210..312) -->
+    <polygon points="780,312 835,244 920,224 1020,224 1110,248 1152,312" fill="url(#tip-lit)"/>
+    <polygon points="965,224 1020,224 1110,248 1152,312 1035,312 975,260" fill="url(#tip-shade)"/>
+    <polygon points="780,312 835,244 892,265 865,312" fill="#E3F5F7"/>
+    <polygon points="892,265 965,224 975,260 945,312 865,312" fill="#F9FFFF"/>
+
+    <!-- Tiny sunlit classical paper bank facade perched peacefully on tip (y=124..228) -->
+    <g id="tiny-bank-top">
+      <!-- Plinth -->
+      <rect x="886" y="216" width="152" height="10" rx="2" fill="#C4B69C"/>
+      <rect x="892" y="209" width="140" height="7" fill="#E6DAC2"/>
+      <!-- Recessed shadow wall -->
+      <rect x="898" y="156" width="128" height="53" fill="#46657B"/>
+      <!-- Warm tiny arched doorway -->
+      <path d="M 949 209 L 949 183 A 13 13 0 0 1 975 183 L 975 209 Z" fill="#F4C773"/>
+      <!-- 4 crisp ivory miniature columns -->
+      <rect x="903" y="156" width="11" height="53" fill="#FFF8E9"/>
+      <rect x="928" y="156" width="11" height="53" fill="#F4E7CF"/>
+      <rect x="985" y="156" width="11" height="53" fill="#E4D6BD"/>
+      <rect x="1010" y="156" width="11" height="53" fill="#D4C5AC"/>
+      <!-- Entablature & pediment -->
+      <rect x="888" y="148" width="148" height="9" fill="#FFF5DF"/>
+      <polygon points="878,148 962,114 1046,148" fill="#FFF7E6"/>
+      <polygon points="962,114 1046,148 1030,148 962,122" fill="#C9C0B0"/>
+      <polygon points="902,143 962,121 1022,143" fill="#6A8CA3"/>
+      <circle cx="962" cy="135" r="5" fill="#F4C465"/>
+    </g>
+
+    <!-- MASSIVE submerged crystalline 12-facet paper iceberg (y=305..945) -->
+    <g id="submerged-iceberg">
+      <!-- Outer soft shadow silhouette -->
+      <polygon points="755,310 612,452 552,612 645,768 830,875 995,952 1175,855 1358,722 1412,528 1285,392 1165,310"
+               fill="#061D2C" fill-opacity="0.45" transform="translate(14,16)"/>
+
+      <!-- Facet 1: upper-left bright cyan shoulder -->
+      <polygon points="775,308 612,452 745,512 855,398" fill="url(#facet-bright)"/>
+      <!-- Facet 2: upper-left-center luminous slab -->
+      <polygon points="775,308 855,398 965,345 965,308" fill="#9AF0FF"/>
+      <!-- Facet 3: mid-left steep face -->
+      <polygon points="612,452 552,612 715,650 745,512" fill="url(#facet-mid)"/>
+      <!-- Facet 4: inner-left sunlit core -->
+      <polygon points="855,398 745,512 868,615 965,485" fill="url(#facet-core)"/>
+      <!-- Facet 5: central upper-right plane -->
+      <polygon points="965,308 965,345 1098,425 1165,308" fill="url(#facet-mid)"/>
+      <!-- Facet 6: right shoulder bevel -->
+      <polygon points="1165,308 1098,425 1285,392" fill="url(#facet-deep)"/>
+      <!-- Facet 7: far-right outer cliff -->
+      <polygon points="1285,392 1098,425 1235,585 1412,528" fill="#1C6887"/>
+      <!-- Facet 8: inner-right crystalline heart -->
+      <polygon points="965,345 965,485 1075,625 1235,585 1098,425" fill="url(#facet-core)"/>
+      <!-- Facet 9: lower-left angular keel -->
+      <polygon points="552,612 645,768 830,875 848,708 715,650" fill="url(#facet-deep)"/>
+      <!-- Facet 10: central lower keel sunlit edge -->
+      <polygon points="715,650 868,615 975,785 830,875" fill="url(#facet-mid)"/>
+      <!-- Facet 11: central deep tip -->
+      <polygon points="830,875 975,785 995,952" fill="#1B6684"/>
+      <!-- Facet 12: lower-right dark crystalline flank -->
+      <polygon points="975,785 1075,625 1235,585 1358,722 1175,855 995,952" fill="url(#facet-deep)"/>
+      <!-- Facet 13: inner highlight crest -->
+      <polygon points="868,615 965,485 1075,625 975,785" fill="#46B2D4"/>
+      <!-- Crisp inner ridge highlights (no dark outlines!) -->
+      <polyline points="855,398 965,485 975,785 995,952" fill="none" stroke="#C6F8FF" stroke-opacity="0.45" stroke-width="2"/>
+      <polyline points="612,452 745,512 868,615" fill="none" stroke="#B7F4FF" stroke-opacity="0.38" stroke-width="1.8"/>
+      <polyline points="1098,425 1235,585 1175,855" fill="none" stroke="#62C7E0" stroke-opacity="0.3" stroke-width="1.5"/>
+    </g>
+
+    <!-- 5 layered golden paper treasury-bond slips clearly frozen inside the submerged ice -->
+    <g id="frozen-bonds">
+      <!-- Bond 1: upper-left facet -->
+      <g transform="translate(742,446) rotate(-14)">
+        <rect x="4" y="5" width="96" height="54" rx="4" fill="#0B3B52" fill-opacity="0.45"/>
+        <rect x="0" y="0" width="96" height="54" rx="4" fill="url(#bond-gold)"/>
+        <rect x="6" y="6" width="84" height="42" rx="2" fill="none" stroke="#8C591A" stroke-width="1.6" stroke-opacity="0.55"/>
+        <circle cx="48" cy="27" r="10" fill="#FFF3C6" fill-opacity="0.85"/>
+        <line x1="14" y1="16" x2="31" y2="16" stroke="#8C591A" stroke-width="2" stroke-opacity="0.5"/>
+        <line x1="65" y1="38" x2="82" y2="38" stroke="#8C591A" stroke-width="2" stroke-opacity="0.5"/>
+      </g>
+      <!-- Bond 2: upper-right facet -->
+      <g transform="translate(1078,468) rotate(11)">
+        <rect x="4" y="5" width="102" height="56" rx="4" fill="#0B3B52" fill-opacity="0.48"/>
+        <rect x="0" y="0" width="102" height="56" rx="4" fill="url(#bond-gold)"/>
+        <rect x="6" y="6" width="90" height="44" rx="2" fill="none" stroke="#8C591A" stroke-width="1.6" stroke-opacity="0.55"/>
+        <circle cx="51" cy="28" r="11" fill="#FFF3C6" fill-opacity="0.82"/>
+        <line x1="14" y1="17" x2="34" y2="17" stroke="#8C591A" stroke-width="2" stroke-opacity="0.48"/>
+        <line x1="68" y1="39" x2="88" y2="39" stroke="#8C591A" stroke-width="2" stroke-opacity="0.48"/>
+      </g>
+      <!-- Bond 3: mid-left deeper -->
+      <g transform="translate(698,608) rotate(8)">
+        <rect x="4" y="5" width="98" height="54" rx="4" fill="#082D40" fill-opacity="0.52"/>
+        <rect x="0" y="0" width="98" height="54" rx="4" fill="url(#bond-gold)" fill-opacity="0.92"/>
+        <rect x="6" y="6" width="86" height="42" rx="2" fill="none" stroke="#8C591A" stroke-width="1.6" stroke-opacity="0.52"/>
+        <circle cx="49" cy="27" r="10" fill="#FFF3C6" fill-opacity="0.8"/>
+        <line x1="14" y1="36" x2="32" y2="36" stroke="#8C591A" stroke-width="2" stroke-opacity="0.45"/>
+      </g>
+      <!-- Bond 4: mid-right deeper -->
+      <g transform="translate(1118,645) rotate(-12)">
+        <rect x="4" y="5" width="96" height="54" rx="4" fill="#082D40" fill-opacity="0.52"/>
+        <rect x="0" y="0" width="96" height="54" rx="4" fill="url(#bond-gold)" fill-opacity="0.9"/>
+        <rect x="6" y="6" width="84" height="42" rx="2" fill="none" stroke="#8C591A" stroke-width="1.6" stroke-opacity="0.52"/>
+        <circle cx="48" cy="27" r="10" fill="#FFF3C6" fill-opacity="0.78"/>
+        <line x1="64" y1="16" x2="82" y2="16" stroke="#8C591A" stroke-width="2" stroke-opacity="0.45"/>
+      </g>
+      <!-- Bond 5: deep center-left clear of the main vertical fracture -->
+      <g transform="translate(788,734) rotate(-8)">
+        <rect x="4" y="5" width="94" height="52" rx="4" fill="#072738" fill-opacity="0.55"/>
+        <rect x="0" y="0" width="94" height="52" rx="4" fill="url(#bond-gold)" fill-opacity="0.9"/>
+        <rect x="6" y="6" width="82" height="40" rx="2" fill="none" stroke="#8C591A" stroke-width="1.5" stroke-opacity="0.5"/>
+        <circle cx="47" cy="26" r="9.5" fill="#FFF3C6" fill-opacity="0.8"/>
+        <line x1="14" y1="16" x2="30" y2="16" stroke="#8C591A" stroke-width="1.8" stroke-opacity="0.45"/>
+      </g>
+      <!-- Seamless diagonal crystalline ice glints sweeping across facets -->
+      <polygon points="650,432 820,382 885,408 690,510" fill="#B5F6FF" fill-opacity="0.1"/>
+      <polygon points="1040,420 1195,455 1235,515 1015,470" fill="#B5F6FF" fill-opacity="0.09"/>
+      <polygon points="620,612 855,585 885,625 650,685" fill="#A0EEFF" fill-opacity="0.08"/>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER PROP: GLOWING FRACTURE (depth 0.78, crack-reveal) ==================== -->
+  <g id="layer-prop-crack" data-depth="0.78" data-anim="crack-reveal" data-pivot="960,580">
+    <!-- Wide coral-crimson glow aura along fracture path -->
+    <path d="M 962 325 L 936 410 L 986 485 L 928 575 L 982 668 L 938 758 L 992 862 L 995 942"
+          fill="none" stroke="#FF5B5B" stroke-width="26" stroke-opacity="0.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 962 325 L 936 410 L 986 485 L 928 575 L 982 668 L 938 758 L 992 862 L 995 942"
+          fill="none" stroke="#FF7A6B" stroke-width="11" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Razor-sharp jagged core crack polygon -->
+    <polygon points="956,322 968,325 944,408 996,486 939,575 994,669 949,758 999,862 995,945 984,864 926,758 969,668 916,575 975,484 927,410"
+             fill="url(#crack-glow)"/>
+    <!-- Secondary branch fissures -->
+    <polygon points="938,412 872,442 848,434 928,402" fill="#FF6E62" fill-opacity="0.88"/>
+    <polygon points="988,484 1054,515 1072,535 1038,522 978,494" fill="#FF6E62" fill-opacity="0.85"/>
+    <polygon points="930,572 862,608 836,628 874,616 936,584" fill="#FF5D57" fill-opacity="0.82"/>
+    <polygon points="985,668 1068,708 1086,700 992,656" fill="#FF5D57" fill-opacity="0.78"/>
+    <!-- White-hot inner stress hairline -->
+    <polyline points="962,330 936,410 986,485 928,575 982,668 938,758 990,858"
+              fill="none" stroke="#FFEAE6" stroke-width="2.4" stroke-opacity="0.85"/>
+    <!-- Tiny fractured floating ice shards around the crack -->
+    <polygon points="894,475 916,464 912,488" fill="#A9F3FF" fill-opacity="0.9"/>
+    <polygon points="1032,548 1054,538 1044,562" fill="#FFCEC4" fill-opacity="0.82"/>
+    <polygon points="902,652 918,642 916,668" fill="#82E4F8" fill-opacity="0.85"/>
+    <polygon points="1028,742 1046,728 1042,756" fill="#9AF0FF" fill-opacity="0.82"/>
+  </g>
+
+  <!-- ==================== LAYER PROP: OCEAN WAVE RIBBONS (depth 1.05, sway) ==================== -->
+  <g id="layer-prop-waves" data-depth="1.05" data-anim="sway" data-pivot="960,305">
+    <!-- Ribbon 1 (back) -->
+    <path d="M -120 296 C 140 274 360 318 620 294 C 860 272 1080 316 1340 292 C 1580 270 1810 314 2040 294 L 2040 338 L -120 338 Z"
+          fill="url(#wave-back)"/>
+    <!-- Ribbon 2 (mid frothy highlight) -->
+    <path d="M -120 308 C 120 288 320 326 560 304 C 810 282 1030 328 1290 306 C 1550 284 1790 326 2040 308 L 2040 344 L -120 344 Z"
+          fill="#41A9C2" fill-opacity="0.52"/>
+    <path d="M -120 308 C 120 288 320 326 560 304 C 810 282 1030 328 1290 306 C 1550 284 1790 326 2040 308"
+          fill="none" stroke="#E8FDFF" stroke-width="3.2" stroke-opacity="0.72"/>
+    <!-- Ribbon 3 (front translucent glass cross-section wave) -->
+    <path d="M -120 320 C 180 338 410 300 710 322 C 990 342 1220 298 1520 320 C 1740 336 1890 310 2040 324 L 2040 356 L -120 356 Z"
+          fill="url(#wave-front)"/>
+  </g>
+
+  <!-- ==================== LAYER 3: FOREGROUND ABYSSAL FRAME (depth 1.35) ==================== -->
+  <g id="layer-foreground" data-depth="1.35">
+    <!-- Left abyssal rock shelf & swaying kelp silhouettes -->
+    <path d="M -80 920 C 90 905 220 948 345 975 C 460 1000 540 1045 620 1120 L -80 1120 Z" fill="#04131E"/>
+    <path d="M 82 955 C 62 885 95 820 74 755 C 58 708 82 672 95 660 C 98 705 112 752 105 810 C 98 865 118 912 110 960 Z" fill="#062130"/>
+    <path d="M 145 972 C 165 912 135 860 162 805 C 178 774 166 742 158 728 C 182 762 192 812 178 862 C 165 908 182 940 172 978 Z" fill="#051B28"/>
+    <path d="M 225 990 C 208 935 236 892 218 848 C 234 868 250 912 246 955 L 252 996 Z" fill="#072838"/>
+
+    <!-- Right abyssal rock shelf & kelp silhouettes -->
+    <path d="M 2000 900 C 1820 895 1685 942 1545 978 C 1425 1008 1340 1055 1270 1120 L 2000 1120 Z" fill="#04121D"/>
+    <path d="M 1810 942 C 1835 872 1796 802 1822 730 C 1838 686 1814 652 1802 640 C 1798 692 1782 742 1790 802 C 1798 855 1775 902 1785 948 Z" fill="#06202F"/>
+    <path d="M 1732 965 C 1712 908 1742 855 1716 798 C 1702 768 1715 738 1724 724 C 1698 762 1690 812 1706 862 C 1720 905 1704 938 1712 972 Z" fill="#051B28"/>
+    <path d="M 1648 985 C 1666 932 1638 892 1656 850 C 1640 870 1624 912 1628 955 L 1622 992 Z" fill="#072737"/>
+
+    <!-- Dark bottom abyss vignette strip -->
+    <rect x="-80" y="1030" width="2080" height="90" fill="#030E17"/>
+  </g>
+</svg>

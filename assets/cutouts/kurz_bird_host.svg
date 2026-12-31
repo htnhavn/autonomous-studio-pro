@@ -1,0 +1,343 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 400 520"
+     data-contract="paper-cutout-actor.v1"
+     data-actor-id="kurz_bird_host"
+     data-archetype="paper-bird"
+     data-lid-color="#38A3C7">
+  <defs>
+    <!-- Luminous Kurzgesagt teal-blue spherical body gradient -->
+    <radialGradient id="kb-body-grad" cx="0.34" cy="0.28" r="0.72" fx="0.28" fy="0.24">
+      <stop offset="0%" stop-color="#60D3F7"/>
+      <stop offset="48%" stop-color="#38A3C7"/>
+      <stop offset="100%" stop-color="#1E6B8A"/>
+    </radialGradient>
+
+    <!-- Soft pale-cream chest/belly oval -->
+    <linearGradient id="kb-belly-grad" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0%" stop-color="#EFFBFF"/>
+      <stop offset="65%" stop-color="#D1F1FC"/>
+      <stop offset="100%" stop-color="#A8DFF2"/>
+    </linearGradient>
+
+    <!-- Wing layered directional gradients -->
+    <linearGradient id="kb-wing-top" x1="0.1" y1="0.05" x2="0.9" y2="0.95">
+      <stop offset="0%" stop-color="#48BDE3"/>
+      <stop offset="55%" stop-color="#2889AC"/>
+      <stop offset="100%" stop-color="#1B6482"/>
+    </linearGradient>
+    <linearGradient id="kb-wing-back" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#227594"/>
+      <stop offset="100%" stop-color="#154D66"/>
+    </linearGradient>
+
+    <!-- Crest & tail feathers -->
+    <linearGradient id="kb-crest-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#76DCF9"/>
+      <stop offset="60%" stop-color="#38A3C7"/>
+      <stop offset="100%" stop-color="#21789A"/>
+    </linearGradient>
+    <linearGradient id="kb-tail-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2681A3"/>
+      <stop offset="100%" stop-color="#144960"/>
+    </linearGradient>
+
+    <!-- Sleek curved amber-orange beak -->
+    <linearGradient id="kb-beak-upper" x1="0" y1="0" x2="1" y2="0.9">
+      <stop offset="0%" stop-color="#FFC278"/>
+      <stop offset="55%" stop-color="#F4A261"/>
+      <stop offset="100%" stop-color="#DC7F3A"/>
+    </linearGradient>
+    <linearGradient id="kb-beak-lower" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E78E48"/>
+      <stop offset="100%" stop-color="#C66628"/>
+    </linearGradient>
+
+    <!-- Warm mustard-gold scarf -->
+    <linearGradient id="kb-scarf-grad" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#F8D268"/>
+      <stop offset="55%" stop-color="#E9B949"/>
+      <stop offset="100%" stop-color="#C48D20"/>
+    </linearGradient>
+    <linearGradient id="kb-scarf-tail" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#E4B03C"/>
+      <stop offset="100%" stop-color="#B07A18"/>
+    </linearGradient>
+
+    <!-- Delicate amber-orange legs -->
+    <linearGradient id="kb-leg-near" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F9B572"/>
+      <stop offset="100%" stop-color="#D97B35"/>
+    </linearGradient>
+
+    <!-- Exact circular clipPath for Kurzgesagt bird eye so eyelids fit perfectly! -->
+    <clipPath id="kb-eye-clip">
+      <circle cx="238" cy="180" r="21.4"/>
+    </clipPath>
+    <clipPath id="kb-eye-smug-clip">
+      <circle cx="238" cy="180" r="20.9"/>
+    </clipPath>
+    <clipPath id="kb-eye-despair-clip">
+      <circle cx="238" cy="181" r="21.4"/>
+    </clipPath>
+  </defs>
+
+  <!-- ==================== ACTOR BODY (Plump 1:1.3 Kurzgesagt bird facing 3/4 right) ==================== -->
+  <g id="actor-body">
+    <!-- Ground contact shadow -->
+    <ellipse cx="206" cy="500" rx="64" ry="8" fill="#0B111E" opacity="0.28"/>
+
+    <!-- Layered tail feathers fanning downward-left -->
+    <path d="M 122 316 C 92 310, 62 322, 48 340 C 66 346, 94 344, 128 334 Z" fill="#18546E"/>
+    <path d="M 124 328 C 96 334, 68 352, 58 372 C 78 374, 106 364, 134 344 Z" fill="url(#kb-tail-grad)"/>
+    <path d="M 126 306 C 98 294, 70 296, 56 308 C 76 318, 102 322, 130 322 Z" fill="#2A8EB2"/>
+
+    <!-- Far (right) orange leg & 3-toed paper-cutout foot (filled shapes, renders cleanly everywhere!) -->
+    <path d="M 220 374 L 227 374 L 231 486 C 231 489, 224 489, 224 486 Z" fill="#C76D2B"/>
+    <path d="M 212 490 L 228 484 L 252 487 C 258 488, 258 494, 251 495 L 226 493 L 214 495 C 209 495, 208 491, 212 490 Z"
+          fill="#C76D2B"/>
+    <path d="M 228 485 L 244 494 C 248 496, 245 501, 240 499 L 225 491 Z" fill="#B55E22"/>
+
+    <!-- Near (left) orange leg & 3-toed paper-cutout foot (filled shape so resvg never drops vertical gradient stroke!) -->
+    <path d="M 180.2 376 L 187.8 376 L 188 488 C 188 491, 180.2 491, 180.2 488 Z" fill="url(#kb-leg-near)"/>
+    <path d="M 164 494 L 184 486 L 214 490 C 221 491, 221 497, 213 498 L 183 496 L 166 500 C 160 500, 159 495, 164 494 Z"
+          fill="url(#kb-leg-near)"/>
+    <path d="M 184 488 L 204 499 C 208 502, 204 507, 198 504 L 180 494 Z" fill="#E38840"/>
+
+    <!-- Subtle drumstick feather tufts blending into legs -->
+    <path d="M 168 370 C 174 390, 194 390, 200 370 Z" fill="#207291"/>
+    <path d="M 210 366 C 216 385, 234 385, 240 366 Z" fill="#185C78"/>
+
+    <!-- Fluttering scarf back tail hanging dynamically off lower-left neck -->
+    <path d="M 140 242 C 118 264, 96 292, 86 322 L 106 326 C 116 298, 134 274, 152 252 Z"
+          fill="url(#kb-scarf-tail)"/>
+    <path d="M 148 248 C 134 276, 122 308, 118 338 L 138 336 C 142 308, 152 280, 162 254 Z"
+          fill="url(#kb-scarf-grad)"/>
+    <!-- Crisp cream fringe stripe accents near scarf ends -->
+    <path d="M 90 314 L 109 318" fill="none" stroke="#F6E8B8" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 119 328 L 139 326" fill="none" stroke="#F6E8B8" stroke-width="2.4" stroke-linecap="round"/>
+
+    <!-- Iconic plump 1:1.3 Kurzgesagt teardrop body -->
+    <path d="M 122 224 C 122 150, 164 114, 214 118 C 258 122, 286 154, 288 198
+             C 292 226, 304 252, 304 288 C 304 348, 260 390, 200 390
+             C 142 390, 108 352, 110 298 C 111 272, 118 250, 122 224 Z"
+          fill="url(#kb-body-grad)"/>
+
+    <!-- Soft warm-rim highlight arc along upper-left crown/back -->
+    <path d="M 134 198 C 140 156, 168 128, 208 126 C 176 138, 150 164, 140 202 Z"
+          fill="#8BE3FA" opacity="0.42"/>
+
+    <!-- Soft pale-cream chest & belly oval (3/4 right chest facing forward) -->
+    <path d="M 222 232 C 266 232, 294 258, 294 298 C 294 346, 260 378, 216 378
+             C 178 378, 164 344, 168 302 C 172 260, 192 232, 222 232 Z"
+          fill="url(#kb-belly-grad)"/>
+    <!-- Delicate feather scallop shading inside belly -->
+    <path d="M 196 312 Q 204 319 212 312" fill="none" stroke="#9ED3E8" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 228 322 Q 236 329 244 322" fill="none" stroke="#9ED3E8" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 212 344 Q 220 351 228 344" fill="none" stroke="#9ED3E8" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+    <!-- Soft lower belly crescent shade for plump 3D volume -->
+    <path d="M 118 332 C 138 370, 174 390, 216 388 C 254 386, 282 366, 296 334 C 276 364, 244 378, 206 378 C 166 378, 134 362, 118 332 Z"
+          fill="#15536E" opacity="0.22"/>
+
+    <!-- Warm mustard-gold wrap scarf around neck -->
+    <path d="M 122 218 C 154 240, 216 248, 276 230 C 280 236, 282 246, 278 254
+             C 220 274, 154 268, 118 242 C 116 232, 118 224, 122 218 Z"
+          fill="url(#kb-scarf-grad)"/>
+    <!-- Soft knit fold line & highlight along scarf wrap -->
+    <path d="M 134 232 C 174 248, 228 252, 270 239" fill="none" stroke="#FCE292" stroke-width="2.4" stroke-linecap="round" opacity="0.58"/>
+    <path d="M 132 246 C 172 262, 224 264, 268 252" fill="none" stroke="#B77E18" stroke-width="2.0" stroke-linecap="round" opacity="0.45"/>
+    <!-- Subtle scarf cast shadow onto cream chest -->
+    <path d="M 176 259 C 206 268, 246 266, 278 254 C 266 266, 226 276, 178 268 Z"
+          fill="#1B6684" opacity="0.18"/>
+  </g>
+
+  <!-- ==================== ACTOR HEAD (Crest, Beak & Upper Face Plane) ==================== -->
+  <g id="actor-head">
+    <!-- Charming layered Kurzgesagt crest tuft feathers sweeping up-left -->
+    <path d="M 192 122 C 176 92, 146 78, 124 88 C 142 98, 158 112, 170 130 Z" fill="#2382A6"/>
+    <path d="M 206 120 C 198 84, 176 62, 150 68 C 166 80, 178 98, 186 122 Z" fill="url(#kb-crest-grad)"/>
+    <path d="M 218 122 C 214 96, 200 78, 184 80 C 194 92, 202 106, 206 124 Z" fill="#6EDBF8"/>
+
+    <!-- Warm rosy cheek glow under eye -->
+    <ellipse cx="220" cy="214" rx="13.5" ry="7" fill="#FF9282" opacity="0.38"/>
+
+    <!-- Sleek curved amber-orange beak base (facing right +X) -->
+    <!-- Lower mandible base -->
+    <path d="M 268 196 C 288 196, 310 198, 326 196 C 316 208, 294 214, 266 210 Z"
+          fill="url(#kb-beak-lower)"/>
+    <!-- Upper curved beak -->
+    <path d="M 264 170 C 296 168, 326 178, 336 194 C 316 198, 288 198, 262 195 Z"
+          fill="url(#kb-beak-upper)"/>
+    <!-- Specular beak ridge highlight -->
+    <path d="M 276 175 C 296 176, 314 182, 326 190" fill="none" stroke="#FFE2B3" stroke-width="2.6" stroke-linecap="round" opacity="0.62"/>
+    <!-- Subtle nostril dot -->
+    <ellipse cx="282" cy="183" rx="3" ry="1.9" fill="#C46828" opacity="0.72"/>
+    <!-- Soft geometric beak root blush blend into teal face -->
+    <path d="M 264 168 C 258 182, 258 198, 266 212 C 272 200, 272 182, 264 168 Z" fill="#2B8EB0" opacity="0.24"/>
+  </g>
+
+  <!-- ==================== 7 EXPRESSIONS (Kurzgesagt bird eye + plumage-colored eyelid clips!) ==================== -->
+  <!-- 1. NEUTRAL (default visible: poised level brow, crisp expressive eye, flat horizontal beak line) -->
+  <g id="expr-neutral">
+    <path d="M 218 148 L 256 148" fill="none" stroke="#18526B" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="238" cy="180" r="21" fill="#FFFDF8"/>
+    <circle cx="243" cy="180" r="11.2" fill="#182235"/>
+    <circle cx="247" cy="175" r="3.6" fill="#FFFFFF"/>
+    <circle cx="239" cy="185" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+    <!-- Flat horizontal closed beak seam (ZERO smile!) -->
+    <path d="M 266 195 L 333 194.5" fill="none" stroke="#B55A1E" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- 2. EXPLAINING (attentive raised brow, bright engaged eye, slight open-neutral beak gap) -->
+  <g id="expr-explaining" display="none">
+    <path d="M 216 145 Q 238 135 258 144" fill="none" stroke="#18526B" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="238" cy="180" r="22.5" fill="#FFFDF8"/>
+    <circle cx="243.5" cy="179" r="11.5" fill="#182235"/>
+    <circle cx="247.5" cy="174" r="3.8" fill="#FFFFFF"/>
+    <circle cx="239.5" cy="184" r="1.7" fill="#FFFFFF" opacity="0.85"/>
+    <!-- Slight open-neutral beak parting (flush with beak root) -->
+    <path d="M 265 193 L 331 193.5 C 320 202, 294 205, 266 199 Z" fill="#6F281A"/>
+    <path d="M 264 198 C 288 205, 314 204, 328 198 C 318 212, 292 216, 266 210 Z" fill="url(#kb-beak-lower)"/>
+  </g>
+
+  <!-- 3. SKEPTIC (asymmetric half-lid dropping flat across eye, arched brow, flat beak) -->
+  <g id="expr-skeptic" display="none">
+    <path d="M 216 148 Q 238 141 258 152" fill="none" stroke="#18526B" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="238" cy="180" r="21" fill="#FFFDF8"/>
+    <circle cx="242" cy="182" r="10.8" fill="#182235"/>
+    <circle cx="245.5" cy="178" r="3.2" fill="#FFFFFF"/>
+    <!-- Plumage-colored half-lid clipped cleanly to round eye! -->
+    <g clip-path="url(#kb-eye-clip)">
+      <path d="M 213 155 L 263 155 L 263 180 L 213 174 Z" fill="#38A3C7"/>
+      <path d="M 215 174.2 L 261 179.8" fill="none" stroke="#1D6682" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+    <!-- Flat skeptical beak line -->
+    <path d="M 266 195.5 L 333 193" fill="none" stroke="#B55A1E" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 4. WORRIED (inner-raised worried brow, tense eye, cyan sweat drop, downturned beak seam) -->
+  <g id="expr-worried" display="none">
+    <!-- Worried brow sloping down-left / rising toward beak -->
+    <path d="M 216 154 L 254 140" fill="none" stroke="#18526B" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="238" cy="180" r="21.5" fill="#FFFDF8"/>
+    <circle cx="243" cy="181" r="8.6" fill="#182235"/>
+    <circle cx="246" cy="177.5" r="2.8" fill="#FFFFFF"/>
+    <!-- Downturned worried beak line -->
+    <path d="M 266 199 Q 298 188 331 198" fill="none" stroke="#A64E18" stroke-width="2.7" stroke-linecap="round"/>
+    <!-- Translucent cyan sweat drop -->
+    <path d="M 196 146 C 196 146, 187 160, 187 167 C 187 172.5, 191 176.5, 196 176.5 C 201 176.5, 205 172.5, 205 167 C 205 160, 196 146, 196 146 Z"
+          fill="#8BE5FF" opacity="0.92"/>
+    <ellipse cx="192.5" cy="164" rx="2.4" ry="4.5" fill="#FFFFFF" opacity="0.78"/>
+  </g>
+
+  <!-- 5. SMUG (confident flat heavy upper lid, cheeky tilted brow, sly beak curve) -->
+  <g id="expr-smug" display="none">
+    <path d="M 217 146 L 257 149" fill="none" stroke="#18526B" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="238" cy="180" r="20.5" fill="#FFFDF8"/>
+    <circle cx="243" cy="182" r="10.2" fill="#182235"/>
+    <circle cx="246" cy="178.5" r="3" fill="#FFFFFF"/>
+    <!-- Confident plumage upper eyelid + cheek lift clipped cleanly to round eye! -->
+    <g clip-path="url(#kb-eye-smug-clip)">
+      <path d="M 213 155 L 263 155 L 263 177 L 213 177 Z" fill="#38A3C7"/>
+      <path d="M 215 177 L 261 177" fill="none" stroke="#1D6682" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M 214 193 Q 238 188 262 193 L 262 206 L 214 206 Z" fill="#38A3C7"/>
+    </g>
+    <!-- Sly subtle beak smirk -->
+    <path d="M 266 195 Q 294 201 334 190" fill="none" stroke="#B55A1E" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 6. SHOCK (huge alert sclera, tiny pinpoint pupil, startled high brow, wide open beak gasp) -->
+  <g id="expr-shock" display="none">
+    <path d="M 214 142 Q 236 126 258 139" fill="none" stroke="#18526B" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="238" cy="180" r="24.5" fill="#FFFDF8"/>
+    <circle cx="244" cy="180" r="5.6" fill="#182235"/>
+    <circle cx="246" cy="177.8" r="1.8" fill="#FFFFFF"/>
+    <!-- Wide startled open beak gasp -->
+    <path d="M 264 193 L 330 194 C 322 212, 294 218, 266 210 Z" fill="#5A1E15"/>
+    <ellipse cx="294" cy="208" rx="14" ry="5.2" fill="#E07268"/>
+    <path d="M 265 204 C 288 216, 314 218, 326 207 C 318 223, 292 226, 264 218 Z" fill="url(#kb-beak-lower)"/>
+  </g>
+
+  <!-- 7. DESPAIR (heavy outer-drooped eyelid, sad inner-raised brow, downward gaze, deep frown) -->
+  <g id="expr-despair" display="none">
+    <path d="M 214 156 L 254 139" fill="none" stroke="#18526B" stroke-width="4.4" stroke-linecap="round"/>
+    <circle cx="238" cy="181" r="21" fill="#FFFDF8"/>
+    <circle cx="240" cy="189" r="9.6" fill="#182235"/>
+    <circle cx="242.5" cy="185.5" r="2.6" fill="#FFFFFF" opacity="0.8"/>
+    <!-- Heavy outer-drooped plumage eyelid clipped cleanly to round eye! -->
+    <g clip-path="url(#kb-eye-despair-clip)">
+      <path d="M 213 155 L 263 155 L 263 174 L 213 187 Z" fill="#38A3C7"/>
+      <path d="M 215 186.5 L 261 174.5" fill="none" stroke="#1D6682" stroke-width="2.9" stroke-linecap="round"/>
+    </g>
+    <!-- Deep inverted beak frown (ZERO smile!) -->
+    <path d="M 265 203 Q 297 183 332 201" fill="none" stroke="#9F4616" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==================== TALKING MOUTH OVERLAY ==================== -->
+  <g id="mouth-talk" display="none">
+    <!-- Clean open talking beak gap with warm coral tongue & flush lower mandible -->
+    <path d="M 264 193 L 333 193.5 C 321 211, 294 216, 265 208 Z" fill="#5D2218"/>
+    <path d="M 276 204 C 284 198, 298 198, 306 205 C 296 211, 282 210, 276 204 Z" fill="#EB7B6E"/>
+    <path d="M 264 203 C 288 214, 314 213, 328 202 C 318 220, 290 223, 264 214 Z" fill="url(#kb-beak-lower)"/>
+  </g>
+
+  <!-- ==================== 4 ORGANIC FEATHERED WING POSES ==================== -->
+  <!-- 1. POISE (default visible: sleek folded teardrop wing resting along side) -->
+  <g id="pose-poise">
+    <path d="M 192 266 C 170 258, 134 268, 118 298 C 108 318, 114 342, 130 348
+             C 138 351, 148 344, 152 338 C 154 348, 162 354, 174 352
+             C 186 350, 198 338, 206 322 C 218 298, 214 274, 192 266 Z"
+          fill="url(#kb-wing-top)"/>
+    <!-- Layered feather highlights -->
+    <path d="M 184 276 C 166 270, 138 278, 126 304 C 138 292, 162 284, 186 286 Z"
+          fill="#6CD7F6" opacity="0.46"/>
+    <!-- Subtle inner feather separation arcs -->
+    <path d="M 148 310 C 142 322, 138 332, 140 342" fill="none" stroke="#185974" stroke-width="2.2" stroke-linecap="round" opacity="0.52"/>
+    <path d="M 170 314 C 164 328, 160 338, 162 348" fill="none" stroke="#185974" stroke-width="2.2" stroke-linecap="round" opacity="0.52"/>
+  </g>
+
+  <!-- 2. PRESENT (wing gracefully extended forward-right +X fanning feathers!) -->
+  <g id="pose-present" display="none">
+    <!-- Far wing tip peeking softly OUTSIDE lower-right chest contour -->
+    <path d="M 296 266 C 314 268, 326 276, 332 288 C 318 292, 306 290, 298 282 Z" fill="url(#kb-wing-back)"/>
+    <!-- Near hero wing sweeping organically right (+X) -->
+    <path d="M 178 266 C 194 252, 232 252, 282 246 C 306 244, 336 240, 354 246
+             C 348 256, 334 260, 324 262 C 340 264, 352 268, 354 276
+             C 340 282, 320 282, 306 280 C 318 286, 324 292, 318 298
+             C 296 302, 250 302, 212 308 C 186 312, 168 296, 178 266 Z"
+          fill="url(#kb-wing-top)"/>
+    <!-- Sunlit leading edge feather sweep -->
+    <path d="M 192 264 C 226 254, 288 248, 344 248 C 302 256, 240 264, 198 272 Z"
+          fill="#70D9F8" opacity="0.45"/>
+    <!-- Subtle inner feather notches -->
+    <path d="M 284 264 L 322 262" fill="none" stroke="#185974" stroke-width="2" stroke-linecap="round" opacity="0.48"/>
+    <path d="M 276 278 L 308 280" fill="none" stroke="#185974" stroke-width="2" stroke-linecap="round" opacity="0.48"/>
+  </g>
+
+  <!-- 3. THINK (feathered wing curled thoughtfully up to lower beak/chin) -->
+  <g id="pose-think" display="none">
+    <!-- Near wing curved gracefully upward right under the beak (clean pure belly edge!) -->
+    <path d="M 166 286 C 160 318, 184 334, 214 320 C 244 306, 266 266, 276 226
+             C 278 214, 272 208, 262 212 C 254 216, 248 228, 244 238
+             C 234 262, 214 282, 196 280 C 184 278, 174 272, 166 286 Z"
+          fill="url(#kb-wing-top)"/>
+    <!-- Feather tip sheen under chin -->
+    <path d="M 186 308 C 216 300, 246 272, 266 224 C 256 264, 232 296, 196 312 Z"
+          fill="#6CD7F6" opacity="0.44"/>
+    <!-- Subtle inner feather curl lines -->
+    <path d="M 250 232 C 256 226, 262 222, 268 220" fill="none" stroke="#185974" stroke-width="1.9" stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+  <!-- 4. DESPAIR (wing lifted gently up against upper forehead/crest — eye stays 100% visible!) -->
+  <g id="pose-despair" display="none">
+    <!-- Near wing raised back-up pressing gently to upper-left forehead/crest (clean pure belly edge!) -->
+    <path d="M 136 286 C 110 278, 98 238, 114 196 C 128 160, 158 130, 194 126
+             C 208 125, 218 132, 212 142 C 204 150, 192 154, 182 158
+             C 162 168, 148 198, 150 232 C 152 258, 154 282, 136 286 Z"
+          fill="url(#kb-wing-top)"/>
+    <!-- Soft outer rim highlight -->
+    <path d="M 122 212 C 132 172, 158 138, 194 130 C 166 144, 142 176, 130 218 Z"
+          fill="#6CD7F6" opacity="0.44"/>
+    <!-- Subtle inner feather notch at forehead -->
+    <path d="M 178 144 C 188 140, 198 138, 206 138" fill="none" stroke="#185974" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  </g>
+</svg>

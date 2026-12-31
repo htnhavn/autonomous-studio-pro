@@ -29,39 +29,71 @@ const PKG_ROOT = path.resolve(__dirname, '..');
 
 function rendererRevision() {
   const hash = createHash('sha256');
-  const add = (file) => {
+  const add = (file, metaOnly = false) => {
     if (!fs.existsSync(file)) return;
     const stat = fs.statSync(file);
     if (stat.isDirectory()) {
       for (const name of fs.readdirSync(file).sort()) {
-        if (name !== '.DS_Store') add(path.join(file, name));
+        if (name !== '.DS_Store') add(path.join(file, name), metaOnly);
       }
     } else if (stat.isFile()) {
       hash.update(path.relative(PKG_ROOT, file));
       hash.update('\0');
-      hash.update(fs.readFileSync(file));
+      if (metaOnly) {
+        hash.update(`${stat.size}:${Math.trunc(stat.mtimeMs)}`);
+      } else {
+        hash.update(fs.readFileSync(file));
+      }
       hash.update('\0');
     }
   };
   for (const file of [
-    'src', 'public', 'package.json', 'tsconfig.json', 'scripts/render_framework_shot.mjs',
+    'src', 'package.json', 'tsconfig.json', 'scripts/render_framework_shot.mjs',
     'package-lock.json', '../../package.json', '../../package-lock.json', '../../pnpm-lock.yaml',
     '../../yarn.lock', '../../bun.lock',
-  ]) add(path.join(PKG_ROOT, file));
+  ]) add(path.join(PKG_ROOT, file), false);
+  // Hash public/ textures/media by path+size+mtime to avoid reading tens of MB on every render call
+  add(path.join(PKG_ROOT, 'public'), true);
   return hash.digest('hex');
 }
 
-function latestSourceMtime() {
-  const newest = (file) => {
-    if (!fs.existsSync(file)) return 0;
-    const stat = fs.statSync(file);
-    if (!stat.isDirectory()) return stat.mtimeMs;
-    return fs.readdirSync(file).reduce(
-      (latest, name) => name === '.DS_Store' ? latest : Math.max(latest, newest(path.join(file, name))),
-      stat.mtimeMs,
-    );
-  };
-  return Math.max(...['src', 'public', 'package.json'].map((file) => newest(path.join(PKG_ROOT, file))));
+function pruneOldBundles(bundleRoot, keepName, maxKeep = 2) {
+  try {
+    if (!fs.existsSync(bundleRoot)) return;
+    const entries = fs.readdirSync(bundleRoot, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => {
+        const full = path.join(bundleRoot, d.name);
+        return { name: d.name, full, mtimeMs: fs.statSync(full).mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    let kept = 0;
+    for (const entry of entries) {
+      if (entry.name === keepName || kept < maxKeep) {
+        kept++;
+        continue;
+      }
+      fs.rmSync(entry.full, { recursive: true, force: true });
+    }
+  } catch {
+    // Non-fatal cleanup
+  }
+}
+
+let _vtSupportedCache = null;
+function supportsVideoToolbox(ffmpeg) {
+  if (_vtSupportedCache !== null) return _vtSupportedCache;
+  if (process.platform !== 'darwin' || process.env.STUDIO_DISABLE_HW_ENCODE === '1') {
+    _vtSupportedCache = false;
+    return false;
+  }
+  try {
+    const out = execFileSync(ffmpeg, ['-hide_banner', '-encoders'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    _vtSupportedCache = out.includes('h264_videotoolbox');
+  } catch {
+    _vtSupportedCache = false;
+  }
+  return _vtSupportedCache;
 }
 
 function parseArgs(argv) {
@@ -107,10 +139,11 @@ function findLocalChromium() {
   if (fs.existsSync(path.join(PKG_ROOT, 'node_modules', '.remotion', 'chrome-headless-shell'))) {
     return null;
   }
+  const home = os.homedir();
   const candidates = [
     // Playwright headless shell / Chromium is rock-solid on macOS 13 with zero GUI stalls
-    '/Users/will/Library/Caches/ms-playwright/chromium_headless_shell-1148/chrome-mac/headless_shell',
-    '/Users/will/Library/Caches/ms-playwright/chromium-1148/chrome-mac/Chromium.app/Contents/MacOS/Chromium',
+    path.join(home, 'Library', 'Caches', 'ms-playwright', 'chromium_headless_shell-1148', 'chrome-mac', 'headless_shell'),
+    path.join(home, 'Library', 'Caches', 'ms-playwright', 'chromium-1148', 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'),
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ];
   for (const c of candidates) {
@@ -159,12 +192,19 @@ async function startMediaServer(fileTable) {
       if (m) {
         const start = parseInt(m[1], 10);
         const end = m[2] ? Math.min(parseInt(m[2], 10), total - 1) : total - 1;
+        if (Number.isNaN(start) || Number.isNaN(end) || start >= total || start > end) {
+          res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+          res.end();
+          return;
+        }
         res.writeHead(206, {
           'Content-Range': `bytes ${start}-${end}/${total}`,
           'Content-Length': end - start + 1,
           'Content-Type': contentType,
         });
-        fs.createReadStream(filePath, { start, end }).pipe(res);
+        const rs = fs.createReadStream(filePath, { start, end });
+        rs.on('error', () => { if (!res.headersSent) res.writeHead(500); res.end(); });
+        rs.pipe(res);
         return;
       }
     }
@@ -173,7 +213,9 @@ async function startMediaServer(fileTable) {
       'Content-Length': total,
       'Content-Type': contentType,
     });
-    fs.createReadStream(filePath).pipe(res);
+    const rs = fs.createReadStream(filePath);
+    rs.on('error', () => { if (!res.headersSent) res.writeHead(500); res.end(); });
+    rs.pipe(res);
   });
 
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -258,12 +300,14 @@ function hydrateLocalMediaUrls(inputProps, fileTable, baseUrl, useWebmProxy = fa
     if (fs.existsSync(origAbs)) {
       const posterAbs = ensureVideoPoster(origAbs);
       if (posterAbs && fs.existsSync(posterAbs)) {
-        const pid = `${key}__poster_${Buffer.from(posterAbs).toString('base64url').slice(-16)}.jpg`;
+        const phash = createHash('sha256').update(posterAbs).digest('hex').slice(0, 16);
+        const pid = `${key}__poster_${phash}.jpg`;
         fileTable.set(pid, posterAbs);
         mediaUrls[`${key}__poster`] = `${baseUrl}/${encodeURIComponent(pid)}`;
       }
       const abs = useWebmProxy ? ensureChromiumWebm(origAbs) : origAbs;
-      const id = `${key}_${Buffer.from(abs).toString('base64url').slice(-16)}${path.extname(abs)}`;
+      const fhash = createHash('sha256').update(abs).digest('hex').slice(0, 16);
+      const id = `${key}_${fhash}${path.extname(abs)}`;
       fileTable.set(id, abs);
       mediaUrls[key] = `${baseUrl}/${encodeURIComponent(id)}`;
     }
@@ -300,14 +344,31 @@ function hydrateLocalMediaUrls(inputProps, fileTable, baseUrl, useWebmProxy = fa
   return out;
 }
 
-async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency, commonBrowserOpts, mode, probeFrame, transparent, scale = 1 }) {
+async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency, commonBrowserOpts, mode, probeFrame, transparent, scale = 1, baseComposition = null }) {
   const shotId = rawProps.shot?.shotId || 'shot';
-  const composition = await selectComposition({
-    serveUrl,
-    id: 'FrameworkShot',
-    inputProps: rawProps,
-    ...commonBrowserOpts,
-  });
+  let composition;
+  if (baseComposition) {
+    const fps = Number(rawProps.fps || 30);
+    const width = Number(rawProps.width || 1920);
+    const height = Number(rawProps.height || 1080);
+    const durSec = Number(rawProps.shot?.durationSec || 4);
+    composition = {
+      ...baseComposition,
+      fps,
+      width,
+      height,
+      durationInFrames: Math.max(15, Math.round(durSec * fps)),
+      defaultProps: rawProps,
+      props: rawProps,
+    };
+  } else {
+    composition = await selectComposition({
+      serveUrl,
+      id: 'FrameworkShot',
+      inputProps: rawProps,
+      ...commonBrowserOpts,
+    });
+  }
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 
@@ -330,7 +391,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
   const totalFrames = composition.durationInFrames;
 
   if (transparent) {
-    // Fast transparent RGBA PNG sequence -> ProRes 4444 / PNG-in-MOV alpha overlay stream for hybrid footage compositing
+    // Transparent RGBA PNG sequence -> PNG-in-MOV (qtrle argb) alpha overlay stream for hybrid footage compositing
     const framesDir = path.join(path.dirname(outputPath), `.alpha_${shotId}_${Date.now()}`);
     fs.mkdirSync(framesDir, { recursive: true });
     try {
@@ -341,8 +402,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
         inputProps: rawProps,
         concurrency,
         scale,
-        imageFormat: 'jpeg',
-        jpegQuality: scale < 1 ? 88 : 94,
+        imageFormat: 'png',
         ...commonBrowserOpts,
         onStart: () => {},
         onFrameUpdate: () => {},
@@ -404,7 +464,19 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
       });
 
       // Assign timestamps at the composition frame rate before encoding the image sequence.
+      // Use Apple VideoToolbox hardware encoder on macOS for 3x-5x faster encoding when available.
       const ffmpeg = findLocalFfmpeg();
+      const useVt = supportsVideoToolbox(ffmpeg);
+      const codecArgs = useVt
+        ? ['-c:v', 'h264_videotoolbox', '-b:v', scale >= 1 ? '10M' : '4M']
+        : [
+            '-c:v',
+            'libx264',
+            '-preset',
+            scale >= 1 ? 'fast' : 'veryfast',
+            '-crf',
+            String(scale >= 1 ? Math.min(15, crf) : Math.min(19, crf)),
+          ];
       execFileSync(
         ffmpeg,
         [
@@ -420,12 +492,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
           assetsInfo.imageSequenceName,
           '-frames:v',
           String(totalFrames),
-          '-c:v',
-          'libx264',
-          '-preset',
-          scale >= 1 ? 'fast' : 'veryfast',
-          '-crf',
-          String(scale >= 1 ? Math.min(15, crf) : Math.min(19, crf)),
+          ...codecArgs,
           '-pix_fmt',
           'yuv420p',
           '-color_range',
@@ -448,6 +515,7 @@ async function renderOneShot({ serveUrl, rawProps, outputPath, crf, concurrency,
       codec: 'h264',
       pixelFormat: 'yuv420p',
       crf,
+      scale,
       outputLocation: outputPath,
       inputProps: rawProps,
       muted: true,
@@ -478,10 +546,23 @@ async function main() {
     console.log(JSON.stringify({ rendererRevision: revision }));
     return;
   }
+  if (mode !== 'revision' && mode !== 'bundle') {
+    if (
+      process.env.STUDIO_BATCH_RUNNER !== '1' &&
+      !process.env.PYTEST_CURRENT_TEST &&
+      !args['unsafe-direct']
+    ) {
+      process.stderr.write(
+        'REFUSED: Direct Remotion shot renderer execution is blocked. Run through scripts/studio_batch_cli.py.\n',
+      );
+      process.exit(2);
+    }
+  }
   if (args['expected-revision'] && args['expected-revision'] !== revision) {
     throw new Error('Renderer sources changed after shot planning. Retry with the current revision.');
   }
-  const bundleDir = path.resolve(args['bundle-dir'] || path.join(PKG_ROOT, '.remotion-bundle-v7', revision));
+  const bundleRoot = path.join(PKG_ROOT, '.remotion-bundle-v7');
+  const bundleDir = path.resolve(args['bundle-dir'] || path.join(bundleRoot, revision));
   const rawConcurrency = Number(args.concurrency || 2);
   // Auto-cap concurrency to 2 on <= 8GB RAM hosts so headless Chromium never thrashes macOS SSD swap!
   const isLowRamHost = os.totalmem() <= 9 * 1024 * 1024 * 1024;
@@ -495,7 +576,6 @@ async function main() {
   const revisionPath = path.join(bundleDir, '.renderer-revision');
   const indexPath = path.join(bundleDir, 'index.html');
   const currentBundle = fs.existsSync(indexPath) &&
-    fs.statSync(indexPath).mtimeMs >= latestSourceMtime() &&
     fs.existsSync(revisionPath) && fs.readFileSync(revisionPath, 'utf8') === revision;
   if (mode === 'bundle' || !currentBundle || args.rebundle) {
     fs.rmSync(revisionPath, { force: true });
@@ -512,6 +592,9 @@ async function main() {
       throw new Error('Renderer sources changed during bundling. Retry the render.');
     }
     fs.writeFileSync(revisionPath, revision);
+    if (!args['bundle-dir']) {
+      pruneOldBundles(bundleRoot, revision, 2);
+    }
     if (mode === 'bundle') {
       console.log(JSON.stringify({ ok: true, bundleDir: serveUrl }));
       return;
@@ -529,23 +612,33 @@ async function main() {
 
   const fileTable = new Map();
   const { server, baseUrl } = await startMediaServer(fileTable);
-  let stillBrowser;
+  let sharedBrowser;
 
   try {
     if (args.batch) {
       const jobs = JSON.parse(fs.readFileSync(args.batch, 'utf-8'));
-      if (jobs.length && jobs.every((job) => (job.mode || mode) === 'still')) {
-        stillBrowser = await openBrowser('chrome', {
-          browserExecutable,
+      // Reuse ONE headless Chromium browser across all shots in the batch (eliminates 2x cold-start/shot!)
+      if (jobs.length > 0) {
+        sharedBrowser = await openBrowser('chrome', {
+          ...(browserExecutable ? { browserExecutable } : {}),
           chromiumOptions: commonBrowserOpts.chromiumOptions,
         });
       }
-      const batchBrowserOpts = stillBrowser
-        ? { ...commonBrowserOpts, puppeteerInstance: stillBrowser }
+      const batchBrowserOpts = sharedBrowser
+        ? { ...commonBrowserOpts, puppeteerInstance: sharedBrowser }
         : commonBrowserOpts;
       const results = [];
+      let cachedBaseComposition = null;
       for (const job of jobs) {
         const hydrated = hydrateLocalMediaUrls(job.props, fileTable, baseUrl, useWebmProxy);
+        if (!cachedBaseComposition) {
+          cachedBaseComposition = await selectComposition({
+            serveUrl,
+            id: 'FrameworkShot',
+            inputProps: hydrated,
+            ...batchBrowserOpts,
+          });
+        }
         const res = await renderOneShot({
           serveUrl,
           rawProps: hydrated,
@@ -557,6 +650,7 @@ async function main() {
           probeFrame: job.frame,
           transparent: Boolean(job.transparent),
           scale: Number(job.scale ?? scale),
+          baseComposition: cachedBaseComposition,
         });
         results.push(res);
       }
@@ -581,11 +675,13 @@ async function main() {
       commonBrowserOpts,
       mode,
       probeFrame: args.frame,
+      transparent: Boolean(args.transparent),
+      scale,
     });
     console.log(JSON.stringify(res, null, 2));
   } finally {
     try {
-      await stillBrowser?.close({ silent: true });
+      await sharedBrowser?.close({ silent: true });
     } finally {
       server.close();
     }

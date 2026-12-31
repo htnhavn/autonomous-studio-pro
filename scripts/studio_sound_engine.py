@@ -19,8 +19,6 @@ import json
 import subprocess
 import urllib.parse
 import urllib.request
-import wave
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Callable
 
@@ -30,10 +28,10 @@ from audio_asset_hunter import (
     _fetch_wikimedia_titles,
     _http_download,
     _probe_audio,
-    _transcode_to_clean_wav,
     AUDIO_CACHE_DIR,
     find_ffmpeg,
 )
+from core.timeline_anchors import make_anchor_resolver
 from chapter_audio_engine import (
     SR,
     _compute_fast_ducking_gain,
@@ -45,6 +43,7 @@ from chapter_audio_engine import (
     DEFAULT_EDGE_EN_VOICE,
     DEFAULT_ELEVENLABS_MODEL,
     DEFAULT_ELEVENLABS_VOICE_ID,
+    DEFAULT_GEMINI_TTS_MODEL,
     chapter_pause_metadata,
     framework_narration,
     apply_pronunciation_lexicon,
@@ -1035,7 +1034,7 @@ def _continuous_gemini_voice(
     pcm, words, provider = _synthesize_utterance(
         "\n\n".join(texts), provider=str(voice_cfg["provider"]),
         voice_id=str(voice_cfg.get("voiceId") or "Charon"),
-        model_id=str(voice_cfg.get("modelId") or DEFAULT_ELEVENLABS_MODEL),
+        model_id=str(voice_cfg.get("modelId") or DEFAULT_GEMINI_TTS_MODEL),
         pronunciation_map=pronunciation_map, emotion_prompt=acting,
         before_request=before_tts_request, preserve_paragraphs=True,
     )
@@ -1230,43 +1229,15 @@ def build_radio_cut_and_explosive_mix(
     else:
         voice_polished = voice_polished[:total_samples]
 
-    # Helper to resolve time anchors (either numeric sec or `after_line:<id>` / `word:<substring>`)
-    line_map = {b["line_id"]: b for b in beat_timings}
-    chapter_map = {chapter["chapter_id"]: chapter for chapter in chapter_timings}
-
-    def resolve_time(spec_val: Any) -> float:
-        if isinstance(spec_val, (int, float)):
-            return float(spec_val)
-        s = str(spec_val or "0")
-        if s.startswith(("chapter_start:", "chapter_end:")):
-            anchor, chapter_id = s.split(":", 1)
-            field = "start_sec" if anchor == "chapter_start" else "end_sec"
-            return float(chapter_map[chapter_id][field])
-        if s.startswith("line_start:"):
-            return float(line_map[s.split(":", 1)[1]]["voice_start_sec"])
-        if s.startswith("line_end:"):
-            return float(line_map[s.split(":", 1)[1]]["voice_end_sec"])
-        if s.startswith("segment_end:"):
-            return float(line_map[s.split(":", 1)[1]]["segment_end_sec"])
-        if s.startswith("line_word:"):
-            parts = s.split(":", 2)
-            if len(parts) == 3:
-                lid, needle = parts[1], parts[2].lower().strip()
-                for w in (line_map.get(lid) or {}).get("words") or []:
-                    if needle in w["word"].lower():
-                        return float(w["start_sec"])
-                if lid in line_map:
-                    return float(line_map[lid]["voice_start_sec"])
-        if s.startswith("word:"):
-            needle = s.split(":", 1)[1].lower().strip()
-            for w in all_words:
-                if needle in w["word"].lower():
-                    return float(w["start_sec"])
-            # Fallback if TTS normalized a number word (e.g. "five" -> "550")
-            return 0.0
-        if s == "end":
-            return total_sec
-        return float(s)
+    # Shared anchor resolver across compilation, validation, and multi-bus sound mixing
+    resolve_time = make_anchor_resolver(
+        {
+            "beats": beat_timings,
+            "chapters": chapter_timings,
+            "allWords": all_words,
+            "totalDurationSec": total_sec,
+        }
+    )
 
     # 2. Multi-Track Music Spotting (Contrasting moods + hard silence cuts!)
     audio_credits: list[dict[str, Any]] = []
@@ -1459,12 +1430,15 @@ def build_radio_cut_and_explosive_mix(
                 local_p = project_dir / local_p
             if not local_p.exists():
                 local_p = ROOT / custom_path
-            wav_tmp = audio_dir / f"_custom_sfx_{abs(hash(str(local_p))) % 1000000}.wav"
+            sfx_key = hashlib.sha256(str(local_p.resolve()).encode("utf-8")).hexdigest()[:12]
+            wav_tmp = audio_dir / f"_custom_sfx_{sfx_key}.wav"
             if not wav_tmp.exists():
+                wav_staging = audio_dir / f"_custom_sfx_{sfx_key}.tmp.wav"
                 subprocess.run(
-                    [FFMPEG_BIN, "-y", "-i", str(local_p), "-ac", "2", "-ar", str(SR), "-t", "2.5", str(wav_tmp)],
+                    [find_ffmpeg(), "-y", "-i", str(local_p), "-ac", "2", "-ar", str(SR), "-t", "2.5", str(wav_staging)],
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
+                wav_staging.replace(wav_tmp)
             clip = _read_wav_stereo_float32(wav_tmp)
         else:
             meta_s = fetch_verified_studio_audio(slot_name)

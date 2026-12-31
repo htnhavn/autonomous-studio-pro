@@ -724,7 +724,6 @@ export const VisualExplainerStage: React.FC<VisualExplainerProps> = ({
             fontWeight: 500,
           }}>{payload.sourceLabel}</div>
         )}
-        {transitionFx && <TransitionOverlay kind={transitionFx} />}
         {overlay && <StampTitle art={art} spec={overlay} durationInFrames={durationInFrames} />}
       </AbsoluteFill>
     </KineticImpactFX>

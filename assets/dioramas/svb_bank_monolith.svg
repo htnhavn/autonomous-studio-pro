@@ -1,0 +1,439 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1920 1080"
+     width="1920" height="1080"
+     data-diorama-id="svb_bank_monolith"
+     data-contract="paper-diorama-svg.v1"
+     data-color-script="gilded_institution">
+  <defs>
+    <!-- Sky: deep twilight sapphire-to-slate -->
+    <linearGradient id="sky-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1932"/>
+      <stop offset="42%" stop-color="#13294B"/>
+      <stop offset="78%" stop-color="#1F3C63"/>
+      <stop offset="100%" stop-color="#2D4A6E"/>
+    </linearGradient>
+
+    <!-- Warm golden atmospheric sun halo behind temple -->
+    <radialGradient id="halo-warm" cx="56%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#FFF0BC" stop-opacity="0.96"/>
+      <stop offset="28%" stop-color="#F5BF6C" stop-opacity="0.62"/>
+      <stop offset="58%" stop-color="#C87E3E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#13294B" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="halo-outer" cx="56%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#F8CF80" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#526C91" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0B1932" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Paper hills -->
+    <linearGradient id="hill-far-1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3C587A"/>
+      <stop offset="100%" stop-color="#1E3350"/>
+    </linearGradient>
+    <linearGradient id="hill-far-2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7C8AE"/>
+      <stop offset="55%" stop-color="#A59B8C"/>
+      <stop offset="100%" stop-color="#516278"/>
+    </linearGradient>
+    <linearGradient id="hill-far-3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#284060"/>
+      <stop offset="100%" stop-color="#122138"/>
+    </linearGradient>
+
+    <!-- Mist band -->
+    <linearGradient id="mist-band" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5DFB8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#F5DFB8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F5DFB8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Marble & sandstone directional lighting (warm key upper-left, cool shade lower-right) -->
+    <linearGradient id="marble-lit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4DD"/>
+      <stop offset="52%" stop-color="#EAD8B8"/>
+      <stop offset="100%" stop-color="#C8B18E"/>
+    </linearGradient>
+    <linearGradient id="marble-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7D4B5"/>
+      <stop offset="60%" stop-color="#C7B293"/>
+      <stop offset="100%" stop-color="#8F8275"/>
+    </linearGradient>
+    <linearGradient id="marble-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#596880"/>
+      <stop offset="100%" stop-color="#263650"/>
+    </linearGradient>
+    <linearGradient id="col-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFF5E0"/>
+      <stop offset="28%" stop-color="#EEDBBD"/>
+      <stop offset="58%" stop-color="#CBB697"/>
+      <stop offset="82%" stop-color="#9A8C7D"/>
+      <stop offset="100%" stop-color="#6B6D7C"/>
+    </linearGradient>
+
+    <!-- Warm interior doorway glow -->
+    <linearGradient id="door-glow" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFDE93"/>
+      <stop offset="45%" stop-color="#E39D49"/>
+      <stop offset="100%" stop-color="#8A4824"/>
+    </linearGradient>
+    <radialGradient id="door-spill" cx="50%" cy="100%" r="70%">
+      <stop offset="0%" stop-color="#FFE19D" stop-opacity="0.58"/>
+      <stop offset="60%" stop-color="#D99142" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#D99142" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Gold & bronze medallion -->
+    <linearGradient id="gold-face" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FFF0BA"/>
+      <stop offset="35%" stop-color="#F1BE59"/>
+      <stop offset="72%" stop-color="#C4832E"/>
+      <stop offset="100%" stop-color="#86511A"/>
+    </linearGradient>
+    <linearGradient id="gold-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF6D2"/>
+      <stop offset="50%" stop-color="#D89A3F"/>
+      <stop offset="100%" stop-color="#704218"/>
+    </linearGradient>
+    <linearGradient id="ribbon-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F7DFAC"/>
+      <stop offset="50%" stop-color="#E2B96F"/>
+      <stop offset="100%" stop-color="#B1813E"/>
+    </linearGradient>
+
+    <!-- Foreground navy balcony -->
+    <linearGradient id="balcony-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#354B6E"/>
+      <stop offset="40%" stop-color="#1D304D"/>
+      <stop offset="100%" stop-color="#0E1B30"/>
+    </linearGradient>
+    <linearGradient id="balcony-body" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#16253E"/>
+      <stop offset="55%" stop-color="#0E1A2E"/>
+      <stop offset="100%" stop-color="#08101E"/>
+    </linearGradient>
+    <linearGradient id="arch-frame" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#070E1B"/>
+      <stop offset="70%" stop-color="#101D33"/>
+      <stop offset="100%" stop-color="#1E304B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== LAYER 0: SKY (depth 0.0) ==================== -->
+  <g id="layer-sky" data-depth="0.0">
+    <rect x="-80" y="-60" width="2080" height="1200" fill="url(#sky-grad)"/>
+    <rect x="-80" y="-60" width="2080" height="1200" fill="url(#halo-outer)"/>
+
+    <!-- Concentric layered paper sun halos behind the temple -->
+    <circle cx="1075" cy="490" r="460" fill="#F2BE70" fill-opacity="0.06"/>
+    <circle cx="1075" cy="490" r="370" fill="#F6CA7D" fill-opacity="0.09"/>
+    <circle cx="1075" cy="490" r="285" fill="#FBD892" fill-opacity="0.14"/>
+    <circle cx="1075" cy="490" r="215" fill="url(#halo-warm)"/>
+
+    <!-- Subtle geometric starlight motes & paper clouds -->
+    <g fill="#FFF0CB" fill-opacity="0.55">
+      <circle cx="185" cy="148" r="2.6"/>
+      <circle cx="318" cy="96" r="1.9"/>
+      <circle cx="430" cy="215" r="2.2"/>
+      <circle cx="240" cy="292" r="1.6"/>
+      <circle cx="628" cy="112" r="2.0"/>
+      <circle cx="1520" cy="135" r="2.4"/>
+      <circle cx="1645" cy="198" r="1.8"/>
+      <circle cx="1770" cy="122" r="2.6"/>
+      <circle cx="1445" cy="84" r="1.5"/>
+    </g>
+    <!-- Soft 4-point paper twinkle stars -->
+    <path d="M 355 170 Q 355 182 367 182 Q 355 182 355 194 Q 355 182 343 182 Q 355 182 355 170 Z" fill="#FFECC2" fill-opacity="0.5"/>
+    <path d="M 1610 105 Q 1610 116 1621 116 Q 1610 116 1610 127 Q 1610 116 1599 116 Q 1610 116 1610 105 Z" fill="#FFECC2" fill-opacity="0.45"/>
+
+    <!-- Layered high twilight paper clouds -->
+    <path d="M -40 280 C 90 245 215 268 330 240 C 430 215 510 232 610 265 C 510 295 160 310 -40 310 Z" fill="#233D63" fill-opacity="0.62"/>
+    <path d="M 1310 235 C 1420 198 1560 222 1670 196 C 1785 170 1875 205 1960 220 L 1960 278 C 1760 270 1480 272 1310 235 Z" fill="#233D63" fill-opacity="0.58"/>
+  </g>
+
+  <!-- ==================== LAYER 1: FAR (depth 0.25) ==================== -->
+  <g id="layer-far" data-depth="0.25">
+    <!-- Far sweeping stepped cream/navy paper hills -->
+    <path d="M -80 655 C 170 555 410 580 670 545 C 940 508 1180 540 1490 505 C 1690 482 1840 515 2000 545 L 2000 940 L -80 940 Z"
+          fill="url(#hill-far-1)"/>
+    <!-- Subtle sunlit ridge rim -->
+    <path d="M -80 655 C 170 555 410 580 670 545 C 940 508 1180 540 1490 505 C 1690 482 1840 515 2000 545"
+          fill="none" stroke="#F8D896" stroke-opacity="0.22" stroke-width="2"/>
+
+    <!-- Soft paper mist ribbon between hill layers -->
+    <rect x="-80" y="540" width="2080" height="160" fill="url(#mist-band)"/>
+
+    <!-- Mid-far cream stepped hill terraces (Monument Valley silhouette) -->
+    <path d="M -80 715 C 140 620 350 618 590 660 C 790 695 1030 620 1300 628 C 1545 636 1745 588 2000 638 L 2000 960 L -80 960 Z"
+          fill="#223757" fill-opacity="0.45"/>
+    <path d="M -80 726 C 140 630 350 628 590 670 C 790 705 1030 630 1300 638 C 1545 646 1745 598 2000 648 L 2000 960 L -80 960 Z"
+          fill="url(#hill-far-2)" fill-opacity="0.44"/>
+
+    <!-- Far flanking cypress / stylized colonnade silhouettes on left & right terraces -->
+    <g fill="#192C47" fill-opacity="0.72">
+      <path d="M 190 690 C 172 645 186 565 204 535 C 222 565 236 645 218 690 Z"/>
+      <path d="M 248 692 C 236 655 246 592 260 568 C 274 592 284 655 272 692 Z"/>
+      <path d="M 1690 658 C 1672 612 1686 538 1705 510 C 1724 538 1738 612 1720 658 Z"/>
+      <path d="M 1748 662 C 1736 626 1746 568 1761 546 C 1776 568 1786 626 1774 662 Z"/>
+    </g>
+
+    <!-- Closest navy hill base beneath the temple plinth -->
+    <path d="M -80 760 C 260 720 620 735 980 718 C 1340 702 1680 728 2000 710 L 2000 1000 L -80 1000 Z"
+          fill="url(#hill-far-3)"/>
+    <path d="M -80 778 C 260 738 620 755 980 736 C 1340 720 1680 746 2000 728 L 2000 1000 L -80 1000 Z"
+          fill="#0E1C31"/>
+  </g>
+
+  <!-- ==================== LAYER 2: MID — NEOCLASSICAL TEMPLE (depth 0.55) ==================== -->
+  <g id="layer-mid" data-depth="0.55">
+    <!-- Temple centered at x=1065 so left-center (x=300..820) breathes cleanly for actor -->
+    <!-- Soft paper drop shadow projected down-right from temple -->
+    <polygon points="620,785 1575,785 1625,845 640,845" fill="#081221" fill-opacity="0.55"/>
+
+    <!-- Recessed interior temple wall behind columns -->
+    <rect x="645" y="425" width="840" height="315" fill="url(#marble-shadow)"/>
+    <!-- Warm light spilling behind colonnade -->
+    <ellipse cx="1065" cy="645" rx="340" ry="155" fill="url(#door-spill)"/>
+
+    <!-- Subtle interior stone pilasters -->
+    <g fill="#384964" fill-opacity="0.55">
+      <rect x="688" y="430" width="26" height="310"/>
+      <rect x="830" y="430" width="26" height="310"/>
+      <rect x="1274" y="430" width="26" height="310"/>
+      <rect x="1416" y="430" width="26" height="310"/>
+    </g>
+
+    <!-- Grand glowing arched bronze entrance doors -->
+    <g id="temple-doorway">
+      <!-- Outer marble arch surround -->
+      <path d="M 960 740 L 960 585 A 105 105 0 0 1 1170 585 L 1170 740 Z" fill="#C9B390"/>
+      <path d="M 974 740 L 974 587 A 91 91 0 0 1 1156 587 L 1156 740 Z" fill="#7D5C3B"/>
+      <!-- Warm interior glow opening -->
+      <path d="M 992 740 L 992 590 A 73 73 0 0 1 1138 590 L 1138 740 Z" fill="url(#door-glow)"/>
+      <!-- Bronze radial transom fanlight -->
+      <path d="M 992 590 A 73 73 0 0 1 1138 590 Z" fill="#9E622B" fill-opacity="0.45"/>
+      <g stroke="#6A3E1A" stroke-width="2.2" stroke-opacity="0.65">
+        <line x1="1065" y1="590" x2="1065" y2="517"/>
+        <line x1="1065" y1="590" x2="1014" y2="538"/>
+        <line x1="1065" y1="590" x2="1116" y2="538"/>
+        <line x1="992" y1="590" x2="1138" y2="590"/>
+      </g>
+      <!-- Double bronze door panels slightly ajar -->
+      <path d="M 992 592 L 1038 592 L 1038 740 L 992 740 Z" fill="#4C2E18" fill-opacity="0.82"/>
+      <path d="M 1092 592 L 1138 592 L 1138 740 L 1092 740 Z" fill="#3B2312" fill-opacity="0.88"/>
+      <rect x="1002" y="608" width="26" height="52" rx="3" fill="#6E4423" fill-opacity="0.65"/>
+      <rect x="1102" y="608" width="26" height="52" rx="3" fill="#5A361C" fill-opacity="0.65"/>
+      <rect x="1002" y="674" width="26" height="50" rx="3" fill="#6E4423" fill-opacity="0.65"/>
+      <rect x="1102" y="674" width="26" height="50" rx="3" fill="#5A361C" fill-opacity="0.65"/>
+      <!-- Warm highlight strip on open threshold -->
+      <polygon points="1038,740 1092,740 1126,796 1004,796" fill="#FFE09C" fill-opacity="0.22"/>
+    </g>
+
+    <!-- Six tall fluted ivory/sandstone columns (symmetric pair spacing leaving central arch open) -->
+    <!-- Column centers: 688, 824, 938, 1192, 1306, 1442 -->
+    <g id="temple-columns">
+      <!-- Column 1 -->
+      <g transform="translate(658,425)">
+        <rect x="0" y="0" width="60" height="315" fill="url(#col-grad)"/>
+        <rect x="11" y="10" width="7" height="295" fill="#FFF7E6" fill-opacity="0.45"/>
+        <rect x="26" y="10" width="7" height="295" fill="#9D8D7B" fill-opacity="0.35"/>
+        <rect x="42" y="10" width="7" height="295" fill="#525B70" fill-opacity="0.42"/>
+        <path d="M -8 0 L 68 0 L 62 18 L -2 18 Z" fill="url(#marble-lit)"/>
+        <rect x="-10" y="18" width="80" height="8" rx="3" fill="#C7B08D"/>
+        <rect x="-10" y="300" width="80" height="15" rx="2" fill="url(#marble-mid)"/>
+      </g>
+      <!-- Column 2 -->
+      <g transform="translate(794,425)">
+        <rect x="0" y="0" width="60" height="315" fill="url(#col-grad)"/>
+        <rect x="11" y="10" width="7" height="295" fill="#FFF7E6" fill-opacity="0.45"/>
+        <rect x="26" y="10" width="7" height="295" fill="#9D8D7B" fill-opacity="0.35"/>
+        <rect x="42" y="10" width="7" height="295" fill="#525B70" fill-opacity="0.42"/>
+        <path d="M -8 0 L 68 0 L 62 18 L -2 18 Z" fill="url(#marble-lit)"/>
+        <rect x="-10" y="18" width="80" height="8" rx="3" fill="#C7B08D"/>
+        <rect x="-10" y="300" width="80" height="15" rx="2" fill="url(#marble-mid)"/>
+      </g>
+      <!-- Column 3 (left of doorway) -->
+      <g transform="translate(904,425)">
+        <rect x="0" y="0" width="58" height="315" fill="url(#col-grad)"/>
+        <rect x="10" y="10" width="7" height="295" fill="#FFF7E6" fill-opacity="0.5"/>
+        <rect x="25" y="10" width="7" height="295" fill="#9D8D7B" fill-opacity="0.3"/>
+        <rect x="41" y="10" width="7" height="295" fill="#525B70" fill-opacity="0.4"/>
+        <path d="M -8 0 L 66 0 L 60 18 L -2 18 Z" fill="url(#marble-lit)"/>
+        <rect x="-10" y="18" width="78" height="8" rx="3" fill="#C7B08D"/>
+        <rect x="-10" y="300" width="78" height="15" rx="2" fill="url(#marble-mid)"/>
+      </g>
+      <!-- Column 4 (right of doorway) -->
+      <g transform="translate(1168,425)">
+        <rect x="0" y="0" width="58" height="315" fill="url(#col-grad)"/>
+        <rect x="10" y="10" width="7" height="295" fill="#FFF7E6" fill-opacity="0.4"/>
+        <rect x="25" y="10" width="7" height="295" fill="#9D8D7B" fill-opacity="0.38"/>
+        <rect x="41" y="10" width="7" height="295" fill="#465166" fill-opacity="0.48"/>
+        <path d="M -8 0 L 66 0 L 60 18 L -2 18 Z" fill="url(#marble-mid)"/>
+        <rect x="-10" y="18" width="78" height="8" rx="3" fill="#AE987A"/>
+        <rect x="-10" y="300" width="78" height="15" rx="2" fill="url(#marble-mid)"/>
+      </g>
+      <!-- Column 5 -->
+      <g transform="translate(1276,425)">
+        <rect x="0" y="0" width="60" height="315" fill="url(#col-grad)"/>
+        <rect x="11" y="10" width="7" height="295" fill="#FFF7E6" fill-opacity="0.34"/>
+        <rect x="26" y="10" width="7" height="295" fill="#9D8D7B" fill-opacity="0.4"/>
+        <rect x="42" y="10" width="7" height="295" fill="#414B61" fill-opacity="0.52"/>
+        <path d="M -8 0 L 68 0 L 62 18 L -2 18 Z" fill="url(#marble-mid)"/>
+        <rect x="-10" y="18" width="80" height="8" rx="3" fill="#A58F71"/>
+        <rect x="-10" y="300" width="80" height="15" rx="2" fill="url(#marble-mid)"/>
+      </g>
+      <!-- Column 6 -->
+      <g transform="translate(1412,425)">
+        <rect x="0" y="0" width="60" height="315" fill="url(#col-grad)"/>
+        <rect x="11" y="10" width="7" height="295" fill="#FFF7E6" fill-opacity="0.3"/>
+        <rect x="26" y="10" width="7" height="295" fill="#9D8D7B" fill-opacity="0.42"/>
+        <rect x="42" y="10" width="7" height="295" fill="#3B455B" fill-opacity="0.56"/>
+        <path d="M -8 0 L 68 0 L 62 18 L -2 18 Z" fill="url(#marble-mid)"/>
+        <rect x="-10" y="18" width="80" height="8" rx="3" fill="#9E886B"/>
+        <rect x="-10" y="300" width="80" height="15" rx="2" fill="url(#marble-mid)"/>
+      </g>
+    </g>
+
+    <!-- Entablature / architrave & dentil cornice -->
+    <rect x="615" y="405" width="900" height="24" fill="#9E8E7D"/>
+    <rect x="605" y="380" width="920" height="26" fill="url(#marble-mid)"/>
+    <!-- Gold frieze trim accent -->
+    <rect x="605" y="376" width="920" height="6" fill="url(#ribbon-gold)"/>
+    <rect x="590" y="362" width="950" height="15" rx="2" fill="url(#marble-lit)"/>
+
+    <!-- Subtle carved dentil blocks under pediment -->
+    <g fill="#6E6663" fill-opacity="0.45">
+      <rect x="625" y="379" width="14" height="8"/>
+      <rect x="655" y="379" width="14" height="8"/>
+      <rect x="685" y="379" width="14" height="8"/>
+      <rect x="715" y="379" width="14" height="8"/>
+      <rect x="745" y="379" width="14" height="8"/>
+      <rect x="775" y="379" width="14" height="8"/>
+      <rect x="805" y="379" width="14" height="8"/>
+      <rect x="835" y="379" width="14" height="8"/>
+      <rect x="865" y="379" width="14" height="8"/>
+      <rect x="895" y="379" width="14" height="8"/>
+      <rect x="925" y="379" width="14" height="8"/>
+      <rect x="955" y="379" width="14" height="8"/>
+      <rect x="985" y="379" width="14" height="8"/>
+      <rect x="1015" y="379" width="14" height="8"/>
+      <rect x="1045" y="379" width="14" height="8"/>
+      <rect x="1075" y="379" width="14" height="8"/>
+      <rect x="1105" y="379" width="14" height="8"/>
+      <rect x="1135" y="379" width="14" height="8"/>
+      <rect x="1165" y="379" width="14" height="8"/>
+      <rect x="1195" y="379" width="14" height="8"/>
+      <rect x="1225" y="379" width="14" height="8"/>
+      <rect x="1255" y="379" width="14" height="8"/>
+      <rect x="1285" y="379" width="14" height="8"/>
+      <rect x="1315" y="379" width="14" height="8"/>
+      <rect x="1345" y="379" width="14" height="8"/>
+      <rect x="1375" y="379" width="14" height="8"/>
+      <rect x="1405" y="379" width="14" height="8"/>
+      <rect x="1435" y="379" width="14" height="8"/>
+      <rect x="1465" y="379" width="14" height="8"/>
+      <rect x="1495" y="379" width="14" height="8"/>
+    </g>
+
+    <!-- Grand Triangular Pediment with recessed tympanum arch -->
+    <polygon points="568,365 1065,192 1562,365" fill="url(#marble-lit)"/>
+    <!-- Right-side bevel shade on pediment roof slope -->
+    <polygon points="1065,192 1562,365 1515,365 1065,214" fill="#8C7F78" fill-opacity="0.45"/>
+    <!-- Recessed inner tympanum triangle -->
+    <polygon points="642,350 1065,214 1488,350" fill="url(#marble-shadow)"/>
+    <!-- Golden tympanum sunburst motif & central arched relief -->
+    <path d="M 960 350 A 105 90 0 0 1 1170 350 Z" fill="#C98D3B" fill-opacity="0.42"/>
+    <path d="M 992 350 A 73 62 0 0 1 1138 350 Z" fill="url(#gold-face)"/>
+    <circle cx="1065" cy="316" r="18" fill="#FFF2C2" fill-opacity="0.78"/>
+    <!-- Warm sunlit edge on left roof slope -->
+    <line x1="572" y1="362" x2="1065" y2="193" stroke="#FFF8E6" stroke-width="4" stroke-opacity="0.75"/>
+    <!-- Apex acroterion finial -->
+    <path d="M 1050 194 Q 1065 162 1080 194 Z" fill="url(#gold-face)"/>
+    <circle cx="1065" cy="176" r="7" fill="#FFF3C6"/>
+
+    <!-- Grand stepped marble plinth / staircase -->
+    <rect x="615" y="740" width="900" height="18" fill="url(#marble-lit)"/>
+    <rect x="595" y="758" width="940" height="20" fill="url(#marble-mid)"/>
+    <rect x="572" y="778" width="986" height="22" fill="#8E8177"/>
+    <rect x="546" y="800" width="1038" height="24" fill="#5A6375"/>
+  </g>
+
+  <!-- ==================== LAYER PROP: CREST & RIBBONS (depth 0.80, bob) ==================== -->
+  <g id="layer-prop-crest" data-depth="0.80" data-anim="bob" data-pivot="1340,420">
+    <!-- Subtle floating paper ledger ribbons with swallowtail ends behind medallion -->
+    <path d="M 1198 468 L 1226 452 C 1272 426 1322 468 1378 440 C 1426 416 1478 432 1538 402 L 1518 422 L 1538 442 C 1478 470 1424 454 1374 476 C 1318 504 1268 462 1218 492 L 1224 474 Z"
+          fill="#0B1628" fill-opacity="0.42"/>
+    <path d="M 1204 458 L 1230 444 C 1275 418 1325 460 1383 432 C 1430 408 1482 424 1542 394 L 1522 414 L 1542 434 C 1482 462 1426 446 1378 468 C 1322 496 1272 454 1224 482 L 1230 464 Z"
+          fill="url(#ribbon-gold)"/>
+    <path d="M 1368 486 C 1418 462 1472 494 1535 464 C 1568 448 1602 450 1636 434 L 1618 450 L 1636 464 C 1602 478 1566 474 1532 488 C 1470 518 1416 488 1368 510 Z"
+          fill="#F5E5C0" fill-opacity="0.9"/>
+    <!-- Decorative ribbon ruling lines (no text) -->
+    <line x1="1388" y1="491" x2="1458" y2="481" stroke="#9C7134" stroke-width="1.8" stroke-opacity="0.5"/>
+    <line x1="1476" y1="484" x2="1528" y2="474" stroke="#9C7134" stroke-width="1.8" stroke-opacity="0.45"/>
+
+    <!-- Layered golden seal / coin medallion centered at (1340, 420) -->
+    <circle cx="1348" cy="434" r="78" fill="#0B1628" fill-opacity="0.46"/>
+    <circle cx="1340" cy="420" r="78" fill="url(#gold-rim)"/>
+    <circle cx="1340" cy="420" r="70" fill="none" stroke="#FFF2C4" stroke-width="2" stroke-opacity="0.4" stroke-dasharray="6 5"/>
+    <circle cx="1340" cy="420" r="64" fill="url(#gold-face)"/>
+    <!-- Crisp inner recessed ring -->
+    <circle cx="1340" cy="420" r="52" fill="none" stroke="#8C591E" stroke-width="3" stroke-opacity="0.55"/>
+    <circle cx="1340" cy="420" r="46" fill="#E3AB4A"/>
+    <!-- Stylized geometric vault/pillar emblem inside seal (zero text) -->
+    <polygon points="1312,408 1340,390 1368,408" fill="#FFF4C9"/>
+    <rect x="1316" y="411" width="9" height="26" rx="1.5" fill="#FFF0BA"/>
+    <rect x="1335" y="411" width="10" height="26" rx="1.5" fill="#FFF0BA"/>
+    <rect x="1355" y="411" width="9" height="26" rx="1.5" fill="#FFF0BA"/>
+    <rect x="1309" y="439" width="62" height="6" rx="1.5" fill="#8C561B"/>
+    <!-- Diagonal specular sheen -->
+    <path d="M 1292 380 A 64 64 0 0 1 1388 378 L 1320 468 A 64 64 0 0 1 1292 380 Z"
+          fill="#FFFFFF" fill-opacity="0.16"/>
+    <!-- Small accompanying gold sparkle -->
+    <path d="M 1412 344 Q 1412 358 1426 358 Q 1412 358 1412 372 Q 1412 358 1398 358 Q 1412 358 1412 344 Z"
+          fill="#FFF2BE" fill-opacity="0.9"/>
+  </g>
+
+  <!-- ==================== LAYER 3: FOREGROUND PARAPET & ARCHWAY (depth 1.35) ==================== -->
+  <g id="layer-foreground" data-depth="1.35">
+    <!-- Grand dark-navy & gold-trimmed marble balcony parapet across bottom y=800..1080 -->
+    <!-- Top cap ledge (sits around y=802..838 so actor waist sits naturally behind!) -->
+    <rect x="-80" y="802" width="2080" height="10" fill="url(#ribbon-gold)"/>
+    <rect x="-80" y="812" width="2080" height="30" fill="url(#balcony-top)"/>
+    <!-- Crisp sunlit rim along top of balcony rail -->
+    <line x1="-80" y1="803" x2="2000" y2="803" stroke="#FFF0C4" stroke-width="2" stroke-opacity="0.65"/>
+
+    <!-- Balcony body & recessed geometric balustrade panels -->
+    <rect x="-80" y="842" width="2080" height="280" fill="url(#balcony-body)"/>
+    <g id="balcony-panels">
+      <rect x="170" y="876" width="270" height="145" rx="6" fill="#0B1526"/>
+      <rect x="178" y="884" width="254" height="129" rx="4" fill="#101D33" fill-opacity="0.55" stroke="#D19A45" stroke-width="1.6" stroke-opacity="0.34"/>
+      <line x1="184" y1="888" x2="426" y2="888" stroke="#6884AA" stroke-width="1.5" stroke-opacity="0.25"/>
+
+      <rect x="515" y="876" width="270" height="145" rx="6" fill="#0B1526"/>
+      <rect x="523" y="884" width="254" height="129" rx="4" fill="#101D33" fill-opacity="0.55" stroke="#D19A45" stroke-width="1.6" stroke-opacity="0.34"/>
+      <line x1="529" y1="888" x2="771" y2="888" stroke="#6884AA" stroke-width="1.5" stroke-opacity="0.25"/>
+
+      <rect x="860" y="876" width="270" height="145" rx="6" fill="#0B1526"/>
+      <rect x="868" y="884" width="254" height="129" rx="4" fill="#101D33" fill-opacity="0.55" stroke="#D19A45" stroke-width="1.6" stroke-opacity="0.34"/>
+      <line x1="874" y1="888" x2="1116" y2="888" stroke="#6884AA" stroke-width="1.5" stroke-opacity="0.25"/>
+
+      <rect x="1205" y="876" width="270" height="145" rx="6" fill="#0B1526"/>
+      <rect x="1213" y="884" width="254" height="129" rx="4" fill="#101D33" fill-opacity="0.55" stroke="#D19A45" stroke-width="1.6" stroke-opacity="0.34"/>
+      <line x1="1219" y1="888" x2="1461" y2="888" stroke="#6884AA" stroke-width="1.5" stroke-opacity="0.25"/>
+
+      <rect x="1550" y="876" width="270" height="145" rx="6" fill="#0B1526"/>
+      <rect x="1558" y="884" width="254" height="129" rx="4" fill="#101D33" fill-opacity="0.55" stroke="#D19A45" stroke-width="1.6" stroke-opacity="0.34"/>
+      <line x1="1564" y1="888" x2="1806" y2="888" stroke="#6884AA" stroke-width="1.5" stroke-opacity="0.25"/>
+    </g>
+    <!-- Gold base trim strip -->
+    <rect x="-80" y="1038" width="2080" height="5" fill="#C9923C" fill-opacity="0.45"/>
+
+    <!-- Soft dark framing archway edges left & right -->
+    <path d="M -80 -60 L 210 -60 C 90 120 68 380 68 620 L 68 1120 L -80 1120 Z" fill="url(#arch-frame)" fill-opacity="0.92"/>
+    <path d="M 2000 -60 L 1710 -60 C 1830 120 1852 380 1852 620 L 1852 1120 L 2000 1120 Z" fill="#091222" fill-opacity="0.92"/>
+    <!-- Subtle inner gold bevel on arch frames -->
+    <path d="M 210 -60 C 90 120 68 380 68 620 L 68 1120" fill="none" stroke="#E8B969" stroke-width="1.8" stroke-opacity="0.28"/>
+    <path d="M 1710 -60 C 1830 120 1852 380 1852 620 L 1852 1120" fill="none" stroke="#E8B969" stroke-width="1.8" stroke-opacity="0.2"/>
+  </g>
+</svg>

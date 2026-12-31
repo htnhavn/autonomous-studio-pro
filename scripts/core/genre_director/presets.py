@@ -29,7 +29,11 @@ V10_SHOT_KINDS = frozenset({
     "torn_paper_collage_stage",
     "cutting_mat_evidence_stage",
     "editorial_line_chart_stage",
+    "paper_diorama_stage",
     "svg_puppet_stage",
+    "kurz_vector_stage",
+    "openbone_rig_stage",
+    "godot_world_stage",
 })
 
 

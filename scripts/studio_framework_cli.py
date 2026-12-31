@@ -22,8 +22,11 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import hashlib
 import json
+import os
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -42,6 +45,16 @@ from core.media_sourcing import (
     capture_real_webpage,
     fetch_entity_media,
 )
+from engines import (  # noqa: E402
+    default_registry as _engine_registry,
+    plan_project_lanes as _plan_project_lanes,
+    recommend_stack_for_prompt as _recommend_stack_for_prompt,
+)
+from engines.skia_unified_engine import (  # noqa: E402
+    build_skia_job_spec as _build_skia_job_spec,
+    probe_skia_compositor as _probe_skia_compositor,
+    render_skia_shots_batch as _render_skia_shots_batch,
+)
 from free_asset_hunter import (  # noqa: E402
     fetch_iconify_svg,
     fetch_lottie_animation,
@@ -55,11 +68,29 @@ from studio_quality_gates import (  # noqa: E402
     run_v13_edit_critic,
     validate_master_mp4_post_render,
     validate_script_gates,
+    validate_shot_specs_schema,
     validate_timeline_pre_render,
 )
 from studio_sound_engine import build_framework_audio  # noqa: E402
 
 RENDER_SHOT_MJS = ROOT / "packages" / "video-v5" / "scripts" / "render_framework_shot.mjs"
+
+
+@functools.lru_cache(maxsize=2)
+def _videotoolbox_available(ffmpeg: str) -> bool:
+    if sys.platform != "darwin" or os.environ.get("STUDIO_DISABLE_HW_ENCODE") == "1":
+        return False
+    try:
+        proc = subprocess.run([ffmpeg, "-hide_banner", "-encoders"], capture_output=True, text=True, timeout=10, check=False)
+        return proc.returncode == 0 and "h264_videotoolbox" in proc.stdout
+    except Exception:
+        return False
+
+
+def _h264_encode_args(ffmpeg: str, *, fast_hw: bool, bitrate: str, preset: str, crf: str, threads: str = "2") -> list[str]:
+    if fast_hw and _videotoolbox_available(ffmpeg):
+        return ["-c:v", "h264_videotoolbox", "-b:v", bitrate, "-pix_fmt", "yuv420p"]
+    return ["-c:v", "libx264", "-preset", preset, "-crf", crf, "-pix_fmt", "yuv420p", "-threads", threads]
 
 
 def _load_project(project_dir: Path) -> dict[str, Any]:
@@ -133,6 +164,12 @@ def _hydrate_all_assets(
             pdf_boxes[tkey] = {"boxes": matched, "aspectRatio": round(aspect, 4), "mediaKey": mkey}
 
     svg_paths: dict[str, str] = {}
+    # v32.0: Auto-forge declared `castManifest` full-body Kurzgesagt / explainer SVG puppets into `project_dir/assets/puppets/`
+    from engines.character_forge import hydrate_cast_manifest
+
+    for ckey, cpath in hydrate_cast_manifest(project, project_dir).items():
+        svg_paths[str(ckey)] = str(cpath)
+
     # v29.0: Hydrate explicit `svgAssets`, any `.svg` inside `media`, AND auto-discover `assets/puppets/<key>.svg`
     for skey, raw_p in (project.get("svgAssets") or {}).items():
         if not raw_p:
@@ -147,12 +184,29 @@ def _hydrate_all_assets(
                 svg_paths[str(k)] = str(resolved)
     for sp in (project.get("shotSpecs") or []) + (project.get("visualCutSpecs") or []):
         pl = (sp.get("payload") or {}) if isinstance(sp, dict) else {}
+        cand_keys: list[str] = []
+        if pl.get("svgKey") or pl.get("puppetId"):
+            cand_keys.append(str(pl.get("svgKey") or pl.get("puppetId")).strip())
+        if pl.get("dioramaKey"):
+            cand_keys.append(str(pl.get("dioramaKey")).strip())
+        if pl.get("dioramaSvg"):
+            d_res = _resolve_media_path(project_dir, str(pl["dioramaSvg"]))
+            if d_res.exists():
+                svg_paths[str(pl.get("dioramaKey") or d_res.stem)] = str(d_res.resolve())
         for act in pl.get("actors") or []:
-            if not isinstance(act, dict):
-                continue
-            pkey = str(act.get("svgKey") or act.get("puppetId") or "").strip()
+            if isinstance(act, dict):
+                cand_keys.append(str(act.get("svgKey") or act.get("puppetId") or "").strip())
+                if act.get("actorSvg"):
+                    a_res = _resolve_media_path(project_dir, str(act["actorSvg"]))
+                    if a_res.exists():
+                        svg_paths[str(act.get("svgKey") or act.get("id") or a_res.stem)] = str(a_res.resolve())
+        for pkey in cand_keys:
             if pkey and pkey not in svg_paths:
                 for cand in (
+                    project_dir / "assets" / "dioramas" / f"{pkey}.svg",
+                    ROOT / "assets" / "dioramas" / f"{pkey}.svg",
+                    project_dir / "assets" / "cutouts" / f"{pkey}.svg",
+                    ROOT / "assets" / "cutouts" / f"{pkey}.svg",
                     project_dir / "assets" / "puppets" / f"{pkey}.svg",
                     ROOT / "assets" / "puppets" / f"{pkey}.svg",
                 ):
@@ -330,7 +384,7 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
                 if "atAnchor" in cb:
                     abs_cb = resolve(cb.pop("atAnchor"), cb.pop("atOffsetSec", 0.0))
                     cb["atSec"] = round(max(0.0, abs_cb - st), 3)
-        elif kind == "svg_puppet_stage":
+        elif kind in ("paper_diorama_stage", "svg_puppet_stage", "kurz_vector_stage", "openbone_rig_stage", "godot_world_stage"):
             for act in payload.get("actors") or []:
                 if isinstance(act, dict):
                     for pk in act.get("poses") or []:
@@ -341,6 +395,10 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
                 if isinstance(ck, dict) and "atAnchor" in ck:
                     abs_c = resolve(ck.pop("atAnchor"), ck.pop("atOffsetSec", 0.0))
                     ck["atSec"] = round(max(0.0, abs_c - st), 3)
+            for pr in payload.get("props") or []:
+                if isinstance(pr, dict) and "appearAtAnchor" in pr:
+                    abs_p = resolve(pr.pop("appearAtAnchor"), pr.pop("appearOffsetSec", 0.0))
+                    pr["appearAtSec"] = round(max(0.0, abs_p - st), 3)
             em = payload.get("emphasisText")
             if isinstance(em, dict) and "atAnchor" in em:
                 abs_e = resolve(em.pop("atAnchor"), em.pop("atOffsetSec", 0.0))
@@ -414,44 +472,9 @@ def compile_timeline(project_dir: Path, *, fps_override: int | None = None) -> d
             overlay["appearAtSec"] = round(max(0.0, abs_ov - st), 3)
 
         schema_ver = str(project.get("schemaVersion") or "11.0.0")
-        if schema_ver.startswith("29."):
-            renderer_tag = "remotion-v29"
-        elif schema_ver.startswith("26."):
-            renderer_tag = "remotion-v26"
-        elif schema_ver.startswith("25."):
-            renderer_tag = "remotion-v25"
-        elif schema_ver.startswith("24."):
-            renderer_tag = "remotion-v24"
-        elif schema_ver.startswith("23."):
-            renderer_tag = "remotion-v23"
-        elif schema_ver.startswith("22."):
-            renderer_tag = "remotion-v22"
-        elif schema_ver.startswith("21."):
-            renderer_tag = "remotion-v21"
-        elif schema_ver.startswith("20."):
-            renderer_tag = "remotion-v20"
-        elif schema_ver.startswith("19."):
-            renderer_tag = "remotion-v19"
-        elif schema_ver.startswith("18."):
-            renderer_tag = "remotion-v18"
-        elif schema_ver.startswith("17."):
-            renderer_tag = "remotion-v17"
-        elif schema_ver.startswith("16."):
-            renderer_tag = "remotion-v16"
-        elif schema_ver.startswith("15."):
-            renderer_tag = "remotion-v15"
-        elif schema_ver.startswith("14."):
-            renderer_tag = "remotion-v14"
-        elif schema_ver.startswith("13."):
-            renderer_tag = "remotion-v13"
-        elif schema_ver.startswith("12."):
-            renderer_tag = "remotion-v12"
-        elif schema_ver.startswith("11."):
-            renderer_tag = "remotion-v11"
-        elif schema_ver.startswith("10."):
-            renderer_tag = "remotion-v10"
-        else:
-            renderer_tag = "remotion-v9"
+        m_ver = re.match(r"^(\d+)\.", schema_ver.strip())
+        ver_major = int(m_ver.group(1)) if m_ver else 9
+        renderer_tag = f"remotion-v{ver_major}" if ver_major >= 10 else "remotion-v7"
 
         # v14 Living Animated Captions: slice word-level timestamps directly into each shot's local clock
         shot_captions: list[dict[str, Any]] = []
@@ -858,6 +881,10 @@ def _splice_shots_and_mux(
 
 def _build_watchback_proxy(master_mp4: Path, proxy_mp4: Path, *, duration: float, animatic: bool) -> Path:
     ffmpeg = find_ffmpeg()
+    enc = _h264_encode_args(
+        ffmpeg, fast_hw=True, bitrate="1500k",
+        preset="ultrafast" if animatic else "fast", crf="26", threads="2",
+    )
     cmd = [
         ffmpeg,
         "-y",
@@ -870,16 +897,7 @@ def _build_watchback_proxy(master_mp4: Path, proxy_mp4: Path, *, duration: float
         str(master_mp4),
         "-vf",
         "scale=640:360,fps=24",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "ultrafast" if animatic else "fast",
-        "-threads",
-        "2",
-        "-crf",
-        "26",
-        "-pix_fmt",
-        "yuv420p",
+        *enc,
         "-c:a",
         "aac",
         "-aac_coder",
@@ -1011,8 +1029,11 @@ def _emit_marketing_handoff(
     for cred in radio_cut.get("audioCredits") or []:
         citations.append({"kind": "audio", **cred} if isinstance(cred, dict) else {"kind": "audio", "credit": str(cred)})
 
-    thumb_dir = "thumbnails" if validated_master else f"thumbnails_{render_mode}"
-    thumb_candidates = _extract_thumbnail_candidates(master_mp4, duration_sec, master_mp4.parent / thumb_dir)
+    thumb_candidates = (
+        _extract_thumbnail_candidates(master_mp4, duration_sec, master_mp4.parent / "thumbnails")
+        if render_mode == "master"
+        else []
+    )
     artifact_path = str(master_mp4.relative_to(ROOT)) if master_mp4.is_relative_to(ROOT) else str(master_mp4)
     checksum = None
     if master_mp4.is_file():
@@ -1154,6 +1175,10 @@ def _render_graded_footage_hybrid(
         cur = "vout"
 
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
+    enc = _h264_encode_args(
+        ffmpeg, fast_hw=(animatic or width < 1920), bitrate="4M" if width < 1920 else "8M",
+        preset="ultrafast" if animatic else "veryfast", crf="24" if animatic else "18", threads="2",
+    )
     cmd = [
         ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
         *inputs,
@@ -1161,9 +1186,8 @@ def _render_graded_footage_hybrid(
         "-filter_complex_threads", "2", "-filter_complex", ";".join(fparts),
         "-map", f"[{cur}]",
         "-fps_mode", "cfr", "-r", str(fps),
-        "-c:v", "libx264", "-preset", "ultrafast" if animatic else "veryfast",
-        "-crf", "24" if animatic else "18", "-pix_fmt", "yuv420p",
-        "-threads", "2", "-an",
+        *enc,
+        "-an",
         str(output_mp4),
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
@@ -1184,6 +1208,7 @@ def render_project(
     draft: bool = False,
     animatic: bool = False,
     master_wav_override: Path | None = None,
+    force_remotion: bool = False,
 ) -> dict[str, Any]:
     project = _load_project(project_dir)
 
@@ -1215,8 +1240,10 @@ def render_project(
     draft_scale = (960.0 / 1920.0) if host_ram_gb <= 8.5 else (1280.0 / 1920.0)
     render_scale = draft_scale if (draft or animatic) else 1.0
     render_fps = 15 if (draft or animatic) else int(project.get("fps", 30))
-    out_w = 1280 if (draft or animatic) else int(project.get("width", 1920))
-    out_h = 720 if (draft or animatic) else int(project.get("height", 1080))
+    base_w = int(project.get("width", 1920))
+    base_h = int(project.get("height", 1080))
+    out_w = max(2, int(round(base_w * render_scale)) & ~1)
+    out_h = max(2, int(round(base_h * render_scale)) & ~1)
 
     timeline = compile_timeline(project_dir, fps_override=render_fps)
     render_mode = "animatic" if animatic else ("draft" if draft else "master")
@@ -1233,23 +1260,36 @@ def render_project(
     media_paths = timeline["mediaPaths"]
     svg_paths = timeline.get("svgPaths") or {}
     lottie_paths = timeline.get("lottiePaths") or {}
-    renderer_revision = _renderer_revision()
-    # Hybrid footage and mux behaviour also depend on the Python renderer.
-    cache_revision = f"{renderer_revision}:{hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}"
+    registry = _engine_registry()
+    resolved_backends = [registry.resolve(sh, force_remotion=force_remotion) for sh in timeline["shots"]]
+    needs_remotion = any(b is None for b in resolved_backends)
+    renderer_revision = _renderer_revision() if needs_remotion else "native-only"
+    # Hybrid footage and mux behaviour depend ONLY on the Python video/mux helpers (not CLI flags/handoff).
+    import inspect
+    _py_render_sig = hashlib.sha256(
+        (inspect.getsource(_render_graded_footage_hybrid) + inspect.getsource(_splice_chunk)).encode("utf-8")
+    ).hexdigest()[:16]
+    cache_revision = f"{renderer_revision}:{_py_render_sig}"
 
+    native_backend_jobs: list[tuple[Any, dict[str, Any], Path]] = []
     batch_jobs: list[dict[str, Any]] = []
     hybrid_footage_jobs: list[tuple[dict[str, Any], Path, Path | None, Path]] = []
     shot_files: list[tuple[dict[str, Any], Path]] = []
     rendered_shots = 0
 
     rerender_set = {x.strip() for x in (rerender_shot or "").split(",") if x.strip()}
-    for sh in timeline["shots"]:
+    for sh, native_backend in zip(timeline["shots"], resolved_backends):
         render_shot = copy.deepcopy(sh)
         render_shot["durationSec"] = float(sh["renderDurationSec"])
+        shot_rev = (
+            f"{native_backend.name}:{native_backend.revision_hash()}"
+            if native_backend is not None
+            else cache_revision
+        )
         h = _shot_cache_hash(
             art, render_shot, {**media_paths, **svg_paths, **lottie_paths},
             fps=render_fps, scale=render_scale, width=timeline["width"], height=timeline["height"],
-            renderer_revision=cache_revision,
+            renderer_revision=shot_rev,
         )
         full_mp4 = shots_cache / f"{sh['shotId']}_{h}.mp4"
         force_this = (rebundle and not rerender_set) or "ALL" in rerender_set or sh["shotId"] in rerender_set
@@ -1272,7 +1312,9 @@ def render_project(
 
         if force_this or not cached_mp4.exists() or cached_mp4.stat().st_size < 10_000:
             rendered_shots += 1
-            if is_footage_video:
+            if native_backend is not None:
+                native_backend_jobs.append((native_backend, render_shot, cached_mp4))
+            elif is_footage_video:
                 mkey = str(payload.get("heroVideoKey") if sh["shotKind"] == "hero_video_slot" else payload.get("mediaKey"))
                 vid_path = Path(media_paths[mkey])
                 alpha_mov: Path | None = None
@@ -1325,6 +1367,50 @@ def render_project(
         shot_files.append((sh, cached_mp4))
 
     render_stats: list[dict[str, Any]] = []
+    # Execute Lane A/B unified Rust-Skia + OpenBone shots in ONE persistent batch process (zero per-shot cold start!),
+    # and run Lane C (Godot 4) or fallback native backends cleanly.
+    skia_ready = bool(_probe_skia_compositor().get("ok"))
+    skia_batch_entries: list[tuple[Any, dict[str, Any]]] = []
+    other_native_jobs: list[tuple[Any, dict[str, Any], Path]] = []
+    for backend, r_shot, out_cached in native_backend_jobs:
+        can_batch = skia_ready and getattr(backend, "supports_skia_batch", False) and (
+            backend.name != "open-bone" or bool(_probe_skia_compositor().get("openboneInProcess"))
+        )
+        if can_batch:
+            skia_batch_entries.append((
+                backend,
+                _build_skia_job_spec(
+                    r_shot,
+                    timeline,
+                    out_cached,
+                    fps=render_fps,
+                    width=out_w,
+                    height=out_h,
+                    draft=draft,
+                    animatic=animatic,
+                ),
+            ))
+        else:
+            other_native_jobs.append((backend, r_shot, out_cached))
+
+    if skia_batch_entries:
+        batch_res = _render_skia_shots_batch([job for _b, job in skia_batch_entries])
+        for (backend, _job), stat in zip(skia_batch_entries, batch_res):
+            render_stats.append({**stat, "backend": backend.name})
+
+    for backend, r_shot, out_cached in other_native_jobs:
+        stat = backend.render_shot(
+            r_shot,
+            timeline,
+            out_cached,
+            fps=render_fps,
+            width=out_w,
+            height=out_h,
+            draft=draft,
+            animatic=animatic,
+        )
+        render_stats.append(stat)
+
     if batch_jobs:
         if animatic:
             # Animatic mode: render 1 representative still PNG per non-footage shot and wrap to MP4 in < 1s
@@ -1437,17 +1523,24 @@ def render_project(
                 if stale.name not in names:
                     stale.unlink()
 
+    from concurrent.futures import ThreadPoolExecutor
     from core.subtitle_engine import write_subtitle_sidecars
 
     subtitles = write_subtitle_sidecars(radio_cut, out_mp4.parent, out_mp4.stem)
     review_suffix = "" if render_mode == "master" else f"_{render_mode}"
     proxy_mp4 = out_mp4.parent / f"watchback_proxy{review_suffix}.mp4"
-    _build_watchback_proxy(out_mp4, proxy_mp4, duration=radio_cut["totalDurationSec"], animatic=animatic)
     cut_ts = [
         (sh["shotId"], round(float(sh["startSec"]) + min(0.65, float(sh["durationSec"]) * 0.45), 3))
         for sh in timeline["shots"]
     ]
-    contact_sheet_png = build_cut_contact_sheet(out_mp4, cut_ts, out_mp4.parent / f"cut_contact_sheet{review_suffix}.png")
+    contact_sheet_target = out_mp4.parent / f"cut_contact_sheet{review_suffix}.png"
+    with ThreadPoolExecutor(max_workers=2) as post_pool:
+        fut_proxy = post_pool.submit(
+            _build_watchback_proxy, out_mp4, proxy_mp4, duration=radio_cut["totalDurationSec"], animatic=animatic
+        )
+        fut_sheet = post_pool.submit(build_cut_contact_sheet, out_mp4, cut_ts, contact_sheet_target)
+        fut_proxy.result()
+        contact_sheet_png = fut_sheet.result()
     handoff_path = _emit_marketing_handoff(
         project, radio_cut, out_mp4, post_gate, proxy_mp4=proxy_mp4,
         edit_critic=edit_critic, render_mode=render_mode,
@@ -1473,6 +1566,25 @@ def render_project(
     }
 
 
+DIRECT_GUARDED_COMMANDS = ("build-audio", "render")
+RUNNER_ENV_FLAG = "STUDIO_BATCH_RUNNER"
+
+
+def _guard_direct_invocation(cmd: str, unsafe_direct: bool) -> None:
+    """Refuse TTS/render commands unless launched by studio_batch_cli.py."""
+    if cmd not in DIRECT_GUARDED_COMMANDS or unsafe_direct or os.environ.get(RUNNER_ENV_FLAG) == "1":
+        if unsafe_direct:
+            os.environ[RUNNER_ENV_FLAG] = "1"
+        return
+    sys.stderr.write(
+        f"REFUSED: `{cmd}` must run through the budgeted batch gate (docs/AUTONOMOUS-AGENT-RUNBOOK.md):\n"
+        "  services/ai-sidecar/.venv/bin/python scripts/studio_batch_cli.py preflight --manifest projects/<batch>/batch.json\n"
+        "  services/ai-sidecar/.venv/bin/python scripts/studio_batch_cli.py audio --manifest projects/<batch>/batch.json\n"
+        "  services/ai-sidecar/.venv/bin/python scripts/studio_batch_cli.py render-sample --manifest projects/<batch>/batch.json\n"
+    )
+    sys.exit(2)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Autonomous Studio Framework v7.0 CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -1480,7 +1592,15 @@ def main() -> None:
     p_val = sub.add_parser("validate", help="Validate project script & timeline against deterministic v8.0 gates")
     p_val.add_argument("--project", required=True)
 
+    parser.add_argument("--unsafe-direct", action="store_true", help=argparse.SUPPRESS)
     sub.add_parser("list-genres", help="List available multi-genre factory profiles & art direction mindsets")
+    sub.add_parser("engine-status", help="Inspect availability of all 4 multi-engine 2D animation lanes")
+    p_rec = sub.add_parser("recommend-stack", help="Deterministically pick Style Stack & Render Lanes for a topic prompt")
+    p_rec.add_argument("--prompt", required=True, help="User topic or style prompt (Vietnamese or English)")
+    p_rec.add_argument("--genre", default=None, help="Optional explicit genreProfile override")
+    p_lanes = sub.add_parser("plan-lanes", help="Print deterministic per-shot lane assignment for a project before rendering")
+    p_lanes.add_argument("--project", required=True)
+    p_lanes.add_argument("--force-remotion", action="store_true")
     p_plan = sub.add_parser("plan-cuts", help="Print clause-level cuts from the project's radio cut")
     p_plan.add_argument("--project", required=True)
 
@@ -1498,8 +1618,28 @@ def main() -> None:
     p_ren.add_argument("--rebundle", action="store_true")
     p_ren.add_argument("--draft", action="store_true", help="Fast 720p24 draft preview mode (~5x faster)")
     p_ren.add_argument("--animatic", action="store_true", help="Fast pacing animatic with one still per graphics shot and full audio")
+    p_ren.add_argument("--force-remotion", action="store_true", help="Bypass native 2D animation backends and force Remotion Chromium")
 
     args = parser.parse_args()
+    from engine_lock import enforce_engine_seal
+
+    enforce_engine_seal()
+    _guard_direct_invocation(args.cmd, args.unsafe_direct)
+    if args.cmd == "engine-status":
+        print(json.dumps(_engine_registry().health_report(), ensure_ascii=False, indent=2))
+        return
+    if args.cmd == "recommend-stack":
+        print(json.dumps(
+            _recommend_stack_for_prompt(args.prompt, genre_override=args.genre, registry=_engine_registry()),
+            ensure_ascii=False, indent=2,
+        ))
+        return
+    if args.cmd == "plan-lanes":
+        proj_dir = Path(args.project).resolve()
+        tl_path = proj_dir / "timeline.otio.json"
+        data = json.loads(tl_path.read_text(encoding="utf-8")) if tl_path.is_file() else _load_project(proj_dir)
+        print(json.dumps(_plan_project_lanes(data, _engine_registry(), force_remotion=args.force_remotion), ensure_ascii=False, indent=2))
+        return
     if args.cmd == "list-genres":
         genres = []
         for gf in sorted(GENRE_PRESET_DIR.glob("*.json")):
@@ -1524,11 +1664,12 @@ def main() -> None:
         timeline = json.loads(tl_path.read_text(encoding="utf-8")) if tl_path.exists() else None
         radio_cut = json.loads(rc_path.read_text(encoding="utf-8")) if rc_path.exists() else None
         s_gate = validate_script_gates(script, timeline=timeline, radio_cut=radio_cut)
-        out = {"scriptGate": s_gate}
+        shot_gate = validate_shot_specs_schema(proj)
+        out = {"scriptGate": s_gate, "shotSchemaGate": shot_gate}
         if timeline is not None:
             out["timelineGate"] = validate_timeline_pre_render(timeline, radio_cut)
         print(json.dumps(out, indent=2))
-        if not s_gate["ok"] or (out.get("timelineGate") and not out["timelineGate"]["ok"]):
+        if not s_gate["ok"] or not shot_gate["ok"] or (out.get("timelineGate") and not out["timelineGate"]["ok"]):
             sys.exit(1)
     elif args.cmd == "build-audio":
         proj = _load_project(project_dir)
@@ -1548,6 +1689,7 @@ def main() -> None:
             rebundle=args.rebundle,
             draft=args.draft,
             animatic=args.animatic,
+            force_remotion=args.force_remotion,
         )
         print(json.dumps(res, indent=2))
         if not res["ok"]:

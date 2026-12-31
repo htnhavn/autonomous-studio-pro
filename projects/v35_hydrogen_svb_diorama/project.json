@@ -1,0 +1,448 @@
+{
+  "schemaVersion": "35.0.0",
+  "episodeId": "v35_hydrogen_svb_diorama",
+  "genreProfile": "kurzgesagt-vector",
+  "nicheTrack": "track-2-storytelling",
+  "targetLanguage": "vi",
+  "title": "Sụp Đổ Thanh Khoản & Bank Run — v35.0 Paper-Cutout Diorama",
+  "projectMode": "documentary",
+  "kineticCaptions": true,
+  "polishPass": false,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F8FAFC",
+    "inkMuted": "#94A3B8",
+    "accentPrimary": "#38D9F5",
+    "accentAlert": "#FFB830",
+    "paperSurface": "#0B1026",
+    "darkSurface": "#0B1026"
+  },
+  "factLedger": [
+    {
+      "claimId": "F01",
+      "claim": "Silicon Valley Bank suffered $42 billion in attempted deposit withdrawals in a single day on March 9, 2023.",
+      "sourceUrl": "https://www.federalreserve.gov/publications/files/svb-review-20230428.pdf",
+      "locator": "Federal Reserve SVB Review, April 2023",
+      "asOfDate": "2026-12",
+      "confidence": "verified"
+    }
+  ],
+  "narrativeBeats": [
+    {
+      "beatId": "B1",
+      "role": "ANOMALY",
+      "newInformation": "Ngân hàng trông có vẻ giàu tiền mặt nhưng thực chất bị khóa chặt trong trái phiếu dài hạn.",
+      "humanAnchor": "Người gửi tiền đồng loạt mở ứng dụng rút vốn"
+    },
+    {
+      "beatId": "B2",
+      "role": "COMPLICATION",
+      "newInformation": "Tin đồn lan nhanh biến thanh khoản mỏng thành cơn hoảng loạn rút tiền tập thể."
+    },
+    {
+      "beatId": "B3",
+      "role": "CLIFFHANGER",
+      "newInformation": "Chỉ trong 24 giờ, 42 tỷ USD bị rút khiến dự trữ tiền mặt tụt xuống còn 0.8%."
+    }
+  ],
+  "mediaAssets": {},
+  "script": {
+    "voice": {
+      "provider": "gemini-tts",
+      "requestMode": "single_request",
+      "modelId": "gemini-2.5-flash-preview-tts",
+      "voiceId": "Puck"
+    },
+    "pronunciationMap": {},
+    "leadInSec": 0.1,
+    "tailSec": 0.35,
+    "musicDuckDb": -14.0,
+    "masterTargetLufs": -14.0,
+    "masterTargetLra": 6.5,
+    "allowDenseSfx": true,
+    "lines": [
+      {
+        "id": "L01",
+        "deliveryMode": "hyped-hook",
+        "emotionPrompt": "Sharp Vietnamese economics explainer, brisk urgent pacing, dry analytical edge.",
+        "text": "Ngân hàng tỷ đô vừa khoe bảng cân đối an toàn tuyệt đối ngay trước giờ mở cửa.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L02",
+        "deliveryMode": "urgent-escalation",
+        "emotionPrompt": "Sharp Vietnamese economics explainer, rising tension, brisk pace.",
+        "text": "Nhưng toàn bộ tiền gửi lại bị chôn chặt trong trái phiếu mất giá, khiến đám đông hoảng loạn đồng loạt rút tiền.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L03",
+        "deliveryMode": "disbelief-escalation",
+        "emotionPrompt": "Sharp Vietnamese economics explainer, high energy climax, dramatic pace.",
+        "text": "Vì thế cơn lũ rút vốn lập tức quét sạch thanh khoản dự phòng nhanh hơn mọi kịch bản ứng phó.",
+        "pauseAfterSec": 0.16
+      },
+      {
+        "id": "L04",
+        "deliveryMode": "sarcastic-punch",
+        "emotionPrompt": "Sharp Vietnamese economics explainer, cold forensic conclusion, crisp delivery.",
+        "text": "Hóa ra chỉ sau hai mươi bốn giờ, bốn mươi hai tỷ đô bốc hơi và tiền mặt chỉ còn không phẩy tám phần trăm.",
+        "pauseAfterSec": 0.16
+      }
+    ],
+    "musicCues": [
+      {
+        "slot": "tech-reformat",
+        "mood": "satire",
+        "start": 0.0,
+        "end": "end",
+        "gainDb": -12.0,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.5
+      }
+    ],
+    "sfxCues": [
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L02",
+        "offsetSec": 0.0,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "clean-whoosh",
+        "at": "line_start:L03",
+        "offsetSec": 0.0,
+        "gainDb": -14.0
+      },
+      {
+        "slot": "stamp-slam",
+        "at": "line_start:L04",
+        "offsetSec": 0.0,
+        "gainDb": -13.5
+      }
+    ],
+    "ambienceCues": [],
+    "hardSilenceDrops": []
+  },
+  "shotSpecs": [
+    {
+      "shotId": "S01",
+      "shotKind": "paper_diorama_stage",
+      "startAnchor": 0,
+      "endAnchor": "line_start:L02",
+      "transitionIn": "cut",
+      "cameraMove": "dolly-in",
+      "payload": {
+        "dioramaKey": "svb_bank_monolith",
+        "dioramaSvg": "assets/dioramas/svb_bank_monolith.svg",
+        "colorScript": "gilded_institution",
+        "cameraMove": "slow-push",
+        "lighting": "sunbeams",
+        "emphasisText": {
+          "text": "AN TOÀN TUYỆT ĐỐI?",
+          "atSec": 0.25,
+          "tone": "gold"
+        },
+        "callout": {
+          "label": "BẢNG CÂN ĐỐI SVB",
+          "value": "$209B",
+          "xPct": 82,
+          "yPct": 19,
+          "atSec": 0.45
+        },
+        "actors": [
+          {
+            "id": "svb_banker",
+            "svgKey": "svb_banker",
+            "actorSvg": "assets/cutouts/svb_banker.svg",
+            "role": "hero",
+            "xPct": 24,
+            "bottomPx": 65,
+            "heightPx": 600,
+            "speaking": true,
+            "pose": "pose-poise",
+            "expression": "smug",
+            "poses": [
+              {
+                "atSec": 0.0,
+                "pose": "pose-poise",
+                "expression": "smug",
+                "speaking": true
+              },
+              {
+                "atSec": 1.8,
+                "pose": "pose-present",
+                "expression": "smug",
+                "speaking": true
+              }
+            ]
+          },
+          {
+            "id": "kurz_bird_host",
+            "svgKey": "kurz_bird_host",
+            "actorSvg": "assets/cutouts/kurz_bird_host.svg",
+            "role": "hero",
+            "xPct": 40,
+            "bottomPx": 85,
+            "heightPx": 410,
+            "flipX": false,
+            "speaking": false,
+            "pose": "pose-poise",
+            "expression": "explaining",
+            "poses": [
+              {
+                "atSec": 0.0,
+                "pose": "pose-poise",
+                "expression": "explaining",
+                "speaking": false
+              },
+              {
+                "atSec": 1.6,
+                "pose": "pose-think",
+                "expression": "skeptic",
+                "speaking": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S02",
+      "shotKind": "paper_diorama_stage",
+      "startAnchor": "line_start:L02",
+      "endAnchor": "line_word:L02:khiến",
+      "transitionIn": "cut",
+      "cameraMove": "dolly-in",
+      "payload": {
+        "dioramaKey": "svb_iceberg_cutaway",
+        "dioramaSvg": "assets/dioramas/svb_iceberg_cutaway.svg",
+        "colorScript": "abyssal_ice",
+        "cameraMove": "tilt-down-reveal",
+        "lighting": "underwater",
+        "transitionFx": "film-burn-flash",
+        "callout": {
+          "label": "TRÁI PHIẾU ĐÓNG BĂNG",
+          "value": "-$15.1B",
+          "tone": "alert",
+          "xPct": 79,
+          "yPct": 48,
+          "atSec": 0.65
+        },
+        "actors": []
+      }
+    },
+    {
+      "shotId": "S03",
+      "shotKind": "paper_diorama_stage",
+      "startAnchor": "line_word:L02:khiến",
+      "endAnchor": "line_start:L03",
+      "transitionIn": "cut",
+      "cameraMove": "pan-right",
+      "payload": {
+        "dioramaKey": "svb_city_run",
+        "dioramaSvg": "assets/dioramas/svb_city_run.svg",
+        "colorScript": "storm_amber",
+        "cameraMove": "pan-right",
+        "lighting": "none",
+        "emphasisText": {
+          "text": "ĐÁM ĐÔNG RÚT TIỀN",
+          "atSec": 0.2,
+          "tone": "crimson"
+        },
+        "actors": []
+      }
+    },
+    {
+      "shotId": "S04",
+      "shotKind": "paper_diorama_stage",
+      "startAnchor": "line_start:L03",
+      "endAnchor": "line_word:L03:nhanh",
+      "transitionIn": "cut",
+      "cameraMove": "dolly-in",
+      "payload": {
+        "dioramaKey": "svb_vault_drain",
+        "dioramaSvg": "assets/dioramas/svb_vault_drain.svg",
+        "colorScript": "vault_crimson",
+        "cameraMove": "slow-push",
+        "lighting": "none",
+        "transitionFx": "solid-matte-wipe",
+        "callout": {
+          "label": "DỰ TRỮ TIỀN MẶT",
+          "value": "92%",
+          "fromNum": 92,
+          "toNum": 4,
+          "suffix": "%",
+          "decimals": 0,
+          "countDurSec": 2.4,
+          "tone": "alert",
+          "xPct": 77,
+          "yPct": 11,
+          "atSec": 0.25
+        },
+        "actors": [
+          {
+            "id": "svb_banker",
+            "svgKey": "svb_banker",
+            "actorSvg": "assets/cutouts/svb_banker.svg",
+            "role": "hero",
+            "xPct": 17,
+            "bottomPx": 110,
+            "heightPx": 540,
+            "speaking": true,
+            "pose": "pose-despair",
+            "expression": "shock",
+            "poses": [
+              {
+                "atSec": 0.0,
+                "pose": "pose-despair",
+                "expression": "shock",
+                "speaking": true
+              },
+              {
+                "atSec": 1.2,
+                "pose": "pose-despair",
+                "expression": "worried",
+                "speaking": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S05",
+      "shotKind": "editorial_line_chart_stage",
+      "startAnchor": "line_word:L03:nhanh",
+      "endAnchor": "line_start:L04",
+      "transitionIn": "cut",
+      "cameraMove": "dolly-in",
+      "payload": {
+        "nativeFastChart": true,
+        "paperFinish": true,
+        "kicker": "LIQUIDITY CRASH",
+        "title": "Tỷ Lệ Thanh Khoản Dự Phòng (%)",
+        "theme": "kurzgesagt",
+        "accentColor": "#FF4D6D",
+        "heroMetric": "0.8%",
+        "cameraKeyframes": [
+          { "atSec": 0.0, "zoom": 1.0, "focusXPct": 50, "focusYPct": 50 },
+          { "atSec": 2.0, "zoom": 1.07, "focusXPct": 58, "focusYPct": 54 }
+        ],
+        "points": [
+          { "label": "08:00", "value": 100 },
+          { "label": "12:00", "value": 64 },
+          { "label": "16:00", "value": 26 },
+          { "label": "20:00", "value": 7 },
+          { "label": "24:00", "value": 0.8 }
+        ],
+        "series": [
+          {
+            "name": "Cash Reserve %",
+            "points": [
+              { "label": "08:00", "value": 100 },
+              { "label": "12:00", "value": 64 },
+              { "label": "16:00", "value": 26 },
+              { "label": "20:00", "value": 7 },
+              { "label": "24:00", "value": 0.8 }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S06",
+      "shotKind": "cutting_mat_evidence_stage",
+      "startAnchor": "line_start:L04",
+      "endAnchor": "line_word:L04:bốc",
+      "transitionIn": "cut",
+      "cameraMove": "snap-in",
+      "payload": {
+        "nativeFastChart": true,
+        "paperFinish": true,
+        "transitionFx": "card-whip-slide",
+        "title": "HỒ SƠ ĐỐI SOÁT THANH KHOẢN — 24 GIỜ",
+        "cameraKeyframes": [
+          { "atSec": 0.0, "zoom": 1.0, "focusXPct": 50, "focusYPct": 50 },
+          { "atSec": 2.0, "zoom": 1.05, "focusXPct": 52, "focusYPct": 48 }
+        ],
+        "cards": [
+          {
+            "label": "EXHIBIT A // OUTFLOW",
+            "value": "$42B",
+            "title": "Rút vốn tập thể trong 1 ngày",
+            "note": "Federal Reserve Review 04/2023",
+            "appearAtSec": 0.08
+          },
+          {
+            "label": "EXHIBIT B // CASH",
+            "value": "0.8%",
+            "title": "Tiền mặt khả dụng còn lại",
+            "note": "Mất khả năng thanh toán tức thì",
+            "appearAtSec": 0.35
+          },
+          {
+            "label": "EXHIBIT C // LOSS",
+            "value": "-$15.1B",
+            "title": "Thua lỗ trái phiếu dài hạn",
+            "note": "Bị khóa khi lãi suất tăng sốc",
+            "appearAtSec": 0.62
+          }
+        ]
+      }
+    },
+    {
+      "shotId": "S07",
+      "shotKind": "paper_diorama_stage",
+      "startAnchor": "line_word:L04:bốc",
+      "endAnchor": "end",
+      "transitionIn": "cut",
+      "cameraMove": "dolly-in",
+      "payload": {
+        "dioramaKey": "svb_spotlight_desk",
+        "dioramaSvg": "assets/dioramas/svb_spotlight_desk.svg",
+        "colorScript": "noir_spotlight",
+        "cameraMove": "dramatic-close",
+        "lighting": "spotlight",
+        "emphasisText": {
+          "text": "42 TỶ USD BỐC HƠI / 24H",
+          "atSec": 0.2,
+          "tone": "crimson"
+        },
+        "actors": [
+          {
+            "id": "svb_banker",
+            "svgKey": "svb_banker",
+            "actorSvg": "assets/cutouts/svb_banker.svg",
+            "role": "hero",
+            "xPct": 50,
+            "bottomPx": 95,
+            "heightPx": 660,
+            "speaking": true,
+            "pose": "pose-think",
+            "expression": "worried",
+            "poses": [
+              {
+                "atSec": 0.0,
+                "pose": "pose-think",
+                "expression": "worried",
+                "speaking": true
+              },
+              {
+                "atSec": 1.1,
+                "pose": "pose-despair",
+                "expression": "despair",
+                "speaking": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

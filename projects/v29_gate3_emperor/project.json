@@ -1,0 +1,298 @@
+{
+ "schemaVersion": "29.0.0",
+ "episodeId": "v29_gate3_emperor",
+ "genreProfile": "paper-cutout-puppet",
+ "nicheTrack": "track-2-storytelling",
+ "targetLanguage": "vi",
+ "title": "Bộ Đồ Vô Hình — Sân Khấu Rối SVG",
+ "projectMode": "documentary",
+ "kineticCaptions": true,
+ "polishPass": false,
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "artDirection": {
+  "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+  "fontSerif": "Georgia, \"Times New Roman\", serif",
+  "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+  "inkPrimary": "#F5EFE0",
+  "inkMuted": "#A8A29E",
+  "accentPrimary": "#C82B2B",
+  "accentAlert": "#E5A823",
+  "paperSurface": "#F5EFE0",
+  "darkSurface": "#1E2D40"
+ },
+ "factLedger": [
+  {
+   "claimId": "F01",
+   "claim": "Hans Christian Andersen, 'The Emperor's New Clothes' (1837).",
+   "sourceUrl": "https://en.wikipedia.org/wiki/The_Emperor%27s_New_Clothes",
+   "locator": "Fairy tale, 1837",
+   "asOfDate": "2026-12",
+   "confidence": "verified"
+  }
+ ],
+ "narrativeBeats": [
+  {
+   "beatId": "B1",
+   "role": "ANOMALY",
+   "newInformation": "Hai thợ may hứa dệt bộ đồ chỉ người thông minh mới thấy.",
+   "humanAnchor": "Ông hoàng mê quần áo"
+  },
+  {
+   "beatId": "B2",
+   "role": "COMPLICATION",
+   "newInformation": "Cả triều đình giả vờ nhìn thấy vì sợ bị coi là ngu."
+  },
+  {
+   "beatId": "B3",
+   "role": "CLIFFHANGER",
+   "newInformation": "Một đứa trẻ nói ra sự thật giữa phố."
+  }
+ ],
+ "mediaAssets": {
+  "bg_throne": "assets/references/style4/backdrop_throne_hall_crowd.jpg",
+  "bg_parade": "assets/references/style4/backdrop_parade_street_crowd.jpg"
+ },
+ "script": {
+  "voice": {
+   "provider": "gemini-tts",
+   "voiceId": "Puck",
+   "modelId": "gemini-2.5-flash-preview-tts"
+  },
+  "pronunciationMap": {},
+  "leadInSec": 0.1,
+  "tailSec": 0.35,
+  "musicDuckDb": -14.0,
+  "masterTargetLufs": -14.0,
+  "masterTargetLra": 6.5,
+  "allowDenseSfx": true,
+  "lines": [
+   {
+    "id": "L01_INTRO",
+    "deliveryMode": "hyped-hook",
+    "emotionPrompt": "Witty Vietnamese YouTube storyteller, dry sarcastic grin, brisk pace.",
+    "text": "Ngày xửa ngày xưa, có một ông hoàng đế mê quần áo hơn cả mê đất nước. Một ngày nọ, hai gã thợ may ghé thăm.",
+    "pauseAfterSec": 0.16
+   },
+   {
+    "id": "L02_SCAM",
+    "deliveryMode": "sarcastic-punch",
+    "emotionPrompt": "Witty Vietnamese YouTube storyteller, dry sarcastic grin, brisk pace.",
+    "text": "Họ bảo: bọn tôi dệt được bộ đồ vô hình, kẻ ngu dốt thì không nhìn thấy nổi. Vậy mà ông hoàng nghe xong liền móc túi trả tiền.",
+    "pauseAfterSec": 0.16
+   },
+   {
+    "id": "L03_COURT",
+    "deliveryMode": "urgent-escalation",
+    "emotionPrompt": "Witty Vietnamese YouTube storyteller, dry sarcastic grin, brisk pace.",
+    "text": "Cả triều đình nhìn khung dệt trống không. Nhưng ai cũng khen đẹp lấy đẹp để, vì ai cũng sợ bị gọi là ngu.",
+    "pauseAfterSec": 0.16
+   },
+   {
+    "id": "L04_REVEAL",
+    "deliveryMode": "disbelief-escalation",
+    "emotionPrompt": "Witty Vietnamese YouTube storyteller, dry sarcastic grin, brisk pace.",
+    "text": "Rồi ngày diễu hành đến. Ông hoàng bước ra phố trong bộ đồ vô hình. Hóa ra, chỉ một đứa trẻ dám hét lên: ông ấy có mặc gì đâu!",
+    "pauseAfterSec": 0.16
+   }
+  ],
+  "musicCues": [
+   {
+    "slot": "tech-reformat",
+    "mood": "satire",
+    "start": 0.0,
+    "end": "end",
+    "gainDb": -12.0,
+    "fadeInSec": 0.2,
+    "fadeOutSec": 0.5
+   }
+  ],
+  "sfxCues": [
+   {
+    "slot": "paper-rustle",
+    "at": "line_start:L01_INTRO",
+    "offsetSec": 0.1,
+    "gainDb": -14.0
+   },
+   {
+    "slot": "clean-whoosh",
+    "at": "line_start:L02_SCAM",
+    "offsetSec": 0.0,
+    "gainDb": -14.0
+   },
+   {
+    "slot": "clean-whoosh",
+    "at": "line_start:L03_COURT",
+    "offsetSec": 0.0,
+    "gainDb": -14.0
+   },
+   {
+    "slot": "stamp-slam",
+    "at": "line_start:L04_REVEAL",
+    "offsetSec": 0.0,
+    "gainDb": -13.5
+   }
+  ],
+  "ambienceCues": [],
+  "hardSilenceDrops": []
+ },
+ "shotSpecs": [
+  {
+   "shotId": "S01",
+   "shotKind": "svg_puppet_stage",
+   "startAnchor": 0,
+   "endAnchor": "line_start:L02_SCAM",
+   "cameraMove": "static",
+   "transitionIn": "cut",
+   "payload": {
+    "backdropImageKey": "bg_throne",
+    "emphasisText": {
+     "text": "THE INVISIBLE SUIT",
+     "atSec": 0.25,
+     "tone": "crimson"
+    },
+    "actors": [
+     {
+      "id": "tailor",
+      "svgKey": "royal_tailor",
+      "xPct": 50,
+      "bottomPx": 130,
+      "heightPx": 580,
+      "poses": [
+       {
+        "atSec": 0.0,
+        "pose": "bow-smug",
+        "expression": "smug",
+        "speaking": true
+       },
+       {
+        "atSec": 3.0,
+        "pose": "brag-arms-wide",
+        "expression": "smug",
+        "speaking": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shotId": "S02",
+   "shotKind": "svg_puppet_stage",
+   "startAnchor": "line_start:L02_SCAM",
+   "endAnchor": "line_start:L03_COURT",
+   "cameraMove": "static",
+   "transitionIn": "film-burn-flash",
+   "payload": {
+    "backdropImageKey": "bg_throne",
+    "emphasisText": {
+     "text": "ONLY THE SMART CAN SEE",
+     "atSec": 0.25,
+     "tone": "mustard"
+    },
+    "actors": [
+     {
+      "id": "tailor",
+      "svgKey": "royal_tailor",
+      "xPct": 50,
+      "bottomPx": 130,
+      "heightPx": 580,
+      "poses": [
+       {
+        "atSec": 0.0,
+        "pose": "point-accuse",
+        "expression": "smug",
+        "speaking": true
+       },
+       {
+        "atSec": 3.0,
+        "pose": "shrug-sarcastic",
+        "expression": "calm",
+        "speaking": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shotId": "S03",
+   "shotKind": "svg_puppet_stage",
+   "startAnchor": "line_start:L03_COURT",
+   "endAnchor": "line_start:L04_REVEAL",
+   "cameraMove": "static",
+   "transitionIn": "cut",
+   "payload": {
+    "backdropImageKey": "bg_throne",
+    "emphasisText": {
+     "text": "NOBODY WANTS TO BE THE FOOL",
+     "atSec": 0.25,
+     "tone": "crimson"
+    },
+    "actors": [
+     {
+      "id": "tailor",
+      "svgKey": "royal_tailor",
+      "xPct": 50,
+      "bottomPx": 130,
+      "heightPx": 580,
+      "poses": [
+       {
+        "atSec": 0.0,
+        "pose": "skeptic-tilt",
+        "expression": "calm",
+        "speaking": true
+       },
+       {
+        "atSec": 3.0,
+        "pose": "think-chin",
+        "expression": "calm",
+        "speaking": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shotId": "S04",
+   "shotKind": "svg_puppet_stage",
+   "startAnchor": "line_start:L04_REVEAL",
+   "endAnchor": "end",
+   "cameraMove": "static",
+   "transitionIn": "film-burn-flash",
+   "payload": {
+    "backdropImageKey": "bg_parade",
+    "emphasisText": {
+     "text": "HE'S NOT WEARING ANYTHING!",
+     "atSec": 0.25,
+     "tone": "crimson"
+    },
+    "actors": [
+     {
+      "id": "tailor",
+      "svgKey": "royal_tailor",
+      "xPct": 50,
+      "bottomPx": 130,
+      "heightPx": 580,
+      "poses": [
+       {
+        "atSec": 0.0,
+        "pose": "walk-stride",
+        "expression": "smug",
+        "speaking": true
+       },
+       {
+        "atSec": 3.0,
+        "pose": "panic-hands-up",
+        "expression": "shock",
+        "speaking": true
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

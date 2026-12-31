@@ -698,7 +698,7 @@ def cmd_workflow_run(args: argparse.Namespace) -> int:
         make_ghost_cursor_event(
             timeline_sec=0.0,
             status="thinking",
-            bubble=f"🎬 [Director] Tiếp nhận prompt JSON có cấu trúc. Phân chia công việc cho các module...",
+            bubble="🎬 [Director] Tiếp nhận prompt JSON có cấu trúc. Phân chia công việc cho các module...",
             agent_name=args.agent_name,
         )
     ], agent_name=args.agent_name)
@@ -719,7 +719,7 @@ def cmd_workflow_run(args: argparse.Namespace) -> int:
         make_ghost_cursor_event(
             timeline_sec=0.0,
             status="cutting",
-            bubble=f"🎭 [Stage Engine] Dựng sân khấu 2.5D, gắn Move-Sets & Camera Rig...",
+            bubble="🎭 [Stage Engine] Dựng sân khấu 2.5D, gắn Move-Sets & Camera Rig...",
             target_track_id="track-stage-1",
             agent_name=args.agent_name,
         ),
@@ -846,7 +846,7 @@ def cmd_workflow_run(args: argparse.Namespace) -> int:
         ),
         make_timeline_command_event(
             command={"type": "MEDIA_POOL_REGISTER_ASSET", "asset": broll_asset},
-            reasoning=f"Register real downloaded asset in Media Pool",
+            reasoning="Register real downloaded asset in Media Pool",
             agent_name=args.agent_name,
         ),
         {
@@ -869,7 +869,7 @@ def cmd_workflow_run(args: argparse.Namespace) -> int:
                 "clip": broll_clip,
                 "rippleShiftSubsequentClips": False,
             },
-            reasoning=f"Insert B-Roll clip with 3D Zoom & RGB Stroke",
+            reasoning="Insert B-Roll clip with 3D Zoom & RGB Stroke",
             agent_name=args.agent_name,
         ),
     ], agent_name=args.agent_name)
@@ -1327,8 +1327,9 @@ def cmd_probe_brief(args: argparse.Namespace) -> int:
     brief_path = Path(args.brief).resolve()
     brief = json.loads(brief_path.read_text(encoding="utf-8"))
     if _is_framework_project(brief):
-        from studio_framework_cli import render_project
+        from studio_framework_cli import _guard_direct_invocation, render_project
 
+        _guard_direct_invocation("render", bool(getattr(args, "unsafe_direct", False)))
         res = render_project(brief_path.parent, draft=True, draft_tts=getattr(args, "draft_tts", False))
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res["ok"] else 1
@@ -1384,8 +1385,9 @@ def cmd_render_brief(args: argparse.Namespace) -> int:
     brief_path = Path(args.brief).resolve()
     brief = json.loads(brief_path.read_text(encoding="utf-8"))
     if _is_framework_project(brief):
-        from studio_framework_cli import render_project
+        from studio_framework_cli import _guard_direct_invocation, render_project
 
+        _guard_direct_invocation("render", bool(getattr(args, "unsafe_direct", False)))
         res = render_project(
             brief_path.parent,
             output_mp4=Path(args.output).resolve() if args.output else None,
@@ -1543,6 +1545,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pb.add_argument("--out-dir", default="exports/probe_v5", help="Directory for probe frames & contact_sheet.jpg")
     p_pb.add_argument("--frames-per-scene", type=int, default=1)
     p_pb.add_argument("--draft-tts", action="store_true", help="Use Edge-TTS instead of ElevenLabs for v5 drafts")
+    p_pb.add_argument("--unsafe-direct", action="store_true", help=argparse.SUPPRESS)
     p_pb.set_defaults(func=cmd_probe_brief)
 
     # 11. render-brief
@@ -1552,6 +1555,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rb.add_argument("--no-audio", action="store_true")
     p_rb.add_argument("--draft-tts", action="store_true", help="Use Edge-TTS instead of ElevenLabs for v5 drafts")
     p_rb.add_argument("--concurrency", type=int, default=3, help="Remotion chapter render concurrency")
+    p_rb.add_argument("--unsafe-direct", action="store_true", help=argparse.SUPPRESS)
     p_rb.set_defaults(func=cmd_render_brief)
 
     # 12. rig-character (Auto-cut AI narrator sprite into articulated limbs)

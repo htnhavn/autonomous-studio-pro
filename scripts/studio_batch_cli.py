@@ -17,8 +17,9 @@ import numpy as np
 
 from chapter_audio_engine import SR, _read_wav_stereo_float32, _write_wav_stereo_int16, find_ffmpeg, framework_narration
 from core.genre_director import load_genre_preset
+from engine_lock import enforce_engine_seal
 from studio_framework_cli import ROOT, render_project
-from studio_quality_gates import validate_script_gates
+from studio_quality_gates import validate_script_gates, validate_shot_specs_schema
 from studio_sound_engine import build_framework_audio
 
 
@@ -57,7 +58,12 @@ def _job_lock(path: Path):
                 msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
         else:
             import fcntl
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise RuntimeError(
+                    f'Another studio_batch_cli.py process is already active on `{path.name}` — wait for it to finish instead of starting a duplicate.'
+                ) from exc
             try:
                 yield
             finally:
@@ -112,17 +118,37 @@ def _master_dynamics(path: Path) -> dict[str, float]:
 
 def _write_dynamic_master(source: Path, output: Path, radio: dict, script: dict, strength: float) -> None:
     """Apply smooth narrative-level gain to the stereo mix, preserving samples and all cue timing."""
-    gains = {'hyped-hook': 2.5, 'urgent-escalation': 1.5, 'disbelief-escalation': 2.5,
-             'curious-probe': -1.0, 'serious': -5.5, 'dramatic-whisper': -6.0, 'dry-wit': 0.0}
+    gains = {
+        'hyped-hook': 2.5, 'urgent-escalation': 1.5, 'disbelief-escalation': 2.5,
+        'curious-probe': -1.5, 'sarcastic-punch': -2.5, 'calm-explainer': -3.5,
+        'serious': -5.5, 'dramatic-whisper': -6.0, 'dry-wit': -1.5,
+    }
     modes = {line['id']: line.get('deliveryMode') for line in script['lines']}
     samples = _read_wav_stereo_float32(source)
     beats = radio['beats']
     targets = [gains.get(modes.get(beat['line_id']), 0.0) * strength for beat in beats]
+    # Guarantee enough narrative contrast for EBU R128 LRA >= 4.5 LU even on all-energetic short scripts
+    if len(targets) >= 2 and (max(targets) - min(targets)) < 6.5 * strength:
+        # Dip setup/middle beat(s) slightly so hook & climax breathe with natural broadcast dynamics
+        n = len(targets)
+        arc = []
+        for idx in range(n):
+            if idx == 0:
+                arc.append(2.0 * strength)
+            elif idx == n - 1:
+                arc.append(2.5 * strength)
+            elif idx % 2 == 1:
+                arc.append(-5.0 * strength)
+            else:
+                arc.append(0.5 * strength)
+        targets = arc
     times, values = [0.0], [targets[0]]
     for index, beat in enumerate(beats[1:], 1):
         at = float(beat['voice_start_sec'])
-        half_ramp = min(0.6, (at - times[-1]) / 3)
-        times.extend((at - half_ramp, at + half_ramp))
+        half_ramp = max(0.0, min(0.6, (at - times[-1]) / 3))
+        t_lo = max(times[-1], at - half_ramp)
+        t_hi = max(t_lo, at + half_ramp)
+        times.extend((t_lo, t_hi))
         values.extend((targets[index - 1], targets[index]))
     times.append(len(samples) / SR)
     values.append(targets[-1])
@@ -184,6 +210,9 @@ class StudioBatch:
             report = validate_script_gates(script)
             if not report['ok']:
                 raise ValueError(f'{name}: {report["errors"]}')
+            shot_report = validate_shot_specs_schema(project)
+            if not shot_report['ok']:
+                raise ValueError(f'{name}: {shot_report["errors"]}')
             projects[name] = project
             identities[name] = _audio_identity(project)
         spent = self.state['ttsRequests'] or self.state['audio'] or self.state['renderAttempts']
@@ -226,7 +255,7 @@ class StudioBatch:
         derived = path / 'audio' / 'master_sample_render.wav'
         with TemporaryDirectory(dir=derived.parent) as temp:
             candidate = Path(temp) / derived.name
-            for strength in (1.0, 1.5):
+            for strength in (1.0, 1.5, 2.0):
                 _write_dynamic_master(source, candidate, radio, project['script'], strength)
                 after = _master_dynamics(candidate)
                 if after['loudnessRangeLu'] >= 4.5 and after['truePeakDbtp'] <= -1.0:
@@ -240,6 +269,7 @@ class StudioBatch:
         raise RuntimeError('Sample master dynamics could not be repaired within the bounded mix pass')
 
     def build_audio(self):
+        os.environ['STUDIO_BATCH_RUNNER'] = '1'
         projects = self.preflight()
         for name, project in projects.items():
             if name in self.state['audio']:
@@ -254,7 +284,8 @@ class StudioBatch:
         self.state.pop('audioLastError', None)
         return self.status()
 
-    def render_sample(self):
+    def render_sample(self, *, animatic: bool = False, master_mode: bool = False):
+        os.environ['STUDIO_BATCH_RUNNER'] = '1'
         projects = self.preflight()
         if self.sample not in self.state['audio']:
             raise RuntimeError('The declared sample requires completed audio before rendering')
@@ -266,7 +297,12 @@ class StudioBatch:
             self.save()
         for name in self.state['audio']:
             self._verify_audio(name)
-        if (self.state.get('render') or {}).get('ok'):
+        target_mode = 'master' if master_mode else ('animatic' if animatic else 'draft')
+        proj_sha = _digest(projects[self.sample])
+        prev_render = self.state.get('render') or {}
+        prev_sha = prev_render.get('projectSha256')
+        prev_mode = prev_render.get('renderMode', 'draft')
+        if prev_render.get('ok') and (prev_sha is None or (prev_sha == proj_sha and prev_mode == target_mode)):
             return self.status()
         if self.state['renderAttempts'] >= self.spec['maxRenderAttempts']:
             raise RuntimeError('Sample render attempt budget exhausted')
@@ -276,13 +312,26 @@ class StudioBatch:
         master = self._sample_master(projects[self.sample])
         self.state['renderAttempts'] += 1
         self.save()
-        result = render_project(self.projects[self.sample], skip_audio=True, draft=True,
-                                concurrency=min(3, max(1, int(self.spec.get('concurrency', 2)))),
-                                master_wav_override=master)
+        result = render_project(
+            self.projects[self.sample],
+            skip_audio=True,
+            draft=(not master_mode and not animatic),
+            animatic=bool(animatic and not master_mode),
+            concurrency=min(3, max(1, int(self.spec.get('concurrency', 2)))),
+            master_wav_override=master,
+        )
         self.state['render'] = {
-            'ok': result['ok'], 'artifactMp4': result.get('artifactMp4'),
-            'watchbackProxyMp4': result.get('watchbackProxyMp4'), 'reviewHandoffJson': result.get('reviewHandoffJson'),
-            'editCritic': result.get('editCritic'), 'postRenderGate': result.get('postRenderGate'),
+            'ok': result['ok'],
+            'renderMode': target_mode,
+            'projectSha256': proj_sha,
+            'artifactMp4': result.get('artifactMp4'),
+            'masterMp4': result.get('masterMp4'),
+            'watchbackProxyMp4': result.get('watchbackProxyMp4'),
+            'cutContactSheetPng': result.get('cutContactSheetPng'),
+            'marketingHandoffJson': result.get('marketingHandoffJson'),
+            'reviewHandoffJson': result.get('reviewHandoffJson'),
+            'editCritic': result.get('editCritic'),
+            'postRenderGate': result.get('postRenderGate'),
         }
         self.save()
         return self.status()
@@ -302,11 +351,13 @@ class StudioBatch:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('preflight', 'audio', 'render-sample', 'status'))
+    parser.add_argument('command', choices=('preflight', 'audio', 'render-sample', 'render-master', 'status'))
     parser.add_argument('--manifest', type=Path, required=True)
+    parser.add_argument('--animatic', action='store_true', help='Fast pacing animatic preview for render-sample')
     args = parser.parse_args()
     if not args.manifest.resolve().is_relative_to((ROOT / 'projects').resolve()):
         parser.error('Batch manifests must live under projects/')
+    enforce_engine_seal()
     # Atomic journal writes allow readers to observe a consistent snapshot during long jobs.
     if args.command == 'status':
         print(json.dumps(StudioBatch(args.manifest).status(), ensure_ascii=False, indent=2))
@@ -320,13 +371,15 @@ def main():
             elif args.command == 'audio':
                 job.build_audio()
             elif args.command == 'render-sample':
-                job.render_sample()
+                job.render_sample(animatic=bool(args.animatic))
+            elif args.command == 'render-master':
+                job.render_sample(master_mode=True)
             job.state.pop('lastError', None)
             job.save()
             result = job.status()
             print(json.dumps(result, ensure_ascii=False, indent=2))
-            return 1 if args.command == 'render-sample' and not (result['render'] or {}).get('ok') else 0
-        except (ValueError, RuntimeError, OSError) as exc:
+            return 1 if args.command in ('render-sample', 'render-master') and not (result['render'] or {}).get('ok') else 0
+        except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
             job.state['lastError'] = str(exc)
             if args.command == 'audio':
                 job.state['audioLastError'] = str(exc)

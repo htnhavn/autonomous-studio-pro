@@ -36,6 +36,9 @@ export function lcm(a: number, b: number): number {
  * Create a normalized integer RationalTime.
  */
 export function createRationalTime(value: number, rate: number = 60): RationalTime {
+  if (!Number.isFinite(value) || !Number.isFinite(rate)) {
+    throw new Error(`Invalid non-finite RationalTime(${value}, ${rate}).`);
+  }
   if (rate <= 0) {
     throw new Error(`Invalid RationalTime rate: ${rate}. Rate must be > 0.`);
   }

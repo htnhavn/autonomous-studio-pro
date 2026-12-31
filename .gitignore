@@ -47,7 +47,13 @@ projects/**/review_handoff*.json
 projects/**/radio_cut.json
 projects/**/timeline.otio.json
 projects/**/batch.lock
+projects/**/*.lock
 projects/**/state.json
+projects/**/*.state.json
+projects/duel_*/
+projects/stress_*/
+projects/v33_*/
+projects/v34_*/
 projects/**/*.mp4
 projects/**/*.webm
 projects/**/*.mov

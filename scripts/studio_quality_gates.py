@@ -68,7 +68,8 @@ ALLOWED_V7_RENDERERS = {
     "remotion-v15", "remotion-v16", "remotion-v17", "remotion-v18",
     "remotion-v19", "remotion-v20", "remotion-v21", "remotion-v22",
     "remotion-v23", "remotion-v24", "remotion-v25", "remotion-v26",
-    "remotion-v29",
+    "remotion-v27", "remotion-v28", "remotion-v29", "remotion-v30",
+    "remotion-v31", "remotion-v32",
 }
 ALLEGORY_FORBIDDEN_ECON_TERMS = (
     "leverage", "interest rate", "rate hike", "rates", "federal reserve", "fed ", "wall street",
@@ -111,7 +112,11 @@ V7_FRAMEWORK_SHOT_KINDS = {
     "torn_paper_collage_stage",
     "cutting_mat_evidence_stage",
     "editorial_line_chart_stage",
+    "paper_diorama_stage",
     "svg_puppet_stage",
+    "kurz_vector_stage",
+    "openbone_rig_stage",
+    "godot_world_stage",
 }
 
 # Material and data-driven worlds that provide a visual change from SVG explainer layouts.
@@ -123,7 +128,7 @@ REAL_MEDIA_SHOT_KINDS = {
     "cutting_mat_evidence_stage", "editorial_line_chart_stage",
 }
 # v18 Creativity Contract: genuine character storytelling & real photographic/footage cuts (separate from charts).
-CHARACTER_SHOT_KINDS = {"skeletal_rig_stage", "multiframe_character", "svg_puppet_stage"}
+CHARACTER_SHOT_KINDS = {"skeletal_rig_stage", "multiframe_character", "paper_diorama_stage", "svg_puppet_stage", "openbone_rig_stage", "kurz_vector_stage"}
 PHOTO_FOOTAGE_SHOT_KINDS = {
     "graded_footage", "smooth_still_stage", "photo_burst_stage",
     "kinetic_beat_montage", "hero_video_slot",
@@ -321,8 +326,22 @@ def _v18_creativity_errors(shots: list[dict[str, Any]], total_dur: float) -> lis
 
 
 def _shot_duration(shot: dict[str, Any]) -> float:
-    start = float(shot.get("startSec", 0.0))
-    return max(0.0, float(shot.get("endSec", start + float(shot.get("durationSec", 0.0)))) - start)
+    start = float(shot.get("startSec") or 0.0)
+    end_raw = shot.get("endSec")
+    end = float(end_raw) if end_raw is not None else (start + float(shot.get("durationSec") or 0.0))
+    return max(0.0, end - start)
+
+
+def _match_allegory_forbidden(text: str) -> list[str]:
+    low = (text or "").lower()
+    hits: list[str] = []
+    for term in ALLEGORY_FORBIDDEN_ECON_TERMS:
+        needle = term.strip().lower()
+        if not needle:
+            continue
+        if re.search(rf"(?<!\w){re.escape(needle)}(?!\w)", low):
+            hits.append(term)
+    return hits
 
 
 def _episode_duration(timeline: dict[str, Any], radio_cut: dict[str, Any] | None = None) -> float:
@@ -361,6 +380,27 @@ def _is_paper_cutout_puppet(genre_profile: Any) -> bool:
     return str(genre_profile or "").strip().lower() == "paper-cutout-puppet"
 
 
+def _is_kurzgesagt_vector(genre_profile: Any) -> bool:
+    return str(genre_profile or "").strip().lower() == "kurzgesagt-vector"
+
+
+def _kurzgesagt_vector_errors(shots: list[dict[str, Any]], total_dur: float) -> list[str]:
+    errors: list[str] = []
+    if not shots or total_dur <= 0:
+        return errors
+    vec_shots = [
+        sh for sh in shots
+        if str(sh.get("shotKind") or "") in ("paper_diorama_stage", "kurz_vector_stage", "openbone_rig_stage", "godot_world_stage", "svg_puppet_stage")
+    ]
+    vec_sec = sum(_shot_duration(sh) for sh in vec_shots)
+    if (vec_sec / total_dur) < 0.40 - 1e-9:
+        errors.append(
+            f"GATE_KURZ_STAGE_PRESENCE: Vector animation stages cover {100 * vec_sec / total_dur:.1f}% "
+            "(kurzgesagt-vector requires >= 40% across paper_diorama_stage / kurz_vector_stage / svg_puppet_stage)"
+        )
+    return errors
+
+
 def _schema_major_int(schema_version: Any) -> int:
     head = str(schema_version or "").split(".", 1)[0]
     return int(head) if head.isdecimal() else 0
@@ -379,7 +419,7 @@ def _paper_cutout_puppet_errors(
     sv_major = _schema_major_int(schema_version)
     puppet_shots = [
         sh for sh in shots
-        if str(sh.get("shotKind") or "") in ("paper_cutout_puppet_stage", "svg_puppet_stage")
+        if str(sh.get("shotKind") or "") in ("paper_cutout_puppet_stage", "svg_puppet_stage", "openbone_rig_stage")
     ]
     collage_shots = [sh for sh in shots if str(sh.get("shotKind") or "") == "torn_paper_collage_stage"]
     evidence_shots = [
@@ -611,13 +651,16 @@ def _episode_mix_errors(shots: list[dict[str, Any]], total_dur: float, strict: b
         return errors
     viral_svg = _is_viral_svg_explainer(genre_profile)
     puppet_doc = _is_paper_cutout_puppet(genre_profile)
+    kurz_vec = _is_kurzgesagt_vector(genre_profile)
 
     # Timeline order is authoritative. Montage internal cuts count toward transition variety.
     kinds = [str(shot.get("shotKind") or shot.get("shotType") or "") for shot in shots]
     for kind, group in groupby(kinds):
         count = len(list(group))
-        if (viral_svg and kind == "visual_explainer_stage") or (
-            puppet_doc and kind in ("paper_cutout_puppet_stage", "torn_paper_collage_stage", "svg_puppet_stage")
+        if (
+            (viral_svg and kind == "visual_explainer_stage")
+            or (puppet_doc and kind in ("paper_diorama_stage", "paper_cutout_puppet_stage", "torn_paper_collage_stage", "svg_puppet_stage", "openbone_rig_stage"))
+            or (kurz_vec and kind in ("paper_diorama_stage", "kurz_vector_stage", "openbone_rig_stage", "godot_world_stage", "svg_puppet_stage"))
         ):
             continue
         if kind and count >= 4:
@@ -632,7 +675,7 @@ def _episode_mix_errors(shots: list[dict[str, Any]], total_dur: float, strict: b
     if len(transitions) < 3:
         errors.append(f"GATE_TRANSITION_VARIETY: Only {len(transitions)} distinct rendered non-cut transitions (min 3)")
 
-    if not viral_svg and not puppet_doc and total_dur > 0 and (strict or total_dur >= 30.0):
+    if not viral_svg and not puppet_doc and not kurz_vec and total_dur > 0 and (strict or total_dur >= 30.0):
         explainer_sec = sum(_shot_duration(shot) for shot, kind in zip(shots, kinds)
                             if kind == "visual_explainer_stage")
         real_media_sec = sum(_shot_duration(shot) for shot, kind in zip(shots, kinds)
@@ -900,12 +943,14 @@ def validate_script_gates(script_spec: dict[str, Any], *, timeline: dict[str, An
 
     allegory_end = str(script_spec.get("allegoryEndLineId") or "").strip()
     if allegory_end:
+        line_ids = {str(ln.get("id") or "") for ln in lines}
+        if allegory_end not in line_ids:
+            errors.append(f"GATE_ALLEGORY_UNKNOWN_PIVOT: allegoryEndLineId `{allegory_end}` not found in script lines")
         for ln in lines:
             lid = str(ln.get("id") or "")
             if lid == allegory_end:
                 break
-            low = f" {str(ln.get('text') or '').lower()} "
-            hits = [term for term in ALLEGORY_FORBIDDEN_ECON_TERMS if term in low]
+            hits = _match_allegory_forbidden(str(ln.get("text") or ""))
             if hits:
                 errors.append(
                     f"GATE_ALLEGORY_PURE_OPEN: Line `{lid}` inside pure fable cold open leaks economic jargon "
@@ -948,8 +993,7 @@ def validate_script_gates(script_spec: dict[str, Any], *, timeline: dict[str, An
                     for ex in a.get("expressions") or []:
                         if isinstance(ex, dict):
                             vis_texts.append(str(ex.get("tag") or ""))
-            blob = " " + " ".join(vis_texts).lower() + " "
-            hits = [term for term in ALLEGORY_FORBIDDEN_ECON_TERMS if term in blob]
+            hits = _match_allegory_forbidden(" ".join(vis_texts))
             if hits:
                 errors.append(
                     f"GATE_ALLEGORY_PURE_OPEN: Shot `{sh.get('shotId')}` inside pure fable cold open displays "
@@ -976,6 +1020,559 @@ def _load_genre_profile(genre_id: str | None) -> dict[str, Any] | None:
         return load_genre_preset(genre_id)
     except FileNotFoundError:
         return None
+
+
+def validate_shot_specs_schema(project: dict[str, Any]) -> dict[str, Any]:
+    """Fast pre-audio static schema gate for `project.shotSpecs`.
+
+    Catches common cheap-model authoring mistakes (`stage` instead of `shotKind`,
+    `duration` instead of `startAnchor`/`endAnchor`, unknown or forbidden `shotKind`)
+    in <5ms BEFORE any external Gemini TTS request is ever reserved.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    raw_specs = project.get("shotSpecs")
+    if raw_specs is None:
+        return {"ok": True, "shotCount": 0, "errors": [], "warnings": []}
+    if not isinstance(raw_specs, list):
+        return {"ok": False, "shotCount": 0, "errors": ["GATE_SHOT_SCHEMA: `shotSpecs` must be a JSON array"], "warnings": []}
+
+    genre_preset = _load_genre_profile(project.get("genreProfile"))
+    allowed_kinds = set((genre_preset or {}).get("allowedShotKinds") or [])
+    forbidden_kinds = set((genre_preset or {}).get("forbiddenShotKinds") or [])
+
+    seen_ids: set[str] = set()
+    for idx, sh in enumerate(raw_specs):
+        if not isinstance(sh, dict):
+            errors.append(f"GATE_SHOT_SCHEMA: shotSpecs[{idx}] must be an object")
+            continue
+        sid = str(sh.get("shotId") or f"shotSpecs[{idx}]")
+        if not sh.get("shotId"):
+            errors.append(f"GATE_SHOT_SCHEMA: `{sid}` missing required `shotId`")
+        elif sid in seen_ids:
+            errors.append(f"GATE_SHOT_SCHEMA: duplicate shotId `{sid}`")
+        seen_ids.add(sid)
+
+        kind = str(sh.get("shotKind") or "").strip()
+        if not kind:
+            wrong_key = "stage" if "stage" in sh else ("shotType" if "shotType" in sh else None)
+            hint = f" (found `{wrong_key}: {sh.get(wrong_key)!r}` — rename key to `shotKind`)" if wrong_key else ""
+            errors.append(f"GATE_SHOT_SCHEMA: `{sid}` missing required `shotKind`{hint}")
+        else:
+            if kind not in V7_FRAMEWORK_SHOT_KINDS:
+                errors.append(f"GATE_SHOT_SCHEMA: `{sid}` has unsupported `shotKind` `{kind}`")
+            if forbidden_kinds and kind in forbidden_kinds:
+                errors.append(f"GATE_GENRE_SHOT_FORBIDDEN: `{sid}` uses `{kind}` forbidden by genre `{project.get('genreProfile')}`")
+            elif allowed_kinds and kind not in allowed_kinds:
+                errors.append(f"GATE_GENRE_SHOT_DISALLOWED: `{sid}` uses `{kind}` not allowed by genre `{project.get('genreProfile')}`")
+
+        if "startAnchor" not in sh or "endAnchor" not in sh:
+            dur_hint = " (remove `duration` and use `startAnchor` / `endAnchor` like `line_start:L01`..`end`)" if "duration" in sh else ""
+            errors.append(f"GATE_SHOT_SCHEMA: `{sid}` requires both `startAnchor` and `endAnchor`{dur_hint}")
+
+        pl = sh.get("payload")
+        if pl is not None and not isinstance(pl, dict):
+            errors.append(f"GATE_SHOT_SCHEMA: `{sid}` `payload` must be an object")
+            continue
+        pl = pl or {}
+        if kind == "svg_puppet_stage":
+            actors = pl.get("actors")
+            if not isinstance(actors, list) or not actors:
+                errors.append(f"GATE_SHOT_SCHEMA: `{sid}` svg_puppet_stage requires non-empty `payload.actors` array")
+        elif kind == "kurz_vector_stage" and "actor" in pl and "actors" not in pl:
+            errors.append(f"GATE_SHOT_SCHEMA: `{sid}` uses `payload.actor` (string) — use `payload.actors: [{{id, svgKey, ...}}]`")
+
+    # v32.0 Creative Direction, Cast, Scenery & Animation Density Gate (runs BEFORE TTS so lazy scripts are blocked free!)
+    anim_res = validate_creative_animation_budget(project)
+    errors.extend(anim_res["errors"])
+    warnings.extend(anim_res["warnings"])
+
+    return {
+        "ok": len(errors) == 0,
+        "shotCount": len(raw_specs),
+        "creativeMetrics": anim_res["metrics"],
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def validate_creative_animation_budget(project: dict[str, Any], timeline: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Enforce rich Kurzgesagt/explainer creative direction: multi-character full-body cast,
+    multi-scene backdrops, and high animation/choreography density (zero stiff 2-pose slides).
+
+    Automatically enforced on:
+      - Any project with `schemaVersion >= 31.0.0`, OR
+      - Any project declaring `creativeBudget` (`minCharacters`, `minScenes`, `minAnimations`).
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    shots = (timeline.get("shots") if isinstance(timeline, dict) else None) or project.get("shotSpecs") or []
+    sv_major = _schema_major_int(project.get("schemaVersion"))
+    budget = project.get("creativeBudget") if isinstance(project.get("creativeBudget"), dict) else None
+    enforce = sv_major >= 31 or budget is not None
+
+    # v35.0 Pure-SVG Paper-Cutout Diorama Craft Gate (replaces legacy GoAnimate doll-count quotas!)
+    has_paper_diorama = any(str(sh.get("shotKind") or "") == "paper_diorama_stage" for sh in shots if isinstance(sh, dict))
+    if sv_major >= 35 and has_paper_diorama:
+        from validate_paper_svg import validate_paper_svg
+
+        repo_root = Path(__file__).resolve().parents[1]
+        diorama_errors: list[str] = []
+        color_scripts_seen: set[str] = set()
+        diorama_count = 0
+        for sh in shots:
+            if not isinstance(sh, dict):
+                continue
+            sid = str(sh.get("shotId") or "?")
+            kind = str(sh.get("shotKind") or "")
+            pl = sh.get("payload") or {}
+            if kind in ("openbone_rig_stage", "godot_world_stage"):
+                diorama_errors.append(
+                    f"GATE_PAPER_DIORAMA_CRAFT: `{sid}` uses legacy `{kind}` which is forbidden in v35 Paper-Cutout Diorama films!"
+                )
+                continue
+            if kind != "paper_diorama_stage":
+                continue
+            diorama_count += 1
+            if pl.get("colorScript"):
+                color_scripts_seen.add(str(pl["colorScript"]))
+            d_raw = pl.get("dioramaSvg") or (f"assets/dioramas/{pl['dioramaKey']}.svg" if pl.get("dioramaKey") else "")
+            if not d_raw:
+                diorama_errors.append(f"GATE_PAPER_DIORAMA_CRAFT: `{sid}` missing `dioramaKey` or `dioramaSvg`")
+            else:
+                cand = Path(d_raw) if Path(d_raw).is_absolute() else (repo_root / d_raw)
+                if not cand.is_file() and timeline and (timeline.get("svgPaths") or {}).get(str(pl.get("dioramaKey") or "")):
+                    cand = Path(timeline["svgPaths"][str(pl["dioramaKey"])])
+                if cand.is_file():
+                    rep = validate_paper_svg(cand)
+                    if not rep["ok"]:
+                        diorama_errors.append(f"GATE_PAPER_DIORAMA_CRAFT: `{sid}` diorama SVG invalid: {rep['errors'][0]}")
+                else:
+                    diorama_errors.append(f"GATE_PAPER_DIORAMA_CRAFT: `{sid}` diorama SVG not found: `{d_raw}`")
+            for act in pl.get("actors") or []:
+                if not isinstance(act, dict):
+                    continue
+                a_raw = act.get("actorSvg") or (f"assets/cutouts/{act['svgKey']}.svg" if act.get("svgKey") else "")
+                if a_raw:
+                    acand = Path(a_raw) if Path(a_raw).is_absolute() else (repo_root / a_raw)
+                    if not acand.is_file() and timeline and (timeline.get("svgPaths") or {}).get(str(act.get("svgKey") or "")):
+                        acand = Path(timeline["svgPaths"][str(act["svgKey"])])
+                    if acand.is_file():
+                        arep = validate_paper_svg(acand)
+                        if not arep["ok"]:
+                            diorama_errors.append(f"GATE_PAPER_DIORAMA_CRAFT: `{sid}` actor SVG invalid: {arep['errors'][0]}")
+        if diorama_count >= 3 and len(color_scripts_seen) < 2:
+            diorama_errors.append(
+                f"GATE_PAPER_COLOR_SCRIPT_VARIETY: v35 episode uses only {sorted(color_scripts_seen)} across {diorama_count} dioramas "
+                "(vary `colorScript` across acts: gilded_institution, abyssal_ice, storm_amber, vault_crimson, noir_spotlight!)"
+            )
+        return {
+            "ok": len(diorama_errors) == 0,
+            "metrics": {"shotCount": len(shots), "dioramaShotCount": diorama_count, "colorScriptCount": len(color_scripts_seen)},
+            "errors": diorama_errors,
+            "warnings": [],
+        }
+
+    cast_ids: set[str] = set()
+    for c in project.get("castManifest") or []:
+        if isinstance(c, dict) and (c.get("id") or c.get("svgKey")):
+            cast_ids.add(str(c.get("id") or c.get("svgKey")))
+
+    used_actor_ids: set[str] = set()
+    used_scenes: set[str] = set()
+    animation_beats = 0
+    frozen_shots: list[str] = []
+
+    for sh in shots:
+        if not isinstance(sh, dict):
+            continue
+        sid = str(sh.get("shotId") or "?")
+        kind = str(sh.get("shotKind") or "")
+        pl = sh.get("payload") or {}
+        if not isinstance(pl, dict):
+            continue
+
+        scene_key = (
+            str(pl.get("scenePreset") or "")
+            or str(pl.get("backdropImageKey") or "")
+            or (f"world:{kind}:{pl.get('title') or pl.get('physicsPreset') or sid}" if kind in ("godot_world_stage", "cutting_mat_evidence_stage", "editorial_line_chart_stage") else "")
+        )
+        if scene_key:
+            used_scenes.add(scene_key)
+
+        shot_beats = 0
+        if pl.get("metaphor"):
+            shot_beats += 3
+        if pl.get("particlePreset"):
+            shot_beats += 1
+        if pl.get("physicsPreset"):
+            shot_beats += 2
+        if pl.get("inlineChart"):
+            shot_beats += 1
+        cam_kfs = pl.get("cameraKeyframes") or []
+        if isinstance(cam_kfs, list) and len(cam_kfs) >= 2:
+            shot_beats += len(cam_kfs)
+        props = pl.get("props") or []
+        if isinstance(props, list):
+            shot_beats += len(props)
+
+        actors = pl.get("actors") or []
+        if kind == "openbone_rig_stage" and not actors and (pl.get("svgKey") or pl.get("obonePath")):
+            used_actor_ids.add(str(pl.get("svgKey") or pl.get("obonePath")))
+            shot_beats += 2
+
+        for act in actors:
+            if not isinstance(act, dict):
+                continue
+            akey = str(act.get("svgKey") or act.get("puppetId") or act.get("id") or "").strip()
+            if akey:
+                used_actor_ids.add(akey)
+            poses = act.get("poses") or []
+            if isinstance(poses, list) and poses:
+                shot_beats += len(poses)
+                prev_x = act.get("xPct")
+                prev_expr = None
+                for pk in poses:
+                    if not isinstance(pk, dict):
+                        continue
+                    if pk.get("action") and pk.get("action") != "breathe-alive":
+                        shot_beats += 1
+                    if pk.get("emblem"):
+                        shot_beats += 1
+                    if pk.get("xPct") is not None and prev_x is not None and pk.get("xPct") != prev_x:
+                        shot_beats += 1
+                    if pk.get("xPct") is not None:
+                        prev_x = pk.get("xPct")
+                    if pk.get("expression") and prev_expr and pk.get("expression") != prev_expr:
+                        shot_beats += 1
+                    if pk.get("expression"):
+                        prev_expr = pk.get("expression")
+            elif act.get("action") or act.get("animation"):
+                shot_beats += 2
+
+        animation_beats += shot_beats
+        if kind in ("svg_puppet_stage", "kurz_vector_stage") and shot_beats < 2:
+            frozen_shots.append(sid)
+
+    all_chars = used_actor_ids | cast_ids
+    metrics = {
+        "declaredCastCount": len(cast_ids),
+        "activeActorCount": len(used_actor_ids),
+        "uniqueCharacterCount": len(all_chars),
+        "uniqueSceneCount": len(used_scenes),
+        "animationBeatCount": animation_beats,
+        "shotCount": len(shots),
+    }
+
+    if not enforce or not shots:
+        return {"ok": True, "metrics": metrics, "errors": [], "warnings": []}
+
+    # Determine required budgets (explicit `creativeBudget` overrides defaults; otherwise scales with shot count)
+    min_chars = int((budget or {}).get("minCharacters") or min(12, max(3, len(shots) // 2 + 1)))
+    min_scenes = int((budget or {}).get("minScenes") or min(10, max(3, (len(shots) + 1) // 2)))
+    min_anims = int((budget or {}).get("minAnimations") or max(12, len(shots) * 4))
+
+    if len(used_actor_ids) < min_chars:
+        errors.append(
+            f"GATE_CAST_AND_SCENE_BUDGET: Only {len(used_actor_ids)} active distinct characters animated "
+            f"(requires >= {min_chars}; declare full-body characters in `castManifest` and animate them across `shotSpecs`!)"
+        )
+    if len(used_scenes) < min_scenes:
+        errors.append(
+            f"GATE_CAST_AND_SCENE_BUDGET: Only {len(used_scenes)} distinct scenes/backdrops used "
+            f"(requires >= {min_scenes}; assign varied `payload.scenePreset` across the 12 Kurzgesagt parallax worlds or custom backdrops!)"
+        )
+    if animation_beats < min_anims:
+        errors.append(
+            f"GATE_ANIMATION_DENSITY: Only {animation_beats} total animation/choreography beats authored "
+            f"(requires >= {min_anims}; add multi-keyframe `poses`, procedural `action` loops, `xPct` locomotion, `expression` shifts, `emblem` FX, and `cameraKeyframes`!)"
+        )
+    if frozen_shots:
+        errors.append(
+            f"GATE_NO_STATIC_FROZEN_SHOT: Character shots {frozen_shots} have <2 animation beats "
+            "(every character shot must combine >=2 poses/actions/locomotion/camera moves so actors never look stiff!)"
+        )
+
+    # v33.0 Cinema Direction Quality Gates (prevents chaotic puppet-disco, collisions, chart overlap, & mood mismatch!)
+    if sv_major >= 33:
+        line_modes = {
+            str(ln.get("id") or ""): str(ln.get("deliveryMode") or "").lower()
+            for ln in ((project.get("script") or {}).get("lines") or [])
+            if isinstance(ln, dict)
+        }
+        crisis_modes = {"urgent-escalation", "disbelief-escalation", "serious", "dramatic-whisper"}
+        happy_actions = {"cheer-crowd", "hop-bounce"}
+        happy_poses = {"jump-celebrate", "victory-fist", "clap-cheer", "lean-back-laugh"}
+        framings_seen: set[str] = set()
+        metaphor_count = 0
+
+        for sh in shots:
+            if not isinstance(sh, dict):
+                continue
+            sid = str(sh.get("shotId") or "?")
+            kind = str(sh.get("shotKind") or "")
+            pl = sh.get("payload") or {}
+            if not isinstance(pl, dict):
+                continue
+
+            if pl.get("metaphor"):
+                metaphor_count += 1
+            if kind in ("svg_puppet_stage", "kurz_vector_stage", "openbone_rig_stage"):
+                framings_seen.add(str(pl.get("framing") or "wide").lower())
+
+            actors = [a for a in (pl.get("actors") or []) if isinstance(a, dict)]
+            heroes = [a for a in actors if str(a.get("role") or "hero").lower() != "crowd"]
+
+            # 1. Focal hierarchy: max 2 foreground `hero` actors (extras belong in `role: "crowd"` depth plane!)
+            if len(heroes) > 2:
+                errors.append(
+                    f"GATE_FOCAL_HIERARCHY: `{sid}` puts {len(heroes)} foreground `hero` actors on one flat row "
+                    "(max 2 heroes per shot; move supporting characters to `role: 'crowd'` for clean depth staging!)"
+                )
+
+            # 2. Anti-collision & anti-crossing between foreground heroes
+            if len(heroes) == 2:
+                def _x_range(act: dict[str, Any]) -> tuple[float, float]:
+                    xs = [float(act.get("xPct", 50))]
+                    for pk in act.get("poses") or []:
+                        if isinstance(pk, dict) and pk.get("xPct") is not None:
+                            xs.append(float(pk["xPct"]))
+                    return min(xs), max(xs)
+
+                a_lo, a_hi = _x_range(heroes[0])
+                b_lo, b_hi = _x_range(heroes[1])
+                if not (a_hi + 20.0 <= b_lo or b_hi + 20.0 <= a_lo):
+                    errors.append(
+                        f"GATE_NO_ACTOR_COLLISION: `{sid}` foreground heroes `{heroes[0].get('id')}` (x={a_lo:.0f}..{a_hi:.0f}%) "
+                        f"and `{heroes[1].get('id')}` (x={b_lo:.0f}..{b_hi:.0f}%) overlap or cross paths (require >=20% separation!)"
+                    )
+
+            # 3. Chart vs Actor head clearance
+            chart = pl.get("inlineChart")
+            if isinstance(chart, dict) and heroes:
+                chart_x = float(chart.get("xPct", 69))
+                for h_act in heroes:
+                    hx = float(h_act.get("xPct", 50))
+                    if abs(hx - chart_x) < 28.0:
+                        errors.append(
+                            f"GATE_CHART_ACTOR_CLEARANCE: `{sid}` inlineChart (x={chart_x:.0f}%) overlaps foreground hero "
+                            f"`{h_act.get('id')}` (x={hx:.0f}%) — keep hero and chart on opposite sides (>=28% apart!)"
+                        )
+
+            # 4. Emblem restraint: max 1 hero with floating emblem per shot (prevents chaotic icon spam)
+            emblem_actors = [
+                a.get("id") for a in heroes
+                if a.get("emblem") or any(isinstance(pk, dict) and pk.get("emblem") for pk in (a.get("poses") or []))
+            ]
+            if len(emblem_actors) > 1:
+                errors.append(
+                    f"GATE_EMBLEM_RESTRAINT: `{sid}` puts floating emblems on {len(emblem_actors)} heroes simultaneously "
+                    "(max 1 focal hero emblem per shot for clean Kurzgesagt readability)"
+                )
+
+            # 5. Emotion/Mood sync with narration deliveryMode
+            start_anchor = str(sh.get("startAnchor") or "")
+            line_id = start_anchor.split(":", 1)[1].split(":", 1)[0] if start_anchor.startswith(("line_start:", "line_word:")) else ""
+            if line_modes.get(line_id) in crisis_modes and not pl.get("ironic"):
+                for h_act in heroes:
+                    bad_hit = None
+                    if str(h_act.get("action") or "") in happy_actions or str(h_act.get("pose") or "") in happy_poses:
+                        bad_hit = h_act.get("action") or h_act.get("pose")
+                    for pk in h_act.get("poses") or []:
+                        if isinstance(pk, dict):
+                            if str(pk.get("action") or "") in happy_actions:
+                                bad_hit = pk.get("action")
+                            elif str(pk.get("pose") or "") in happy_poses:
+                                bad_hit = pk.get("pose")
+                    if bad_hit:
+                        errors.append(
+                            f"GATE_EMOTION_MOOD_SYNC: `{sid}` uses celebratory motion `{bad_hit}` during crisis/serious line "
+                            f"`{line_id}` ({line_modes.get(line_id)}) — match solemn/urgent acting instead!"
+                        )
+
+        if len(shots) >= 4:
+            if len(framings_seen) < 2 and len(framings_seen) > 0:
+                errors.append(
+                    f"GATE_CINEMATIC_FRAMING: v33 episode uses only {sorted(framings_seen)} framing across all character shots "
+                    "(mix `wide` with `medium` or `closeup` for real cinematic storytelling!)"
+                )
+            if metaphor_count < 1:
+                errors.append(
+                    "GATE_VISUAL_METAPHOR_REQUIRED: v33 Kurzgesagt episode requires >= 1 shot with `payload.metaphor` "
+                    "(e.g. `bank_vault_drain`, `bond_iceberg_freeze`, `domino_collapse`, `scale_balance_tip`, `server_overload`, `black_hole_pull`, `crowd_wave_silhouette`)"
+                )
+
+    # v34.0 Standardized Motion Restraint & Facial Expression Coherence Gates
+    if sv_major >= 34:
+        canonical_exprs = {
+            "neutral", "calm", "explaining", "skeptic", "worried", "serious",
+            "smug", "happy", "shock", "panic", "angry", "despair",
+        }
+        expr_aliases = {
+            "default": "neutral", "deadpan": "neutral", "blank": "neutral", "idle": "neutral",
+            "focused": "serious", "determined": "serious", "stern": "serious", "grim": "serious",
+            "solemn": "serious", "somber": "serious", "analytical": "serious", "intense": "serious",
+            "relaxed": "calm", "serene": "calm", "reassuring": "calm", "warm": "calm", "gentle": "calm", "hopeful": "calm",
+            "curious": "explaining", "talking": "explaining", "presenting": "explaining",
+            "teaching": "explaining", "inquisitive": "explaining", "thoughtful": "explaining", "thinking": "explaining",
+            "confused": "skeptic", "doubtful": "skeptic", "suspicious": "skeptic",
+            "cynical": "skeptic", "side-eye": "skeptic", "unimpressed": "skeptic", "skeptical": "skeptic",
+            "awkward": "worried", "nervous": "worried", "anxious": "worried",
+            "concerned": "worried", "uneasy": "worried", "tense": "worried", "stressed": "worried",
+            "confident": "smug", "arrogant": "smug", "sarcastic": "smug",
+            "cocky": "smug", "gleeful": "smug", "boastful": "smug",
+            "excited": "happy", "joy": "happy", "joyful": "happy", "cheerful": "happy",
+            "smile": "happy", "smiling": "happy", "celebrate": "happy", "celebrating": "happy", "proud": "happy",
+            "surprised": "shock", "shocked": "shock", "stunned": "shock", "gasping": "shock",
+            "amazed": "shock", "disbelief": "shock", "alarmed": "shock",
+            "terrified": "panic", "panicked": "panic", "scared": "panic", "afraid": "panic",
+            "fear": "panic", "horror": "panic", "freaking-out": "panic",
+            "furious": "angry", "mad": "angry", "rage": "angry", "enraged": "angry",
+            "annoyed": "angry", "frustrated": "angry", "irritated": "angry", "indignant": "angry",
+            "sad": "despair", "devastated": "despair", "hopeless": "despair", "defeated": "despair",
+            "grief": "despair", "exhausted": "despair", "exhausted-sad": "despair", "crying": "despair", "heartbroken": "despair",
+        }
+
+        def _norm_expr(raw_val: Any) -> tuple[str | None, bool]:
+            if raw_val is None or str(raw_val).strip() == "":
+                return None, True
+            k = str(raw_val).strip().lower().replace("_", "-").replace(" ", "-")
+            if k in canonical_exprs:
+                return k, True
+            if k in expr_aliases:
+                return expr_aliases[k], True
+            return k, False
+
+        forbidden_expr_by_mode: dict[str, tuple[set[str], str]] = {
+            "urgent-escalation": ({"happy", "calm", "smug"}, "worried"),
+            "disbelief-escalation": ({"happy", "calm"}, "shock"),
+            "serious": ({"happy", "smug", "calm"}, "serious"),
+            "dramatic-whisper": ({"happy", "calm", "smug"}, "worried"),
+            "hyped-hook": ({"despair"}, "explaining"),
+        }
+        calm_delivery_modes = {
+            "calm-explainer", "deadpan", "measured-factual", "somber-reflection",
+            "warm-conversational", "conversational", "neutral",
+        }
+        t3_poses = {
+            "panic-hands-up", "jump-celebrate", "run-sprint", "fall-tumble",
+            "shock-freeze", "crouch-hide", "clap-cheer", "carry-heavy",
+            "push-strain", "kneel-plead", "victory-fist",
+        }
+        t3_hyper_actions = {"panic-tremble", "hop-bounce", "cheer-crowd"}
+        side_view_poses = {"walk-stride", "run-sprint", "push-strain"}
+
+        line_modes_v34 = {
+            str(ln.get("id") or ""): str(ln.get("deliveryMode") or "").lower()
+            for ln in ((project.get("script") or {}).get("lines") or [])
+            if isinstance(ln, dict)
+        }
+
+        for sh in shots:
+            if not isinstance(sh, dict):
+                continue
+            sid = str(sh.get("shotId") or "?")
+            pl = sh.get("payload") or {}
+            if not isinstance(pl, dict):
+                continue
+            start_anchor = str(sh.get("startAnchor") or "")
+            line_id = start_anchor.split(":", 1)[1].split(":", 1)[0] if start_anchor.startswith(("line_start:", "line_word:")) else ""
+            dmode = line_modes_v34.get(line_id, "")
+            is_ironic = bool(pl.get("ironic"))
+            actors = [a for a in (pl.get("actors") or []) if isinstance(a, dict)]
+            heroes = [a for a in actors if str(a.get("role") or "hero").lower() != "crowd"]
+            any_speaker = any(
+                bool(h.get("speaking")) or any(isinstance(pk, dict) and pk.get("speaking") for pk in (h.get("poses") or []))
+                for h in heroes
+            )
+
+            for act in actors:
+                aid = str(act.get("id") or act.get("svgKey") or "actor")
+                is_hero = str(act.get("role") or "hero").lower() != "crowd"
+                act_ironic = is_ironic or bool(act.get("ironic"))
+                poses = [pk for pk in (act.get("poses") or []) if isinstance(pk, dict)]
+                act_speaking = bool(act.get("speaking")) or any(bool(pk.get("speaking")) for pk in poses)
+
+                # 1. Validate expressions (canonical + 75 aliases) & deliveryMode coherence
+                expr_samples = [(act.get("expression"), "actor")] + [(pk.get("expression"), f"atSec={pk.get('atSec')}") for pk in poses]
+                for raw_e, loc in expr_samples:
+                    norm_e, known = _norm_expr(raw_e)
+                    if not known:
+                        errors.append(
+                            f"GATE_UNKNOWN_EXPRESSION: `{raw_e}` on `{aid}` ({loc}) in `{sid}` is not in FACIAL_TAXONOMY_V34 "
+                            "(use: neutral, calm, explaining, skeptic, worried, serious, smug, happy, shock, panic, angry, despair)"
+                        )
+                    elif norm_e and is_hero and not act_ironic and dmode in forbidden_expr_by_mode:
+                        forbid_set, suggest = forbidden_expr_by_mode[dmode]
+                        if norm_e in forbid_set:
+                            errors.append(
+                                f"GATE_FACIAL_EMOTION_COHERENCE: `{sid}` uses `{norm_e}` on hero `{aid}` during `{dmode}` "
+                                f"line `{line_id}` — forbidden (suggested: `{suggest}`)"
+                            )
+
+                # 2. GATE_NO_DANGLING_ELBOW: reject broken custom joint overrides & flamingo knees
+                for pk in poses:
+                    j = pk.get("joints")
+                    if isinstance(j, dict):
+                        al, fl = float(j.get("arm-l", 0)), float(j.get("forearm-l", 0))
+                        ar, fr = float(j.get("arm-r", 0)), float(j.get("forearm-r", 0))
+                        if (al > 55 and fl < -18) or (ar < -55 and fr > 18):
+                            errors.append(
+                                f"GATE_NO_DANGLING_ELBOW: `{sid}` `{aid}` custom joints produce dangling `┌ ┐` broken elbow "
+                                f"(arm-l={al}, fore-l={fl}, arm-r={ar}, fore-r={fr})"
+                            )
+                        if str(pk.get("pose") or "") in side_view_poses:
+                            if float(j.get("shin-l", 0)) < 0 or float(j.get("shin-r", 0)) < 0:
+                                errors.append(
+                                    f"GATE_NO_DANGLING_ELBOW: `{sid}` `{aid}` negative shin angle on side-view pose `{pk.get('pose')}` creates flamingo knee!"
+                                )
+
+                if not is_hero:
+                    continue
+
+                # 3. GATE_MOTION_RESTRAINT & GATE_EMOTION_SPRING_SYNC during calm storytelling
+                if dmode in calm_delivery_modes and not act_ironic:
+                    for pk in poses:
+                        p_name = str(pk.get("pose") or "")
+                        a_name = str(pk.get("action") or "")
+                        if p_name in t3_poses or a_name in t3_hyper_actions:
+                            errors.append(
+                                f"GATE_MOTION_RESTRAINT: `{sid}` uses high-energy T3 motion (`{p_name or a_name}`) on hero `{aid}` "
+                                f"during calm narration `{dmode}` (keep calm narration in T0/T1 poise!)"
+                            )
+                        if pk.get("spring") is True:
+                            errors.append(
+                                f"GATE_EMOTION_SPRING_SYNC: `{sid}` enables `spring: true` on hero `{aid}` during calm narration `{dmode}` "
+                                "(disable cartoon spring bounce on calm storytelling!)"
+                            )
+
+                # 4. GATE_POSE_HOLD_RATIO: prevent rapid hyperactive pose ping-pong (<0.9s between non-locomotion pose changes)
+                sorted_poses = sorted(poses, key=lambda p: float(p.get("atSec") or 0))
+                for idx in range(1, len(sorted_poses)):
+                    prev_p, cur_p = sorted_poses[idx - 1], sorted_poses[idx]
+                    gap = float(cur_p.get("atSec") or 0) - float(prev_p.get("atSec") or 0)
+                    same_pos = (prev_p.get("xPct") == cur_p.get("xPct"))
+                    diff_pose = str(prev_p.get("pose") or "") != str(cur_p.get("pose") or "")
+                    if diff_pose and same_pos and gap < 0.9:
+                        errors.append(
+                            f"GATE_POSE_HOLD_RATIO: `{sid}` hero `{aid}` switches poses `{prev_p.get('pose')}` -> `{cur_p.get('pose')}` "
+                            f"in only {gap:.2f}s (<0.90s minimum hold; let gestures breathe instead of fidgeting!)"
+                        )
+
+                # 5. GATE_LISTENER_STILLNESS: non-speaking hero in a 2-hero dialogue stays calm
+                if len(heroes) == 2 and any_speaker and not act_speaking:
+                    bad_listen = [
+                        pk.get("pose") or pk.get("action")
+                        for pk in poses
+                        if str(pk.get("pose") or "") in t3_poses or str(pk.get("action") or "") in t3_hyper_actions
+                    ]
+                    if bad_listen:
+                        errors.append(
+                            f"GATE_LISTENER_STILLNESS: `{sid}` non-speaking listener `{aid}` performs hyperactive `{bad_listen[0]}` "
+                            "while co-actor is speaking (listeners stay calm in T0/T1 poise!)"
+                        )
+
+    return {"ok": len(errors) == 0, "metrics": metrics, "errors": errors, "warnings": warnings}
 
 
 def _visual_explainer_errors(shot: dict[str, Any], svg_paths: dict[str, str]) -> list[str]:
@@ -1105,7 +1702,8 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
     if is_v7:
         for sh in shots:
             sid = sh.get("shotId", "?")
-            if sh.get("renderer") not in ALLOWED_V7_RENDERERS:
+            rtag = str(sh.get("renderer") or "")
+            if rtag not in ALLOWED_V7_RENDERERS and not re.fullmatch(r"remotion-v\d+", rtag):
                 errors.append(
                     f"GATE_NO_PIL_UI_RENDER: `{sid}` has renderer `{sh.get('renderer')}` (v7/v8 requires `remotion-v7`/`remotion-v8`, PIL UI banned)"
                 )
@@ -1395,20 +1993,31 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             lyr_sig = [(l.get("id"), l.get("mediaKey")) for l in (payload.get("layers") or []) if isinstance(l, dict)]
             asset = f"collage:{payload.get('backdropImageKey')}:{lyr_sig}:{(payload.get('emphasisText') or {}).get('text')}"
         elif stype == "cutting_mat_evidence_stage":
-            clip_sig = [(c.get("outlet"), c.get("headline")) for c in (payload.get("clippings") or []) if isinstance(c, dict)]
+            clip_sig = [
+                (c.get("outlet") or c.get("label"), c.get("headline") or c.get("value"))
+                for c in (payload.get("clippings") or payload.get("cards") or []) if isinstance(c, dict)
+            ]
             asset = f"cuttingmat:{payload.get('title')}:{clip_sig}"
-        elif stype == "svg_puppet_stage":
+        elif stype in ("paper_diorama_stage", "svg_puppet_stage", "kurz_vector_stage", "openbone_rig_stage", "godot_world_stage"):
             act_sig = [
                 (
                     a.get("id"),
-                    a.get("svgKey") or a.get("puppetId"),
+                    a.get("svgKey") or a.get("puppetId") or a.get("obonePath"),
+                    a.get("animation"),
                     [(p.get("pose"), p.get("expression")) for p in (a.get("poses") or []) if isinstance(p, dict)],
                 )
                 for a in (payload.get("actors") or []) if isinstance(a, dict)
             ]
-            asset = f"svgpuppet:{payload.get('backdropImageKey')}:{act_sig}:{(payload.get('emphasisText') or {}).get('text')}"
+            ov_t = (sh.get("overlay") or {}).get("title") or (sh.get("overlay") or {}).get("headline")
+            asset = (
+                f"{stype}:{payload.get('dioramaKey')}:{payload.get('dioramaSvg')}:{payload.get('colorScript')}:"
+                f"{payload.get('backdropImageKey')}:{payload.get('skyTopColor')}:{payload.get('planet')}:"
+                f"{payload.get('particlePreset')}:{payload.get('physicsPreset')}:{payload.get('obonePath')}:"
+                f"{payload.get('animation')}:{act_sig}:{(payload.get('emphasisText') or {}).get('text')}:"
+                f"{(payload.get('inlineChart') or {}).get('title')}:{ov_t}"
+            )
         elif stype == "editorial_line_chart_stage":
-            asset = f"linechart:{payload.get('title')}:{len(payload.get('series') or [])}"
+            asset = f"linechart:{payload.get('title')}:{len(payload.get('series') or payload.get('points') or [])}"
         else:
             asset = str(sh.get("assetPath") or (sh.get("pdfEvidence") or {}).get("pngPath") or stype)
         # Allow consecutive PDF refocus ONLY when using unified multi-focus shot; forbid consecutive identical assets
@@ -1463,9 +2072,13 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             or (stype == "visual_explainer_stage" and bool(payload.get("items")))
             or (stype == "paper_cutout_puppet_stage" and bool(payload.get("actors")))
             or (stype == "torn_paper_collage_stage" and bool(payload.get("layers")))
-            or (stype == "cutting_mat_evidence_stage" and bool(payload.get("clippings")))
-            or (stype == "editorial_line_chart_stage" and bool(payload.get("series")))
+            or (stype == "cutting_mat_evidence_stage" and bool(payload.get("clippings") or payload.get("cards")))
+            or (stype == "editorial_line_chart_stage" and bool(payload.get("series") or payload.get("points")))
+            or (stype == "paper_diorama_stage" and bool(payload.get("dioramaKey") or payload.get("dioramaSvg")))
             or (stype == "svg_puppet_stage" and bool(payload.get("actors")))
+            or (stype == "kurz_vector_stage" and bool(payload.get("actors") or payload.get("particlePreset") or payload.get("inlineChart") or payload.get("planet")))
+            or (stype == "openbone_rig_stage" and bool(payload.get("actors") or payload.get("obonePath") or payload.get("svgKey") or payload.get("puppetId")))
+            or (stype == "godot_world_stage")
             or (stype == "smooth_still_stage" and bool(payload.get("zHeadline")) and str(sh.get("cameraMove") or "static") != "static")
         )
         backdrop_path = media_paths.get(payload.get("backdropMediaKey"), "")
@@ -1536,7 +2149,11 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
             "paper_cutout_puppet_stage",
             "torn_paper_collage_stage",
             "cutting_mat_evidence_stage",
+            "paper_diorama_stage",
             "svg_puppet_stage",
+            "kurz_vector_stage",
+            "openbone_rig_stage",
+            "godot_world_stage",
         ):
             pl = sh.get("payload") or {}
             cand_txt = (
@@ -1551,7 +2168,7 @@ def validate_timeline_pre_render(timeline: dict[str, Any], radio_cut: dict[str, 
         if not ov:
             continue
         style = str(ov.get("style") or "")
-        headline = str(ov.get("headline") or "").strip()
+        headline = str(ov.get("headline") or ov.get("title") or "").strip()
         words = _word_tokens(headline)
         if float(sh.get("startSec", 99.0)) <= 10.0 and headline:
             has_early_hook_text = True
@@ -1674,7 +2291,20 @@ def validate_master_mp4_post_render(
         [ffprobe, "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height", "-of", "json", str(mp4_path)],
         capture_output=True, text=True, timeout=20, check=False,
     )
-    info = json.loads(p.stdout)
+    if p.returncode != 0 or not p.stdout.strip():
+        return {
+            "ok": False,
+            "errors": [f"GATE_PROBE_FAILED: ffprobe failed (rc={p.returncode}): {p.stderr.strip()[:240]}"],
+            "warnings": warnings,
+        }
+    try:
+        info = json.loads(p.stdout)
+    except json.JSONDecodeError as exc:
+        return {
+            "ok": False,
+            "errors": [f"GATE_PROBE_FAILED: ffprobe returned invalid JSON: {exc}"],
+            "warnings": warnings,
+        }
     actual_dur = float((info.get("format") or {}).get("duration") or 0.0)
     drift = abs(actual_dur - expected_duration_sec)
     if drift > 0.45:
@@ -1699,31 +2329,33 @@ def validate_master_mp4_post_render(
             f"{opening_yavg[1]:.2f} YAVG in one frame"
         )
 
-    # 2. Broadcast Loudness Gate (-vn skips 1080p video decoding for 20x faster audio scan!)
-    vproc = subprocess.run(
-        [ffmpeg, "-hide_banner", "-nostats", "-i", str(mp4_path), "-vn", "-af", "volumedetect", "-f", "null", "-"],
-        capture_output=True, text=True, timeout=60, check=False,
+    # 2. Combined Broadcast Loudness + EBU R128 Gate (single -vn FFmpeg pass: 2x faster & fail-closed!)
+    aproc = subprocess.run(
+        [ffmpeg, "-hide_banner", "-nostats", "-i", str(mp4_path), "-vn", "-af", "volumedetect,ebur128=peak=true", "-f", "null", "-"],
+        capture_output=True, text=True, timeout=max(60, actual_dur / 3), check=False,
     )
-    m_mean = re.search(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", vproc.stderr)
-    m_max = re.search(r"max_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", vproc.stderr)
+    m_mean = re.search(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", aproc.stderr)
+    m_max = re.search(r"max_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", aproc.stderr)
     mean_db = float(m_mean.group(1)) if m_mean else -99.0
     max_db = float(m_max.group(1)) if m_max else -99.0
-    if mean_db < -22.0 or mean_db > -11.0:
-        errors.append(f"GATE_LOUDNESS: mean_volume {mean_db:.1f} dB out of broadcast band [-22.0, -11.0]")
-    if max_db > -0.2:
-        errors.append(f"GATE_CLIPPING: max_volume {max_db:.1f} dB exceeds true-peak ceiling -0.2 dB")
+    if aproc.returncode != 0 or not m_mean or not m_max:
+        errors.append(f"GATE_AUDIO_SCAN_FAILED: volumedetect/ebur128 failed (rc={aproc.returncode})")
+    else:
+        if mean_db < -22.0 or mean_db > -11.0:
+            errors.append(f"GATE_LOUDNESS: mean_volume {mean_db:.1f} dB out of broadcast band [-22.0, -11.0]")
+        if max_db > -0.2:
+            errors.append(f"GATE_CLIPPING: max_volume {max_db:.1f} dB exceeds true-peak ceiling -0.2 dB")
 
-    # 2b. EBU R128 Loudness, Loudness Range (LRA) & True Peak Gate (v13.0 Anti-Brickwall Check)
-    ebur = subprocess.run(
-        [ffmpeg, "-hide_banner", "-nostats", "-i", str(mp4_path), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"],
-        capture_output=True, text=True, timeout=max(30, actual_dur / 4), check=False,
-    )
-    m_i = re.findall(r"I:\s*(-?\d+(?:\.\d+)?)\s*LUFS", ebur.stderr)
-    m_lra = re.findall(r"LRA:\s*(\d+(?:\.\d+)?)\s*LU", ebur.stderr)
-    m_tp = re.findall(r"Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS", ebur.stderr)
+    m_i = re.findall(r"I:\s*(-?\d+(?:\.\d+)?)\s*LUFS", aproc.stderr)
+    m_lra = re.findall(r"LRA:\s*(\d+(?:\.\d+)?)\s*LU", aproc.stderr)
+    m_tp = re.findall(r"Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS", aproc.stderr)
     integrated_lufs = float(m_i[-1]) if m_i else None
     loudness_range_lu = float(m_lra[-1]) if m_lra else None
     true_peak_dbtp = float(m_tp[-1]) if m_tp else None
+    if aproc.returncode == 0 and actual_dur >= 30.0 and (
+        integrated_lufs is None or loudness_range_lu is None or true_peak_dbtp is None
+    ):
+        errors.append("GATE_EBUR128_FAILED: could not parse EBU R128 loudness metrics from FFmpeg output")
     if loudness_range_lu is not None and actual_dur >= 30.0:
         if loudness_range_lu < 2.8:
             errors.append(
@@ -1817,6 +2449,8 @@ def run_v13_edit_critic(
                 shots, total_dur, schema_version=timeline.get("schemaVersion") or project.get("schemaVersion")
             )
         )
+    elif _is_kurzgesagt_vector(genre_profile):
+        errors.extend(_kurzgesagt_vector_errors(shots, total_dur))
     elif _enforce_v18_creativity_gates(schema_version):
         errors.extend(_v18_creativity_errors(shots, total_dur))
     elif _enforce_v19_editorial_gates(schema_version):
@@ -2010,6 +2644,14 @@ def run_v13_edit_critic(
                         puppet_events += max(0, len(actor.get("expressions") or []) - 1)
                 puppet_events += len(pl.get("storyFx") or []) + (1 if pl.get("stamp") else 0)
                 visual_cuts += min(4, max(1, puppet_events))
+            elif sk in ("paper_diorama_stage", "svg_puppet_stage", "kurz_vector_stage", "openbone_rig_stage", "godot_world_stage"):
+                anim_events = 1 + max(0, len(pl.get("cameraKeyframes") or []) - 1) + len(pl.get("props") or [])
+                for actor in pl.get("actors") or []:
+                    if isinstance(actor, dict):
+                        anim_events += max(0, len(actor.get("poses") or []) - 1)
+                if pl.get("emphasisText") or pl.get("inlineChart"):
+                    anim_events += 1
+                visual_cuts += min(4, max(1, anim_events))
             else:
                 visual_cuts += 1
         sec_per_cut = total_dur / max(1, visual_cuts)

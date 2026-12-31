@@ -59,9 +59,10 @@ function needsNativeFfmpegPath() {
 }
 
 function findLocalChromium() {
+  const home = os.homedir();
   const candidates = [
-    '/Users/will/Library/Caches/ms-playwright/chromium-1148/chrome-mac/Chromium.app/Contents/MacOS/Chromium',
-    '/Users/will/Library/Caches/ms-playwright/chromium_headless_shell-1148/chrome-mac/headless_shell',
+    path.join(home, 'Library', 'Caches', 'ms-playwright', 'chromium-1148', 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'),
+    path.join(home, 'Library', 'Caches', 'ms-playwright', 'chromium_headless_shell-1148', 'chrome-mac', 'headless_shell'),
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ];
   for (const c of candidates) {

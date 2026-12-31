@@ -123,6 +123,11 @@ def test_agent_cli_reports_framework_rejection_for_visual_cut_specs(tmp_path, mo
     brief.write_text(json.dumps({"schemaVersion": "17.0.0", "episodeId": "episode", "script": {}, "visualCutSpecs": []}))
     assert agent._is_framework_project(json.loads(brief.read_text()))
     monkeypatch.setattr(studio, "render_project", lambda *args, **kwargs: {"ok": False})
+    monkeypatch.delenv("STUDIO_BATCH_RUNNER", raising=False)
+    with pytest.raises(SystemExit) as exc:
+        agent.cmd_probe_brief(argparse.Namespace(brief=str(brief)))
+    assert exc.value.code == 2
+    monkeypatch.setenv("STUDIO_BATCH_RUNNER", "1")
     assert agent.cmd_probe_brief(argparse.Namespace(brief=str(brief))) == 1
     assert agent.cmd_render_brief(argparse.Namespace(brief=str(brief), output=None)) == 1
 

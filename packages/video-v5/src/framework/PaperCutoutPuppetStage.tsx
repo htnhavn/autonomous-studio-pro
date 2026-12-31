@@ -1594,7 +1594,6 @@ export const PaperCutoutPuppetStage: React.FC<PaperCutoutPuppetStageProps> = ({
         )}
 
         <DualFpsCrumpleOverlay mode="paper" opacity={bgImgUrl ? 0.08 : isLight ? 0.2 : 0.12} stepFps={12} />
-        {transitionFx && <TransitionOverlay kind={transitionFx} />}
         {overlay && <StampTitle art={art} spec={overlay} durationInFrames={durationInFrames} />}
       </AbsoluteFill>
     </KineticImpactFX>

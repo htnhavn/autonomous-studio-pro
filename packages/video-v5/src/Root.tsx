@@ -1,5 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
+import { AlmaStageShowComposition } from './alma/AlmaStageShowComposition';
+import type { AlmaStageShowProps } from './alma/types';
 import { EpisodeChapterComposition } from './EpisodeChapterComposition';
 import { FrameworkShotComposition } from './framework/FrameworkShotComposition';
 import type { FrameworkShotRenderProps } from './framework/types';
@@ -122,6 +124,44 @@ export const RemotionRoot: React.FC = () => {
             width,
             height,
             durationInFrames: Math.max(15, Math.round(durSec * fps)),
+          };
+        }}
+      />
+      <Composition
+        id="AlmaStageShow"
+        component={AlmaStageShowComposition as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={2385}
+        fps={30}
+        width={3840}
+        height={1080}
+        defaultProps={{
+          fps: 30,
+          width: 3840,
+          height: 1080,
+          durationSec: 79.5,
+          mediaUrls: {
+            earthNight: '',
+            almaEmblemWhiteNeon: '',
+            satZ06: '',
+            satZ08: '',
+            satZ10: '',
+            satZ12: '',
+            satZ15: '',
+            satZ17: '',
+            satZ18: '',
+          },
+        }}
+        calculateMetadata={({ props }) => {
+          const p = props as unknown as AlmaStageShowProps;
+          const fps = p.fps || 30;
+          const width = p.width || 3840;
+          const height = p.height || 1080;
+          const durSec = p.durationSec || 79.5;
+          return {
+            fps,
+            width,
+            height,
+            durationInFrames: Math.max(30, Math.round(durSec * fps)),
           };
         }}
       />

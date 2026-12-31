@@ -104,3 +104,21 @@ services/ai-sidecar/.venv/bin/python scripts/studio_framework_cli.py render --pr
      - **Expressions (4):** `calm`, `smug`, `shock`, `angry`
      - **Lip-flap:** Set `"speaking": true` (auto-syncs `mouth-open`/`mouth-closed` to `captionWords`).
    - Pair with crowded 16:9 Style 4 backdrops (`assets/references/style4/backdrop_*.jpg`) and cut into `cutting_mat_evidence_stage` / `editorial_line_chart_stage` for economic proof.
+
+## Fast Engine & Render Techniques (updated v29.2 — 2026-12-30)
+
+1. **MANDATORY Subagent Delegation (`.agents/rules/production-delegation-and-speed.md`):**
+   - **Data-only episode authoring (`project.json`, `batch.json`, shot tweaks):** Heavy models (`Neon`/`Opus`/`Sonnet`) **MUST** spawn **Hydrogen** (`invoke_subagent(..., Model="flash", Role="Hydrogen Episode Producer")`) instead of authoring JSON directly.
+   - **New SVG puppets/props (`assets/puppets/*.svg`):** **MUST** spawn **Helium** (`invoke_subagent(..., Model="Gemini Helium (High)", Role="Helium SVG Puppet Artist")`) and verify via `scripts/preview_svg_puppet.py`.
+2. **Interpreter:** always `services/ai-sidecar/.venv/bin/python` (system `python3` lacks `numpy` and crashes on import).
+3. **Execution guard (v29.2):** `build-audio` and `render` in `studio_framework_cli.py` (and `probe-brief`/`render-brief` in `studio_agent_cli.py` for framework projects) exit `2` ("REFUSED") unless launched by `studio_batch_cli.py` (in-process), `STUDIO_BATCH_RUNNER=1`, or `--unsafe-direct` before the subcommand. Production agents: use `studio_batch_cli.py preflight -> audio -> render-sample --manifest projects/<batch>/batch.json` (`docs/AUTONOMOUS-AGENT-RUNBOOK.md`). `validate`, `list-genres`, `plan-cuts` stay open.
+4. **Why it is fast (do not undo):**
+   - Author pure data only (`project.json`); reuse existing `assets/puppets/*.svg` + `assets/references/style4/*.jpg`.
+   - One `single_request` Gemini TTS call per episode (cached by script hash; unchanged script = 0 TTS).
+   - `--animatic` = 1 PNG/shot on shared Chromium (~15–25s full pacing preview).
+   - `--draft` = `960x540@15fps` on <=8.5 GB RAM Macs (`1280x720@15fps` on 16+ GB RAM) — ~6–8x faster than 1080p30 master, lossless `-c:v copy` concat on hard cuts, macOS `h264_videotoolbox` HW encode, and 1 shared Chromium browser across the whole shot batch.
+   - `SvgPuppetStage` caches parsed/scoped SVG templates + quantized pose strings (zero `DOMParser`/`XMLSerializer` on hold frames).
+   - Per-shot render cache (`shots_cache/`) means only edited shots re-render (`--skip-audio --rerender-shot <ids>`).
+5. **Loop that avoids wasted turns:** `validate` (<2s) -> fix data gates -> `studio_batch_cli.py preflight` + `audio` once -> optional `--animatic` -> `render-sample` (`--draft`) -> watch `exports/<slug>/watchback_proxy_draft.mp4` (`frames` + `audio`) -> surgical `--rerender-shot`.
+6. **Vietnamese script gate gotchas:** `GATE_DANCE_PIVOTS` needs >= 2 sentences containing pivots (`nhưng`, `vậy mà`, `hóa ra`, `thế nhưng`, `vì thế`...) once >= 6 sentences; `GATE_RHYTHM_NO_CRESCENDO` is only a warning without a >= 19-word sentence.
+7. **Reference project:** `projects/v29_gate3_emperor/` (4x `svg_puppet_stage`, `royal_tailor` puppet, 2 backdrops, no chart shot yet).

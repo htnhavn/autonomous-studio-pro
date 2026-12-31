@@ -1,0 +1,54 @@
+{
+  "contractVersion": "paper-diorama-svg.v1",
+  "aesthetic": "100% Pure Vector Tactile Paper-Cutout x Kurzgesagt Flat-Illustrated Diorama (0% AI bitmap images, 0% GoAnimate black outlines, 0% JS fillRect programmer art)",
+  "nonNegotiableCraftRules": [
+    "ZERO thick black outlines: NEVER use black/dark marker strokes (`#000`, `#141416`, `#111`, `black` with `stroke-width >= 2.0`). Form MUST come from value contrast, directional light/shadow shape splits, and soft multi-stop `<linearGradient>` / `<radialGradient>` fills.",
+    "TRUE layered paper-cutout geometry: Prefer smooth `<path>` Bezier curves, stepped architectural silhouettes, layered faceted polygons, and crisp geometric cutouts — never lazy bare `<rect>` boxes.",
+    "Rich cohesive color script per scene: Every diorama must declare >= 3 `<linearGradient>` or `<radialGradient>` defs in `<defs>` with harmonious warm-key vs cool-shadow modeling.",
+    "No embedded text/numbers inside diorama SVGs unless explicitly decorative (e.g. tiny bond stamp texture) — crisp Vietnamese headlines, labels, and data readouts are composited dynamically by Skia."
+  ],
+  "dioramaSvgSpec": {
+    "viewBox": "0 0 1920 1080",
+    "requiredAttributes": ["data-diorama-id", "data-contract=\"paper-diorama-svg.v1\"", "data-color-script"],
+    "requiredLayers": [
+      { "id": "layer-sky", "depth": 0.0, "purpose": "Full-bleed gradient sky / underwater backdrop / studio wall + sun/nebula discs" },
+      { "id": "layer-far", "depth": 0.25, "purpose": "Distant paper horizon, mountains, city skyline, or deep-sea silhouettes (casts soft shadow onto sky)" },
+      { "id": "layer-mid", "depth": 0.55, "purpose": "Primary architectural diorama centerpiece (marble columns, submerged faceted iceberg, vault chamber, skyline tower, desk wall)" },
+      { "id": "layer-foreground", "depth": 1.35, "purpose": "Foreground occlusion frame (balcony parapet, mahogany desk surface, foreground waves, crowd umbrellas, theater curtains) rendered IN FRONT of characters!" }
+    ],
+    "optionalAnimatablePropLayers": [
+      { "idPattern": "layer-prop-*", "depth": "0.65..1.15", "supportedAnimations": ["bob", "sway", "spin", "pulse", "slide-right", "slide-left", "crack-reveal", "drain-down", "rise-up", "float"] }
+    ],
+    "minimumVectorPrimitives": 20,
+    "minimumGradients": 3
+  },
+  "cutoutActorSvgSpec": {
+    "contractVersion": "paper-cutout-actor.v1",
+    "viewBox": "0 0 400 520",
+    "requiredAttributes": ["data-actor-id", "data-contract=\"paper-cutout-actor.v1\"", "data-archetype", "data-lid-color"],
+    "proportionsAndStyle": [
+      "3/4 orientation (facing naturally right `+X` into the scene — engine flips cleanly for `-X`), NEVER stiff front-facing mugshot dolls!",
+      "ZERO thick black outlines! Use directional light/shadow color splits on torso, head, hair, and sleeves/wings.",
+      "Plump geometric Kurzgesagt bird (`1:1.3` round teardrop body, feathered crest & tail, expressive side-facing eye, curved beak) OR sleek TED-Ed/Kurzgesagt stylized paper person (clean sculpted hair, jacket/collar/tie cutouts, smooth curved single-piece arms — NO exposed pin-joint circles!).",
+      "Clean bottom framing so character can stand naturally behind `layer-foreground` (desks, balconies, railings) with zero floating-sticker look."
+    ],
+    "requiredGroups": [
+      "actor-body (base torso/legs/plump body WITHOUT replaceable pose arms if separate, OR full base)",
+      "pose-poise (default calm grounded arms/wings — 80%+ screen time!)",
+      "pose-present (open gesturing / pointing arm or wing toward scene)",
+      "pose-think (hand-to-chin / folded analytical posture)",
+      "pose-despair (hand-to-brow / slumped defeated posture — or shock recoil)",
+      "actor-head (base head + hair + ears/beak-top, facing 3/4 right)",
+      "expr-neutral (flat level brows, clean eyes, flat horizontal closed mouth — ZERO smile!)",
+      "expr-explaining (attentive slightly raised brows, open engaged look)",
+      "expr-skeptic (half-lidded asymmetric eye + tilted brow + flat mouth)",
+      "expr-worried (inner-raised `/ \\` brows + downturned worried mouth + subtle sweat drop)",
+      "expr-smug (half-lidded confident eyes + asymmetric smirk)",
+      "expr-shock (wide alert eyes + pinpoint pupils + small O gasp mouth)",
+      "expr-despair (heavy outer-drooped eyelids + inner-raised sad brows + deep inverted frown)",
+      "mouth-talk (clean open speaking mouth overlaid during active speech syllables)"
+    ],
+    "minimumVectorPrimitives": 18,
+    "minimumGradients": 2
+  }
+}

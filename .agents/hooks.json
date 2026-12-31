@@ -1,0 +1,17 @@
+{
+  "engine-protection-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/engine_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

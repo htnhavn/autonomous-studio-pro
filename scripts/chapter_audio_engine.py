@@ -743,8 +743,26 @@ def _gemini_tts_synthesize(
     if before_request is not None:
         before_request()
     timeout = min(240, max(60, len(text.split()) // 2))
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
+    import os as _os
+    import time as _time
+    import urllib.error as _urlerr
+
+    body: dict[str, Any] = {}
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            break
+        except _urlerr.HTTPError as exc:
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                _time.sleep(0.6 * (attempt + 1))
+                continue
+            raise
+        except (_urlerr.URLError, TimeoutError) as exc:
+            if attempt < 2:
+                _time.sleep(0.6 * (attempt + 1))
+                continue
+            raise exc
 
     inline_b64 = None
     mime_type = "audio/L16;codec=pcm;rate=24000"
@@ -767,8 +785,10 @@ def _gemini_tts_synthesize(
     rate_m = re.search(r"rate=(\d+)", mime_type)
     sr_in = int(rate_m.group(1)) if rate_m else 24000
 
+    tmp_wav = wav_path.with_suffix(f".tmp.{_os.getpid()}.wav")
     if "wav" in mime_type.lower() or raw_bytes[:4] == b"RIFF":
-        wav_path.write_bytes(raw_bytes)
+        tmp_wav.write_bytes(raw_bytes)
+        tmp_wav.replace(wav_path)
         with wave.open(str(wav_path), "rb") as wf:
             sr_in = wf.getframerate()
             pcm_i16 = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
@@ -786,14 +806,17 @@ def _gemini_tts_synthesize(
             s1 = min(len(mono), int((active[-1] + 1) * hop) + int(0.04 * sr_in))
             mono = mono[s0:s1]
             pcm_i16 = np.clip(mono * 32767.0, -32768, 32767).astype("<i2")
-        with wave.open(str(wav_path), "wb") as wf:
+        with wave.open(str(tmp_wav), "wb") as wf:
             wf.setnchannels(1)
             wf.setsampwidth(2)
             wf.setframerate(sr_in)
             wf.writeframes(pcm_i16.tobytes())
+        tmp_wav.replace(wav_path)
 
     words = _estimate_words_from_speech_wav(text, mono, sr_in)
-    timings_path.write_text(json.dumps([asdict(w) for w in words], indent=2), encoding="utf-8")
+    tmp_timings = timings_path.with_suffix(f".tmp.{_os.getpid()}.json")
+    tmp_timings.write_text(json.dumps([asdict(w) for w in words], indent=2), encoding="utf-8")
+    tmp_timings.replace(timings_path)
     return wav_path, words
 
 

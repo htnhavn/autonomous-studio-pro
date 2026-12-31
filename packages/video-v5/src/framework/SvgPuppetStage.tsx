@@ -18,7 +18,7 @@ import { AbsoluteFill, Easing, Img, interpolate, useCurrentFrame, useVideoConfig
 import { CinemaSurfaceBackdrop } from './CinemaSurfaceBackdrop';
 import { StampTitle } from './StampTitle';
 import { DualFpsCrumpleOverlay } from './TactileFX';
-import { TransitionOverlay } from './TransitionOverlay';
+import type { TransitionOverlay } from './TransitionOverlay';
 import type { ArtDirectionTokens, CaptionWordItem, StampOverlaySpec } from './types';
 
 export type SvgPuppetPoseName =
@@ -272,9 +272,100 @@ function isSpeakingAtSec(sec: number, captionWords?: CaptionWordItem[]): boolean
   return false;
 }
 
+interface ParsedPuppetTemplate {
+  svgEl: SVGSVGElement;
+  baseTransforms: Record<string, string>;
+  pivots: Record<string, [number, number]>;
+  poseCache: Map<string, string>;
+}
+
+const PUPPET_TEMPLATE_CACHE = new Map<string, ParsedPuppetTemplate>();
+const MAX_POSE_CACHE_PER_ACTOR = 256;
+let _sharedXmlSerializer: XMLSerializer | null = null;
+
+function getParsedPuppetTemplate(rawSvg: string, actorScope: string): ParsedPuppetTemplate | null {
+  const cacheKey = `${actorScope}::${rawSvg.length}::${rawSvg.slice(0, 96)}`;
+  const hit = PUPPET_TEMPLATE_CACHE.get(cacheKey);
+  if (hit) return hit;
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(rawSvg, 'image/svg+xml');
+  const svgEl = doc.documentElement as unknown as SVGSVGElement | null;
+  if (!svgEl || svgEl.tagName.toLowerCase() === 'parsererror') {
+    return null;
+  }
+
+  // Ensure crisp responsive sizing without clipping raised arms
+  svgEl.setAttribute('width', '100%');
+  svgEl.setAttribute('height', '100%');
+  svgEl.style.overflow = 'visible';
+
+  // Scope IDs AND rewrite all url(#id) / href="#id" references so gradients, clipPaths & masks never break!
+  const idMap = new Map<string, string>();
+  svgEl.querySelectorAll('[id]').forEach((node) => {
+    const oldId = node.getAttribute('id');
+    if (oldId) {
+      const newId = `${actorScope}__${oldId}`;
+      idMap.set(oldId, newId);
+      node.setAttribute('id', newId);
+    }
+  });
+  if (idMap.size > 0) {
+    const rewriteUrls = (val: string) =>
+      val.replace(/url\(\s*#([^)\s]+)\s*\)/g, (match, refId) => {
+        const mapped = idMap.get(refId);
+        return mapped ? `url(#${mapped})` : match;
+      });
+    const allNodes = [svgEl, ...Array.from(svgEl.querySelectorAll('*'))];
+    for (const node of allNodes) {
+      for (const attr of Array.from(node.attributes)) {
+        const v = attr.value;
+        if (!v) continue;
+        if (v.includes('url(#')) {
+          node.setAttribute(attr.name, rewriteUrls(v));
+        } else if ((attr.name === 'href' || attr.name === 'xlink:href') && v.startsWith('#')) {
+          const mapped = idMap.get(v.slice(1));
+          if (mapped) node.setAttribute(attr.name, `#${mapped}`);
+        }
+      }
+    }
+  }
+
+  const baseTransforms: Record<string, string> = {};
+  const pivots: Record<string, [number, number]> = {};
+  const rootG = svgEl.querySelector(`[id="${actorScope}__puppet-root"]`);
+  if (rootG) {
+    baseTransforms['puppet-root'] = rootG.getAttribute('transform') || '';
+  }
+  for (const gid of JOINT_KEYS) {
+    const el = svgEl.querySelector(`[id="${actorScope}__${gid}"]`);
+    if (!el) continue;
+    baseTransforms[gid] = el.getAttribute('transform') || '';
+    const pvRaw = el.getAttribute('data-pivot') || '';
+    const parts = pvRaw.split(',').map((s) => Number(s.trim()));
+    if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+      pivots[gid] = [parts[0], parts[1]];
+    }
+  }
+
+  const tpl: ParsedPuppetTemplate = {
+    svgEl,
+    baseTransforms,
+    pivots,
+    poseCache: new Map<string, string>(),
+  };
+  if (PUPPET_TEMPLATE_CACHE.size > 32) {
+    const oldest = PUPPET_TEMPLATE_CACHE.keys().next().value;
+    if (oldest) PUPPET_TEMPLATE_CACHE.delete(oldest);
+  }
+  PUPPET_TEMPLATE_CACHE.set(cacheKey, tpl);
+  return tpl;
+}
+
 /**
- * Pure synchronous SVG pose & expression transformer using browser DOMParser + XMLSerializer.
- * Executes deterministically inside Chromium render pass (<0.4ms/frame) with zero React effect lag.
+ * Pure synchronous SVG pose & expression transformer with parsed-template caching & quantized pose cache.
+ * Static hold frames hit O(1) string cache (zero DOMParser, zero XMLSerializer, zero React innerHTML teardown);
+ * moving frames clone the pre-parsed template instead of re-parsing XML every frame.
  */
 function buildPosedSvgMarkup(
   rawSvg: string,
@@ -289,56 +380,62 @@ function buildPosedSvgMarkup(
     return rawSvg;
   }
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(rawSvg, 'image/svg+xml');
-  const svgEl = doc.documentElement;
-  if (!svgEl || svgEl.tagName.toLowerCase() === 'parsererror') {
-    return rawSvg;
+  const tpl = getParsedPuppetTemplate(rawSvg, actorScope);
+  if (!tpl) return rawSvg;
+
+  // Quantize pose angles to 0.25 deg and root bounce to 0.5px so static hold frames reuse exact string reference
+  const qJoints = JOINT_KEYS.map((k) => Math.round(joints[k] * 4) / 4);
+  const qDy = Math.round(rootDyPx * 2) / 2;
+  const poseKey = `${expression}|${mouthOpen ? 1 : 0}|${qDy}|${qJoints.join(',')}`;
+  const cached = tpl.poseCache.get(poseKey);
+  if (cached !== undefined) {
+    return cached;
   }
 
-  // Ensure crisp responsive sizing without clipping raised arms
-  svgEl.setAttribute('width', '100%');
-  svgEl.setAttribute('height', '100%');
-  svgEl.style.overflow = 'visible';
+  const cloned = tpl.svgEl.cloneNode(true) as SVGSVGElement;
+  const findScoped = (id: string) => cloned.querySelector(`[id="${actorScope}__${id}"]`);
 
   const activeFaceId = EXPRESSION_IDS[expression] ?? 'face-calm';
   for (const fid of Object.values(EXPRESSION_IDS)) {
-    const el = doc.getElementById(fid);
+    const el = findScoped(fid);
     if (el) el.setAttribute('display', fid === activeFaceId ? 'inline' : 'none');
   }
 
-  const mClosed = doc.getElementById('mouth-closed');
-  const mOpen = doc.getElementById('mouth-open');
+  const mClosed = findScoped('mouth-closed');
+  const mOpen = findScoped('mouth-open');
   if (mClosed) mClosed.setAttribute('display', mouthOpen ? 'none' : 'inline');
   if (mOpen) mOpen.setAttribute('display', mouthOpen ? 'inline' : 'none');
 
-  if (Math.abs(rootDyPx) > 0.1) {
-    const rootG = doc.getElementById('puppet-root');
+  if (Math.abs(qDy) > 0.1) {
+    const rootG = findScoped('puppet-root');
     if (rootG) {
-      rootG.setAttribute('transform', `translate(0 ${rootDyPx.toFixed(2)})`);
+      const base = tpl.baseTransforms['puppet-root'];
+      const tr = `translate(0 ${qDy.toFixed(2)})`;
+      rootG.setAttribute('transform', base ? `${base} ${tr}` : tr);
     }
   }
 
-  for (const gid of JOINT_KEYS) {
-    const deg = joints[gid];
+  for (let i = 0; i < JOINT_KEYS.length; i++) {
+    const gid = JOINT_KEYS[i];
+    const deg = qJoints[i];
     if (Math.abs(deg) < 0.05) continue;
-    const el = doc.getElementById(gid);
+    const pv = tpl.pivots[gid];
+    if (!pv) continue;
+    const el = findScoped(gid);
     if (!el) continue;
-    const pvRaw = el.getAttribute('data-pivot') || '';
-    const parts = pvRaw.split(',').map((s) => Number(s.trim()));
-    if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
-      el.setAttribute('transform', `rotate(${deg.toFixed(2)} ${parts[0]} ${parts[1]})`);
-    }
+    const base = tpl.baseTransforms[gid];
+    const rot = `rotate(${deg.toFixed(2)} ${pv[0]} ${pv[1]})`;
+    el.setAttribute('transform', base ? `${base} ${rot}` : rot);
   }
 
-  // Scope IDs so multiple puppets in one shot never collide in SVG DOM
-  const allWithId = doc.querySelectorAll('[id]');
-  allWithId.forEach((node) => {
-    const oldId = node.getAttribute('id');
-    if (oldId) node.setAttribute('id', `${actorScope}__${oldId}`);
-  });
-
-  return new XMLSerializer().serializeToString(svgEl);
+  if (!_sharedXmlSerializer) _sharedXmlSerializer = new XMLSerializer();
+  const serialized = _sharedXmlSerializer.serializeToString(cloned);
+  if (tpl.poseCache.size >= MAX_POSE_CACHE_PER_ACTOR) {
+    const first = tpl.poseCache.keys().next().value;
+    if (first !== undefined) tpl.poseCache.delete(first);
+  }
+  tpl.poseCache.set(poseKey, serialized);
+  return serialized;
 }
 
 function evaluateActorState(
@@ -661,7 +758,6 @@ export const SvgPuppetStage: React.FC<{
       ) : null}
 
       {overlay ? <StampTitle art={art} spec={overlay} durationInFrames={durationInFrames} /> : null}
-      {payload.transitionFx ? <TransitionOverlay kind={payload.transitionFx} /> : null}
     </AbsoluteFill>
   );
 };

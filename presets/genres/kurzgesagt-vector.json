@@ -1,0 +1,46 @@
+{
+  "genreId": "kurzgesagt-vector",
+  "displayName": "Kurzgesagt Flat-Vector & Multi-Engine Animation (Stack #4)",
+  "empiricalSources": [
+    "Kurzgesagt — In a Nutshell: geometric flat-vector worlds, 5-plane 2.5D parallax, snappy overshoot springs, additive HDR glow particles, zero raw ungraded stock footage mixed into cartoon worlds"
+  ],
+  "mindset": {
+    "visualPhilosophy": "Build a cohesive flat-vector cosmos/science world with 5-plane 2.5D parallax, ringed celestial bodies, additive glow particles, and clean inline vector charts.",
+    "colorDiscipline": "Deep space navy #0B1026 + midnight indigo #1B2852 + electric cyan #38D9F5 + solar gold #FFB830 + coral alert #FF4D6D.",
+    "motionLaw": "Every entrance uses snappy overshoot springs followed by calm readable holds; actors blink naturally and use IK/physics follow-through.",
+    "audioLaw": "Expressive single-request Gemini TTS narration over contrasting wonder/tension music beds and crisp tactile foley."
+  },
+  "artDirection": {
+    "fontDisplay": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+    "fontSerif": "Georgia, \"Times New Roman\", serif",
+    "fontMono": "\"JetBrains Mono\", Menlo, monospace",
+    "inkPrimary": "#F8FAFC",
+    "inkMuted": "#94A3B8",
+    "accentPrimary": "#38D9F5",
+    "accentAlert": "#FFB830",
+    "paperSurface": "#0B1026",
+    "darkSurface": "#0B1026"
+  },
+  "allowedShotKinds": [
+    "paper_diorama_stage",
+    "kurz_vector_stage",
+    "svg_puppet_stage",
+    "openbone_rig_stage",
+    "godot_world_stage",
+    "editorial_line_chart_stage",
+    "cutting_mat_evidence_stage",
+    "data_story_chart",
+    "animated_map_stage",
+    "graded_footage",
+    "alpha_overlay_stage"
+  ],
+  "forbiddenShotKinds": [
+    "hero_video_slot",
+    "corkboard_canvas_stage",
+    "tilted_document_spotlight"
+  ],
+  "forbidOverlayOnShotKinds": [
+    "editorial_line_chart_stage",
+    "data_story_chart"
+  ]
+}

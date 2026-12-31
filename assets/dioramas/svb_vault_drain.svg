@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1920 1080"
+     width="1920" height="1080"
+     data-diorama-id="svb_vault_drain"
+     data-contract="paper-diorama-svg.v1"
+     data-color-script="vault_crimson">
+  <defs>
+    <!-- Deep charcoal-slate vault chamber -->
+    <linearGradient id="vault-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#191D29"/>
+      <stop offset="55%" stop-color="#222532"/>
+      <stop offset="100%" stop-color="#12141E"/>
+    </linearGradient>
+
+    <!-- Warm radial amber spotlight behind vault door -->
+    <radialGradient id="vault-spot" cx="46%" cy="48%" r="46%">
+      <stop offset="0%" stop-color="#F7BA63" stop-opacity="0.38"/>
+      <stop offset="48%" stop-color="#B85334" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#191D29" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Brass & gold beveled vault door metallic gradients -->
+    <linearGradient id="brass-outer" x1="12%" y1="10%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#FFE6A3"/>
+      <stop offset="32%" stop-color="#DCA146"/>
+      <stop offset="68%" stop-color="#9E6224"/>
+      <stop offset="100%" stop-color="#5C3616"/>
+    </linearGradient>
+    <linearGradient id="brass-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4C76E"/>
+      <stop offset="52%" stop-color="#BA7D2E"/>
+      <stop offset="100%" stop-color="#6B421A"/>
+    </linearGradient>
+    <linearGradient id="steel-face" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#6C7388"/>
+      <stop offset="52%" stop-color="#3F4557"/>
+      <stop offset="100%" stop-color="#232736"/>
+    </linearGradient>
+
+    <!-- Emerald-to-amber liquidity reserve liquid column -->
+    <linearGradient id="liquid-col" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#61F2B5"/>
+      <stop offset="45%" stop-color="#24B88A"/>
+      <stop offset="82%" stop-color="#D99B38"/>
+      <stop offset="100%" stop-color="#C94A38"/>
+    </linearGradient>
+
+    <!-- Glass cylinder reflection sheen -->
+    <linearGradient id="glass-sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="78%" stop-color="#76DCE8" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <!-- Banknote emerald & gold gradients -->
+    <linearGradient id="note-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7CF0B8"/>
+      <stop offset="55%" stop-color="#2DA376"/>
+      <stop offset="100%" stop-color="#1A644B"/>
+    </linearGradient>
+    <linearGradient id="note-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFEBA8"/>
+      <stop offset="60%" stop-color="#E5AE49"/>
+      <stop offset="100%" stop-color="#A66E24"/>
+    </linearGradient>
+
+    <!-- Dark concrete floor -->
+    <linearGradient id="vault-floor" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#242736"/>
+      <stop offset="100%" stop-color="#0E1018"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== LAYER 0: CHAMBER BACKDROP (depth 0.0) ==================== -->
+  <g id="layer-sky" data-depth="0.0">
+    <rect x="-80" y="-60" width="2080" height="1200" fill="url(#vault-bg)"/>
+    <rect x="-80" y="-60" width="2080" height="1200" fill="url(#vault-spot)"/>
+    <!-- Subtle floor reflection glow beneath drain cylinder -->
+    <ellipse cx="1470" cy="870" rx="220" ry="42" fill="#35CFA0" fill-opacity="0.16"/>
+  </g>
+
+  <!-- ==================== LAYER 1: FAR RIVETED STEEL WALLS & RIBS (depth 0.25) ==================== -->
+  <g id="layer-far" data-depth="0.25">
+    <!-- Subtle curved ceiling ribs -->
+    <path d="M 180 -60 Q 960 190 1740 -60" fill="none" stroke="#303549" stroke-width="26"/>
+    <path d="M 320 -60 Q 960 130 1600 -60" fill="none" stroke="#282D3E" stroke-width="18"/>
+
+    <!-- Layered riveted steel wall panels -->
+    <g fill="#222635">
+      <rect x="110" y="130" width="320" height="690" rx="8"/>
+      <rect x="460" y="130" width="760" height="690" rx="8"/>
+      <rect x="1250" y="130" width="560" height="690" rx="8"/>
+    </g>
+    <g fill="#2C3144" fill-opacity="0.65">
+      <rect x="126" y="146" width="288" height="658" rx="6"/>
+      <rect x="1266" y="146" width="528" height="658" rx="6"/>
+    </g>
+    <!-- Crisp metallic rivets -->
+    <g fill="#4E556B">
+      <circle cx="148" cy="170" r="5"/><circle cx="392" cy="170" r="5"/>
+      <circle cx="148" cy="460" r="5"/><circle cx="392" cy="460" r="5"/>
+      <circle cx="148" cy="760" r="5"/><circle cx="392" cy="760" r="5"/>
+      <circle cx="1290" cy="170" r="5"/><circle cx="1770" cy="170" r="5"/>
+      <circle cx="1290" cy="760" r="5"/><circle cx="1770" cy="760" r="5"/>
+    </g>
+    <!-- Overhead horizontal brass warning conduit pipe -->
+    <rect x="60" y="160" width="1800" height="14" rx="4" fill="#6E4E27"/>
+    <rect x="60" y="162" width="1800" height="4" fill="#E3AD55" fill-opacity="0.45"/>
+  </g>
+
+  <!-- ==================== LAYER 2: MID — MONUMENTAL VAULT DOOR & GLASS CYLINDER (depth 0.55) ==================== -->
+  <g id="layer-mid" data-depth="0.55">
+    <!-- Ground shadow under vault door -->
+    <ellipse cx="860" cy="848" rx="295" ry="38" fill="#0B0D14" fill-opacity="0.68"/>
+
+    <!-- Monumental circular beveled brass-and-gold vault door (cx=860, cy=530, r=250) -->
+    <g id="vault-door-frame">
+      <!-- Heavy outer brass casing ring -->
+      <circle cx="860" cy="530" r="286" fill="#2A2D3D"/>
+      <circle cx="860" cy="530" r="272" fill="url(#brass-outer)"/>
+      <circle cx="860" cy="530" r="250" fill="url(#steel-face)"/>
+
+      <!-- 8 radiating steel locking bolts around rim -->
+      <g fill="url(#brass-ring)">
+        <rect x="844" y="256" width="32" height="32" rx="5"/>
+        <rect x="844" y="772" width="32" height="32" rx="5"/>
+        <rect x="586" y="514" width="32" height="32" rx="5"/>
+        <rect x="1102" y="514" width="32" height="32" rx="5"/>
+        <rect x="652" y="328" width="28" height="28" rx="5" transform="rotate(45 666 342)"/>
+        <rect x="1040" y="328" width="28" height="28" rx="5" transform="rotate(45 1054 342)"/>
+        <rect x="652" y="704" width="28" height="28" rx="5" transform="rotate(45 666 718)"/>
+        <rect x="1040" y="704" width="28" height="28" rx="5" transform="rotate(45 1054 718)"/>
+      </g>
+
+      <!-- Concentric metallic beveled rings -->
+      <circle cx="860" cy="530" r="214" fill="url(#brass-ring)"/>
+      <circle cx="860" cy="530" r="196" fill="#2B3042"/>
+      <!-- Recessed warm crimson/dark inner vault opening -->
+      <circle cx="860" cy="530" r="172" fill="#131521"/>
+      <circle cx="860" cy="530" r="138" fill="#1C1A28"/>
+      <!-- Inner subtle specular bevel -->
+      <path d="M 702 415 A 196 196 0 0 1 1018 415" fill="none" stroke="#FFE7AE" stroke-width="2.5" stroke-opacity="0.45"/>
+
+      <!-- Heavy forged brass hinge assembly on left -->
+      <rect x="546" y="370" width="52" height="72" rx="8" fill="url(#brass-outer)"/>
+      <rect x="546" y="618" width="52" height="72" rx="8" fill="url(#brass-outer)"/>
+      <rect x="556" y="352" width="32" height="360" rx="10" fill="url(#brass-ring)"/>
+    </g>
+
+    <!-- Sleek glass-and-brass liquidity reserve cylinder casing (x=1360..1580, y=240..840) -->
+    <g id="reserve-cylinder-frame">
+      <!-- Floor base pedestal -->
+      <ellipse cx="1470" cy="848" rx="135" ry="26" fill="#10121C" fill-opacity="0.72"/>
+      <!-- Dark interior glass backing -->
+      <rect x="1376" y="254" width="188" height="572" rx="16" fill="#111C24"/>
+      <!-- Glass brass bottom cap -->
+      <rect x="1352" y="814" width="236" height="32" rx="8" fill="url(#brass-outer)"/>
+      <rect x="1340" y="840" width="260" height="22" rx="6" fill="#5A3C1E"/>
+      <!-- Glass brass top cap -->
+      <rect x="1352" y="226" width="236" height="32" rx="8" fill="url(#brass-outer)"/>
+      <rect x="1372" y="206" width="196" height="22" rx="6" fill="url(#brass-ring)"/>
+      <!-- Measurement tick marks on outer brass gauge rails (stays 100% visible during drain-down!) -->
+      <g stroke="#FFE8B5" stroke-opacity="0.72" stroke-width="3" stroke-linecap="round">
+        <line x1="1340" y1="310" x2="1368" y2="310"/>
+        <line x1="1352" y1="380" x2="1368" y2="380"/>
+        <line x1="1340" y1="450" x2="1368" y2="450"/>
+        <line x1="1352" y1="520" x2="1368" y2="520"/>
+        <line x1="1340" y1="590" x2="1368" y2="590"/>
+        <line x1="1352" y1="660" x2="1368" y2="660"/>
+        <line x1="1340" y1="730" x2="1368" y2="730"/>
+        <line x1="1572" y1="310" x2="1600" y2="310"/>
+        <line x1="1572" y1="450" x2="1600" y2="450"/>
+        <line x1="1572" y1="590" x2="1600" y2="590"/>
+        <line x1="1572" y1="730" x2="1600" y2="730"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER PROP: 6-SPOKE BRASS VAULT WHEEL (depth 0.72, spin) ==================== -->
+  <g id="layer-prop-wheel" data-depth="0.72" data-anim="spin" data-pivot="860,530">
+    <!-- 6 symmetrical tapered spokes centered at (860,530) -->
+    <g fill="url(#brass-outer)">
+      <rect x="849" y="378" width="22" height="304" rx="8"/>
+      <rect x="849" y="378" width="22" height="304" rx="8" transform="rotate(60 860 530)"/>
+      <rect x="849" y="378" width="22" height="304" rx="8" transform="rotate(120 860 530)"/>
+    </g>
+    <!-- Outer wheel rim -->
+    <circle cx="860" cy="530" r="142" fill="none" stroke="url(#brass-outer)" stroke-width="26"/>
+    <circle cx="860" cy="530" r="154" fill="none" stroke="#FFF0C4" stroke-width="2" stroke-opacity="0.48"/>
+    <!-- 6 grip knobs protruding from rim -->
+    <g fill="#FFE49F">
+      <circle cx="860" cy="368" r="12"/>
+      <circle cx="860" cy="692" r="12"/>
+      <circle cx="1000" cy="449" r="12"/>
+      <circle cx="720" cy="611" r="12"/>
+      <circle cx="1000" cy="611" r="12"/>
+      <circle cx="720" cy="449" r="12"/>
+    </g>
+    <!-- Center hub medallion -->
+    <circle cx="860" cy="530" r="46" fill="url(#brass-ring)"/>
+    <circle cx="860" cy="530" r="32" fill="#FFE6A3"/>
+    <circle cx="860" cy="530" r="14" fill="#8E5820"/>
+  </g>
+
+  <!-- ==================== LAYER PROP: LIQUID COLUMN (depth 0.76, drain-down) ==================== -->
+  <g id="layer-prop-liquid" data-depth="0.76" data-anim="drain-down" data-pivot="1470,540">
+    <!-- Emerald-to-amber liquid column inside cylinder (x=1380..1560, y=310..814) -->
+    <rect x="1384" y="346" width="172" height="468" rx="10" fill="url(#liquid-col)"/>
+    <!-- Glossy curved meniscus top -->
+    <ellipse cx="1470" cy="346" rx="86" ry="18" fill="#A6FFE0" fill-opacity="0.88"/>
+    <ellipse cx="1470" cy="346" rx="64" ry="10" fill="#E3FFF6" fill-opacity="0.65"/>
+    <!-- Subtle rising bubbles inside liquid -->
+    <g fill="#D8FFF0" fill-opacity="0.48">
+      <circle cx="1432" cy="680" r="8"/>
+      <circle cx="1510" cy="610" r="11"/>
+      <circle cx="1458" cy="520" r="6"/>
+      <circle cx="1502" cy="442" r="9"/>
+      <circle cx="1426" cy="410" r="5"/>
+    </g>
+    <!-- Front glass specular overlay -->
+    <rect x="1376" y="258" width="188" height="556" rx="12" fill="url(#glass-sheen)"/>
+  </g>
+
+  <!-- ==================== LAYER PROP: TUMBLING BANKNOTES STREAM (depth 0.85, slide-right) ==================== -->
+  <g id="layer-prop-notes" data-depth="0.85" data-anim="slide-right" data-pivot="1150,520">
+    <!-- Parabolic stream of emerald & gold banknotes flying right out of the vault -->
+    <g transform="translate(960,475) rotate(-18)">
+      <rect x="0" y="0" width="76" height="40" rx="4" fill="url(#note-emerald)"/>
+      <circle cx="38" cy="20" r="10" fill="#D8FFE8" fill-opacity="0.72"/>
+    </g>
+    <g transform="translate(1042,438) rotate(14)">
+      <rect x="0" y="0" width="78" height="42" rx="4" fill="url(#note-gold)"/>
+      <circle cx="39" cy="21" r="10" fill="#FFF4CC" fill-opacity="0.8"/>
+    </g>
+    <g transform="translate(1118,488) rotate(-26)">
+      <rect x="0" y="0" width="74" height="39" rx="4" fill="url(#note-emerald)"/>
+      <circle cx="37" cy="19.5" r="9" fill="#D8FFE8" fill-opacity="0.7"/>
+    </g>
+    <g transform="translate(1185,436) rotate(22)">
+      <rect x="0" y="0" width="76" height="40" rx="4" fill="url(#note-emerald)"/>
+      <circle cx="38" cy="20" r="10" fill="#D8FFE8" fill-opacity="0.75"/>
+    </g>
+    <g transform="translate(1248,512) rotate(-12)">
+      <rect x="0" y="0" width="78" height="42" rx="4" fill="url(#note-gold)"/>
+      <circle cx="39" cy="21" r="10" fill="#FFF4CC" fill-opacity="0.8"/>
+    </g>
+    <g transform="translate(1288,452) rotate(32)">
+      <rect x="0" y="0" width="70" height="38" rx="4" fill="url(#note-emerald)"/>
+      <circle cx="35" cy="19" r="9" fill="#D8FFE8" fill-opacity="0.7"/>
+    </g>
+    <g transform="translate(1172,562) rotate(18)">
+      <rect x="0" y="0" width="72" height="38" rx="4" fill="url(#note-gold)" fill-opacity="0.92"/>
+      <circle cx="36" cy="19" r="9" fill="#FFF4CC" fill-opacity="0.75"/>
+    </g>
+    <g transform="translate(1062,578) rotate(-15)">
+      <rect x="0" y="0" width="74" height="39" rx="4" fill="url(#note-emerald)" fill-opacity="0.9"/>
+      <circle cx="37" cy="19.5" r="9" fill="#D8FFE8" fill-opacity="0.68"/>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 3: FOREGROUND ARCHWAY CORNERS & FLOOR SILL (depth 1.35) ==================== -->
+  <g id="layer-foreground" data-depth="1.35">
+    <!-- Dark architectural vault floor sill (y=860..1080) -->
+    <rect x="-80" y="860" width="2080" height="12" fill="#3C4052"/>
+    <rect x="-80" y="872" width="2080" height="250" fill="url(#vault-floor)"/>
+    <line x1="-80" y1="861" x2="2000" y2="861" stroke="#F0BE6E" stroke-width="2" stroke-opacity="0.32"/>
+
+    <!-- Subtle floor slab perspective seams -->
+    <g stroke="#1C1F2B" stroke-width="2.5" stroke-opacity="0.65">
+      <line x1="420" y1="872" x2="260" y2="1080"/>
+      <line x1="760" y1="872" x2="690" y2="1080"/>
+      <line x1="1160" y1="872" x2="1230" y2="1080"/>
+      <line x1="1500" y1="872" x2="1660" y2="1080"/>
+    </g>
+    <!-- Dark architectural vault archway corners -->
+    <path d="M -80 -60 L 290 -60 C 120 80 75 260 75 490 L 75 1120 L -80 1120 Z" fill="#0B0D15"/>
+    <path d="M 2000 -60 L 1630 -60 C 1800 80 1845 260 1845 490 L 1845 1120 L 2000 1120 Z" fill="#0B0D15"/>
+    <path d="M 290 -60 C 120 80 75 260 75 490 L 75 860" fill="none" stroke="#C9923C" stroke-width="2" stroke-opacity="0.22"/>
+    <path d="M 1630 -60 C 1800 80 1845 260 1845 490 L 1845 860" fill="none" stroke="#C9923C" stroke-width="2" stroke-opacity="0.2"/>
+  </g>
+</svg>
